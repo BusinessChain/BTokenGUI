@@ -7,7 +7,7 @@
              x:DataType="vm:MainViewModel">
   <UserControl.Styles>
     <Style Selector="ItemsControl.heap">
-      <Setter Property="Clip" Value="M42.372,51.254 A34,8.5 0 1 1 109.628,51.254 L80.451,100.166 L71.549,100.166 Z" />
+      <Setter Property="Clip" Value="M60,38.459 A16,4.571 0 0 1 92,38.459 V100 A16,4.571 0 0 1 60,100 Z" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Height" Value="140" />
       <Setter Property="Margin" Value="-40,-40,-40,0" />
@@ -88,17 +88,14 @@
     </Style>
   </UserControl.Styles>
   <UserControl.Resources>
-    <StreamGeometry x:Key="GeometryCone">M2.372,11.254 A34,8.5 0 1 1 69.628,11.254 L40.451,60.166 L42,60.166 L42,67 L30,67 L30,60.166 L31.549,60.166 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryConeInterior">M2.372,11.254 A34,8.5 0 1 1 69.628,11.254 L40.451,60.166 L31.549,60.166 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryCap">M2,10 A34,15.6 0 0 1 70,10 A34,8.5 0 0 1 2,10 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryCapTankAnchor">M2,45 A34,15.6 0 0 0 70,45 A34,8.5 0 0 0 2,45 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTank">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V60 A16,4.571 0 0 1 43,64.11 V64.792 A7,2 0 0 1 29,64.792 V64.11 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTankInterior">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeCenter">M36,66 L36,76 C36,94 26,104 8,104 L4,104</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeConverter">M36,66 C36,80 57,79 57,93</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTankAnchor">M70,45 A34,15.6 0 0 1 2,45 L2.138,44.235 L20.065,-5.36 A16,4 0 0 1 51.935,-5.36 L69.862,44.235 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTankAnchorInterior">M69.862,44.235 A34,8.5 0 1 1 2.138,44.235 L20.065,-5.36 A16,4 0 0 1 51.935,-5.36 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTankPool">F1 M17.063,0.4 A34,17.084 -90.982 0 0 18.229,68.39 A34,1.952 -90.982 0 0 18.294,68.37 L57.784,44.702 A11,0.632 -90.982 0 0 57.407,22.718 L17.128,0.418 A34,1.952 -90.982 0 0 17.063,0.4 Z M57.3,17.713 A16,0.919 -90.982 0 0 57.849,49.708 L59.346,49.682 A16,0.919 -90.982 0 0 58.798,17.687 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTankPoolInterior">M17.128,0.418 A34,1.952 -90.982 1 0 18.294,68.37 L57.784,44.702 A11,0.632 -90.982 0 0 57.407,22.718 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryCapTankPool">M17.063,0.4 A34,17.084 -90.982 0 0 18.229,68.39 A34,1.952 -90.982 0 0 17.063,0.4 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTankAnchor">M52,-5 L52,60 A16,4.571 0 0 1 20,60 L20,-5 A16,4.571 0 0 1 52,-5 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTankPool">M17.372,18.398 A16,0.919 -90.982 0 0 17.921,50.393 L59.346,49.682 A16,0.919 -90.982 0 0 58.798,17.687 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTankPoolInterior">M17.372,18.398 A16,0.919 -90.982 0 0 17.921,50.393 L57.849,49.708 A16,0.919 -90.982 0 0 57.3,17.713 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryCapTankPool">M17.372,18.398 A16,0.919 -90.982 0 0 17.921,50.393 A16,0.919 -90.982 0 0 17.372,18.398 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPipeAnchor">M-26,93 C-26,79 -5,80 -5,65</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeAway">M36,76 C36,94 46,104 64,104 L104,104</StreamGeometry>
     <StreamGeometry x:Key="GeometrySphere">M42,70 A40,40 0 1 1 122,70 A40,40 0 1 1 42,70 Z</StreamGeometry>
@@ -181,35 +178,35 @@
     </ControlTheme>
     <ControlTheme x:Key="ThemeReceptacleFlange" TargetType="TemplatedControl">
       <Setter Property="Width" Value="36" />
-      <Setter Property="Height" Value="13" />
+      <Setter Property="Height" Value="14" />
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Template">
         <ControlTemplate>
           <Panel>
-            <Path Classes="body" Data="M2,8.459 L2.034,8.72 L2.137,8.981 L2.307,9.239 L2.545,9.494 L2.849,9.745 L3.218,9.99 L3.65,10.228 L4.144,10.459 L4.696,10.681 L5.306,10.894 L5.971,11.096 L6.686,11.287 L7.45,11.466 L8.26,11.632 L9.111,11.785 L10,11.923 L10.923,12.046 L11.877,12.154 L12.857,12.247 L13.859,12.323 L14.879,12.382 L15.912,12.425 L16.954,12.45 L18,12.459 L19.046,12.45 L20.088,12.425 L21.121,12.382 L22.141,12.323 L23.143,12.247 L24.123,12.154 L25.077,12.046 L26,11.923 L26.889,11.785 L27.74,11.632 L28.55,11.466 L29.314,11.287 L30.029,11.096 L30.694,10.894 L31.304,10.681 L31.856,10.459 L32.35,10.228 L32.782,9.99 L33.151,9.745 L33.455,9.494 L33.693,9.239 L33.863,8.981 L33.966,8.72 L34,8.459 L34,7.006 L33.966,6.745 L33.863,6.484 L33.693,6.226 L33.455,5.971 L33.151,5.721 L32.782,5.476 L32.35,5.237 L31.856,5.006 L31.304,4.784 L30.694,4.571 L30.029,4.369 L29.314,4.178 L28.55,3.999 L27.74,3.833 L26.889,3.681 L26,3.542 L25.077,3.419 L24.123,3.311 L23.143,3.219 L22.141,3.143 L21.121,3.083 L20.088,3.041 L19.046,3.015 L18,3.006 L16.954,3.015 L15.912,3.041 L14.879,3.083 L13.859,3.143 L12.857,3.219 L11.877,3.311 L10.923,3.419 L10,3.542 L9.111,3.681 L8.26,3.833 L7.45,3.999 L6.686,4.178 L5.971,4.369 L5.306,4.571 L4.696,4.784 L4.144,5.006 L3.65,5.237 L3.218,5.476 L2.849,5.721 L2.545,5.971 L2.307,6.226 L2.137,6.484 L2.034,6.745 L2,7.006 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-            <Path Classes="top" Data="M34,7.006 L33.966,6.745 L33.863,6.484 L33.693,6.226 L33.455,5.971 L33.151,5.721 L32.782,5.476 L32.35,5.237 L31.856,5.006 L31.304,4.784 L30.694,4.571 L30.029,4.369 L29.314,4.178 L28.55,3.999 L27.74,3.833 L26.889,3.681 L26,3.542 L25.077,3.419 L24.123,3.311 L23.143,3.219 L22.141,3.143 L21.121,3.083 L20.088,3.041 L19.046,3.015 L18,3.006 L16.954,3.015 L15.912,3.041 L14.879,3.083 L13.859,3.143 L12.857,3.219 L11.877,3.311 L10.923,3.419 L10,3.542 L9.111,3.681 L8.26,3.833 L7.45,3.999 L6.686,4.178 L5.971,4.369 L5.306,4.571 L4.696,4.784 L4.144,5.006 L3.65,5.237 L3.218,5.476 L2.849,5.721 L2.545,5.971 L2.307,6.226 L2.137,6.484 L2.034,6.745 L2,7.006 L2.034,7.268 L2.137,7.529 L2.307,7.787 L2.545,8.042 L2.849,8.292 L3.218,8.537 L3.65,8.776 L4.144,9.006 L4.696,9.229 L5.306,9.442 L5.971,9.644 L6.686,9.835 L7.45,10.014 L8.26,10.18 L9.111,10.332 L10,10.471 L10.923,10.594 L11.877,10.702 L12.857,10.794 L13.859,10.87 L14.879,10.93 L15.912,10.972 L16.954,10.998 L18,11.006 L19.046,10.998 L20.088,10.972 L21.121,10.93 L22.141,10.87 L23.143,10.794 L24.123,10.702 L25.077,10.594 L26,10.471 L26.889,10.332 L27.74,10.18 L28.55,10.014 L29.314,9.835 L30.029,9.644 L30.694,9.442 L31.304,9.229 L31.856,9.006 L32.35,8.776 L32.782,8.537 L33.151,8.292 L33.455,8.042 L33.693,7.787 L33.863,7.529 L33.966,7.268 Z" Fill="{StaticResource BrushMetalTop}" />
-            <Path Classes="holes" Data="M31.803,5.451 L31.72,5.36 L31.481,5.257 L31.124,5.156 L30.703,5.074 L30.282,5.023 L29.926,5.011 L29.687,5.04 L29.603,5.105 L29.687,5.196 L29.926,5.3 L30.282,5.399 L30.703,5.481 L31.124,5.531 L31.481,5.543 L31.72,5.515 Z M24.362,3.488 L24.278,3.445 L24.04,3.396 L23.683,3.351 L23.262,3.316 L22.841,3.296 L22.484,3.294 L22.246,3.311 L22.162,3.345 L22.246,3.39 L22.484,3.439 L22.841,3.485 L23.262,3.52 L23.683,3.539 L24.04,3.54 L24.278,3.522 Z M13.838,3.345 L13.754,3.311 L13.516,3.294 L13.159,3.296 L12.738,3.316 L12.317,3.351 L11.96,3.396 L11.722,3.445 L11.638,3.488 L11.722,3.522 L11.96,3.54 L12.317,3.539 L12.738,3.52 L13.159,3.485 L13.516,3.439 L13.754,3.39 Z M6.397,5.105 L6.313,5.04 L6.074,5.011 L5.718,5.023 L5.297,5.074 L4.876,5.156 L4.519,5.257 L4.28,5.36 L4.197,5.451 L4.28,5.515 L4.519,5.543 L4.876,5.531 L5.297,5.481 L5.718,5.399 L6.074,5.3 L6.313,5.196 Z M6.397,7.736 L6.313,7.617 L6.074,7.542 L5.718,7.522 L5.297,7.561 L4.876,7.654 L4.519,7.785 L4.28,7.936 L4.197,8.082 L4.28,8.202 L4.519,8.277 L4.876,8.295 L5.297,8.255 L5.718,8.162 L6.074,8.031 L6.313,7.881 Z M13.838,9.697 L13.754,9.531 L13.516,9.402 L13.159,9.328 L12.738,9.322 L12.317,9.383 L11.96,9.502 L11.722,9.663 L11.638,9.84 L11.722,10.007 L11.96,10.137 L12.317,10.211 L12.738,10.218 L13.159,10.155 L13.516,10.035 L13.754,9.874 Z M24.362,9.84 L24.278,9.663 L24.04,9.502 L23.683,9.383 L23.262,9.322 L22.841,9.328 L22.484,9.402 L22.246,9.531 L22.162,9.697 L22.246,9.874 L22.484,10.035 L22.841,10.155 L23.262,10.218 L23.683,10.211 L24.04,10.137 L24.278,10.007 Z M31.803,8.082 L31.72,7.936 L31.481,7.785 L31.124,7.654 L30.703,7.561 L30.282,7.522 L29.926,7.542 L29.687,7.617 L29.603,7.736 L29.687,7.881 L29.926,8.031 L30.282,8.162 L30.703,8.255 L31.124,8.295 L31.481,8.277 L31.72,8.202 Z" Fill="#1A1E25" />
-            <Path Classes="hubSide" Data="M7,6.171 L7.024,6.351 L7.094,6.53 L7.211,6.708 L7.375,6.883 L7.584,7.055 L7.837,7.223 L8.134,7.387 L8.474,7.546 L8.854,7.699 L9.273,7.845 L9.73,7.984 L10.222,8.116 L10.747,8.239 L11.304,8.353 L11.889,8.458 L12.5,8.553 L13.135,8.637 L13.79,8.712 L14.464,8.775 L15.153,8.827 L15.854,8.868 L16.564,8.898 L17.281,8.915 L18,8.921 L18.719,8.915 L19.436,8.898 L20.146,8.868 L20.847,8.827 L21.536,8.775 L22.21,8.712 L22.865,8.637 L23.5,8.553 L24.111,8.458 L24.696,8.353 L25.253,8.239 L25.778,8.116 L26.27,7.984 L26.727,7.845 L27.146,7.699 L27.526,7.546 L27.866,7.387 L28.163,7.223 L28.416,7.055 L28.625,6.883 L28.789,6.708 L28.906,6.53 L28.976,6.351 L29,6.171 L29,3.531 L28.976,3.351 L28.906,3.172 L28.789,2.995 L28.625,2.819 L28.416,2.647 L28.163,2.479 L27.866,2.315 L27.526,2.156 L27.146,2.003 L26.727,1.857 L26.27,1.718 L25.778,1.587 L25.253,1.464 L24.696,1.349 L24.111,1.245 L23.5,1.15 L22.865,1.065 L22.21,0.99 L21.536,0.927 L20.847,0.875 L20.146,0.834 L19.436,0.805 L18.719,0.787 L18,0.781 L17.281,0.787 L16.564,0.805 L15.854,0.834 L15.153,0.875 L14.464,0.927 L13.79,0.99 L13.135,1.065 L12.5,1.15 L11.889,1.245 L11.304,1.349 L10.747,1.464 L10.222,1.587 L9.73,1.718 L9.273,1.857 L8.854,2.003 L8.474,2.156 L8.134,2.315 L7.837,2.479 L7.584,2.647 L7.375,2.819 L7.211,2.995 L7.094,3.172 L7.024,3.351 L7,3.531 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-            <Path Data="M7,3.531 A11,2.75 0 1 1 29,3.531 A11,2.75 0 1 1 7,3.531 Z" Fill="{StaticResource BrushMetalTop}" />
-            <Path Data="M8.4,3.531 A9.6,2.4 0 1 1 27.6,3.531 A9.6,2.4 0 1 1 8.4,3.531 Z" Stroke="#6E7888" StrokeThickness="0.5" />
+            <Path Classes="body" Data="M2,8.459 A16,4.571 0 0 0 34,8.459 L34,7.006 A16,4.571 0 0 0 2,7.006 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+            <Path Classes="top" Data="M2,7.006 A16,4.571 0 1 1 34,7.006 A16,4.571 0 1 1 2,7.006 Z" Fill="{StaticResource BrushMetalTop}" />
+            <Path Classes="holes" Data="M29.603,8.509 A1.1,0.314 0 1 1 31.803,8.509 A1.1,0.314 0 1 1 29.603,8.509 Z M29.603,5.503 A1.1,0.314 0 1 1 31.803,5.503 A1.1,0.314 0 1 1 29.603,5.503 Z M4.197,8.509 A1.1,0.314 0 1 1 6.397,8.509 A1.1,0.314 0 1 1 4.197,8.509 Z M4.197,5.503 A1.1,0.314 0 1 1 6.397,5.503 A1.1,0.314 0 1 1 4.197,5.503 Z M22.162,10.635 A1.1,0.314 0 1 1 24.362,10.635 A1.1,0.314 0 1 1 22.162,10.635 Z M22.162,3.377 A1.1,0.314 0 1 1 24.362,3.377 A1.1,0.314 0 1 1 22.162,3.377 Z M11.638,10.635 A1.1,0.314 0 1 1 13.838,10.635 A1.1,0.314 0 1 1 11.638,10.635 Z M11.638,3.377 A1.1,0.314 0 1 1 13.838,3.377 A1.1,0.314 0 1 1 11.638,3.377 Z" Fill="#1A1E25" />
+            <Path Classes="hubSide" Data="M7,6.171 A11,3.143 0 0 0 29,6.171 L29,3.531 A11,3.143 0 0 0 7,3.531 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+            <Path Data="M7,3.531 A11,3.143 0 1 1 29,3.531 A11,3.143 0 1 1 7,3.531 Z" Fill="{StaticResource BrushMetalTop}" />
+            <Path Data="M8.4,3.531 A9.6,2.743 0 1 1 27.6,3.531 A9.6,2.743 0 1 1 8.4,3.531 Z" Stroke="#6E7888" StrokeThickness="0.5" />
             <Path Data="M12.6,3.031 H23.4 V4.031 H12.6 Z" Fill="#05070A" />
-            <Path Data="M19.91,6.239 A11,2.75 0 0 0 29,3.531" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.7" />
+            <Path Data="M19.91,6.626 A11,3.143 0 0 0 29,3.531" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.7" />
           </Panel>
         </ControlTemplate>
       </Setter>
       <Style Selector="^.flat /template/ Path.body">
-        <Setter Property="Data" Value="M2,6.92 L2.034,7.182 L2.137,7.442 L2.307,7.7 L2.545,7.955 L2.849,8.206 L3.218,8.451 L3.65,8.689 L4.144,8.92 L4.696,9.142 L5.306,9.355 L5.971,9.557 L6.686,9.748 L7.45,9.927 L8.26,10.093 L9.111,10.246 L10,10.384 L10.923,10.507 L11.877,10.616 L12.857,10.708 L13.859,10.784 L14.879,10.843 L15.912,10.886 L16.954,10.911 L18,10.92 L19.046,10.911 L20.088,10.886 L21.121,10.843 L22.141,10.784 L23.143,10.708 L24.123,10.616 L25.077,10.507 L26,10.384 L26.889,10.246 L27.74,10.093 L28.55,9.927 L29.314,9.748 L30.029,9.557 L30.694,9.355 L31.304,9.142 L31.856,8.92 L32.35,8.689 L32.782,8.451 L33.151,8.206 L33.455,7.955 L33.693,7.7 L33.863,7.442 L33.966,7.182 L34,6.92 L34,5.468 L33.966,5.206 L33.863,4.946 L33.693,4.687 L33.455,4.432 L33.151,4.182 L32.782,3.937 L32.35,3.698 L31.856,3.468 L31.304,3.245 L30.694,3.033 L30.029,2.83 L29.314,2.639 L28.55,2.46 L27.74,2.294 L26.889,2.142 L26,2.004 L25.077,1.88 L24.123,1.772 L23.143,1.68 L22.141,1.604 L21.121,1.544 L20.088,1.502 L19.046,1.476 L18,1.468 L16.954,1.476 L15.912,1.502 L14.879,1.544 L13.859,1.604 L12.857,1.68 L11.877,1.772 L10.923,1.88 L10,2.004 L9.111,2.142 L8.26,2.294 L7.45,2.46 L6.686,2.639 L5.971,2.83 L5.306,3.033 L4.696,3.245 L4.144,3.468 L3.65,3.698 L3.218,3.937 L2.849,4.182 L2.545,4.432 L2.307,4.687 L2.137,4.946 L2.034,5.206 L2,5.468 Z" />
+        <Setter Property="Data" Value="M2,6.92 A16,4.571 0 0 0 34,6.92 L34,5.468 A16,4.571 0 0 0 2,5.468 Z" />
       </Style>
       <Style Selector="^.flat /template/ Path.top">
-        <Setter Property="Data" Value="M34,5.468 L33.966,5.206 L33.863,4.946 L33.693,4.687 L33.455,4.432 L33.151,4.182 L32.782,3.937 L32.35,3.698 L31.856,3.468 L31.304,3.245 L30.694,3.033 L30.029,2.83 L29.314,2.639 L28.55,2.46 L27.74,2.294 L26.889,2.142 L26,2.004 L25.077,1.88 L24.123,1.772 L23.143,1.68 L22.141,1.604 L21.121,1.544 L20.088,1.502 L19.046,1.476 L18,1.468 L16.954,1.476 L15.912,1.502 L14.879,1.544 L13.859,1.604 L12.857,1.68 L11.877,1.772 L10.923,1.88 L10,2.004 L9.111,2.142 L8.26,2.294 L7.45,2.46 L6.686,2.639 L5.971,2.83 L5.306,3.033 L4.696,3.245 L4.144,3.468 L3.65,3.698 L3.218,3.937 L2.849,4.182 L2.545,4.432 L2.307,4.687 L2.137,4.946 L2.034,5.206 L2,5.468 L2.034,5.729 L2.137,5.99 L2.307,6.248 L2.545,6.503 L2.849,6.753 L3.218,6.998 L3.65,7.237 L4.144,7.468 L4.696,7.69 L5.306,7.903 L5.971,8.105 L6.686,8.296 L7.45,8.475 L8.26,8.641 L9.111,8.794 L10,8.932 L10.923,9.055 L11.877,9.163 L12.857,9.255 L13.859,9.331 L14.879,9.391 L15.912,9.433 L16.954,9.459 L18,9.468 L19.046,9.459 L20.088,9.433 L21.121,9.391 L22.141,9.331 L23.143,9.255 L24.123,9.163 L25.077,9.055 L26,8.932 L26.889,8.794 L27.74,8.641 L28.55,8.475 L29.314,8.296 L30.029,8.105 L30.694,7.903 L31.304,7.69 L31.856,7.468 L32.35,7.237 L32.782,6.998 L33.151,6.753 L33.455,6.503 L33.693,6.248 L33.863,5.99 L33.966,5.729 Z" />
+        <Setter Property="Data" Value="M2,5.468 A16,4.571 0 1 1 34,5.468 A16,4.571 0 1 1 2,5.468 Z" />
       </Style>
       <Style Selector="^.flat /template/ Path.holes">
-        <Setter Property="Data" Value="M31.803,4.152 L31.72,4.047 L31.481,3.958 L31.124,3.898 L30.703,3.877 L30.282,3.898 L29.926,3.958 L29.687,4.047 L29.603,4.152 L29.687,4.257 L29.926,4.347 L30.282,4.406 L30.703,4.427 L31.124,4.406 L31.481,4.347 L31.72,4.257 Z M24.362,2.292 L24.278,2.187 L24.04,2.097 L23.683,2.038 L23.262,2.017 L22.841,2.038 L22.484,2.097 L22.246,2.187 L22.162,2.292 L22.246,2.397 L22.484,2.486 L22.841,2.546 L23.262,2.567 L23.683,2.546 L24.04,2.486 L24.278,2.397 Z M13.838,2.292 L13.754,2.187 L13.516,2.097 L13.159,2.038 L12.738,2.017 L12.317,2.038 L11.96,2.097 L11.722,2.187 L11.638,2.292 L11.722,2.397 L11.96,2.486 L12.317,2.546 L12.738,2.567 L13.159,2.546 L13.516,2.486 L13.754,2.397 Z M6.397,4.152 L6.313,4.047 L6.074,3.958 L5.718,3.898 L5.297,3.877 L4.876,3.898 L4.519,3.958 L4.28,4.047 L4.197,4.152 L4.28,4.257 L4.519,4.347 L4.876,4.406 L5.297,4.427 L5.718,4.406 L6.074,4.347 L6.313,4.257 Z M6.397,6.783 L6.313,6.678 L6.074,6.589 L5.718,6.529 L5.297,6.508 L4.876,6.529 L4.519,6.589 L4.28,6.678 L4.197,6.783 L4.28,6.888 L4.519,6.978 L4.876,7.037 L5.297,7.058 L5.718,7.037 L6.074,6.978 L6.313,6.888 Z M13.838,8.643 L13.754,8.538 L13.516,8.449 L13.159,8.389 L12.738,8.368 L12.317,8.389 L11.96,8.449 L11.722,8.538 L11.638,8.643 L11.722,8.749 L11.96,8.838 L12.317,8.898 L12.738,8.918 L13.159,8.898 L13.516,8.838 L13.754,8.749 Z M24.362,8.643 L24.278,8.538 L24.04,8.449 L23.683,8.389 L23.262,8.368 L22.841,8.389 L22.484,8.449 L22.246,8.538 L22.162,8.643 L22.246,8.749 L22.484,8.838 L22.841,8.898 L23.262,8.918 L23.683,8.898 L24.04,8.838 L24.278,8.749 Z M31.803,6.783 L31.72,6.678 L31.481,6.589 L31.124,6.529 L30.703,6.508 L30.282,6.529 L29.926,6.589 L29.687,6.678 L29.603,6.783 L29.687,6.888 L29.926,6.978 L30.282,7.037 L30.703,7.058 L31.124,7.037 L31.481,6.978 L31.72,6.888 Z" />
+        <Setter Property="Data" Value="M29.603,6.971 A1.1,0.314 0 1 1 31.803,6.971 A1.1,0.314 0 1 1 29.603,6.971 Z M29.603,3.965 A1.1,0.314 0 1 1 31.803,3.965 A1.1,0.314 0 1 1 29.603,3.965 Z M4.197,6.971 A1.1,0.314 0 1 1 6.397,6.971 A1.1,0.314 0 1 1 4.197,6.971 Z M4.197,3.965 A1.1,0.314 0 1 1 6.397,3.965 A1.1,0.314 0 1 1 4.197,3.965 Z M22.162,9.097 A1.1,0.314 0 1 1 24.362,9.097 A1.1,0.314 0 1 1 22.162,9.097 Z M22.162,1.839 A1.1,0.314 0 1 1 24.362,1.839 A1.1,0.314 0 1 1 22.162,1.839 Z M11.638,9.097 A1.1,0.314 0 1 1 13.838,9.097 A1.1,0.314 0 1 1 11.638,9.097 Z M11.638,1.839 A1.1,0.314 0 1 1 13.838,1.839 A1.1,0.314 0 1 1 11.638,1.839 Z" />
       </Style>
       <Style Selector="^.flat /template/ Path.hubSide">
-        <Setter Property="Data" Value="M7,5.468 L7.024,5.647 L7.094,5.827 L7.211,6.004 L7.375,6.179 L7.584,6.352 L7.837,6.52 L8.134,6.684 L8.474,6.843 L8.854,6.995 L9.273,7.142 L9.73,7.281 L10.222,7.412 L10.747,7.535 L11.304,7.649 L11.889,7.754 L12.5,7.849 L13.135,7.934 L13.79,8.008 L14.464,8.072 L15.153,8.124 L15.854,8.165 L16.564,8.194 L17.281,8.212 L18,8.218 L18.719,8.212 L19.436,8.194 L20.146,8.165 L20.847,8.124 L21.536,8.072 L22.21,8.008 L22.865,7.934 L23.5,7.849 L24.111,7.754 L24.696,7.649 L25.253,7.535 L25.778,7.412 L26.27,7.281 L26.727,7.142 L27.146,6.995 L27.526,6.843 L27.866,6.684 L28.163,6.52 L28.416,6.352 L28.625,6.179 L28.789,6.004 L28.906,5.827 L28.976,5.647 L29,5.468 L29,3.531 L28.976,3.351 L28.906,3.172 L28.789,2.995 L28.625,2.819 L28.416,2.647 L28.163,2.479 L27.866,2.315 L27.526,2.156 L27.146,2.003 L26.727,1.857 L26.27,1.718 L25.778,1.587 L25.253,1.464 L24.696,1.349 L24.111,1.245 L23.5,1.15 L22.865,1.065 L22.21,0.99 L21.536,0.927 L20.847,0.875 L20.146,0.834 L19.436,0.805 L18.719,0.787 L18,0.781 L17.281,0.787 L16.564,0.805 L15.854,0.834 L15.153,0.875 L14.464,0.927 L13.79,0.99 L13.135,1.065 L12.5,1.15 L11.889,1.245 L11.304,1.349 L10.747,1.464 L10.222,1.587 L9.73,1.718 L9.273,1.857 L8.854,2.003 L8.474,2.156 L8.134,2.315 L7.837,2.479 L7.584,2.647 L7.375,2.819 L7.211,2.995 L7.094,3.172 L7.024,3.351 L7,3.531 Z" />
+        <Setter Property="Data" Value="M7,5.468 A11,3.143 0 0 0 29,5.468 L29,3.531 A11,3.143 0 0 0 7,3.531 Z" />
       </Style>
     </ControlTheme>
     <ControlTheme x:Key="ThemeReceptacleDown" TargetType="TemplatedControl">
@@ -544,37 +541,35 @@
         </ControlTemplate>
       </Setter>
     </ControlTheme>
-    <ControlTheme x:Key="ThemeCone" TargetType="ContentControl">
+    <ControlTheme x:Key="ThemeTank" TargetType="ContentControl">
       <Setter Property="Width" Value="72" />
       <Setter Property="Height" Value="112" />
       <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="Template">
         <ControlTemplate>
           <Panel>
-            <Path Data="{StaticResource GeometryCone}" Margin="10,10,-10,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
+            <Path Data="{StaticResource GeometryTank}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
               <Path.Effect>
                 <BlurEffect Radius="8" />
               </Path.Effect>
             </Path>
             <Panel IsHitTestVisible="False">
-              <Path Data="{StaticResource GeometryConeInterior}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
-              <Path Data="{StaticResource GeometryConeInterior}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
-              <Path Data="M2,10 A34,8.5 0 0 1 70,10" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
+              <Path Data="{StaticResource GeometryTankInterior}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
+              <Path Data="{StaticResource GeometryTankInterior}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
+              <Path Data="M20,60 A16,4.571 0 0 1 52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
             </Panel>
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
             <Panel IsHitTestVisible="False">
-              <Path Data="{StaticResource GeometryCap}" Fill="{StaticResource BrushMetal}" />
-              <Path Data="{StaticResource GeometryCap}" Fill="{StaticResource BrushGlass}" />
+              <Path Data="M20,-1.541 A16,4.571 0 1 1 52,-1.541 A16,4.571 0 1 1 20,-1.541 Z" Fill="{StaticResource BrushMetalTop}" />
               <TemplatedControl Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,-10,0,0" />
             </Panel>
             <Panel IsHitTestVisible="False">
-              <Path Data="M2.372,11.254 A34,8.5 0 0 0 69.628,11.254 L40.451,60.166 L31.549,60.166 Z" Fill="{StaticResource BrushGlass}" />
-              <Path Data="M8,16 L30,53" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
-              <Path Data="M12,27 A24,6 0 0 0 60,27 M25,49 A11,2.75 0 0 0 47,49" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
-              <Path Data="M66.8,16 H70.8 M60.24,27 H64.24 M53.67,38 H57.67 M47.11,49 H51.11" Stroke="{StaticResource BrushSteel}" StrokeThickness="1" />
-              <Path Data="M2.372,11.254 L31.549,60.166 M69.628,11.254 L40.451,60.166" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M2,10 A34,8.5 0 0 0 70,10" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M64.4,14.269 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M52,17.361 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M35,18.5 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M18,17.361 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M5.6,14.269 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
+              <Path Data="M20,-1.541 A16,4.571 0 0 0 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z" Fill="{StaticResource BrushGlass}" />
+              <Path Data="M47,8 V46" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
+              <Path Data="M20,20 A16,4.571 0 0 0 52,20 M20,40 A16,4.571 0 0 0 52,40" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
+              <Path Data="M52,10 H56 M52,20 H56 M52,30 H56 M52,40 H56 M52,50 H56" Stroke="{StaticResource BrushSteel}" StrokeThickness="1" />
+              <Path Data="M20,-1.541 V60 A16,4.571 0 0 0 52,60 V-1.541 M20,-1.541 A16,4.571 0 0 0 52,-1.541" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+              <Path Data="M21.144,0.745 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M27,2.418 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M35,3.03 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M43,2.418 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M48.856,0.745 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
               <TemplatedControl Classes="portNozzle" Theme="{StaticResource ThemeReceptacleDown}" Margin="28,57,0,0" />
             </Panel>
           </Panel>
@@ -588,28 +583,27 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Panel>
-            <Path Data="{StaticResource GeometryTankAnchor}" Margin="10,10,-10,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
+            <Path Data="{StaticResource GeometryTankAnchor}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
               <Path.Effect>
                 <BlurEffect Radius="8" />
               </Path.Effect>
             </Path>
             <Panel IsHitTestVisible="False">
               <TemplatedControl Theme="{StaticResource ThemeReceptacleDown}" Margin="28,57,0,0" />
-              <Path Data="{StaticResource GeometryCapTankAnchor}" Fill="{StaticResource BrushMetal}" />
-              <Path Data="{StaticResource GeometryCapTankAnchor}" Fill="{StaticResource BrushGlass}" />
-              <Path Data="{StaticResource GeometryTankAnchorInterior}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
-              <Path Data="{StaticResource GeometryTankAnchorInterior}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
-              <Path Data="M2,45 A34,8.5 0 0 1 70,45" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
+              <Path Data="M20,60 A16,4.571 0 1 1 52,60 A16,4.571 0 1 1 20,60 Z" Fill="{StaticResource BrushMetalTop}" />
+              <Path Data="{StaticResource GeometryTankAnchor}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
+              <Path Data="{StaticResource GeometryTankAnchor}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
+              <Path Data="M20,60 A16,4.571 0 0 1 52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
             </Panel>
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" RenderTransformOrigin="36,27.5" RenderTransform="rotate(180deg)" />
             <Panel IsHitTestVisible="False">
-              <Path Data="M2.138,44.235 A34,8.5 0 1 0 69.862,44.235 L51.935,-5.36 A16,4 0 1 1 20.065,-5.36 Z" Fill="{StaticResource BrushGlass}" />
-              <Path Data="M8,39 L21.4,2" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
-              <Path Data="M8.12,28 A27.88,6.97 0 0 0 63.88,28 M16.04,6 A19.96,4.99 0 0 0 55.96,6" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
-              <Path Data="M67.97,39 H71.97 M63.99,28 H67.99 M60.02,17 H64.02 M56.04,6 H60.04" Stroke="{StaticResource BrushSteel}" StrokeThickness="1" />
-              <Path Data="M2.138,44.235 L20.065,-5.36 M69.862,44.235 L51.935,-5.36" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M2,45 A34,8.5 0 0 0 70,45" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M64.4,49.269 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M52,52.361 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M35,53.5 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M18,52.361 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M5.6,49.269 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
+              <Path Data="M20,60 A16,4.571 0 0 0 52,60 L52,-5 A16,4.571 0 0 1 20,-5 Z" Fill="{StaticResource BrushGlass}" />
+              <Path Data="M46,4 L46,50" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
+              <Path Data="M20,8 A16,4.571 0 0 0 52,8 M20,34 A16,4.571 0 0 0 52,34" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
+              <Path Data="M52,8 H56 M52,21 H56 M52,34 H56 M52,47 H56" Stroke="{StaticResource BrushSteel}" StrokeThickness="1" />
+              <Path Data="M20,-5 L20,60 M52,-5 L52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+              <Path Data="M20,60 A16,4.571 0 0 0 52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+              <Path Data="M48.84,59.295 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M43,60.959 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M35,61.571 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M27,60.959 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M21.16,59.295 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
               <TemplatedControl Classes="portNozzle flat" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,-11.92,0,0" />
             </Panel>
           </Panel>
@@ -638,14 +632,13 @@
             </Panel>
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
             <Panel IsHitTestVisible="False">
-              <Path Data="{StaticResource GeometryCapTankPool}" Fill="{StaticResource BrushMetalLying}" />
-              <Path Data="{StaticResource GeometryCapTankPool}" Fill="{StaticResource BrushGlassLying}" />
-              <Path Data="M17.128,0.418 A34,1.952 -90.982 0 1 18.294,68.37 L57.784,44.702 A11,0.632 -90.982 0 0 57.407,22.718 Z" Fill="{StaticResource BrushGlassLying}" />
-              <Path Data="M23.975,24.539 L50.356,28.967" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
-              <Path Data="M30.823,8 A26.18,1.503 -90.982 0 1 31.72,60.323 M46.129,16.474 A17.44,1.001 -90.982 0 1 46.727,51.329" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
-              <Path Data="M17.128,0.418 L57.407,22.718 M18.294,68.37 L57.784,44.702" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M17.063,0.4 A34,1.952 -90.982 0 1 18.229,68.39" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M17.117,4.938 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M18.045,17.369 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M18.598,34.362 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M18.628,51.364 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M18.127,63.819 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
+              <Path Data="{StaticResource GeometryCapTankPool}" Fill="{StaticResource BrushMetalTop}" />
+              <Path Data="M17.372,18.398 A16,0.919 -90.982 0 1 17.921,50.393 L57.849,49.708 A16,0.919 -90.982 0 0 57.3,17.713 Z" Fill="{StaticResource BrushGlassLying}" />
+              <Path Data="M24.054,29.131 L50.351,28.68" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
+              <Path Data="M30.997,18.164 A16,0.919 -90.982 0 1 31.546,50.159 M46.154,17.904 A16,0.919 -90.982 0 1 46.702,49.899" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
+              <Path Data="M17.372,18.398 L57.3,17.713 M17.921,50.393 L57.849,49.708" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+              <Path Data="M17.372,18.398 A16,0.919 -90.982 0 1 17.921,50.393" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+              <Path Data="M16.868,20.533 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.305,26.383 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.565,34.38 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.579,42.381 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.343,48.242 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
             </Panel>
           </Panel>
         </ControlTemplate>
@@ -877,7 +870,7 @@
             </ItemsControl>
             <Grid x:Name="GridMining" DataContext="{Binding Mining}" x:DataType="models:Mining">
               <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
-                <ContentControl Theme="{StaticResource ThemeCone}" Margin="0,48,114,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,48,114,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <Panel IsHitTestVisible="False">
                       <Path Classes="tubeConverter" Data="{StaticResource GeometryTubeConverter}" Stroke="{StaticResource BrushSteel}" StrokeThickness="8" />
@@ -891,7 +884,7 @@
                 <ContentControl Classes="tankAnchor" Theme="{StaticResource ThemeTankAnchor}" Margin="0,48,28,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <Button Command="{Binding OpenFormAnchorsCommand}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                    <ItemsControl Classes="heap" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateAnchor}" Clip="M42.138,50.765 A34,8.5 0 1 1 109.862,50.765 L91.935,100.36 A16,4 0 0 1 60.065,100.36 Z" />
+                    <ItemsControl Classes="heap" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateAnchor}" Clip="M60,100 L60,35 A16,4.571 0 0 1 92,35 L92,100 A16,4.571 0 0 1 60,100 Z" />
                   </Panel>
                 </ContentControl>
                 <Panel Width="170" Margin="0,48,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
@@ -1149,7 +1142,7 @@
                   <ItemsControl x:Name="ItemsTXsPool" ItemsSource="{Binding TXsPool}" ItemTemplate="{StaticResource TemplateNeutron}" Clip="{StaticResource GeometryTankPoolInterior}" IsHitTestVisible="False">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
-                        <views:PanelSwirl CenterStart="17.646,34.395" RadiusStart="34" RadiusEnd="11" LengthAxis="40" />
+                        <views:PanelSwirl CenterStart="17.646,34.395" RadiusStart="16" RadiusEnd="16" LengthAxis="40" />
                       </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                   </ItemsControl>
@@ -1203,7 +1196,7 @@
                   </Panel>
                 </Panel>
               </Panel>
-              <ContentControl Theme="{StaticResource ThemeCone}" Margin="0,48,12,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,48,12,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Panel Classes.glowing="{Binding Tank.IsAutoActive}">
                   <Panel IsHitTestVisible="False">
                     <Path Data="{StaticResource GeometryTubeCenter}" Stroke="{StaticResource BrushSteel}" StrokeThickness="8" />
@@ -1224,12 +1217,16 @@
                     </Path.Effect>
                   </Path>
                   <Button Command="{Binding Tank.OpenPanelCommand}" Height="68" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
-                  <Path Data="{StaticResource GeometryConeInterior}" Fill="#FF8A1F" Opacity="0.9" RenderTransformOrigin="36,60" IsHitTestVisible="False">
-                    <Path.RenderTransform>
-                      <ScaleTransform ScaleX="{Binding FillingPowder}" ScaleY="{Binding FillingPowder}" />
-                    </Path.RenderTransform>
-                  </Path>
-                  <Path Classes="glow" Data="{StaticResource GeometryCone}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
+                  <Panel Clip="{StaticResource GeometryTankInterior}" IsHitTestVisible="False">
+                    <Panel>
+                      <Panel.RenderTransform>
+                        <TranslateTransform Y="{Binding FillingPowder, Converter={x:Static views:MiningView.ConverterOffsetPowder}}" />
+                      </Panel.RenderTransform>
+                      <Path Data="M20,60 A16,4.571 0 0 1 52,60 V130 H20 Z" Fill="#FF8A1F" Opacity="0.9" />
+                      <Path Data="M20,60 A16,4.571 0 1 1 52,60 A16,4.571 0 1 1 20,60 Z" Fill="#FFB25C" Opacity="0.9" />
+                    </Panel>
+                  </Panel>
+                  <Path Classes="glow" Data="{StaticResource GeometryTank}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
                     <Path.Effect>
                       <BlurEffect Radius="10" />
                     </Path.Effect>
