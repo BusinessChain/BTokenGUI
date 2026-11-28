@@ -85,6 +85,7 @@ public partial class MiningView : UserControl
         foreach (Point point in routeDuct)
           ExtendRoute(route, point);
 
+        int countStepsDuct = route.Count - 1;
         bool isPiped = isOutflow || routeDuct.Count > 0;
 
         if (isPiped)
@@ -94,6 +95,15 @@ public partial class MiningView : UserControl
 
         if (isMiniature)
           PortHatch.Classes.Add("open");
+
+        if (good.Origin == blockchain.BlocksAwaitingAnchor)
+          _ = Animate(
+            container,
+            countStepsDuct * SPACING_ROUTE / SPEED_OUTFLOW,
+            (route.Count - 1 - countStepsDuct) * SPACING_ROUTE / SPEED_OUTFLOW,
+            new LinearEasing(),
+            (ScaleTransform.ScaleXProperty, [1, 4]),
+            (ScaleTransform.ScaleYProperty, [1, 4]));
 
         await AnimateRoute(
           container,
@@ -187,6 +197,9 @@ public partial class MiningView : UserControl
 
     if (isOutflow && good is Blockchain.Block)
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
+
+    if (good.Origin == blockchain.BlocksAwaitingAnchor)
+      return FindCenter(NozzleEnlarger, target) is Point pointMouth ? [pointMouth] : [];
 
     if (isInflow)
       return TraceRoutePath("tubeConverter", blockchain, target);

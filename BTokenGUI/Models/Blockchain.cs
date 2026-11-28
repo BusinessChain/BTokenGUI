@@ -78,7 +78,7 @@ public partial class Blockchain : ObservableObject
       .Concat(Blocks.SelectMany(block => block.Anchors.Select(anchor => (anchor, block.Anchors))))
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
 
-    PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, (block, index) => Blocks.Insert(index, block));
+    PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
 
     if (snapshotState.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
       PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));
@@ -160,6 +160,19 @@ public partial class Blockchain : ObservableObject
       }
 
       indexInsert = indexBlock + 1;
+    }
+  }
+
+  void ReleaseMiniature(Block block, int index)
+  {
+    Block miniature = BlocksAwaitingAnchor.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
+
+    if (miniature == null)
+      Blocks.Insert(index, block);
+    else
+    {
+      BlocksAwaitingAnchor.Remove(miniature);
+      Move(block, BlocksAwaitingAnchor, Blocks, index);
     }
   }
 
