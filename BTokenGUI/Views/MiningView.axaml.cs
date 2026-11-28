@@ -32,7 +32,8 @@ public partial class MiningView : UserControl
   const double SECONDS_INFUSE = 1;
   const double SECONDS_COOL = 1.25;
   const double SECONDS_PART = 1;
-  const double SECONDS_SWIRL = SECONDS_GATHER + SECONDS_HEAT + SECONDS_INFUSE + SECONDS_REACTION + SECONDS_COOL;
+  const double SECONDS_BUILDUP = SECONDS_GATHER + SECONDS_HEAT + SECONDS_INFUSE;
+  const double SECONDS_SWIRL = SECONDS_BUILDUP + SECONDS_REACTION + SECONDS_COOL;
   const double OPACITY_PLASMA = 0.85;
 
   bool IsCyclingNeutrons;
@@ -58,8 +59,9 @@ public partial class MiningView : UserControl
     bool isOutflow = good.Origin == null;
     Control controlPlace = FindControl(good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
+    bool isMiniature = isOutflow && good is Blockchain.Block;
 
-    if (isInflow || isOutflow)
+    if ((isInflow || isOutflow) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
     Control controlOrigin = isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin;
 
@@ -72,7 +74,7 @@ public partial class MiningView : UserControl
       container.Opacity = isInflow || isOutflow ? 0 : 1;
 
       if (isInflow || isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + SECONDS_SWIRL : 0)));
+        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (isMiniature ? SECONDS_BUILDUP : SECONDS_SWIRL) : 0)));
 
       container.Opacity = 1;
 
@@ -90,11 +92,17 @@ public partial class MiningView : UserControl
         else
           route.Add(pointEnd);
 
+        if (isMiniature)
+          PortHatch.Classes.Add("open");
+
         await AnimateRoute(
           container,
           route,
           isInflow ? SECONDS_INFLOW : isPiped ? (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW : SECONDS_FLIGHT,
           isPiped ? new LinearEasing() : new CubicEaseInOut());
+
+        if (isMiniature)
+          PortHatch.Classes.Remove("open");
 
         if (isInflow)
         {
@@ -176,6 +184,9 @@ public partial class MiningView : UserControl
   {
     if (isOutflow && good is Blockchain.Anchor)
       return TraceRoutePath("pipeAnchor", blockchain, target);
+
+    if (isOutflow && good is Blockchain.Block)
+      return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
 
     if (isInflow)
       return TraceRoutePath("tubeConverter", blockchain, target);

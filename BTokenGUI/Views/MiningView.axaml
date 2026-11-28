@@ -103,6 +103,7 @@
     <StreamGeometry x:Key="GeometryTubeAway">M36,76 C36,94 46,104 64,104 L104,104</StreamGeometry>
     <StreamGeometry x:Key="GeometrySphere">M42,70 A40,40 0 1 1 122,70 A40,40 0 1 1 42,70 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometrySphereGlow">M38,70 A44,44 0 1 1 126,70 A44,44 0 1 1 38,70 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryCanister">M135,35 L143.944,29.889 L158.255,31.933 L176.143,61.322 L176.143,97.738 L167.199,102.849 L135,98.249 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryWallet">M8,2 L60,2 A6,6 0 0 1 66,8 L66,44 A6,6 0 0 1 60,50 L8,50 A6,6 0 0 1 2,44 L2,8 A6,6 0 0 1 8,2 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryLogoBitcoin">m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z</StreamGeometry>
     <SolidColorBrush x:Key="BrushBitcoin" Color="#F7931A" />
@@ -771,6 +772,21 @@
         <Ellipse Width="1.4" Height="1.4" Fill="White" />
       </Panel>
     </DataTemplate>
+    <DataTemplate x:Key="TemplateMiniature" x:DataType="models:Blockchain+Block">
+      <Panel Width="32" Height="32">
+        <LayoutTransformControl LayoutTransform="scale(0.25)" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <views:BlockBToken BorderBrush="{Binding BrushPair}">
+            <views:BlockBToken.Inside>
+              <Ellipse Width="18" Height="50" Margin="6,33,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{Binding BrushPair}">
+                <Ellipse.Effect>
+                  <BlurEffect Radius="8" />
+                </Ellipse.Effect>
+              </Ellipse>
+            </views:BlockBToken.Inside>
+          </views:BlockBToken>
+        </LayoutTransformControl>
+      </Panel>
+    </DataTemplate>
     <DataTemplate x:Key="TemplateNeutronBitcoin" x:DataType="models:Blockchain+Good">
       <Panel Width="32" Height="32">
         <Ellipse Width="22.136" Height="22.136" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Opacity="0.8">
@@ -840,6 +856,9 @@
             </DataTemplate>
             <DataTemplate DataType="models:Blockchain+Chip">
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateChip}" />
+            </DataTemplate>
+            <DataTemplate DataType="models:Blockchain+Block">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateMiniature}" />
             </DataTemplate>
           </Panel.DataTemplates>
           <StackPanel Margin="20,0" UseLayoutRounding="False">
@@ -1015,7 +1034,40 @@
                     <BlurEffect Radius="8" />
                   </Path.Effect>
                 </Path>
+                <Path Data="{StaticResource GeometryCanister}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
+                  <Path.Effect>
+                    <BlurEffect Radius="8" />
+                  </Path.Effect>
+                </Path>
                 <TemplatedControl x:Name="PortHatch" Theme="{StaticResource ThemePortBlock}" Margin="116.5,50,0,0" RenderTransform="scale(-1,1)" />
+                <Panel IsHitTestVisible="False">
+                  <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
+                  <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
+                  <Path Data="M135,98.249 L143.944,93.138 L176.143,97.738 M143.944,29.889 V93.138" Stroke="Black" StrokeThickness="0.5" Opacity="0.3" />
+                </Panel>
+                <Panel Clip="{StaticResource GeometryCanister}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
+                  <ItemsControl x:Name="ItemsCanister" ItemsSource="{Binding BlocksAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="12" Margin="149.572,0,0,42.007" HorizontalAlignment="Left" VerticalAlignment="Bottom" ClipToBounds="False">
+                    <ItemsControl.ItemContainerTheme>
+                      <ControlTheme TargetType="ContentPresenter">
+                        <Setter Property="Margin" Value="-10,-6.25" />
+                      </ControlTheme>
+                    </ItemsControl.ItemContainerTheme>
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <ReversibleStackPanel ReverseOrder="True" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </Panel>
+                <Panel IsHitTestVisible="False">
+                  <Path Data="M135,35 L143.944,29.889 L158.255,31.933 L149.311,37.044 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.231" />
+                  <Path Data="M149.311,37.044 L158.255,31.933 L176.143,61.322 L167.199,66.433 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.268" />
+                  <Path Data="M167.199,66.433 L176.143,61.322 L176.143,97.738 L167.199,102.849 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.165" />
+                  <Path Data="M135,35 L149.311,37.044 L167.199,66.433 L167.199,102.849 L135,98.249 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.099" />
+                  <Path Data="M135,35 L149.311,37.044 L167.199,66.433 L167.199,102.849 L135,98.249 Z" Fill="{StaticResource BrushGlass}" />
+                  <Path Data="M162,64 V88" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
+                  <Path Data="M135,35 L149.311,37.044 L158.255,31.933 L143.944,29.889 Z M149.311,37.044 L167.199,66.433 L176.143,61.322 M167.199,66.433 V102.849 L176.143,97.738 V61.322 M135,35 V98.249 L167.199,102.849" Stroke="Black" StrokeThickness="0.5" StrokeJoin="Round" Opacity="0.6" />
+                </Panel>
                 <Panel IsHitTestVisible="False">
                   <Path Data="{StaticResource GeometrySphere}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
                   <Path Data="{StaticResource GeometrySphere}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />

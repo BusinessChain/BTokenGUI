@@ -17,6 +17,7 @@ public partial class Blockchain : ObservableObject
 
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
+  public ObservableCollection<Block> BlocksAwaitingAnchor { get; } = [];
   public ObservableCollection<Anchor> Anchors { get; } = [];
   public ObservableCollection<Chip> TXsPool { get; } = [];
   public Mining.Wallet Tank { get; }
@@ -77,7 +78,10 @@ public partial class Blockchain : ObservableObject
       .Concat(Blocks.SelectMany(block => block.Anchors.Select(anchor => (anchor, block.Anchors))))
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
 
-    PlaceBlocks(snapshotState.GetProperty("headers").EnumerateArray().Reverse().ToList());
+    PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, (block, index) => Blocks.Insert(index, block));
+
+    if (snapshotState.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
+      PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));
 
     bool hasAnchorer = snapshotState.TryGetProperty("anchorer", out JsonElement anchorer);
 
@@ -134,24 +138,25 @@ public partial class Blockchain : ObservableObject
       chip.FeeRelative = feeMax == 0 ? 1 : (double)chip.Fee / feeMax;
   }
 
-  void PlaceBlocks(List<JsonElement> blocksJSON)
+  void PlaceBlocks(JsonElement headers, ObservableCollection<Block> blocks, Action<Block, int> insert)
   {
+    List<JsonElement> blocksJSON = headers.EnumerateArray().Reverse().ToList();
     HashSet<string> hashesBlock = blocksJSON.Select(blockJSON => blockJSON.GetProperty("hash").GetString()).ToHashSet();
 
-    foreach (Block block in Blocks.Where(block => !hashesBlock.Contains(block.Hash)).ToList())
-      Blocks.Remove(block);
+    foreach (Block block in blocks.Where(block => !hashesBlock.Contains(block.Hash)).ToList())
+      blocks.Remove(block);
 
     int indexInsert = 0;
 
     foreach (JsonElement blockJSON in blocksJSON)
     {
       string hash = blockJSON.GetProperty("hash").GetString();
-      int indexBlock = Blocks.ToList().FindIndex(block => block.Hash == hash);
+      int indexBlock = blocks.ToList().FindIndex(block => block.Hash == hash);
 
       if (indexBlock < 0)
       {
         indexBlock = indexInsert;
-        Blocks.Insert(indexBlock, new Block(blockJSON, Name, BlockchainParent != null));
+        insert(new Block(blockJSON, Name, BlockchainParent != null), indexBlock);
       }
 
       indexInsert = indexBlock + 1;
