@@ -22,6 +22,7 @@ public class PanelSwirl : Panel
   public static readonly StyledProperty<double> RadiusStartProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusStart));
   public static readonly StyledProperty<double> RadiusEndProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusEnd));
   public static readonly StyledProperty<double> LengthAxisProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(LengthAxis));
+  public static readonly StyledProperty<double> RadiusRingProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusRing));
   public static readonly StyledProperty<double> ShiftProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(Shift));
   public static readonly StyledProperty<int> SeedProperty = AvaloniaProperty.Register<PanelSwirl, int>(nameof(Seed));
 
@@ -57,6 +58,12 @@ public class PanelSwirl : Panel
   {
     get { return GetValue(LengthAxisProperty); }
     set { SetValue(LengthAxisProperty, value); }
+  }
+
+  public double RadiusRing
+  {
+    get { return GetValue(RadiusRingProperty); }
+    set { SetValue(RadiusRingProperty, value); }
   }
 
   public double Shift
@@ -96,8 +103,6 @@ public class PanelSwirl : Panel
   protected override Size ArrangeOverride(Size finalSize)
   {
     double seconds = (DateTime.UtcNow - TimeStart).TotalSeconds;
-    double cosTurn = Math.Cos(DEGREES_TURN_AXIS * Math.PI / 180);
-    double sinTurn = Math.Sin(DEGREES_TURN_AXIS * Math.PI / 180);
 
     foreach (Control child in Children)
     {
@@ -112,14 +117,37 @@ public class PanelSwirl : Panel
       double angle = phaseOrbit + speedAngular * seconds;
       double cosOrbit = Math.Cos(angle);
       double sinOrbit = Math.Sin(angle);
-      double fractionAxis = Shift + (FRACTION_AXIS_MIN + FRACTION_AXIS_MAX) / 2 + (FRACTION_AXIS_MAX - FRACTION_AXIS_MIN) / 2 * Math.Sin(phaseDrift + speedDrift * seconds);
-      double along = LengthAxis * fractionAxis;
-      double radius = fractionRadius * (RadiusStart + (RadiusEnd - RadiusStart) * Math.Clamp(fractionAxis, 0, 1));
+      double angleAxis;
+      double xAxis;
+      double zAxis;
+      double radius;
 
-      double x = along * cosTurn - radius * sinOrbit * sinTurn;
+      if (RadiusRing > 0)
+      {
+        double angleRing = phaseDrift + speedDrift * seconds;
+
+        angleAxis = angleRing + Math.PI / 2;
+        xAxis = RadiusRing * Math.Cos(angleRing);
+        zAxis = RadiusRing * Math.Sin(angleRing);
+        radius = fractionRadius * RadiusStart;
+      }
+      else
+      {
+        double fractionAxis = Shift + (FRACTION_AXIS_MIN + FRACTION_AXIS_MAX) / 2 + (FRACTION_AXIS_MAX - FRACTION_AXIS_MIN) / 2 * Math.Sin(phaseDrift + speedDrift * seconds);
+        double along = LengthAxis * fractionAxis;
+
+        angleAxis = DEGREES_TURN_AXIS * Math.PI / 180;
+        xAxis = along * Math.Cos(angleAxis);
+        zAxis = along * Math.Sin(angleAxis);
+        radius = fractionRadius * (RadiusStart + (RadiusEnd - RadiusStart) * Math.Clamp(fractionAxis, 0, 1));
+      }
+
+      double cosAxis = Math.Cos(angleAxis);
+      double sinAxis = Math.Sin(angleAxis);
+      double x = xAxis - radius * sinOrbit * sinAxis;
       double y = radius * cosOrbit;
-      double z = along * sinTurn + radius * sinOrbit * cosTurn;
-      double depthOrbit = (-3 * sinOrbit * sinTurn - 2 * cosOrbit - 6 * sinOrbit * cosTurn) / 7;
+      double z = zAxis + radius * sinOrbit * cosAxis;
+      double depthOrbit = (-3 * sinOrbit * sinAxis - 2 * cosOrbit - 6 * sinOrbit * cosAxis) / 7;
 
       Size size = child.DesiredSize;
       Point center = new(CenterStart.X + 0.8944 * x + 0.4472 * z, CenterStart.Y + 0.1278 * x + 0.9583 * y - 0.2556 * z);

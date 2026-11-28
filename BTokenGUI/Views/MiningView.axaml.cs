@@ -6,7 +6,9 @@ using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -30,6 +32,7 @@ public partial class MiningView : UserControl
   const double SECONDS_INFUSE = 1;
   const double SECONDS_COOL = 1.25;
   const double SECONDS_PART = 1;
+  const double SECONDS_SWIRL = SECONDS_GATHER + SECONDS_HEAT + SECONDS_INFUSE + SECONDS_REACTION + SECONDS_COOL;
   const double OPACITY_PLASMA = 0.85;
 
   bool IsCyclingNeutrons;
@@ -55,6 +58,9 @@ public partial class MiningView : UserControl
     bool isOutflow = good.Origin == null;
     Control controlPlace = FindControl(good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
+
+    if (isInflow || isOutflow)
+      ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
     Control controlOrigin = isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin;
 
     if (FindCenter(controlOrigin, ItemsFlights) is Point pointOrigin)
@@ -65,11 +71,8 @@ public partial class MiningView : UserControl
       Canvas.SetTop(container, pointOrigin.Y - OFFSET_CENTER_GEM);
       container.Opacity = isInflow || isOutflow ? 0 : 1;
 
-      if (isInflow)
-        _ = CycleNeutrons();
-
       if (isInflow || isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + SECONDS_REACTION : 0)));
+        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + SECONDS_SWIRL : 0)));
 
       container.Opacity = 1;
 
@@ -93,17 +96,11 @@ public partial class MiningView : UserControl
           isInflow ? SECONDS_INFLOW : isPiped ? (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW : SECONDS_FLIGHT,
           isPiped ? new LinearEasing() : new CubicEaseInOut());
 
-        if (isInflow && FindCenter(PanelConverter, CanvasFront) is Point pointSphere)
+        if (isInflow)
         {
-          Canvas.SetLeft(PanelFlash, pointSphere.X - PanelFlash.Width / 2);
-          Canvas.SetTop(PanelFlash, pointSphere.Y - PanelFlash.Height / 2);
+          _ = CycleNeutrons(container);
 
-          double[] scalesFlash = [0.15, 0.45, 0.55, 0.65];
-
-          await Task.WhenAll(
-            AnimateGlow(container),
-            Animate(PanelFlash, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 0.85, 0.85, 0])),
-            Animate(PanelFlash, 0, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scalesFlash), (ScaleTransform.ScaleYProperty, scalesFlash)));
+          await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
         }
       }
     }
@@ -111,7 +108,7 @@ public partial class MiningView : UserControl
     blockchain.Land(good);
   }
 
-  async Task CycleNeutrons()
+  async Task CycleNeutrons(Control container)
   {
     if (IsCyclingNeutrons)
       return;
@@ -119,24 +116,42 @@ public partial class MiningView : UserControl
     IsCyclingNeutrons = true;
 
     Panel panelTank = ItemsTXsPool.ItemsPanelRoot;
-    Panel panelENG = ItemsNeutronsENG.ItemsPanelRoot;
+    Panel panelConverter = ItemsNeutronsConverter.ItemsPanelRoot;
     Panel panelInfused = ItemsNeutronsInfused.ItemsPanelRoot;
 
     await Task.WhenAll(
       Animate(panelTank, 0, SECONDS_GATHER, new CubicEaseInOut(), (PanelSwirl.ShiftProperty, [0, 1])),
-      Animate(panelENG, 0, SECONDS_GATHER, new CubicEaseInOut(), (PanelSwirl.ShiftProperty, [-1, 0])),
-      Animate(panelInfused, 0, SECONDS_GATHER, new LinearEasing(), (Visual.OpacityProperty, [0, 0]), (PanelSwirl.ShiftProperty, [0, 0])));
+      Animate(panelConverter, 0, SECONDS_GATHER, new CubicEaseInOut(), (Visual.OpacityProperty, [0, 1])));
 
-    await Animate(PathPlasma, 0, SECONDS_HEAT, new LinearEasing(), (Visual.OpacityProperty, [0, OPACITY_PLASMA]));
+    await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
     await Animate(panelInfused, 0, SECONDS_INFUSE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
-    await Animate(PathPlasma, 0, SECONDS_COOL, new LinearEasing(), (Visual.OpacityProperty, [OPACITY_PLASMA, 0]));
+
+    if (FindCenter(PanelConverter, CanvasFront) is Point pointSphere)
+    {
+      Canvas.SetLeft(PanelFlash, pointSphere.X - PanelFlash.Width / 2);
+      Canvas.SetTop(PanelFlash, pointSphere.Y - PanelFlash.Height / 2);
+
+      double[] scalesFlash = [0.15, 0.45, 0.55, 0.65];
+
+      await Task.WhenAll(
+        AnimateGlow(container),
+        Animate(PanelFlash, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 0.85, 0.85, 0])),
+        Animate(PanelFlash, 0, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scalesFlash), (ScaleTransform.ScaleYProperty, scalesFlash)),
+        Animate(panelInfused, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [1, 1, 0, 0])));
+    }
+
+    await AnimatePlasma(SECONDS_COOL, [OPACITY_PLASMA, 0]);
 
     await Task.WhenAll(
       Animate(panelTank, 0, SECONDS_PART, new CubicEaseInOut(), (PanelSwirl.ShiftProperty, [1, 0])),
-      Animate(panelENG, 0, SECONDS_PART, new CubicEaseInOut(), (PanelSwirl.ShiftProperty, [0, -1])),
-      Animate(panelInfused, 0, SECONDS_PART, new CubicEaseInOut(), (PanelSwirl.ShiftProperty, [0, 1])));
+      Animate(panelConverter, 0, SECONDS_PART, new CubicEaseInOut(), (Visual.OpacityProperty, [1, 0])));
 
     IsCyclingNeutrons = false;
+  }
+
+  Task AnimatePlasma(double seconds, double[] opacities)
+  {
+    return Task.WhenAll(new[] { PathRingPlasmaBack, PathRingPlasmaFront }.Select(path => Animate(path, 0, seconds, new LinearEasing(), (Visual.OpacityProperty, opacities))));
   }
 
   static Task AnimateGlow(Control container)

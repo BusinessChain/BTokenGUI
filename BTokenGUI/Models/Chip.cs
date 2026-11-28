@@ -17,6 +17,11 @@ public partial class Blockchain
 
     public long Value { get; }
 
+    public long Fee { get; }
+
+    [ObservableProperty]
+    public partial double FeeRelative { get; set; }
+
     [ObservableProperty]
     public partial TX TX { get; set; }
 
@@ -39,6 +44,7 @@ public partial class Blockchain
     public Chip(JsonElement tX)
     {
       Hash = tX.GetProperty("hash").GetString();
+      Fee = tX.GetProperty("fee").GetInt64();
       TX = new TX(tX);
     }
 

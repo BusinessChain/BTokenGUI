@@ -127,6 +127,11 @@ public partial class Blockchain : ObservableObject
 
     foreach (JsonElement tXJSON in tXsWithoutChip.Values)
       TXsPool.Add(new Chip(tXJSON));
+
+    long feeMax = TXsPool.Select(chip => chip.Fee).DefaultIfEmpty().Max();
+
+    foreach (Chip chip in TXsPool)
+      chip.FeeRelative = feeMax == 0 ? 1 : (double)chip.Fee / feeMax;
   }
 
   void PlaceBlocks(List<JsonElement> blocksJSON)
