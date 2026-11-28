@@ -567,9 +567,7 @@
               <Path Data="M20,-1.541 A16,4.571 0 0 0 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z" Fill="{StaticResource BrushGlass}" />
               <Path Data="M47,8 V46" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
               <Path Data="M20,20 A16,4.571 0 0 0 52,20 M20,40 A16,4.571 0 0 0 52,40" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
-              <Path Data="M52,10 H56 M52,20 H56 M52,30 H56 M52,40 H56 M52,50 H56" Stroke="{StaticResource BrushSteel}" StrokeThickness="1" />
               <Path Data="M20,-1.541 V60 A16,4.571 0 0 0 52,60 V-1.541 M20,-1.541 A16,4.571 0 0 0 52,-1.541" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M21.144,0.745 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M27,2.418 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M35,3.03 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M43,2.418 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M48.856,0.745 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
               <TemplatedControl Classes="portNozzle" Theme="{StaticResource ThemeReceptacleDown}" Margin="28,57,0,0" />
             </Panel>
           </Panel>
@@ -600,10 +598,8 @@
               <Path Data="M20,60 A16,4.571 0 0 0 52,60 L52,-5 A16,4.571 0 0 1 20,-5 Z" Fill="{StaticResource BrushGlass}" />
               <Path Data="M46,4 L46,50" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
               <Path Data="M20,8 A16,4.571 0 0 0 52,8 M20,34 A16,4.571 0 0 0 52,34" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
-              <Path Data="M52,8 H56 M52,21 H56 M52,34 H56 M52,47 H56" Stroke="{StaticResource BrushSteel}" StrokeThickness="1" />
               <Path Data="M20,-5 L20,60 M52,-5 L52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
               <Path Data="M20,60 A16,4.571 0 0 0 52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M48.84,59.295 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M43,60.959 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M35,61.571 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M27,60.959 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M21.16,59.295 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
               <TemplatedControl Classes="portNozzle flat" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,-11.92,0,0" />
             </Panel>
           </Panel>
@@ -638,7 +634,6 @@
               <Path Data="M30.997,18.164 A16,0.919 -90.982 0 1 31.546,50.159 M46.154,17.904 A16,0.919 -90.982 0 1 46.702,49.899" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
               <Path Data="M17.372,18.398 L57.3,17.713 M17.921,50.393 L57.849,49.708" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
               <Path Data="M17.372,18.398 A16,0.919 -90.982 0 1 17.921,50.393" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M16.868,20.533 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.305,26.383 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.565,34.38 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.579,42.381 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0 M17.343,48.242 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0" Fill="{StaticResource BrushMetal}" />
             </Panel>
           </Panel>
         </ControlTemplate>
