@@ -928,7 +928,7 @@
                     <BlurEffect Radius="8" />
                   </Path.Effect>
                 </Path>
-                <Panel Margin="20,0,-20,0">
+                <Panel Margin="15,0,-15,0">
                   <Path Data="{StaticResource GeometryCanister}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
                     <Path.Effect>
                       <BlurEffect Radius="8" />
@@ -1030,10 +1030,10 @@
                   <Path Data="M142,30 A8,40 0 0 0 142,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
                   <Path Data="M137,46.5 H138.42 V93.5 H137 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
                   <Path Data="M138.42,46.5 H148.42 V93.5 H138.42 Z" Fill="{StaticResource BrushMetalTop}" />
-                  <Path Data="M139.59,50.25 A0.31,1.54 0 1 1 140.21,50.25 A0.31,1.54 0 1 1 139.59,50.25 Z M142.59,50.25 A0.31,1.54 0 1 1 143.21,50.25 A0.31,1.54 0 1 1 142.59,50.25 Z M145.59,50.25 A0.31,1.54 0 1 1 146.21,50.25 A0.31,1.54 0 1 1 145.59,50.25 Z M139.59,89.75 A0.31,1.54 0 1 1 140.21,89.75 A0.31,1.54 0 1 1 139.59,89.75 Z M142.59,89.75 A0.31,1.54 0 1 1 143.21,89.75 A0.31,1.54 0 1 1 142.59,89.75 Z M145.59,89.75 A0.31,1.54 0 1 1 146.21,89.75 A0.31,1.54 0 1 1 145.59,89.75 Z M139.59,62 A0.31,1.54 0 1 1 140.21,62 A0.31,1.54 0 1 1 139.59,62 Z M139.59,70 A0.31,1.54 0 1 1 140.21,70 A0.31,1.54 0 1 1 139.59,70 Z M139.59,78 A0.31,1.54 0 1 1 140.21,78 A0.31,1.54 0 1 1 139.59,78 Z" Fill="#1A1E25" />
-                  <Panel x:Name="PortHatch" Width="13.63" Height="32" Margin="141.37,54,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-                    <Path Data="M0,0 H13.63 V32 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                    <Path Data="M1,1.8 H12.8" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
+                  <Path Data="M139.59,50.25 A0.31,1.54 0 1 1 140.21,50.25 A0.31,1.54 0 1 1 139.59,50.25 Z M145.59,50.25 A0.31,1.54 0 1 1 146.21,50.25 A0.31,1.54 0 1 1 145.59,50.25 Z M139.59,89.75 A0.31,1.54 0 1 1 140.21,89.75 A0.31,1.54 0 1 1 139.59,89.75 Z M145.59,89.75 A0.31,1.54 0 1 1 146.21,89.75 A0.31,1.54 0 1 1 145.59,89.75 Z M139.59,70 A0.31,1.54 0 1 1 140.21,70 A0.31,1.54 0 1 1 139.59,70 Z" Fill="#1A1E25" />
+                  <Panel x:Name="PortHatch" Width="8.63" Height="32" Margin="141.37,54,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <Path Data="M0,0 H8.63 V32 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                    <Path Data="M1,1.8 H7.8" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
                   </Panel>
                   <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="42,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                   <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="86,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
