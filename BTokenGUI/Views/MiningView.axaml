@@ -1035,8 +1035,6 @@
                     <Path Data="M0,0 H8.63 V32 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
                     <Path Data="M1,1.8 H7.8" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
                   </Panel>
-                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="42,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
-                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="86,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                   <Path Data="M81.406,29.875 V31.667 A0.594,0.17 0 0 0 82.594,31.667 V29.875 Z" Fill="{StaticResource BrushMetal}" />
                   <Path Data="M81.486,29.96 V31.752 M81.703,30.022 V31.814 M82,30.044 V31.836 M82.297,30.022 V31.814 M82.515,29.96 V31.752" Stroke="#1E232B" StrokeThickness="0.06" Opacity="0.6" />
                   <Path Data="M81.406,30.381 A0.594,0.17 0 0 0 82.594,30.381" Stroke="#1E232B" StrokeThickness="0.12" />
@@ -1049,6 +1047,10 @@
                   </Path.Effect>
                 </Path>
                 <Path Classes="glow" Data="M62,30 A8,40 0 0 0 62,110 M102,30 A8,40 0 0 0 102,110" Stroke="White" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False" />
+                <Panel IsHitTestVisible="False">
+                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="42,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
+                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="86,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
+                </Panel>
               </Panel>
               <ContentControl x:Name="ContentTankPool" Theme="{StaticResource ThemeTankPool}" Margin="0,149.605,189,0" HorizontalAlignment="Right" VerticalAlignment="Top" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                 <Panel>
