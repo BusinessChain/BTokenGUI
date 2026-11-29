@@ -7,7 +7,7 @@ namespace BTokenGUI.Views;
 
 public class PanelSwirl : Panel
 {
-  const double DEGREES_TURN_AXIS = 30;
+  const double DEGREES_TURN_AXIS = 26.565051177078;
   const double FRACTION_RADIUS_MAX = 0.8;
   const double FRACTION_AXIS_MIN = 0.1;
   const double FRACTION_AXIS_MAX = 0.9;
@@ -117,18 +117,23 @@ public class PanelSwirl : Panel
       double angle = phaseOrbit + speedAngular * seconds;
       double cosOrbit = Math.Cos(angle);
       double sinOrbit = Math.Sin(angle);
-      double angleAxis;
-      double xAxis;
-      double zAxis;
+      double angleTurn = DEGREES_TURN_AXIS * Math.PI / 180;
+      double cosTurn = Math.Cos(angleTurn);
+      double sinTurn = Math.Sin(angleTurn);
+      (double X, double Y, double Z) centerOrbit;
+      (double X, double Y, double Z) directionCos;
+      (double X, double Y, double Z) directionSin;
       double radius;
 
       if (RadiusRing > 0)
       {
         double angleRing = phaseDrift + speedDrift * seconds;
+        double cosRing = Math.Cos(angleRing);
+        double sinRing = Math.Sin(angleRing);
 
-        angleAxis = angleRing + Math.PI / 2;
-        xAxis = RadiusRing * Math.Cos(angleRing);
-        zAxis = RadiusRing * Math.Sin(angleRing);
+        directionCos = (-sinTurn * cosRing, sinRing, cosTurn * cosRing);
+        directionSin = (cosTurn, 0, sinTurn);
+        centerOrbit = (RadiusRing * directionCos.X, RadiusRing * directionCos.Y, RadiusRing * directionCos.Z);
         radius = fractionRadius * RadiusStart;
       }
       else
@@ -136,18 +141,19 @@ public class PanelSwirl : Panel
         double fractionAxis = Shift + (FRACTION_AXIS_MIN + FRACTION_AXIS_MAX) / 2 + (FRACTION_AXIS_MAX - FRACTION_AXIS_MIN) / 2 * Math.Sin(phaseDrift + speedDrift * seconds);
         double along = LengthAxis * fractionAxis;
 
-        angleAxis = DEGREES_TURN_AXIS * Math.PI / 180;
-        xAxis = along * Math.Cos(angleAxis);
-        zAxis = along * Math.Sin(angleAxis);
+        directionCos = (0, 1, 0);
+        directionSin = (-sinTurn, 0, cosTurn);
+        centerOrbit = (along * cosTurn, 0, along * sinTurn);
         radius = fractionRadius * (RadiusStart + (RadiusEnd - RadiusStart) * Math.Clamp(fractionAxis, 0, 1));
       }
 
-      double cosAxis = Math.Cos(angleAxis);
-      double sinAxis = Math.Sin(angleAxis);
-      double x = xAxis - radius * sinOrbit * sinAxis;
-      double y = radius * cosOrbit;
-      double z = zAxis + radius * sinOrbit * cosAxis;
-      double depthOrbit = (-3 * sinOrbit * sinAxis - 2 * cosOrbit - 6 * sinOrbit * cosAxis) / 7;
+      double xOrbit = cosOrbit * directionCos.X + sinOrbit * directionSin.X;
+      double yOrbit = cosOrbit * directionCos.Y + sinOrbit * directionSin.Y;
+      double zOrbit = cosOrbit * directionCos.Z + sinOrbit * directionSin.Z;
+      double x = centerOrbit.X + radius * xOrbit;
+      double y = centerOrbit.Y + radius * yOrbit;
+      double z = centerOrbit.Z + radius * zOrbit;
+      double depthOrbit = (3 * xOrbit - 2 * yOrbit - 6 * zOrbit) / 7;
 
       Size size = child.DesiredSize;
       Point center = new(CenterStart.X + 0.8944 * x + 0.4472 * z, CenterStart.Y + 0.1278 * x + 0.9583 * y - 0.2556 * z);

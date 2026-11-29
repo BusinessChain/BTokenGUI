@@ -149,10 +149,10 @@ public partial class MiningView : UserControl
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
     await Animate(panelInfused, 0, SECONDS_INFUSE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
 
-    if (FindCenter(PanelConverter, CanvasFront) is Point pointSphere)
+    if (FindCenter(PanelConverter, CanvasFront) is Point pointConverter)
     {
-      Canvas.SetLeft(PanelFlash, pointSphere.X - PanelFlash.Width / 2);
-      Canvas.SetTop(PanelFlash, pointSphere.Y - PanelFlash.Height / 2);
+      Canvas.SetLeft(PanelFlash, pointConverter.X - PanelFlash.Width / 2);
+      Canvas.SetTop(PanelFlash, pointConverter.Y - PanelFlash.Height / 2);
 
       double[] scalesFlash = [0.15, 0.45, 0.55, 0.65];
 
