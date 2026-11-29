@@ -98,9 +98,6 @@ public partial class MiningView : UserControl
         else
           route.Add(pointEnd);
 
-        if (isMiniature)
-          PortHatch.Classes.Add("open");
-
         if (good.Origin == blockchain.BlocksAwaitingAnchor)
           _ = Animate(
             container,
@@ -115,9 +112,6 @@ public partial class MiningView : UserControl
           route,
           isInflow ? SECONDS_INFLOW : isPiped ? (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW : SECONDS_FLIGHT,
           isPiped ? new LinearEasing() : new CubicEaseInOut());
-
-        if (isMiniature)
-          PortHatch.Classes.Remove("open");
 
         if (isInflow)
         {
