@@ -14,13 +14,13 @@
         </Grid>
         <SelectableTextBlock Text="{Binding WalletWithdrawal.Address, StringFormat='Funding address: {0}'}" IsVisible="{Binding WalletWithdrawal.Address, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
         <SelectableTextBlock Text="{Binding WalletWithdrawal.Funds, StringFormat='Funds: {0}', TargetNullValue='Funds: unknown while the accounts synchronize'}" TextWrapping="Wrap" />
-        <StackPanel Spacing="6" IsVisible="{Binding WalletWithdrawal.IsFeedingConverter, FallbackValue=False}">
+        <StackPanel Spacing="6">
           <SelectableTextBlock Text="Outputs" FontWeight="SemiBold" />
           <ScrollViewer MaxHeight="240">
             <ItemsControl ItemsSource="{Binding WalletWithdrawal.Chips}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Chip">
-                  <Button Command="{Binding LoadTXCommand}" Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                  <Button Command="{Binding LoadTXCommand}" IsEnabled="{Binding HashBlock, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                     <Button.Flyout>
                       <Flyout>
                         <StackPanel Spacing="12" MaxWidth="420">
@@ -29,9 +29,10 @@
                         </StackPanel>
                       </Flyout>
                     </Button.Flyout>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                      <TextBlock Grid.Column="0" Text="{Binding Hash}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{Binding Value, StringFormat='{}{0} sats'}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Border Grid.Column="0" Width="10" Height="10" Margin="0,0,12,0" CornerRadius="2" Background="{Binding BrushPair}" VerticalAlignment="Center" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Hash}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Value, StringFormat='{}{0} sats'}" />
                     </Grid>
                   </Button>
                 </DataTemplate>

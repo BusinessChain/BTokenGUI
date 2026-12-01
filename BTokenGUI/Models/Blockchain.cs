@@ -245,9 +245,10 @@ public partial class Blockchain : ObservableObject
       chipsSnapshot = snapshotState.GetProperty("miner").GetProperty("accountsRevenue").EnumerateArray().SelectMany(accountJSON =>
       {
         List<Chip> chipsCredit = accountJSON.GetProperty("credits").EnumerateArray().Select(creditJSON => new Chip(creditJSON, Name, isPaired: true)).ToList();
+        long valueRemaining = accountJSON.GetProperty("balance").GetInt64() - chipsCredit.Sum(chip => chip.Value);
 
-        return accountJSON.GetProperty("balance").GetInt64() > chipsCredit.Sum(chip => chip.Value)
-          ? chipsCredit.Prepend(new Chip(accountJSON.GetProperty("iDAccount").GetString()))
+        return valueRemaining > 0
+          ? chipsCredit.Prepend(new Chip(accountJSON.GetProperty("iDAccount").GetString(), valueRemaining))
           : chipsCredit;
       });
 
@@ -255,7 +256,10 @@ public partial class Blockchain : ObservableObject
 
     foreach (Chip chip in Tank.Chips.ToList())
     {
-      if (chipsWithoutPlace.Remove((chip.Hash, chip.Index)) || chip.IsFlying || chip.IsExploding)
+      if (chipsWithoutPlace.Remove((chip.Hash, chip.Index), out Chip chipSnapshot))
+        chip.Value = chipSnapshot.Value;
+
+      if (chipSnapshot != null || chip.IsFlying || chip.IsExploding)
         continue;
 
       if (outputsConsumed.Contains((chip.Hash, chip.Index)))

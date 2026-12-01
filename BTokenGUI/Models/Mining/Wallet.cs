@@ -16,8 +16,6 @@ public partial class Mining
 
     public bool IsAutoOffered { get; }
 
-    public bool IsFeedingConverter { get; }
-
     public ObservableCollection<Blockchain.Chip> Chips { get; } = [];
 
     [ObservableProperty]
@@ -30,13 +28,12 @@ public partial class Mining
     public partial bool IsAutoActive { get; set; }
 
 
-    public Wallet(Mining mining, string methodWithdrawal, string titleWithdrawal, bool isAutoOffered, bool isFeedingConverter)
+    public Wallet(Mining mining, string methodWithdrawal, string titleWithdrawal, bool isAutoOffered)
     {
       Mining = mining;
       MethodWithdrawal = methodWithdrawal;
       TitleWithdrawal = titleWithdrawal;
       IsAutoOffered = isAutoOffered;
-      IsFeedingConverter = isFeedingConverter;
     }
 
     [RelayCommand]

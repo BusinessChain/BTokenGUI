@@ -15,7 +15,8 @@ public partial class Blockchain
 
     public string HashBlock { get; }
 
-    public long Value { get; }
+    [ObservableProperty]
+    public partial long Value { get; set; }
 
     public long Fee { get; }
 
@@ -29,9 +30,10 @@ public partial class Blockchain
     bool IsLoadingTX;
 
 
-    public Chip(string iDAccount)
+    public Chip(string iDAccount, long value)
     {
       Hash = iDAccount;
+      Value = value;
       BrushPair = CreateBrushPair(iDAccount);
     }
 

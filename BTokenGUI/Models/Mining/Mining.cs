@@ -70,8 +70,8 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   public Mining()
   {
-    WalletBitcoin = new(this, "withdrawBitcoin", "Bitcoin tank", isAutoOffered: false, isFeedingConverter: true);
-    WalletBToken = new(this, "withdrawRevenueMiner", "BToken tank", isAutoOffered: true, isFeedingConverter: false);
+    WalletBitcoin = new(this, "withdrawBitcoin", "Bitcoin tank", isAutoOffered: false);
+    WalletBToken = new(this, "withdrawRevenueMiner", "BToken tank", isAutoOffered: true);
   }
 
   public bool HasErrors
