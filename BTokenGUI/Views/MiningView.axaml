@@ -148,20 +148,6 @@
       <GradientStop Offset="0.5" Color="Black" />
       <GradientStop Offset="1" Color="#ACACAC" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="BrushShadeRiser" StartPoint="0%,100%" EndPoint="0%,0%">
-      <GradientStop Offset="0" Color="#00000000" />
-      <GradientStop Offset="0.036" Color="#05000000" />
-      <GradientStop Offset="0.071" Color="#0A000000" />
-      <GradientStop Offset="0.104" Color="#10000000" />
-      <GradientStop Offset="0.136" Color="#15000000" />
-      <GradientStop Offset="0.166" Color="#19000000" />
-      <GradientStop Offset="0.871" Color="#19000000" />
-      <GradientStop Offset="0.894" Color="#15000000" />
-      <GradientStop Offset="0.919" Color="#10000000" />
-      <GradientStop Offset="0.945" Color="#0A000000" />
-      <GradientStop Offset="0.972" Color="#05000000" />
-      <GradientStop Offset="1" Color="#00000000" />
-    </LinearGradientBrush>
     <GradientStops x:Key="StopsLightBendOut">
       <GradientStop Offset="0" Color="#33FFFFFF" />
       <GradientStop Offset="0.009" Color="#3CFFFFFF" />
@@ -176,21 +162,6 @@
       <GradientStop Offset="0.741" Color="#1EFFFFFF" />
       <GradientStop Offset="0.869" Color="#10FFFFFF" />
       <GradientStop Offset="1" Color="#00FFFFFF" />
-    </GradientStops>
-    <GradientStops x:Key="StopsLightBendIn">
-      <GradientStop Offset="0" Color="#00FFFFFF" />
-      <GradientStop Offset="0.131" Color="#10FFFFFF" />
-      <GradientStop Offset="0.259" Color="#1EFFFFFF" />
-      <GradientStop Offset="0.383" Color="#2BFFFFFF" />
-      <GradientStop Offset="0.5" Color="#36FFFFFF" />
-      <GradientStop Offset="0.609" Color="#3EFFFFFF" />
-      <GradientStop Offset="0.707" Color="#44FFFFFF" />
-      <GradientStop Offset="0.793" Color="#47FFFFFF" />
-      <GradientStop Offset="0.866" Color="#48FFFFFF" />
-      <GradientStop Offset="0.924" Color="#47FFFFFF" />
-      <GradientStop Offset="0.966" Color="#42FFFFFF" />
-      <GradientStop Offset="0.991" Color="#3CFFFFFF" />
-      <GradientStop Offset="1" Color="#33FFFFFF" />
     </GradientStops>
     <GradientStops x:Key="StopsShadeBend">
       <GradientStop Offset="0" Color="#19000000" />
@@ -217,7 +188,7 @@
             <Path Classes="hubSide" Data="M7,6.171 A11,3.143 0 0 0 29,6.171 L29,3.531 A11,3.143 0 0 0 7,3.531 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
             <Path Classes="hubTop" Data="M7,3.531 A11,3.143 0 1 1 29,3.531 A11,3.143 0 1 1 7,3.531 Z" Fill="{StaticResource BrushMetalTop}" />
             <Path Classes="ring" Data="M8.4,3.531 A9.6,2.743 0 1 1 27.6,3.531 A9.6,2.743 0 1 1 8.4,3.531 Z" Stroke="#6E7888" StrokeThickness="0.5" />
-            <Path Classes="slot" Data="M12.6,3.031 H23.4 V4.031 H12.6 Z" Fill="#05070A" />
+            <Path Classes="slot" Data="M13.638,5.024 H17.138 L22.363,2.038 H18.863 Z" Fill="#05070A" />
             <Path Classes="highlight" Data="M19.91,6.626 A11,3.143 0 0 0 29,3.531" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.7" />
           </Panel>
         </ControlTemplate>
@@ -306,9 +277,6 @@
       <Style Selector="^.single /template/ Path.turnTop">
         <Setter Property="Data" Value="M0.15,8.15 L3.15,8.15 L5.25,6.95 L2.25,6.95 Z" />
       </Style>
-      <Style Selector="^.single /template/ Panel.foot">
-        <Setter Property="RenderTransform" Value="translate(-2.625px,1.5px)" />
-      </Style>
     </ControlTheme>
     <ControlTheme x:Key="ThemeBracketFootLower" TargetType="TemplatedControl">
       <Setter Property="Width" Value="9" />
@@ -316,6 +284,7 @@
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="Template">
         <ControlTemplate>
           <Panel Classes="foot">
@@ -327,9 +296,6 @@
           </Panel>
         </ControlTemplate>
       </Setter>
-      <Style Selector="^.single /template/ Panel.foot">
-        <Setter Property="RenderTransform" Value="translate(-2.625px,1.5px)" />
-      </Style>
     </ControlTheme>
     <ControlTheme x:Key="ThemeBracketRiserBack" TargetType="TemplatedControl">
       <Setter Property="Width" Value="27" />
@@ -355,17 +321,8 @@
       <Style Selector="^ /template/ Path.turnLeft">
         <Setter Property="Data" Value="M0.475,3.7 L5.2,1 V4 L0.475,6.7 Z" />
       </Style>
-      <Style Selector="^.single /template/ Path.turnLeft">
-        <Setter Property="Data" Value="M0.475,3.7 L2.575,2.5 V5.5 L0.475,6.7 Z" />
-      </Style>
       <Style Selector="^ /template/ Path.turnRight">
         <Setter Property="Data" Value="M16.625,3.7 L21.35,1 V4 L16.625,6.7 Z" />
-      </Style>
-      <Style Selector="^.single /template/ Path.turnRight">
-        <Setter Property="Data" Value="M16.625,3.7 L18.725,2.5 V5.5 L16.625,6.7 Z" />
-      </Style>
-      <Style Selector="^.single /template/ Panel.foot">
-        <Setter Property="RenderTransform" Value="translate(-2.625px,1.5px)" />
       </Style>
     </ControlTheme>
     <ControlTheme x:Key="ThemeBracketRiserFront" TargetType="TemplatedControl" BasedOn="{StaticResource ThemeBracketRiserBack}">
@@ -902,6 +859,9 @@
               <Setter Property="Stroke" Value="White" />
               <Setter Property="StrokeThickness" Value="0.3" />
             </Style>
+            <Style Selector="TemplatedControl.single /template/ Panel.foot">
+              <Setter Property="Margin" Value="-2.625,1.5,2.625,-1.5" />
+            </Style>
           </Panel.Styles>
           <Panel.DataTemplates>
             <DataTemplate DataType="models:Blockchain+Anchor">
@@ -937,49 +897,47 @@
                   </Panel>
                 </ContentControl>
                 <Panel Width="170" Margin="0,48,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
-                  <TemplatedControl Theme="{StaticResource ThemeBracketFootLower}" Margin="94,-40,0,0" />
-                  <TemplatedControl Theme="{StaticResource ThemeBracketFootLower}" Margin="124,-40,0,0" />
+                  <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketFootLower}" Margin="83.5,-49.5,0,0" />
+                  <TemplatedControl Theme="{StaticResource ThemeBracketFootLower}" Margin="131,-48,0,0" />
                   <TemplatedControl Theme="{StaticResource ThemeBracketRiserBack}" Margin="142.125,-60.465,0,0" />
-                  <Path Classes="aluminum" Data="M58,-23.75 L58,-27.75 A24,6 0 0 1 82,-33.75 L147.975,-33.75 A2,1.94 0 0 0 148.99,-34.0185 L147.24,-33.0185 A2,1.94 0 0 0 148.225,-34.69 V-88 H143.85 V-91.5 L146.725,-94.375 H157.525 A7.437,2.84 -76.72 0 1 160.775,-91.125 V-35.69 A12.8,12.39 0 0 1 154.476,-25.017 L152.726,-24.017 A12.8,12.39 0 0 1 146.225,-22.3 L82,-22.3 A20,5 0 0 0 62,-17.3 L62,-23.75 Z" />
-                  <Path Data="M62,-27.75 A20,5 0 0 1 82,-32.75 L82,-22.3 A20,5 0 0 0 62,-17.3 Z">
+                  <Path Classes="aluminum" Data="M15.637,-4.976 L15.637,-18.379 C15.637,-25.255 18.425,-32.421 21.862,-34.386 L31.875,-40.107 C33.463,-41.014 37.324,-41.75 40.5,-41.75 L147.975,-41.75 A2,1.94 0 0 0 148.99,-42.0185 L147.24,-41.0185 A2,1.94 0 0 0 148.225,-42.69 V-88 H143.85 V-91.5 L146.725,-94.375 H157.525 A7.437,2.84 -76.72 0 1 160.775,-91.125 V-43.69 A12.8,12.39 0 0 1 154.476,-33.017 L152.726,-32.017 A12.8,12.39 0 0 1 146.225,-30.3 L42.25,-30.3 C39.074,-30.3 35.213,-29.564 33.625,-28.657 L27.363,-25.079 C25.706,-24.132 24.363,-20.678 24.363,-17.364 L24.363,-7.962 L19.137,-4.976 Z" />
+                  <Path Data="M33.625,-39.107 C35.213,-40.014 39.074,-40.75 42.25,-40.75 L42.25,-30.3 C39.074,-30.3 35.213,-29.564 33.625,-28.657 Z">
                     <Path.Fill>
-                      <LinearGradientBrush StartPoint="62,0" EndPoint="82,0" GradientStops="{StaticResource StopsLightBendOut}" />
+                      <LinearGradientBrush StartPoint="33.625,0" EndPoint="42.25,0" GradientStops="{StaticResource StopsLightBendOut}" />
                     </Path.Fill>
                   </Path>
-                  <Path Classes="top" Data="M58,-27.75 A24,6 0 0 1 82,-33.75 L147.975,-33.75 A2,1.94 0 0 0 148.99,-34.0185 L147.24,-33.0185 A2,1.94 0 0 1 146.225,-32.75 L82,-32.75 A20,5 0 0 0 62,-27.75 Z M143.85,-91.5 L146.725,-94.375 H157.525 L154.65,-91.5 Z" />
-                  <Path Classes="side" Data="M154.65,-91.5 L157.525,-94.375 A7.437,2.84 -76.72 0 1 160.775,-91.125 V-35.69 A12.8,12.39 0 0 1 154.476,-25.017 L152.726,-24.017 A12.8,12.39 0 0 0 159.025,-34.69 V-89.375 A3.432,1.311 -76.72 0 0 157.525,-90.875 L154.65,-88 Z" />
-                  <Path Classes="shine" Data="M82,-32.75 H146.225 M143.85,-91.5 H154.65 V-88 M159.025,-89.375 V-34.69 A12.8,12.39 0 0 1 152.726,-24.017" />
+                  <Path Classes="top" Data="M21.862,-34.386 L31.875,-40.107 C33.463,-41.014 37.324,-41.75 40.5,-41.75 L147.975,-41.75 A2,1.94 0 0 0 148.99,-42.0185 L147.24,-41.0185 A2,1.94 0 0 1 146.225,-40.75 L42.25,-40.75 C39.074,-40.75 35.213,-40.014 33.625,-39.107 L25.362,-34.386 Z M143.85,-91.5 L146.725,-94.375 H157.525 L154.65,-91.5 Z" />
+                  <Path Classes="side" Data="M154.65,-91.5 L157.525,-94.375 A7.437,2.84 -76.72 0 1 160.775,-91.125 V-43.69 A12.8,12.39 0 0 1 154.476,-33.017 L152.726,-32.017 A12.8,12.39 0 0 0 159.025,-42.69 V-89.375 A3.432,1.311 -76.72 0 0 157.525,-90.875 L154.65,-88 Z M33.625,-39.107 L25.362,-34.386 C21.925,-32.421 19.137,-25.255 19.137,-18.379 L19.137,-4.976 L24.363,-7.962 L24.363,-17.364 C24.363,-20.678 25.706,-24.132 27.363,-25.079 L33.625,-28.657 Z" />
+                  <Path Classes="shine" Data="M146.225,-40.75 L42.25,-40.75 C39.074,-40.75 35.213,-40.014 33.625,-39.107 L25.362,-34.386 C21.925,-32.421 19.137,-25.255 19.137,-18.379 L19.137,-4.976 M143.85,-91.5 H154.65 V-88 M159.025,-89.375 V-42.69 A12.8,12.39 0 0 1 152.726,-32.017" />
                   <Path Data="M144.65,-90.625 H153.85 V-88.875 H144.65 Z" Fill="#05070A" />
-                  <Path Classes="aluminum" Data="M64,-23.75 L64,-27.75 A18,4.5 0 0 1 82,-32.25 L145.35,-32.25 A2,1.94 0 0 0 146.365,-32.5185 L144.615,-31.5185 A2,1.94 0 0 0 145.6,-33.19 V-84.5 H143.85 V-88 H154.65 L157.525,-90.875 A3.0672,0.6114 -87.52 0 1 158.15,-88.5 V-34.19 A12.8,12.39 0 0 1 151.851,-23.517 L150.101,-22.517 A12.8,12.39 0 0 1 143.6,-20.8 L82,-20.8 A14,3.5 0 0 0 68,-17.3 L68,-23.75 Z" />
-                  <Path Data="M68,-27.75 A14,3.5 0 0 1 82,-31.25 L82,-20.8 A14,3.5 0 0 0 68,-17.3 Z">
+                  <Path Classes="aluminum" Data="M101.638,-6.896 L101.638,-18.379 C101.638,-25.255 104.425,-32.421 107.862,-34.386 L115.25,-38.607 C116.838,-39.514 120.699,-40.25 123.875,-40.25 L145.35,-40.25 A2,1.94 0 0 0 146.365,-40.5185 L144.615,-39.5185 A2,1.94 0 0 0 145.6,-41.19 V-84.5 H143.85 V-88 H154.65 L157.525,-90.875 A3.0672,0.6114 -87.52 0 1 158.15,-88.5 V-42.19 A12.8,12.39 0 0 1 151.851,-31.517 L150.101,-30.517 A12.8,12.39 0 0 1 143.6,-28.8 L125.625,-28.8 C122.449,-28.8 118.588,-28.064 117,-27.157 L113.362,-25.079 C111.706,-24.132 110.362,-20.678 110.362,-17.364 L110.362,-9.882 L105.138,-6.896 Z" />
+                  <Path Data="M117,-37.607 C118.588,-38.514 122.449,-39.25 125.625,-39.25 L125.625,-28.8 C122.449,-28.8 118.588,-28.064 117,-27.157 Z">
                     <Path.Fill>
-                      <LinearGradientBrush StartPoint="68,0" EndPoint="82,0" GradientStops="{StaticResource StopsLightBendOut}" />
+                      <LinearGradientBrush StartPoint="117,0" EndPoint="125.625,0" GradientStops="{StaticResource StopsLightBendOut}" />
                     </Path.Fill>
                   </Path>
-                  <Path Classes="top" Data="M64,-27.75 A18,4.5 0 0 1 82,-32.25 L145.35,-32.25 A2,1.94 0 0 0 146.365,-32.5185 L144.615,-31.5185 A2,1.94 0 0 1 143.6,-31.25 L82,-31.25 A14,3.5 0 0 0 68,-27.75 Z" />
-                  <Path Classes="side" Data="M154.65,-88 L157.525,-90.875 A3.0672,0.6114 -87.52 0 1 158.15,-88.5 V-34.19 A12.8,12.39 0 0 1 151.851,-23.517 L150.101,-22.517 A12.8,12.39 0 0 0 156.4,-33.19 V-83.25 A3.432,1.311 -76.72 0 0 154.9,-84.75 L154.65,-84.5 Z" />
-                  <Path Classes="shine" Data="M82,-31.25 H143.6 M154.65,-88 V-84.5 M156.4,-83.25 V-33.19 A12.8,12.39 0 0 1 150.101,-22.517" />
+                  <Path Classes="top" Data="M107.862,-34.386 L115.25,-38.607 C116.838,-39.514 120.699,-40.25 123.875,-40.25 L145.35,-40.25 A2,1.94 0 0 0 146.365,-40.5185 L144.615,-39.5185 A2,1.94 0 0 1 143.6,-39.25 L125.625,-39.25 C122.449,-39.25 118.588,-38.514 117,-37.607 L111.362,-34.386 Z" />
+                  <Path Classes="side" Data="M154.65,-88 L157.525,-90.875 A3.0672,0.6114 -87.52 0 1 158.15,-88.5 V-42.19 A12.8,12.39 0 0 1 151.851,-31.517 L150.101,-30.517 A12.8,12.39 0 0 0 156.4,-41.19 V-83.25 A3.432,1.311 -76.72 0 0 154.9,-84.75 L154.65,-84.5 Z M117,-37.607 L111.362,-34.386 C107.925,-32.421 105.138,-25.255 105.138,-18.379 L105.138,-6.896 L110.362,-9.882 L110.362,-17.364 C110.362,-20.678 111.706,-24.132 113.362,-25.079 L117,-27.157 Z" />
+                  <Path Data="M21.862,-34.386 L25.362,-34.386 C21.925,-32.421 19.137,-25.255 19.137,-18.379 L15.637,-18.379 C15.637,-25.255 18.425,-32.421 21.862,-34.386 Z M107.862,-34.386 L111.362,-34.386 C107.925,-32.421 105.138,-25.255 105.138,-18.379 L101.638,-18.379 C101.638,-25.255 104.425,-32.421 107.862,-34.386 Z">
+                    <Path.Fill>
+                      <LinearGradientBrush StartPoint="0,-34.386" EndPoint="0,-18.379">
+                        <GradientStop Offset="0" Color="#66FFFFFF" />
+                        <GradientStop Offset="0.084" Color="#62FFFFFF" />
+                        <GradientStop Offset="0.215" Color="#58FFFFFF" />
+                        <GradientStop Offset="0.385" Color="#48FFFFFF" />
+                        <GradientStop Offset="0.581" Color="#33FFFFFF" />
+                        <GradientStop Offset="0.791" Color="#1AFFFFFF" />
+                        <GradientStop Offset="1" Color="#00FFFFFF" />
+                      </LinearGradientBrush>
+                    </Path.Fill>
+                  </Path>
+                  <Path Classes="shine" Data="M143.6,-39.25 L125.625,-39.25 C122.449,-39.25 118.588,-38.514 117,-37.607 L111.362,-34.386 C107.925,-32.421 105.138,-25.255 105.138,-18.379 L105.138,-6.896 M154.65,-88 V-84.5 M156.4,-83.25 V-41.19 A12.8,12.39 0 0 1 150.101,-30.517" />
                   <Path Data="M144.65,-87.125 H153.85 V-85.375 H144.65 Z" Fill="#05070A" />
-                  <TemplatedControl Theme="{StaticResource ThemeBracket}" Margin="94,-40,0,0" />
-                  <TemplatedControl Theme="{StaticResource ThemeBracket}" Margin="124,-40,0,0" />
+                  <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracket}" Margin="83.5,-49.5,0,0" />
+                  <TemplatedControl Theme="{StaticResource ThemeBracket}" Margin="131,-48,0,0" />
                   <TemplatedControl Theme="{StaticResource ThemeBracketRiserFront}" Margin="142.125,-60.465,0,0" />
-                  <Path Classes="aluminum" Data="M62,-27.75 L62,-13.3 A8,2 0 0 1 54,-11.3 L27.4,-11.3 A2,1.94 0 0 0 25.4,-9.36 L25.4,-5.97 L14.6,-5.97 L14.6,-10.36 A12.8,12.39 0 0 1 27.4,-22.75 L54,-22.75 A4,1 0 0 0 58,-23.75 L58,-27.75" />
-                  <Path Data="M54,-21.75 A8,2 0 0 0 62,-23.75 L62,-13.3 A8,2 0 0 1 54,-11.3 Z">
-                    <Path.Fill>
-                      <LinearGradientBrush StartPoint="54,0" EndPoint="62,0" GradientStops="{StaticResource StopsLightBendIn}" />
-                    </Path.Fill>
-                  </Path>
-                  <Path Classes="top" Data="M58,-27.75 L62,-27.75 L62,-23.75 A8,2 0 0 1 54,-21.75 L27.4,-21.75 A12.8,12.39 0 0 0 14.6,-9.36 L14.6,-10.36 A12.8,12.39 0 0 1 27.4,-22.75 L54,-22.75 A4,1 0 0 0 58,-23.75 Z" />
-                  <Path Classes="aluminum" Data="M68,-27.75 L68,-23.75 A4,1 0 0 0 72,-22.75 L98.6,-22.75 A12.8,12.39 0 0 1 111.4,-10.36 L111.4,-7.89 L100.6,-7.89 L100.6,-9.36 A2,1.94 0 0 0 98.6,-11.3 L72,-11.3 A8,2 0 0 1 64,-13.3 L64,-27.75" />
-                  <Path Data="M72,-21.75 A8,2 0 0 1 64,-23.75 L64,-13.3 A8,2 0 0 0 72,-11.3 Z">
-                    <Path.Fill>
-                      <LinearGradientBrush StartPoint="64,0" EndPoint="72,0" GradientStops="{StaticResource StopsShadeBend}" />
-                    </Path.Fill>
-                  </Path>
-                  <Path Classes="top" Data="M64,-27.75 L68,-27.75 L68,-23.75 A4,1 0 0 0 72,-22.75 L98.6,-22.75 A12.8,12.39 0 0 1 111.4,-10.36 L111.4,-9.36 A12.8,12.39 0 0 0 98.6,-21.75 L72,-21.75 A8,2 0 0 1 64,-23.75 Z" />
-                  <Path Classes="shine" Data="M27.4,-21.75 H54 M72,-21.75 H98.6" />
-                  <Path Classes="busbarChip" Data="M20,-6.47 L20,-9.86 A7.4,7.163 0 0 1 27.4,-17.025 L54,-17.025 A6,1.5 0 0 0 60,-18.525 L60,-22.525 A22,5.5 0 0 1 82,-28.025 L147.1,-28.025 A7.4,7.163 0 0 0 154.5,-35.19 V-95 L149.25,-89.75" />
-                  <Path Classes="busbarAnchor" Data="M106,-8.39 L106,-9.86 A7.4,7.163 0 0 0 98.6,-17.025 L72,-17.025 A6,1.5 0 0 1 66,-18.525 L66,-22.525 A16,4 0 0 1 82,-26.525 L144.475,-26.525 A7.4,7.163 0 0 0 151.875,-33.69 V-88.875 L149.25,-86.25" />
+                  <Path Classes="busbarChip" Data="M20,-6.47 L20,-17.871 C20,-22.966 22.065,-28.276 24.613,-29.732 L32.75,-34.382 C34.338,-35.289 38.199,-36.025 41.375,-36.025 L147.1,-36.025 A7.4,7.163 0 0 0 154.5,-43.19 V-95 L149.25,-89.75" />
+                  <Path Classes="busbarAnchor" Data="M106,-8.39 L106,-17.871 C106,-22.966 108.065,-28.276 110.612,-29.732 L116.125,-32.882 C117.713,-33.789 121.574,-34.525 124.75,-34.525 L144.475,-34.525 A7.4,7.163 0 0 0 151.875,-41.69 V-88.875 L149.25,-86.25" />
                 </Panel>
               </Panel>
               <Panel x:Name="PanelConverter" Width="164" Height="140" Margin="0,114,25,0" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}">
@@ -1119,19 +1077,28 @@
                 </Panel>
               </Panel>
               <Canvas Width="0" Height="0" Margin="0,0,48,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="translate(0px,378px)" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketRiserBack}" Canvas.Left="-58.875" Canvas.Top="-58.78" />
-                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketFootLower}" Canvas.Left="-12.15" Canvas.Top="-48.475" />
-                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketRiserBack}" Canvas.Left="20.125" Canvas.Top="-11.96" />
-                <Path Classes="aluminum" Data="M-64.4,-72.86 V-66 A7.437,2.84 -76.72 0 0 -62.603,-61.983 H-55.4 V-41.665 A12.8,12.39 0 0 0 -42.6,-29.275 H21.6 A2,1.94 0 0 1 23.6,-27.335 V25.25 A3.432,1.311 -76.72 0 1 22.1,29.75 L21.85,30 V33.5 H32.65 L32.9,33.25 A7.437,2.84 -76.72 0 0 36.15,23.5 V-28.335 A12.8,12.39 0 0 0 23.35,-40.725 H-40.85 A2,1.94 0 0 1 -42.85,-42.665 V-67.25 A7.437,2.84 -76.72 0 0 -44.646,-71.268 H-51.85 V-73.86 Z" />
-                <Path Data="M-64.4,-66 A7.437,2.84 -76.72 0 0 -62.603,-61.983 H-51.803 A7.437,2.84 -76.72 0 1 -53.6,-66 Z" Fill="{StaticResource BrushShadeRiser}" />
-                <Path Classes="top" Data="M-44.6,-41.665 A2,1.94 0 0 0 -42.6,-39.725 H21.6 A12.8,12.39 0 0 1 30.651,-36.096 L32.401,-37.096 A12.8,12.39 0 0 0 23.35,-40.725 H-40.85 A2,1.94 0 0 1 -42.85,-42.665 Z M21.85,30 L22.1,29.75 A3.432,1.311 -76.72 0 0 23.6,25.25 H34.4 A3.432,1.311 -76.72 0 1 32.9,29.75 L32.65,30 Z M-51.85,-66.25 H-50.35 L-46.1,-70.5 A7.437,2.84 -76.72 0 1 -44.646,-71.268 H-51.85 Z" />
-                <Path Classes="side" Data="M-53.6,-72.86 V-66 A7.437,2.84 -76.72 0 0 -50.35,-62.75 L-46.1,-67 A3.432,1.311 -76.72 0 1 -44.6,-65.5 V-41.665 L-42.85,-42.665 V-67.25 A7.437,2.84 -76.72 0 0 -46.1,-70.5 L-50.35,-66.25 A3.432,1.311 -76.72 0 1 -51.85,-67.75 V-73.86 Z M30.651,-36.096 A12.8,12.39 0 0 1 34.4,-27.335 V25.25 A3.432,1.311 -76.72 0 1 32.9,29.75 L32.65,30 V33.5 L32.9,33.25 A7.437,2.84 -76.72 0 0 36.15,23.5 V-28.335 A12.8,12.39 0 0 0 32.401,-37.096 Z" />
-                <Path Classes="shine" Data="M-53.6,-72.86 V-66 M-44.6,-65.5 V-41.665 M-42.6,-39.725 H21.6 A12.8,12.39 0 0 1 34.4,-27.335 V25.25 M21.85,30 H32.65 V33.5" />
+                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketFootLower}" Canvas.Left="-30.625" Canvas.Top="-77.856" />
+                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketFootLower}" Canvas.Left="-12.15" Canvas.Top="-77.856" />
+                <Path Classes="aluminum" Data="M-63.3625,-71.387 V-65.192 A13.09,5.921 -80.52 0 0 -58.848,-55.801 H-55.348 A13.09,5.921 -80.52 0 0 -53.6375,-56.299 A9.287,2.094 -6.871 0 1 -41.2625,-58.656 H21.6 A2,1.94 0 0 1 23.6,-56.716 V25.25 A3.432,1.311 -76.72 0 1 22.1,29.75 L21.85,30 V33.5 H32.65 L32.9,33.25 A7.437,2.84 -76.72 0 0 36.15,23.5 V-57.716 A12.8,12.39 0 0 0 23.35,-70.106 H-39.5125 A13.227,2.982 -6.871 0 0 -54.6375,-67.824 V-71.387 Z" />
+                <Path Data="M-53.6375,-66.749 A9.287,2.094 -6.871 0 1 -41.2625,-69.106 V-58.656 A9.287,2.094 -6.871 0 0 -53.6375,-56.299 Z">
+                  <Path.Fill>
+                    <LinearGradientBrush StartPoint="-53.6375,0" EndPoint="-41.2625,0" GradientStops="{StaticResource StopsLightBendOut}" />
+                  </Path.Fill>
+                </Path>
+                <Path Classes="top" Data="M-54.6214,-67.829 A13.227,2.982 -6.871 0 1 -39.5125,-70.106 H23.35 A12.8,12.39 0 0 1 32.401,-66.477 L30.651,-65.477 A12.8,12.39 0 0 0 21.6,-69.106 H-41.2625 A9.287,2.094 -6.871 0 0 -53.6375,-66.749 A2.103,0.951 -80.52 0 1 -54.6214,-67.829 Z M21.85,30 L22.1,29.75 A3.432,1.311 -76.72 0 0 23.6,25.25 H34.4 A3.432,1.311 -76.72 0 1 32.9,29.75 L32.65,30 Z" />
+                <Path Classes="side" Data="M30.651,-65.477 A12.8,12.39 0 0 1 34.4,-56.716 V25.25 A3.432,1.311 -76.72 0 1 32.9,29.75 L32.65,30 V33.5 L32.9,33.25 A7.437,2.84 -76.72 0 0 36.15,23.5 V-57.716 A12.8,12.39 0 0 0 32.401,-66.477 Z" />
+                <Path Classes="shine" Data="M-41.2625,-69.106 H21.6 A12.8,12.39 0 0 1 34.4,-56.716 V25.25 M21.85,30 H32.65 V33.5" />
                 <Path Data="M22.65,30.875 H31.85 V32.625 H22.65 Z" Fill="#05070A" />
-                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketRiserFront}" Canvas.Left="-58.875" Canvas.Top="-58.78" />
-                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracket}" Canvas.Left="-12.15" Canvas.Top="-48.475" />
-                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracketRiserFront}" Canvas.Left="20.125" Canvas.Top="-11.96" />
-                <Path Classes="busbarChip" Data="M-59,-72.86 V-63.5 L-50.125,-68 V-34.5 H29.875 V29.125 L27.25,31.75" />
+                <Path Data="M-63.3625,-65.192 H-59.8625 A13.09,5.921 -80.52 0 0 -55.348,-55.801 H-58.848 A13.09,5.921 -80.52 0 1 -63.3625,-65.192 Z">
+                  <Path.Fill>
+                    <LinearGradientBrush StartPoint="0,-55.801" EndPoint="0,-65.192" GradientStops="{StaticResource StopsShadeBend}" />
+                  </Path.Fill>
+                </Path>
+                <Path Classes="side" Data="M-59.8625,-71.387 H-54.6375 V-68.177 A2.103,0.951 -80.52 0 0 -53.6375,-66.749 V-56.299 A13.09,5.921 -80.52 0 1 -59.8625,-65.192 Z" />
+                <Path Classes="shine" Data="M-59.8625,-71.387 V-65.192" />
+                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracket}" Canvas.Left="-30.625" Canvas.Top="-77.856" />
+                <TemplatedControl Classes="single" Theme="{StaticResource ThemeBracket}" Canvas.Left="-12.15" Canvas.Top="-77.856" />
+                <Path Classes="busbarChip" Data="M-59,-72.86 V-61.381 A17.75,2.5 0 0 1 -41.25,-63.881 H29.875 V29.125 L27.25,31.75" />
               </Canvas>
               <Canvas Width="0" Height="0" Margin="0,0,143,0" HorizontalAlignment="Right" VerticalAlignment="Top" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                 <ContentControl Theme="{StaticResource ThemeTankBToken}" Canvas.Top="261.541">
@@ -1173,16 +1140,13 @@
                 </Canvas>
               </Panel>
             </Grid>
-            <Panel Margin="0,114,0,0">
-              <ItemsControl x:Name="ItemsBlocksBToken" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,10,0,10">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="models:Blockchain+Block">
-                    <views:BlockBToken BorderBrush="{Binding BrushPair}" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <views:BlockBToken Margin="0,10,0,10" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" DataContext="{x:Null}" BorderBrush="{DynamicResource SystemControlHighlightAccentBrush}" />
-            </Panel>
+            <ItemsControl x:Name="ItemsBlocksBToken" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,124,0,10">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Blockchain+Block">
+                  <views:BlockBToken BorderBrush="{Binding BrushPair}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
           <Canvas x:Name="CanvasFront" IsHitTestVisible="False">
             <Panel x:Name="PanelFlash" Width="320" Height="320" Opacity="0" RenderTransformOrigin="50%,50%">
