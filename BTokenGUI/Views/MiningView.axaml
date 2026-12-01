@@ -776,7 +776,7 @@
           </Path.Effect>
         </Path>
         <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{Binding BrushPair}" Background="{Binding BrushPair}" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Path Width="5.4" Height="6.75" Stretch="Uniform" Data="M0.37,1.63 L1.63,0.37 L5.27,0.37 L5.27,5.83 L4.01,7.09 L0.37,7.09 Z M0.37,1.63 L4.01,1.63 L5.27,0.37 M4.01,1.63 L4.01,7.09" Stroke="#FFF6DC" StrokeThickness="0.9" StrokeJoin="Round" />
+          <Path Width="7.2" Height="8.5" Stretch="Uniform" Data="M50,0 A12,12 0 0 0 44.5,22.67 Q44.5,26 40.5,26 L35.5,26 C33.8,26 33.8,22.5 32,22.5 L27.5,22.5 Q25.5,22.5 25.5,24.5 L25.5,35 Q25.5,37 27.5,37 L32,37 C33.8,37 33.8,33.5 35.5,33.5 L42,33.5 Q44.5,33.5 44.5,36 L44,74 Q44,80.56 39,78.51 A44,44 0 0 1 23,67.24 L27,67.8 L13.5,51.5 L10.5,74 L15.6,70.65 A43.2,43.2 0 0 0 41.5,93.6 Q44.6,94.6 50,100 Q55.4,94.6 58.5,93.6 A43.2,43.2 0 0 0 84.4,70.65 L89.5,74 L86.5,51.5 L73,67.8 L77,67.24 A44,44 0 0 1 61,78.51 Q56,80.56 56,74 L55.5,36 Q55.5,33.5 58,33.5 L64.5,33.5 C66.2,33.5 66.2,37 68,37 L72.5,37 Q74.5,37 74.5,35 L74.5,24.5 Q74.5,22.5 72.5,22.5 L68,22.5 C66.2,22.5 66.2,26 64.5,26 L59.5,26 Q55.5,26 55.5,22.67 A12,12 0 0 0 50,0Z M50,5.8 A6.2,6.2 0 1 1 50,18.2 A6.2,6.2 0 1 1 50,5.8 Z" Fill="#FFF6DC" />
         </ContentControl>
       </Panel>
     </DataTemplate>
@@ -923,6 +923,7 @@
                 </ContentControl>
                 <Panel Width="170" Margin="0,38.8576,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
                   <TemplatedControl Theme="{StaticResource ThemeBracketFootLower}" Margin="147,-48,0,0" />
+                  <TemplatedControl Theme="{StaticResource ThemeBracketFootLower}" Margin="250.435,-48,0,0" />
                   <TemplatedControl Theme="{StaticResource ThemeBracketRiserBack}" Margin="268.625,-82.1765,0,0" />
                   <Path Classes="aluminum" Data="M15.637,4.1664 L15.637,-11.3146 C15.637,-18.1906 18.425,-25.3576 21.862,-27.3216 L44.238,-40.107 C45.825,-41.014 49.687,-41.75 52.862,-41.75 L274.475,-41.75 A2,1.94 0 0 0 275.49,-42.0185 L273.74,-41.0185 A2,1.94 0 0 0 274.725,-42.69 V-106.263 H270.35 V-109.763 L273.225,-112.638 H284.025 A7.437,2.84 -76.72 0 1 287.275,-109.388 V-43.69 A12.8,12.39 0 0 1 280.976,-33.017 L279.226,-32.017 A12.8,12.39 0 0 1 272.725,-30.3 L54.612,-30.3 C51.437,-30.3 47.575,-29.564 45.987,-28.657 L27.362,-18.0146 C25.706,-17.0676 24.362,-13.6146 24.362,-10.3006 L24.362,1.1804 L19.137,4.1664 Z" />
                   <Path Data="M45.987,-39.107 C47.575,-40.014 51.437,-40.75 54.612,-40.75 L54.612,-30.3 C51.437,-30.3 47.575,-29.564 45.987,-28.657 Z">
@@ -958,6 +959,7 @@
                   <Path Classes="shine" Data="M270.1,-39.25 L137.987,-39.25 C134.812,-39.25 130.95,-38.514 129.362,-37.607 L111.362,-27.3216 C107.925,-25.3576 105.137,-18.1906 105.137,-11.3146 L105.137,2.2464 M281.15,-106.263 V-102.763 M282.9,-101.513 V-41.19 A12.8,12.39 0 0 1 276.601,-30.517" />
                   <Path Data="M271.15,-105.388 H280.35 V-103.638 H271.15 Z" Fill="#05070A" />
                   <TemplatedControl Theme="{StaticResource ThemeBracket}" Margin="147,-48,0,0" />
+                  <TemplatedControl Theme="{StaticResource ThemeBracket}" Margin="250.435,-48,0,0" />
                   <TemplatedControl Theme="{StaticResource ThemeBracketRiserFront}" Margin="268.625,-82.1765,0,0" />
                   <Path Classes="busbarChip" Data="M20,2.6724 L20,-10.8076 C20,-15.9026 22.065,-21.2126 24.613,-22.6686 L45.113,-34.382 C46.7,-35.289 50.562,-36.025 53.737,-36.025 L273.6,-36.025 A7.4,7.163 0 0 0 281,-43.19 V-113.263 L275.75,-108.013" />
                   <Path Classes="busbarAnchor" Data="M106,0.7524 L106,-10.8076 C106,-15.9026 108.065,-21.2126 110.612,-22.6686 L128.487,-32.882 C130.075,-33.789 133.937,-34.525 137.112,-34.525 L270.975,-34.525 A7.4,7.163 0 0 0 278.375,-41.69 V-107.138 L275.75,-104.513" />
@@ -1165,16 +1167,13 @@
                 </Canvas>
               </Panel>
             </Grid>
-            <Panel Margin="0,86.5946,0,0">
-              <ItemsControl x:Name="ItemsBlocksBToken" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,10,0,10">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="models:Blockchain+Block">
-                    <views:BlockBToken BorderBrush="{Binding BrushPair}" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <views:BlockBToken Margin="0,10,0,10" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" DataContext="{x:Null}" BorderBrush="{DynamicResource SystemControlHighlightAccentBrush}" />
-            </Panel>
+            <ItemsControl x:Name="ItemsBlocksBToken" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,96.5946,0,10">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Blockchain+Block">
+                  <views:BlockBToken BorderBrush="{Binding BrushPair}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
           <Canvas x:Name="CanvasFront" IsHitTestVisible="False">
             <Panel x:Name="PanelFlash" Width="320" Height="320" Opacity="0" RenderTransformOrigin="50%,50%">
