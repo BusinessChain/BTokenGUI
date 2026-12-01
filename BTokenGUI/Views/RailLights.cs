@@ -10,8 +10,8 @@ namespace BTokenGUI.Views;
 public class RailLights : Control
 {
   const double SPACING_SEGMENTS = 10;
-  const double Y_HOLES = 45.8;
-  const double SCALE_HOLES = 2;
+  const double Y_HOLES = 46.6;
+  const double SCALE_HOLES = 1.5;
   const double WIDTH_HOLES = 1.6;
   const double OFFSET_HOLES_RIGHT = 2;
   const double SECONDS_STEP_CHASE = 0.05;

@@ -4,6 +4,10 @@
 - In forms and panels, a field's label generally stands to the right of its field, so that the fields stay vertically aligned with each other.
 - A form closes with an X button in its top right corner, never with a "Close" button.
 
+# Graphics work
+
+- Reto judges a graphics change by looking at the GUI and does not read Claude's report, so Claude answers a graphics change with just "Done". When a change has a consequence Reto must know, such as a form that can no longer be opened, Claude shows it as a temporary red note at the affected spot in the GUI and removes the note once Reto has seen it.
+
 # Rendering pitfalls
 
 - Every TemplatedControl, such as an ItemsControl, a ContentControl or a control of our own like Block or the rail's TemplatedControl, clips whatever its content draws beyond its bounds, of any shape and kind, such as a shadow, a glow, a blur or a decoration that sticks out, because TemplatedControl sets ClipToBounds to True by default on the control itself, not on its template's Border or presenter, even when the control has a ControlTheme of its own. Before letting content draw outside its control's bounds, switch the clipping off by setting ClipToBounds to False on that control, as ThemeBlockchain and ThemeBlock in MiningView.axaml do, instead of extending the control with margins. A standalone ContentPresenter is no replacement for a ContentControl, because it makes its own DataContext the content, which breaks a binding of its Content to the surrounding DataContext.
