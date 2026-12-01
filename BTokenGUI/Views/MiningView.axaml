@@ -1143,7 +1143,7 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <views:BlockBToken Margin="0,10,268.6,10" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" DataContext="{x:Null}" BorderBrush="{DynamicResource SystemControlHighlightAccentBrush}" />
+              <views:BlockBToken Margin="0,10,0,10" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" DataContext="{x:Null}" BorderBrush="{DynamicResource SystemControlHighlightAccentBrush}" />
             </Panel>
             <Panel DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain" Margin="0,0,0,10">
               <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,48,12,0" HorizontalAlignment="Right" VerticalAlignment="Top">
