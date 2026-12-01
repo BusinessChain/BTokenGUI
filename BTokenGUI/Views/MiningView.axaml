@@ -203,7 +203,7 @@
       <Style Selector="^.flat /template/ Path.hubSide">
         <Setter Property="Data" Value="M7,5.468 A11,3.143 0 0 0 29,5.468 L29,3.531 A11,3.143 0 0 0 7,3.531 Z" />
       </Style>
-      <Style Selector="^.pipe /template/ Path.slot">
+      <Style Selector="^.pipe /template/ Path.slot, ^[Tag=pipe] /template/ Path.slot">
         <Setter Property="IsVisible" Value="False" />
       </Style>
       <Style Selector="^.down">
@@ -496,7 +496,7 @@
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
             <Panel IsHitTestVisible="False">
               <Path Data="M20,-1.541 A16,4.571 0 1 1 52,-1.541 A16,4.571 0 1 1 20,-1.541 Z" Fill="{StaticResource BrushMetalTop}" />
-              <TemplatedControl Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,-10,0,0" />
+              <TemplatedControl Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,-10,0,0" Tag="{TemplateBinding Tag}" />
             </Panel>
             <Panel IsHitTestVisible="False">
               <Path Data="M20,-1.541 A16,4.571 0 0 0 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z" Fill="{StaticResource BrushGlass}" />
@@ -1017,10 +1017,11 @@
                 <Panel IsHitTestVisible="False">
                   <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="42,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                   <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="86,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
+                  <TemplatedControl Classes="pipe down" Theme="{StaticResource ThemeReceptacleFlange}" Margin="64,99.794,0,0" RenderTransformOrigin="18,7.006" RenderTransform="scale(0.7)" />
                 </Panel>
               </Panel>
               <Canvas Width="0" Height="0" Margin="0,0,143,0" HorizontalAlignment="Right" VerticalAlignment="Top" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                <ContentControl Theme="{StaticResource ThemeTank}" Canvas.Top="261.541">
+                <ContentControl Theme="{StaticResource ThemeTank}" Canvas.Top="261.541" Tag="pipe">
                   <Panel Classes.glowing="{Binding Tank.IsAutoActive}">
                     <Button Command="{Binding Tank.OpenPanelCommand}" Height="68" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
                     <Panel Clip="{StaticResource GeometryTankInterior}" IsHitTestVisible="False">
@@ -1040,6 +1041,11 @@
                     <ItemsControl Classes="heap" ItemsSource="{Binding Tank.Chips}" ItemTemplate="{StaticResource TemplateChip}" />
                   </Panel>
                 </ContentControl>
+              </Canvas>
+              <Canvas Width="0" Height="0" Margin="0,0,107,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
+                <Path Data="M0,225.865 V255.072" Stroke="#1E232B" StrokeThickness="5.6" />
+                <Path Data="M0,225.865 V255.072" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" />
+                <Path Data="M0,225.865 V255.072" Stroke="{StaticResource BrushTintGlass}" StrokeThickness="5" Opacity="0.12" />
               </Canvas>
               <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" IsHitTestVisible="False">
                 <Canvas Width="0" Height="0" Margin="0,48,186,0" HorizontalAlignment="Right" VerticalAlignment="Top">
