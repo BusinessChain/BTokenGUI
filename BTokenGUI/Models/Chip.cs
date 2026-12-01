@@ -44,7 +44,6 @@ public partial class Blockchain
     public Chip(JsonElement tX)
     {
       Hash = tX.GetProperty("hash").GetString();
-      BrushPair = CreateBrushPair(Hash);
       Fee = tX.GetProperty("fee").GetInt64();
       TX = new TX(tX);
     }

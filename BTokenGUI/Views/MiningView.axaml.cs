@@ -29,7 +29,6 @@ public partial class MiningView : UserControl
   const double SPACING_ROUTE = 6;
   const double SPEED_OUTFLOW = 128;
   const double SECONDS_GATHER = 1;
-  const double DISTANCE_GATHER = 80;
   const double SECONDS_HEAT = 1.25;
   const double SECONDS_INFUSE = 1;
   const double SECONDS_COOL = 1.25;
@@ -133,13 +132,10 @@ public partial class MiningView : UserControl
 
     IsCyclingNeutrons = true;
 
-    Panel panelTank = ItemsTXsPool.ItemsPanelRoot;
     Panel panelConverter = ItemsNeutronsConverter.ItemsPanelRoot;
     Panel panelInfused = ItemsNeutronsInfused.ItemsPanelRoot;
 
-    await Task.WhenAll(
-      Animate(panelTank, 0, SECONDS_GATHER, new CubicEaseInOut(), (TranslateTransform.XProperty, [0, DISTANCE_GATHER])),
-      Animate(panelConverter, 0, SECONDS_GATHER, new CubicEaseInOut(), (Visual.OpacityProperty, [0, 1])));
+    await Animate(panelConverter, 0, SECONDS_GATHER, new CubicEaseInOut(), (Visual.OpacityProperty, [0, 1]));
 
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
     await Animate(panelInfused, 0, SECONDS_INFUSE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
@@ -160,9 +156,7 @@ public partial class MiningView : UserControl
 
     await AnimatePlasma(SECONDS_COOL, [OPACITY_PLASMA, 0]);
 
-    await Task.WhenAll(
-      Animate(panelTank, 0, SECONDS_PART, new CubicEaseInOut(), (TranslateTransform.XProperty, [DISTANCE_GATHER, 0])),
-      Animate(panelConverter, 0, SECONDS_PART, new CubicEaseInOut(), (Visual.OpacityProperty, [1, 0])));
+    await Animate(panelConverter, 0, SECONDS_PART, new CubicEaseInOut(), (Visual.OpacityProperty, [1, 0]));
 
     IsCyclingNeutrons = false;
   }
