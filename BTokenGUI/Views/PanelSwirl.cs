@@ -9,8 +9,6 @@ public class PanelSwirl : Panel
 {
   const double DEGREES_TURN_AXIS = 26.565051177078;
   const double FRACTION_RADIUS_MAX = 0.8;
-  const double FRACTION_AXIS_MIN = 0.1;
-  const double FRACTION_AXIS_MAX = 0.9;
   const double SPEED_ANGULAR_MIN = 0.5;
   const double SPEED_ANGULAR_MAX = 1.5;
   const double SPEED_DRIFT_MIN = 0.1;
@@ -20,10 +18,7 @@ public class PanelSwirl : Panel
 
   public static readonly StyledProperty<Point> CenterStartProperty = AvaloniaProperty.Register<PanelSwirl, Point>(nameof(CenterStart));
   public static readonly StyledProperty<double> RadiusStartProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusStart));
-  public static readonly StyledProperty<double> RadiusEndProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusEnd));
-  public static readonly StyledProperty<double> LengthAxisProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(LengthAxis));
   public static readonly StyledProperty<double> RadiusRingProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusRing));
-  public static readonly StyledProperty<double> ShiftProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(Shift));
   public static readonly StyledProperty<int> SeedProperty = AvaloniaProperty.Register<PanelSwirl, int>(nameof(Seed));
 
   static readonly DateTime TimeStart = DateTime.UtcNow;
@@ -48,28 +43,10 @@ public class PanelSwirl : Panel
     set { SetValue(RadiusStartProperty, value); }
   }
 
-  public double RadiusEnd
-  {
-    get { return GetValue(RadiusEndProperty); }
-    set { SetValue(RadiusEndProperty, value); }
-  }
-
-  public double LengthAxis
-  {
-    get { return GetValue(LengthAxisProperty); }
-    set { SetValue(LengthAxisProperty, value); }
-  }
-
   public double RadiusRing
   {
     get { return GetValue(RadiusRingProperty); }
     set { SetValue(RadiusRingProperty, value); }
-  }
-
-  public double Shift
-  {
-    get { return GetValue(ShiftProperty); }
-    set { SetValue(ShiftProperty, value); }
   }
 
   public int Seed
@@ -120,32 +97,13 @@ public class PanelSwirl : Panel
       double angleTurn = DEGREES_TURN_AXIS * Math.PI / 180;
       double cosTurn = Math.Cos(angleTurn);
       double sinTurn = Math.Sin(angleTurn);
-      (double X, double Y, double Z) centerOrbit;
-      (double X, double Y, double Z) directionCos;
-      (double X, double Y, double Z) directionSin;
-      double radius;
-
-      if (RadiusRing > 0)
-      {
-        double angleRing = phaseDrift + speedDrift * seconds;
-        double cosRing = Math.Cos(angleRing);
-        double sinRing = Math.Sin(angleRing);
-
-        directionCos = (-sinTurn * cosRing, sinRing, cosTurn * cosRing);
-        directionSin = (cosTurn, 0, sinTurn);
-        centerOrbit = (RadiusRing * directionCos.X, RadiusRing * directionCos.Y, RadiusRing * directionCos.Z);
-        radius = fractionRadius * RadiusStart;
-      }
-      else
-      {
-        double fractionAxis = Shift + (FRACTION_AXIS_MIN + FRACTION_AXIS_MAX) / 2 + (FRACTION_AXIS_MAX - FRACTION_AXIS_MIN) / 2 * Math.Sin(phaseDrift + speedDrift * seconds);
-        double along = LengthAxis * fractionAxis;
-
-        directionCos = (0, 1, 0);
-        directionSin = (-sinTurn, 0, cosTurn);
-        centerOrbit = (along * cosTurn, 0, along * sinTurn);
-        radius = fractionRadius * (RadiusStart + (RadiusEnd - RadiusStart) * Math.Clamp(fractionAxis, 0, 1));
-      }
+      double angleRing = phaseDrift + speedDrift * seconds;
+      double cosRing = Math.Cos(angleRing);
+      double sinRing = Math.Sin(angleRing);
+      (double X, double Y, double Z) directionCos = (-sinTurn * cosRing, sinRing, cosTurn * cosRing);
+      (double X, double Y, double Z) directionSin = (cosTurn, 0, sinTurn);
+      (double X, double Y, double Z) centerOrbit = (RadiusRing * directionCos.X, RadiusRing * directionCos.Y, RadiusRing * directionCos.Z);
+      double radius = fractionRadius * RadiusStart;
 
       double xOrbit = cosOrbit * directionCos.X + sinOrbit * directionSin.X;
       double yOrbit = cosOrbit * directionCos.Y + sinOrbit * directionSin.Y;

@@ -93,15 +93,14 @@
     <StreamGeometry x:Key="GeometryTubeCenter">M36,66 L36,76 C36,94 26,104 8,104 L4,104</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeConverter">M36,67.236 C36,80 57,79 57,94.217</StreamGeometry>
     <StreamGeometry x:Key="GeometryTankAnchor">M52,-5 L52,60 A16,4.571 0 0 1 20,60 L20,-5 A16,4.571 0 0 1 52,-5 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTankPool">M17.646,18.395 H59.146 A3.2,16 0 0 1 59.146,50.395 H17.646 A3.2,16 0 0 1 17.646,18.395 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTankPoolInterior">M17.646,18.395 H57.646 A3.2,16 0 0 1 57.646,50.395 H17.646 A3.2,16 0 0 1 17.646,18.395 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTankPool">M16.146,18.395 H80.687 A3.2,16 0 0 1 80.687,50.395 H16.146 A3.2,16 0 0 1 16.146,18.395 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTankPoolInterior">M17.646,18.395 H79.187 A3.2,16 0 0 1 79.187,50.395 H17.646 A3.2,16 0 0 1 17.646,18.395 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPipeAnchor">M-26,94.217 C-26,79 -5,80 -5,67.236</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeAway">M36,76 C36,94 46,104 64,104 L104,104</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverter">M22,30 H142 A8,40 0 0 1 142,110 H22 A8,40 0 0 1 22,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverterGlow">M18,26 H146 A8.8,44 0 0 1 146,114 H18 A8.8,44 0 0 1 18,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryNozzleEnlarger">M-9,-6 H9 V6 H-9 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanister">M135,44 H155 L175,72 V96 H135 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryWallet">M8,2 L60,2 A6,6 0 0 1 66,8 L66,44 A6,6 0 0 1 60,50 L8,50 A6,6 0 0 1 2,44 L2,8 A6,6 0 0 1 8,2 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryLogoBitcoin">m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z</StreamGeometry>
     <SolidColorBrush x:Key="BrushBitcoin" Color="#F7931A" />
     <SolidColorBrush x:Key="BrushAluminum" Color="#B9C0C8" />
@@ -418,6 +417,19 @@
         </Template>
       </Setter>
     </ControlTheme>
+    <ControlTheme x:Key="ThemeLogoBToken" TargetType="TemplatedControl">
+      <Setter Property="Width" Value="26.59" />
+      <Setter Property="Height" Value="35.2" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Path Data="{StaticResource GeometryLogoBitcoin}" Stretch="Uniform" Fill="White" />
+            <Path Data="M13.732,-2.434 L22.264,-0.307 L21.657,2.129 L18.607,1.369 L17.391,6.247 L14.948,5.672 L16.173,0.762 L13.125,0.002 Z" Fill="Black" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
     <ControlTheme x:Key="{x:Type views:BlockBToken}" TargetType="views:BlockBToken" BasedOn="{StaticResource ThemeBlock}">
       <Setter Property="Outside">
         <Template>
@@ -425,8 +437,7 @@
             <Panel.RenderTransform>
               <MatrixTransform Matrix="0.5,-0.5,0,1,10.5,18.5" />
             </Panel.RenderTransform>
-            <Path Data="{StaticResource GeometryLogoBitcoin}" Width="26.59" Height="35.2" Margin="41.7,40.4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Stretch="Uniform" Fill="White" />
-            <Path Data="M13.732,-2.434 L22.264,-0.307 L21.657,2.129 L18.607,1.369 L17.391,6.247 L14.948,5.672 L16.173,0.762 L13.125,0.002 Z" Width="26.59" Height="35.2" Margin="41.7,40.4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="Black" />
+            <TemplatedControl Theme="{StaticResource ThemeLogoBToken}" Margin="41.7,40.4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
           </Panel>
         </Template>
       </Setter>
@@ -516,7 +527,7 @@
       </Setter>
     </ControlTheme>
     <ControlTheme x:Key="ThemeTankPool" TargetType="ContentControl">
-      <Setter Property="Width" Value="61" />
+      <Setter Property="Width" Value="82.541" />
       <Setter Property="Height" Value="69" />
       <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="Template">
@@ -534,12 +545,17 @@
             </Panel>
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
             <Panel IsHitTestVisible="False">
-              <Path Data="M17.646,18.395 H57.646 A3.2,16 0 0 0 57.646,50.395 H17.646 A3.2,16 0 0 1 17.646,18.395 Z" Fill="{StaticResource BrushGlassLying}" />
-              <Path Data="M24.054,28.9 H50.351" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
-              <Path Data="M31.3,18.395 A3.2,16 0 0 0 31.3,50.395 M46.5,18.395 A3.2,16 0 0 0 46.5,50.395" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
-              <Path Data="M17.646,18.395 H57.646 M17.646,50.395 H57.646" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+              <Path Data="M17.646,18.395 H79.187 A3.2,16 0 0 0 79.187,50.395 H17.646 A3.2,16 0 0 1 17.646,18.395 Z" Fill="{StaticResource BrushGlassLying}" />
+              <Path Data="M27.505,28.9 H67.964" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
+              <Path Data="M38.653,18.395 A3.2,16 0 0 0 38.653,50.395 M62.039,18.395 A3.2,16 0 0 0 62.039,50.395" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
+              <Path Data="M17.646,18.395 H79.187 M17.646,50.395 H79.187" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
               <Path Data="M17.646,18.395 A3.2,16 0 0 0 17.646,50.395" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="39.646,25.936,0,0" RenderTransformOrigin="18,8.459">
+              <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="61.187,25.936,0,0" RenderTransformOrigin="18,8.459">
+                <TemplatedControl.RenderTransform>
+                  <MatrixTransform Matrix="0,-1,-0.7,0,0,0" />
+                </TemplatedControl.RenderTransform>
+              </TemplatedControl>
+              <TemplatedControl Classes="pipe down" Theme="{StaticResource ThemeReceptacleFlange}" Margin="-0.354,27.389,0,0" RenderTransformOrigin="18,7.006">
                 <TemplatedControl.RenderTransform>
                   <MatrixTransform Matrix="0,-1,-0.7,0,0,0" />
                 </TemplatedControl.RenderTransform>
@@ -664,6 +680,13 @@
           </Path.Effect>
         </Path>
       </Panel>
+    </DataTemplate>
+    <DataTemplate x:Key="TemplateChipBToken" x:DataType="models:Blockchain+Chip">
+      <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{Binding BrushPair}" Background="{Binding BrushPair}" Margin="-9.5,-10.5">
+        <LayoutTransformControl LayoutTransform="scale(0.2557)" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="False">
+          <TemplatedControl Theme="{StaticResource ThemeLogoBToken}" />
+        </LayoutTransformControl>
+      </ContentControl>
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutron" x:DataType="models:Blockchain+Chip">
       <Panel Width="12" Height="12">
@@ -1055,10 +1078,10 @@
               <ContentControl x:Name="ContentTankPool" Theme="{StaticResource ThemeTankPool}" Margin="0,149.605,189,0" HorizontalAlignment="Right" VerticalAlignment="Top" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                 <Panel>
                   <Button Command="{Binding OpenFormTXsPoolCommand}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                  <ItemsControl x:Name="ItemsTXsPool" ItemsSource="{Binding TXsPool}" ItemTemplate="{StaticResource TemplateNeutron}" Clip="{StaticResource GeometryTankPoolInterior}" IsHitTestVisible="False">
+                  <ItemsControl x:Name="ItemsTXsPool" ItemsSource="{Binding TXsPool}" ItemTemplate="{StaticResource TemplateChipBToken}" Clip="{StaticResource GeometryTankPoolInterior}" IsHitTestVisible="False">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate>
-                        <views:PanelSwirl CenterStart="17.646,34.395" RadiusStart="16" RadiusEnd="16" LengthAxis="40" />
+                        <views:PanelHeap IsLying="True" Margin="0,0,3.354,0.21" />
                       </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                   </ItemsControl>
@@ -1105,29 +1128,6 @@
                     </Panel>
                   </Grid>
                 </Canvas>
-              </Panel>
-              <Panel Width="68" Height="52" Margin="0,126,0,0" HorizontalAlignment="Center" VerticalAlignment="Top">
-                <Path Data="{StaticResource GeometryWallet}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35" RenderTransformOrigin="0,0" IsHitTestVisible="False">
-                  <Path.RenderTransform>
-                    <MatrixTransform Matrix="0.8944,0.1278,0,0.9583,0,0" />
-                  </Path.RenderTransform>
-                  <Path.Effect>
-                    <BlurEffect Radius="8" />
-                  </Path.Effect>
-                </Path>
-                <Panel RenderTransformOrigin="0,0">
-                  <Panel.RenderTransform>
-                    <MatrixTransform Matrix="0.8944,0.1278,0,0.9583,0,0" />
-                  </Panel.RenderTransform>
-                  <Button Command="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Wallet.ActivateViewCommand}" Width="64" Height="48" Margin="2,2,0,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                  <Panel IsHitTestVisible="False">
-                    <Path Data="{StaticResource GeometryWallet}" Fill="{StaticResource BrushWindowBackground}" />
-                    <Path Data="{StaticResource GeometryWallet}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
-                    <Path Data="{StaticResource GeometryWallet}" Stroke="{StaticResource BrushSteel}" StrokeThickness="2" StrokeJoin="Round" />
-                    <Path Data="M66,14 L46,14 A6,6 0 0 0 40,20 L40,32 A6,6 0 0 0 46,38 L66,38" Stroke="{StaticResource BrushSteel}" StrokeThickness="2" StrokeJoin="Round" />
-                    <Path Data="M47,26 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0" Fill="White" Opacity="0.8" />
-                  </Panel>
-                </Panel>
               </Panel>
               <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,48,12,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Panel Classes.glowing="{Binding Tank.IsAutoActive}">
