@@ -29,16 +29,22 @@ public partial class Blockchain
     bool IsLoadingTX;
 
 
-    public Chip()
-    { }
+    public Chip(string iDAccount)
+    {
+      Hash = iDAccount;
+      BrushPair = CreateBrushPair(iDAccount);
+    }
 
-    public Chip(JsonElement output, string nameBlockchain)
+    public Chip(JsonElement output, string nameBlockchain, bool isPaired)
     {
       Hash = output.GetProperty("hashTX").GetString();
       Index = output.GetProperty("index").GetInt32();
       HashBlock = output.GetProperty("hashBlock").GetString();
       Value = output.GetProperty("value").GetInt64();
       NameBlockchain = nameBlockchain;
+
+      if (isPaired)
+        BrushPair = CreateBrushPair(Hash);
     }
 
     public Chip(JsonElement tX)

@@ -24,8 +24,6 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   public partial bool IsPlaced { get; set; }
   [ObservableProperty]
-  public partial double FillingPowder { get; set; }
-  [ObservableProperty]
   public partial bool IsFormAnchorsOpen { get; set; }
   [ObservableProperty]
   public partial bool IsFormTXsPoolOpen { get; set; }
@@ -35,7 +33,6 @@ public partial class Blockchain : ObservableObject
   Blockchain BlockchainParent;
   string HashTip;
   int CountPollsChase;
-  long? FundsTank;
   ObservableCollection<Good> Flights;
 
 
@@ -83,11 +80,9 @@ public partial class Blockchain : ObservableObject
     if (snapshotState.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
       PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));
 
-    bool hasAnchorer = snapshotState.TryGetProperty("anchorer", out JsonElement anchorer);
+    PlaceChips(snapshotState);
 
-    PlaceChips(hasAnchorer ? anchorer : null);
-
-    if (hasAnchorer)
+    if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
       PlaceAnchors(anchorer.GetProperty("anchors"), placesAnchor);
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
@@ -226,35 +221,41 @@ public partial class Blockchain : ObservableObject
       place.Remove(anchor);
   }
 
-  void PlaceChips(JsonElement? anchorer)
+  void PlaceChips(JsonElement snapshotState)
   {
-    if (Tank.Funds is not long funds || Blocks.Count == 0 || Blocks[^1].IsFlying)
+    if (Tank.Funds == null || Blocks.Count == 0 || Blocks[^1].IsFlying)
       return;
 
     foreach (Chip chip in Tank.Chips.Where(chip => chip.IsExploding && !chip.IsFlying).ToList())
       Tank.Chips.Remove(chip);
 
-    if (anchorer is JsonElement anchorerJSON)
-      PlaceChipsOutputs(anchorerJSON);
+    HashSet<(string, int)> outputsConsumed = [];
+    IEnumerable<Chip> chipsSnapshot;
+
+    if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
+    {
+      outputsConsumed = anchorer.GetProperty("anchors").EnumerateArray()
+        .SelectMany(anchorJSON => anchorJSON.GetProperty("inputs").EnumerateArray())
+        .Select(inputJSON => (inputJSON.GetProperty("tXIDOutput").GetString(), inputJSON.GetProperty("indexOutput").GetInt32()))
+        .ToHashSet();
+
+      chipsSnapshot = anchorer.GetProperty("outputsSpendable").EnumerateArray().Select(outputJSON => new Chip(outputJSON, Name, isPaired: false));
+    }
     else
-      PlaceChipsPowder(funds);
+      chipsSnapshot = snapshotState.GetProperty("miner").GetProperty("accountsRevenue").EnumerateArray().SelectMany(accountJSON =>
+      {
+        List<Chip> chipsCredit = accountJSON.GetProperty("credits").EnumerateArray().Select(creditJSON => new Chip(creditJSON, Name, isPaired: true)).ToList();
 
-    FundsTank = funds;
-  }
+        return accountJSON.GetProperty("balance").GetInt64() > chipsCredit.Sum(chip => chip.Value)
+          ? chipsCredit.Prepend(new Chip(accountJSON.GetProperty("iDAccount").GetString()))
+          : chipsCredit;
+      });
 
-  void PlaceChipsOutputs(JsonElement anchorer)
-  {
-    HashSet<(string, int)> outputsConsumed = anchorer.GetProperty("anchors").EnumerateArray()
-      .SelectMany(anchorJSON => anchorJSON.GetProperty("inputs").EnumerateArray())
-      .Select(inputJSON => (inputJSON.GetProperty("tXIDOutput").GetString(), inputJSON.GetProperty("indexOutput").GetInt32()))
-      .ToHashSet();
-
-    Dictionary<(string, int), JsonElement> outputsWithoutChip = anchorer.GetProperty("outputsSpendable").EnumerateArray()
-      .ToDictionary(outputJSON => (outputJSON.GetProperty("hashTX").GetString(), outputJSON.GetProperty("index").GetInt32()));
+    Dictionary<(string, int), Chip> chipsWithoutPlace = chipsSnapshot.ToDictionary(chip => (chip.Hash, chip.Index));
 
     foreach (Chip chip in Tank.Chips.ToList())
     {
-      if (outputsWithoutChip.Remove((chip.Hash, chip.Index)) || chip.IsFlying || chip.IsExploding)
+      if (chipsWithoutPlace.Remove((chip.Hash, chip.Index)) || chip.IsFlying || chip.IsExploding)
         continue;
 
       if (outputsConsumed.Contains((chip.Hash, chip.Index)))
@@ -269,21 +270,13 @@ public partial class Blockchain : ObservableObject
         chip.IsExploding = true;
     }
 
-    foreach (JsonElement outputJSON in outputsWithoutChip.Values)
-    {
-      Chip chip = new(outputJSON, Name);
-
-      Move(chip, Blocks.FirstOrDefault(block => block.Hash == chip.HashBlock) ?? Blocks[^1], Tank.Chips, Tank.Chips.Count);
-    }
-  }
-
-  void PlaceChipsPowder(long funds)
-  {
-    if (IsPlaced && funds > FundsTank)
-      Move(new Chip(), Blocks[^1], Tank.Chips, Tank.Chips.Count);
-
-    if (!Tank.Chips.Any(chip => chip.IsFlying))
-      FillingPowder = Tank.Filling;
+    foreach (Chip chip in chipsWithoutPlace.Values)
+      if (chip.HashBlock != null)
+        Move(chip, Blocks.FirstOrDefault(block => block.Hash == chip.HashBlock) ?? Blocks[^1], Tank.Chips, Tank.Chips.Count);
+      else if (Tank.Chips.FirstOrDefault(chipPlaced => chipPlaced.IsExploding) is Chip chipRemaining)
+        Tank.Chips[Tank.Chips.IndexOf(chipRemaining)] = chip;
+      else
+        Tank.Chips.Insert(0, chip);
   }
 
   static async Task<List<JsonElement>> LoadTXsBlock(string nameBlockchain, string hashBlock)
@@ -323,11 +316,5 @@ public partial class Blockchain : ObservableObject
 
     good.IsFlying = false;
     good.Origin = null;
-
-    if (good is Chip chip && !Tank.IsFeedingConverter)
-    {
-      chip.IsExploding = true;
-      FillingPowder = Tank.Filling;
-    }
   }
 }

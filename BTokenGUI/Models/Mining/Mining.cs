@@ -128,13 +128,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     JsonElement levelWithdrawalAuto = snapshotMiner.GetProperty("levelWithdrawalAuto");
     LevelWithdrawalAutoNode = levelWithdrawalAuto.ValueKind == JsonValueKind.Null ? null : levelWithdrawalAuto.GetInt64();
     WalletBToken.IsAutoActive = LevelWithdrawalAutoNode != null;
-
-    if (WalletBToken.Funds is not long fundsBToken || fundsBToken == 0)
-      WalletBToken.Filling = 0;
-    else if (LevelWithdrawalAutoNode is not long level)
-      WalletBToken.Filling = 1;
-    else
-      WalletBToken.Filling = Math.Min(1, (double)fundsBToken / level);
   }
 
   [RelayCommand]

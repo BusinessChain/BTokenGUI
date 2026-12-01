@@ -785,8 +785,13 @@
         <Panel.RenderTransform>
           <ScaleTransform />
         </Panel.RenderTransform>
-        <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{StaticResource BrushBitcoin}" Background="{StaticResource BrushBitcoin}" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Path Data="{StaticResource GeometryLogoBitcoin}" Width="6.8" Height="9" Stretch="Uniform" Fill="White" />
+        <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Background="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Panel>
+            <Path Data="{StaticResource GeometryLogoBitcoin}" Width="6.8" Height="9" Stretch="Uniform" Fill="White" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNull}}" />
+            <Viewbox Width="6.8" Height="9" ClipToBounds="False" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TemplatedControl Theme="{StaticResource ThemeLogoBToken}" />
+            </Viewbox>
+          </Panel>
         </ContentControl>
         <Path Classes="flash" Data="M10,10 L22,10 L22,22 L10,22 Z" Fill="White" Opacity="0">
           <Path.Effect>
@@ -918,7 +923,7 @@
                 <ContentControl Classes="tankAnchor" Theme="{StaticResource ThemeTankAnchor}" Margin="0,48,28,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <Button Command="{Binding OpenFormAnchorsCommand}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                    <ItemsControl Classes="heap" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateAnchor}" Clip="M60,100 L60,35 A16,4.571 0 0 1 92,35 L92,100 A16,4.571 0 0 1 60,100 Z" />
+                    <ItemsControl Classes="heap" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateAnchor}" Margin="-40,-49.142,-40,0" Clip="M60,109.142 L60,44.142 A16,4.571 0 0 1 92,44.142 L92,109.142 A16,4.571 0 0 1 60,109.142 Z" />
                   </Panel>
                 </ContentControl>
                 <Panel Width="170" Margin="0,38.8576,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
@@ -1131,15 +1136,6 @@
                 <ContentControl Theme="{StaticResource ThemeTankBToken}" Canvas.Top="261.541">
                   <Panel Classes.glowing="{Binding Tank.IsAutoActive}">
                     <Button Command="{Binding Tank.OpenPanelCommand}" Height="47" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
-                    <Panel Clip="{StaticResource GeometryTankBToken}" IsHitTestVisible="False">
-                      <Panel>
-                        <Panel.RenderTransform>
-                          <TranslateTransform Y="{Binding FillingPowder, Converter={x:Static views:MiningView.ConverterOffsetPowder}}" />
-                        </Panel.RenderTransform>
-                        <Path Data="M20,39.486 A16,4.571 0 0 1 52,39.486 V109.486 H20 Z" Fill="#FF8A1F" Opacity="0.9" />
-                        <Path Data="M20,39.486 A16,4.571 0 1 1 52,39.486 A16,4.571 0 1 1 20,39.486 Z" Fill="#FFB25C" Opacity="0.9" />
-                      </Panel>
-                    </Panel>
                     <Path Classes="glow" Data="{StaticResource GeometryTankBToken}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
                       <Path.Effect>
                         <BlurEffect Radius="10" />

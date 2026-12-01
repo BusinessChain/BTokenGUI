@@ -9,7 +9,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
-using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -36,10 +35,6 @@ public partial class MiningView : UserControl
   const double SECONDS_BUILDUP = SECONDS_GATHER + SECONDS_HEAT + SECONDS_INFUSE;
   const double SECONDS_SWIRL = SECONDS_BUILDUP + SECONDS_REACTION + SECONDS_COOL;
   const double OPACITY_PLASMA = 0.85;
-  const double HEIGHT_TANK = 41.027;
-  const double HEIGHT_ELLIPSE_TANK = 4.571;
-
-  public static readonly FuncValueConverter<double, double> ConverterOffsetPowder = new(filling => filling > 0 ? -HEIGHT_TANK * filling : 2 * HEIGHT_ELLIPSE_TANK);
 
   bool IsCyclingNeutrons;
 

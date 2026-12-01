@@ -27,9 +27,6 @@ public partial class Mining
     public partial long? Funds { get; set; }
 
     [ObservableProperty]
-    public partial double Filling { get; set; }
-
-    [ObservableProperty]
     public partial bool IsAutoActive { get; set; }
 
 
