@@ -15,7 +15,7 @@ namespace BTokenGUI.Models;
 public partial class Blockchain : ObservableObject
 {
   const int COUNT_POLLS_CHASE = 7;
-  const int COUNT_BLOCKS_RAIL = 10;
+  const int COUNT_LUCKS_RAIL = 100;
 
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
@@ -32,12 +32,16 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   public partial bool IsFormRailOpen { get; set; }
   [ObservableProperty]
-  public partial List<Block> BlocksRail { get; set; }
+  [NotifyCanExecuteChangedFor(nameof(ShiftBlockRailCommand))]
+  public partial Block BlockRail { get; set; }
   [ObservableProperty]
-  public partial double EntropyRail { get; set; }
+  public partial double ConfigurationsRail { get; set; } = 1;
+  [ObservableProperty]
+  public partial List<(DateTime Time, double Luck)> LucksRail { get; set; } = [];
   public IBrush BrushTip { get; private set; }
   public DateTime TimeStartChase { get; private set; }
   public DateTime TimeStartChorus { get; private set; }
+  List<Block> BlocksVisible = [];
   Blockchain BlockchainParent;
   string HashTip;
   int CountPollsChase;
@@ -50,6 +54,8 @@ public partial class Blockchain : ObservableObject
     BlockchainParent = blockchainParent;
     Tank = tank;
     Flights = flights;
+
+    Blocks.CollectionChanged += (_, _) => ShiftBlockRailCommand.NotifyCanExecuteChanged();
   }
 
   [RelayCommand]
@@ -79,13 +85,21 @@ public partial class Blockchain : ObservableObject
   [RelayCommand]
   void OpenFormRail()
   {
-    long timeNow = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-    List<long> timestampsRail = Blocks.Reverse().Select(block => block.UnixTimeSeconds).TakeWhile(timestamp => timeNow - timestamp < MainViewModel.SECONDS_AGE_MAX_BLOCKS).ToList();
-    List<long> gapsSeconds = timestampsRail.Zip(timestampsRail.Skip(1), (timestamp, timestampPrevious) => timestamp - timestampPrevious).ToList();
-
-    EntropyRail = ComputeEntropy(gapsSeconds);
-    BlocksRail = Blocks.TakeLast(COUNT_BLOCKS_RAIL).Reverse().ToList();
+    BlockRail = Blocks.LastOrDefault();
     IsFormRailOpen = true;
+  }
+
+  [RelayCommand(CanExecute = nameof(CanShiftBlockRail))]
+  void ShiftBlockRail(int step)
+  {
+    BlockRail = Blocks[Blocks.IndexOf(BlockRail) + step];
+  }
+
+  bool CanShiftBlockRail(int step)
+  {
+    int index = Blocks.IndexOf(BlockRail) + step;
+
+    return index >= 0 && index < Blocks.Count;
   }
 
   [RelayCommand]
@@ -94,16 +108,37 @@ public partial class Blockchain : ObservableObject
     IsFormRailOpen = false;
   }
 
-  static double ComputeEntropy(List<long> gapsSeconds)
+  void UpdateConfigurationsRail()
   {
-    return Log2Factorial(gapsSeconds.Count) - gapsSeconds
-      .GroupBy(gap => Math.Round(gap / 60.0, MidpointRounding.AwayFromZero))
-      .Sum(group => Log2Factorial(group.Count()));
+    long timeNow = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    List<Block> blocksVisible = Blocks.Reverse().TakeWhile(block => timeNow - block.UnixTimeSeconds < MainViewModel.SECONDS_AGE_MAX_BLOCKS).ToList();
+
+    if (blocksVisible.SequenceEqual(BlocksVisible))
+      return;
+
+    BlocksVisible = blocksVisible;
+    ConfigurationsRail = ComputeConfigurations(blocksVisible);
+    LucksRail = [.. LucksRail.TakeLast(COUNT_LUCKS_RAIL - 1), (DateTime.UtcNow, 1 / ConfigurationsRail)];
   }
 
-  static double Log2Factorial(int n)
+  static double ComputeConfigurations(List<Block> blocks)
   {
-    return Enumerable.Range(1, n).Sum(k => Math.Log2(k));
+    if (blocks.Count == 0)
+      return 1;
+
+    List<double> gapsMinutes = blocks
+      .Zip(blocks.Skip(1), (block, blockPrevious) => Math.Round((block.UnixTimeSeconds - blockPrevious.UnixTimeSeconds) / 60.0, MidpointRounding.AwayFromZero))
+      .ToList();
+
+    double orderings = gapsMinutes.GroupBy(gap => gap).Aggregate(Factorial(gapsMinutes.Count), (product, group) => product / Factorial(group.Count()));
+    double placements = Math.Max(1, MainViewModel.SECONDS_AGE_MAX_BLOCKS / 60.0 - gapsMinutes.Sum());
+
+    return orderings * placements;
+  }
+
+  static double Factorial(int n)
+  {
+    return Enumerable.Range(1, n).Aggregate(1.0, (product, k) => product * k);
   }
 
   public void Update(JsonElement snapshotState)
@@ -114,6 +149,7 @@ public partial class Blockchain : ObservableObject
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
 
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
+    UpdateConfigurationsRail();
 
     if (snapshotState.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
       PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));

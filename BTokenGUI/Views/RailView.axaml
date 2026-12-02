@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.RailView"
              x:DataType="models:Blockchain">
   <Grid IsVisible="{Binding IsFormRailOpen}">
@@ -11,25 +12,31 @@
           <SelectableTextBlock Grid.Column="0" Text="{Binding Name, StringFormat='{}{0} rail'}" FontWeight="Bold" VerticalAlignment="Center" />
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormRailCommand}" />
         </Grid>
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <SelectableTextBlock Grid.Column="1" Text="Rail entropy in bits" VerticalAlignment="Center" />
-          <TextBox Grid.Column="0" Text="{Binding EntropyRail, StringFormat='{}{0:F2}', Mode=OneWay}" IsReadOnly="True" />
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+          <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Rail entropy" VerticalAlignment="Center" />
+          <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding ConfigurationsRail, StringFormat='{}{0:N0}', Mode=OneWay}" IsReadOnly="True" />
+          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Luck history" VerticalAlignment="Center" />
+          <views:PlotLuck Grid.Row="1" Grid.Column="0" Height="72" Lucks="{Binding LucksRail}" />
         </Grid>
-        <ScrollViewer MaxHeight="400">
-          <ItemsControl ItemsSource="{Binding BlocksRail}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="models:Blockchain+Block">
-                <Button Flyout="{StaticResource FlyoutBlock}" Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                  <Grid ColumnDefinitions="Auto,Auto,*">
-                    <Border Grid.Column="0" Width="10" Height="10" Margin="0,0,12,0" CornerRadius="2" Background="{Binding BrushPair}" VerticalAlignment="Center" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock Grid.Column="1" Margin="0,0,12,0" Text="{Binding Height}" />
-                    <TextBlock Grid.Column="2" Text="{Binding Hash}" TextTrimming="CharacterEllipsis" />
-                  </Grid>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ScrollViewer>
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+          <Button Grid.Column="0" DataContext="{Binding BlockRail}" x:DataType="models:Blockchain+Block" Flyout="{StaticResource FlyoutBlock}" IsEnabled="{Binding Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+            <Grid ColumnDefinitions="Auto,Auto,*">
+              <Border Grid.Column="0" Width="10" Height="10" Margin="0,0,12,0" CornerRadius="2" Background="{Binding BrushPair}" VerticalAlignment="Center" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <TextBlock Grid.Column="1" Margin="0,0,12,0" Text="{Binding Height}" />
+              <TextBlock Grid.Column="2" Text="{Binding Hash}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Button>
+          <Button Grid.Column="1" Content="▲" Command="{Binding ShiftBlockRailCommand}" VerticalAlignment="Stretch">
+            <Button.CommandParameter>
+              <x:Int32>1</x:Int32>
+            </Button.CommandParameter>
+          </Button>
+          <Button Grid.Column="2" Content="▼" Command="{Binding ShiftBlockRailCommand}" VerticalAlignment="Stretch">
+            <Button.CommandParameter>
+              <x:Int32>-1</x:Int32>
+            </Button.CommandParameter>
+          </Button>
+        </Grid>
       </StackPanel>
     </Border>
   </Grid>
