@@ -1,6 +1,9 @@
+using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using BTokenGUI.Models;
 using BTokenGUI.ViewModels;
 using BTokenGUI.Views;
 
@@ -30,5 +33,10 @@ public partial class App : Application
     }
 
     base.OnFrameworkInitializationCompleted();
+  }
+
+  void OpenFlyoutBlock(object sender, EventArgs e)
+  {
+    _ = ((Blockchain.Block)((Flyout)sender).Target.DataContext).Open();
   }
 }

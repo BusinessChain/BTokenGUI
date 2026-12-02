@@ -14,6 +14,7 @@ namespace BTokenGUI.Models;
 public partial class Blockchain : ObservableObject
 {
   const int COUNT_POLLS_CHASE = 7;
+  const int COUNT_BLOCKS_RAIL = 10;
 
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
@@ -27,6 +28,10 @@ public partial class Blockchain : ObservableObject
   public partial bool IsFormAnchorsOpen { get; set; }
   [ObservableProperty]
   public partial bool IsFormTXsPoolOpen { get; set; }
+  [ObservableProperty]
+  public partial bool IsFormRailOpen { get; set; }
+  [ObservableProperty]
+  public partial List<Block> BlocksRail { get; set; }
   public IBrush BrushTip { get; private set; }
   public DateTime TimeStartChase { get; private set; }
   public DateTime TimeStartChorus { get; private set; }
@@ -66,6 +71,19 @@ public partial class Blockchain : ObservableObject
   void CloseFormTXsPool()
   {
     IsFormTXsPoolOpen = false;
+  }
+
+  [RelayCommand]
+  void OpenFormRail()
+  {
+    BlocksRail = Blocks.TakeLast(COUNT_BLOCKS_RAIL).Reverse().ToList();
+    IsFormRailOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormRail()
+  {
+    IsFormRailOpen = false;
   }
 
   public void Update(JsonElement snapshotState)

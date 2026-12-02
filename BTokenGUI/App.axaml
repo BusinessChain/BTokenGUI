@@ -33,6 +33,45 @@
         <ContentControl Content="{Binding TX}" ContentTemplate="{StaticResource TemplateTX}" />
       </StackPanel>
     </DataTemplate>
+    <Flyout x:Key="FlyoutBlock" Opening="OpenFlyoutBlock">
+      <ScrollViewer MaxHeight="600" x:DataType="models:Blockchain+Block">
+        <StackPanel Spacing="12" MaxWidth="420">
+          <SelectableTextBlock Text="Block" FontWeight="Bold" />
+          <ItemsControl ItemsSource="{Binding Fields}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:Blockchain+Block+Field">
+                <Grid ColumnDefinitions="140,*" Margin="0,2">
+                  <SelectableTextBlock Grid.Column="0" Text="{Binding Name}" />
+                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Spacing="12" IsVisible="{Binding Anchors.Count}">
+            <SelectableTextBlock Text="Anchors" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Anchors}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Blockchain+Anchor">
+                  <Border Classes="Panel" Margin="0,0,0,6">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateFlyoutAnchor}" Margin="8" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <SelectableTextBlock Text="TXs" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding TXs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:Blockchain+TX">
+                <Border Classes="Panel" Margin="0,0,0,6">
+                  <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateTX}" Margin="8" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </Flyout>
   </Application.Resources>
 
   <Application.Styles>

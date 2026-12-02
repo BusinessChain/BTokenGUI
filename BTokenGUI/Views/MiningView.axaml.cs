@@ -35,6 +35,12 @@ public partial class MiningView : UserControl
   const double SECONDS_BUILDUP = SECONDS_GATHER + SECONDS_HEAT + SECONDS_INFUSE;
   const double SECONDS_SWIRL = SECONDS_BUILDUP + SECONDS_REACTION + SECONDS_COOL;
   const double OPACITY_PLASMA = 0.85;
+  const double SECONDS_PRINT = 4;
+  const double HEIGHT_PRINT = 78;
+  const double SPEED_TRANSPORT = 96;
+  const double OFFSET_INSERT = 36;
+  const double SECONDS_SWING = 0.6;
+  const double SCALE_SWUNG = -0.45;
 
   bool IsCyclingNeutrons;
 
@@ -57,11 +63,12 @@ public partial class MiningView : UserControl
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
     bool isOutflow = good.Origin == null;
+    bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor;
     Control controlPlace = FindControl(good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMiniature = isOutflow && good is Blockchain.Block;
 
-    if ((isInflow || isOutflow) && !isMiniature)
+    if ((isInflow || isOutflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
     Control controlOrigin = isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin;
 
@@ -85,22 +92,12 @@ public partial class MiningView : UserControl
         foreach (Point point in routeDuct)
           ExtendRoute(route, point);
 
-        int countStepsDuct = route.Count - 1;
         bool isPiped = isOutflow || routeDuct.Count > 0;
 
-        if (isPiped)
-          ExtendRoute(route, pointEnd);
-        else
+        if (!isPiped)
           route.Add(pointEnd);
-
-        if (good.Origin == blockchain.BlocksAwaitingAnchor)
-          _ = Animate(
-            container,
-            countStepsDuct * SPACING_ROUTE / SPEED_OUTFLOW,
-            (route.Count - 1 - countStepsDuct) * SPACING_ROUTE / SPEED_OUTFLOW,
-            new LinearEasing(),
-            (ScaleTransform.ScaleXProperty, [1, 4]),
-            (ScaleTransform.ScaleYProperty, [1, 4]));
+        else if (!isPrinted)
+          ExtendRoute(route, pointEnd);
 
         await AnimateRoute(
           container,
@@ -114,10 +111,72 @@ public partial class MiningView : UserControl
 
           await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
         }
+
+        if (isPrinted)
+          await Print((ContentPresenter)container, controlPlace);
       }
     }
 
     blockchain.Land(good);
+  }
+
+  async Task Print(ContentPresenter container, Control controlPlace)
+  {
+    if (BedPrint.TranslatePoint(new Point(), container) is not Point pointBed)
+      return;
+
+    container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
+
+    Control block = container.Child;
+    Panel layer = FindDescendant<Panel>(block, "layer");
+
+    block.RenderTransform = new TranslateTransform(pointBed.X, pointBed.Y);
+    PanelLaser.IsVisible = true;
+
+    await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer, PanelLaser }
+      .Select(target => Animate(target, 0, SECONDS_PRINT, new LinearEasing(), (TranslateTransform.YProperty, [HEIGHT_PRINT, 0])))
+      .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, SECONDS_PRINT, new LinearEasing(), (TranslateTransform.YProperty, [-HEIGHT_PRINT, 0]))));
+
+    PanelLaser.IsVisible = false;
+
+    await Animate(layer, 0, SECONDS_COOL, new LinearEasing(), (Visual.OpacityProperty, [1, 0]));
+
+    if (controlPlace.TranslatePoint(new Point(), container) is Point pointPlace)
+    {
+      List<Point> routeCarriage = [pointBed];
+
+      ExtendRoute(routeCarriage, new Point(pointBed.X, pointPlace.Y - OFFSET_INSERT));
+
+      List<Point> routeInsert = [routeCarriage[^1]];
+
+      ExtendRoute(routeInsert, new Point(pointBed.X, pointPlace.Y));
+      ExtendRoute(routeInsert, pointPlace);
+
+      await Task.WhenAll(AnimateTransport(block, routeCarriage, new Point()), AnimateTransport(CanvasPlatform, routeCarriage, pointBed));
+      await Animate(CanvasSwing, 0, SECONDS_SWING, new CubicEaseInOut(), (ScaleTransform.ScaleXProperty, [1, SCALE_SWUNG]));
+      await AnimateTransport(block, routeInsert, new Point());
+
+      routeCarriage.Reverse();
+
+      _ = ReturnCarriage(routeCarriage, pointBed);
+    }
+  }
+
+  async Task ReturnCarriage(List<Point> route, Point pointBed)
+  {
+    await AnimateTransport(CanvasPlatform, route, pointBed);
+    await Animate(CanvasSwing, 0, SECONDS_SWING, new CubicEaseInOut(), (ScaleTransform.ScaleXProperty, [SCALE_SWUNG, 1]));
+  }
+
+  static Task AnimateTransport(Animatable target, List<Point> route, Point origin)
+  {
+    return Animate(
+      target,
+      0,
+      (route.Count - 1) * SPACING_ROUTE / SPEED_TRANSPORT,
+      new CubicEaseInOut(),
+      (TranslateTransform.XProperty, route.Select(point => point.X - origin.X).ToArray()),
+      (TranslateTransform.YProperty, route.Select(point => point.Y - origin.Y).ToArray()));
   }
 
   async Task CycleNeutrons(Control container)
@@ -163,9 +222,12 @@ public partial class MiningView : UserControl
 
   static Task AnimateGlow(Control container)
   {
-    Path flash = container.GetVisualDescendants().OfType<Path>().First(path => path.Classes.Contains("flash"));
+    return Animate(FindDescendant<Path>(container, "flash"), 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
+  }
 
-    return Animate(flash, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
+  static T FindDescendant<T>(Visual visual, string nameClass) where T : StyledElement
+  {
+    return visual.GetVisualDescendants().OfType<T>().First(element => element.Classes.Contains(nameClass));
   }
 
   static Task AnimateRoute(Animatable target, List<Point> route, double seconds, Easing easing)
@@ -188,7 +250,7 @@ public partial class MiningView : UserControl
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
 
     if (good.Origin == blockchain.BlocksAwaitingAnchor)
-      return FindCenter(NozzleEnlarger, target) is Point pointMouth ? [pointMouth] : [];
+      return TraceRoutePath("pipePrinter", blockchain, target);
 
     if (isInflow)
       return TraceRoutePath("tubeConverter", blockchain, target);
@@ -233,11 +295,6 @@ public partial class MiningView : UserControl
         points.Add(point);
 
     return points;
-  }
-
-  void OpenFlyoutBlock(object sender, EventArgs e)
-  {
-    _ = ((Blockchain.Block)((Flyout)sender).Target.DataContext).Open();
   }
 
   static Task Animate(Animatable target, double secondsDelay, double seconds, Easing easing, params (AvaloniaProperty Property, double[] Values)[] tracks)

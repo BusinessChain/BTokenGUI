@@ -25,6 +25,8 @@
         <views:ConverterView />
         <views:AnchorsView />
         <views:TXsPoolView />
+        <views:RailView DataContext="{Binding BlockchainBitcoin}" />
+        <views:RailView DataContext="{Binding BlockchainBToken}" />
       </Grid>
     </LayoutTransformControl>
   </ScrollViewer>
