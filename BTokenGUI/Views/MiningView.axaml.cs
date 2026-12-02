@@ -64,7 +64,7 @@ public partial class MiningView : UserControl
 
     bool isOutflow = good.Origin == null;
     bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor;
-    Control controlPlace = FindControl(good);
+    Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMiniature = isOutflow && good is Blockchain.Block;
 
@@ -260,6 +260,9 @@ public partial class MiningView : UserControl
 
     if (good is Blockchain.Chip && good.Origin is Blockchain.Block)
       return TraceRoutePath("busbarChip", blockchain, target).AsEnumerable().Reverse().ToList();
+
+    if (good is Blockchain.Chip && good.Destination is Blockchain.Block)
+      return TraceRoutePath("busbarChip", blockchain, target);
 
     return [];
   }

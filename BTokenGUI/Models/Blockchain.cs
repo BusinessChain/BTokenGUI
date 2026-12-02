@@ -263,6 +263,7 @@ public partial class Blockchain : ObservableObject
       Tank.Chips.Remove(chip);
 
     HashSet<(string, int)> outputsConsumed = [];
+    Dictionary<(string, int), int> heightsSpent = [];
     IEnumerable<Chip> chipsSnapshot;
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
@@ -275,7 +276,19 @@ public partial class Blockchain : ObservableObject
       chipsSnapshot = anchorer.GetProperty("outputsSpendable").EnumerateArray().Select(outputJSON => new Chip(outputJSON, Name, isPaired: false));
     }
     else
-      chipsSnapshot = snapshotState.GetProperty("miner").GetProperty("accountsRevenue").EnumerateArray().SelectMany(accountJSON =>
+    {
+      JsonElement miner = snapshotState.GetProperty("miner");
+
+      foreach (JsonElement creditJSON in miner.GetProperty("creditsSpent").EnumerateArray())
+      {
+        int heightSpent = creditJSON.GetProperty("heightSpent").GetInt32();
+        (string, int) keyAccount = (creditJSON.GetProperty("iDAccount").GetString(), 0);
+
+        heightsSpent[(creditJSON.GetProperty("hashTX").GetString(), creditJSON.GetProperty("index").GetInt32())] = heightSpent;
+        heightsSpent[keyAccount] = Math.Max(heightSpent, heightsSpent.GetValueOrDefault(keyAccount));
+      }
+
+      chipsSnapshot = miner.GetProperty("accountsRevenue").EnumerateArray().SelectMany(accountJSON =>
       {
         List<Chip> chipsCredit = accountJSON.GetProperty("credits").EnumerateArray().Select(creditJSON => new Chip(creditJSON, Name, isPaired: true)).ToList();
         long valueRemaining = accountJSON.GetProperty("balance").GetInt64() - chipsCredit.Sum(chip => chip.Value);
@@ -284,6 +297,7 @@ public partial class Blockchain : ObservableObject
           ? chipsCredit.Prepend(new Chip(accountJSON.GetProperty("iDAccount").GetString(), valueRemaining))
           : chipsCredit;
       });
+    }
 
     Dictionary<(string, int), Chip> chipsWithoutPlace = chipsSnapshot.ToDictionary(chip => (chip.Hash, chip.Index));
 
@@ -295,10 +309,13 @@ public partial class Blockchain : ObservableObject
       if (chipSnapshot != null || chip.IsFlying || chip.IsExploding)
         continue;
 
-      if (outputsConsumed.Contains((chip.Hash, chip.Index)))
+      Block blockSpent = heightsSpent.TryGetValue((chip.Hash, chip.Index), out int heightSpent) ? Blocks.FirstOrDefault(block => block.Height == heightSpent) : null;
+
+      if (outputsConsumed.Contains((chip.Hash, chip.Index)) || blockSpent != null)
       {
         Tank.Chips.Remove(chip);
         chip.Origin = Tank.Chips;
+        chip.Destination = blockSpent;
         chip.Chain = this;
         chip.IsFlying = true;
         Flights.Add(chip);

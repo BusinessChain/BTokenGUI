@@ -14,6 +14,8 @@ public partial class Blockchain
 
     public object Origin { get; set; }
 
+    public object Destination { get; set; }
+
     public Blockchain Chain { get; set; }
 
     [ObservableProperty]
