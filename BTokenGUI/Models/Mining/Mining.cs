@@ -187,49 +187,45 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   [RelayCommand]
   async Task Withdraw()
   {
-    await SubmitWithdrawal(true);
+    bool isAccepted = IsWithdrawalAutoChosen
+      ? await SendRequestWithdrawal("setWithdrawalAutoMiner", new Dictionary<string, object>
+      {
+        ["address"] = AddressWithdrawal,
+        ["fee"] = FeeWithdrawal,
+        ["level"] = LevelWithdrawalAuto
+      })
+      : await SendRequestWithdrawal(WalletWithdrawal.MethodWithdrawal, new Dictionary<string, object>
+      {
+        ["address"] = AddressWithdrawal,
+        ["fee"] = FeeWithdrawal
+      });
+
+    if (isAccepted)
+      WalletWithdrawal = null;
   }
 
   [RelayCommand]
-  async Task ApplyWithdrawalAuto()
+  async Task StopWithdrawalAuto()
   {
-    await SubmitWithdrawal(false);
+    if (!IsWithdrawalAutoChosen && WalletWithdrawal.IsAutoActive)
+      await SendRequestWithdrawal("stopWithdrawalAutoMiner", null);
   }
 
-  async Task SubmitWithdrawal(bool isSending)
+  async Task<bool> SendRequestWithdrawal(string method, object parameters)
   {
     ClearErrors();
 
     try
     {
-      if (IsWithdrawalAutoChosen)
-      {
-        await Node.SendRequest("setWithdrawalAutoMiner", new Dictionary<string, object>
-        {
-          ["address"] = AddressWithdrawal,
-          ["fee"] = FeeWithdrawal,
-          ["level"] = LevelWithdrawalAuto
-        });
-      }
-      else
-      {
-        if (WalletWithdrawal.IsAutoActive)
-          await Node.SendRequest("stopWithdrawalAutoMiner", null);
-
-        if (isSending)
-          await Node.SendRequest(WalletWithdrawal.MethodWithdrawal, new Dictionary<string, object>
-          {
-            ["address"] = AddressWithdrawal,
-            ["fee"] = FeeWithdrawal
-          });
-      }
-
-      WalletWithdrawal = null;
+      await Node.SendRequest(method, parameters);
+      return true;
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
     {
       if (!MarkErrors(exception))
         ErrorWithdrawal = exception.Message;
+
+      return false;
     }
   }
 }
