@@ -11,6 +11,10 @@
           <SelectableTextBlock Grid.Column="0" Text="{Binding Name, StringFormat='{}{0} rail'}" FontWeight="Bold" VerticalAlignment="Center" />
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormRailCommand}" />
         </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <SelectableTextBlock Grid.Column="1" Text="Rail entropy in bits" VerticalAlignment="Center" />
+          <TextBox Grid.Column="0" Text="{Binding EntropyRail, StringFormat='{}{0:F2}', Mode=OneWay}" IsReadOnly="True" />
+        </Grid>
         <ScrollViewer MaxHeight="400">
           <ItemsControl ItemsSource="{Binding BlocksRail}">
             <ItemsControl.ItemTemplate>

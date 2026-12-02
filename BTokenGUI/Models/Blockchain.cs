@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Media;
+using BTokenGUI.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -32,6 +33,8 @@ public partial class Blockchain : ObservableObject
   public partial bool IsFormRailOpen { get; set; }
   [ObservableProperty]
   public partial List<Block> BlocksRail { get; set; }
+  [ObservableProperty]
+  public partial double EntropyRail { get; set; }
   public IBrush BrushTip { get; private set; }
   public DateTime TimeStartChase { get; private set; }
   public DateTime TimeStartChorus { get; private set; }
@@ -76,6 +79,11 @@ public partial class Blockchain : ObservableObject
   [RelayCommand]
   void OpenFormRail()
   {
+    long timeNow = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    List<long> timestampsRail = Blocks.Reverse().Select(block => block.UnixTimeSeconds).TakeWhile(timestamp => timeNow - timestamp < MainViewModel.SECONDS_AGE_MAX_BLOCKS).ToList();
+    List<long> gapsSeconds = timestampsRail.Zip(timestampsRail.Skip(1), (timestamp, timestampPrevious) => timestamp - timestampPrevious).ToList();
+
+    EntropyRail = ComputeEntropy(gapsSeconds);
     BlocksRail = Blocks.TakeLast(COUNT_BLOCKS_RAIL).Reverse().ToList();
     IsFormRailOpen = true;
   }
@@ -84,6 +92,18 @@ public partial class Blockchain : ObservableObject
   void CloseFormRail()
   {
     IsFormRailOpen = false;
+  }
+
+  static double ComputeEntropy(List<long> gapsSeconds)
+  {
+    return Log2Factorial(gapsSeconds.Count) - gapsSeconds
+      .GroupBy(gap => Math.Round(gap / 60.0, MidpointRounding.AwayFromZero))
+      .Sum(group => Log2Factorial(group.Count()));
+  }
+
+  static double Log2Factorial(int n)
+  {
+    return Enumerable.Range(1, n).Sum(k => Math.Log2(k));
   }
 
   public void Update(JsonElement snapshotState)
