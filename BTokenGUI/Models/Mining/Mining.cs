@@ -48,9 +48,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   public partial bool IsFormConverterOpen { get; set; }
 
   [ObservableProperty]
-  public partial string StateMiner { get; set; }
-
-  [ObservableProperty]
   public partial string AddressWithdrawal { get; set; }
 
   [ObservableProperty]
@@ -119,7 +116,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     WalletBitcoin.Address = snapshotAnchorer.GetProperty("addressFunding").GetString();
 
     IsMining = snapshotMiner.GetProperty("isMining").GetBoolean();
-    StateMiner = snapshotMiner.GetProperty("stateMiner").GetString();
 
     JsonElement revenue = snapshotMiner.GetProperty("revenue");
     WalletBToken.Funds = revenue.ValueKind == JsonValueKind.Null ? null : revenue.GetInt64();
@@ -170,8 +166,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
     {
-      if (!MarkErrors(exception))
-        StateMiner = exception.Message;
+      MarkErrors(exception);
     }
   }
 
