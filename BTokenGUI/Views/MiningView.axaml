@@ -889,11 +889,6 @@
                     <Path Data="M0,0 H8.63 V32 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
                     <Path Data="M1,1.8 H7.8" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
                   </Panel>
-                  <Path Data="M81.406,29.875 V31.667 A0.594,0.17 0 0 0 82.594,31.667 V29.875 Z" Fill="{StaticResource BrushMetal}" />
-                  <Path Data="M81.486,29.96 V31.752 M81.703,30.022 V31.814 M82,30.044 V31.836 M82.297,30.022 V31.814 M82.515,29.96 V31.752" Stroke="#1E232B" StrokeThickness="0.06" Opacity="0.6" />
-                  <Path Data="M81.406,30.381 A0.594,0.17 0 0 0 82.594,30.381" Stroke="#1E232B" StrokeThickness="0.12" />
-                  <Path Data="M80.9,23.908 A1.1,1.1 0 0 1 83.1,23.908 V28.863 C83.1,29.369 82.594,29.369 82.594,29.875 A0.594,0.17 0 0 1 81.406,29.875 C81.406,29.369 80.9,29.369 80.9,28.863 Z" Fill="{StaticResource BrushSteel}" />
-                  <Path Data="M82.66,28.575 V23.908" Stroke="White" StrokeThickness="0.25" StrokeLineCap="Round" Opacity="0.35" />
                 </Panel>
                 <Path Classes="glow" Data="M62,30 A8,40 0 0 0 62,110 M102,30 A8,40 0 0 0 102,110" Stroke="White" StrokeThickness="4" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False">
                   <Path.Effect>
