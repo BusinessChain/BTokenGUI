@@ -40,7 +40,7 @@ public partial class MiningView : UserControl
   const double SPEED_TRANSPORT = 96;
   const double OFFSET_INSERT = 36;
   const double SECONDS_SWING = 0.6;
-  const double SCALE_SWUNG = -0.45;
+  const double SCALE_SWUNG = -0.25;
 
   bool IsCyclingNeutrons;
 

@@ -697,7 +697,6 @@
             <TemplatedControl Theme="{StaticResource ThemeRail}" />
             <views:RailLights />
             <Button Command="{Binding OpenFormRailCommand}" x:DataType="models:Blockchain" Height="30" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
-            <ContentPresenter Content="{TemplateBinding Tag}" />
             <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
           </Panel>
         </ControlTemplate>
@@ -749,7 +748,7 @@
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateMiniature}" />
             </DataTemplate>
           </Panel.DataTemplates>
-          <StackPanel Margin="20,0,20,74.8108" VerticalAlignment="Center" UseLayoutRounding="False">
+          <StackPanel Margin="20,0,41,74.8108" VerticalAlignment="Center" UseLayoutRounding="False">
             <ItemsControl x:Name="ItemsBlocksBitcoin" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBitcoin}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,58,0,10">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
@@ -953,6 +952,45 @@
                   </Path.Effect>
                 </Path>
                 <Canvas x:Name="BedPrint" Canvas.Left="78.5" Canvas.Top="135" />
+                <Path Data="M137.5,130 H146.4 V428.6 H137.5 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                  <Path.Effect>
+                    <BlurEffect Radius="8" />
+                  </Path.Effect>
+                </Path>
+                <Canvas Canvas.Left="139">
+                  <Path Data="M0.5,130 H6.5 V428.6 H0.5 Z" Fill="{StaticResource BrushRust}" />
+                  <Path Data="M2.01,130 H4.2 V428.6 H2.01 Z" Fill="#4A2F21" />
+                  <Path Data="M1.5,130 H2.81 V428.6 H1.5 Z" Fill="{StaticResource BrushRust}" />
+                  <Path Classes="side" Data="M1.5,130 H2.81 V428.6 H1.5 Z" />
+                  <Path Data="M-1.5,130 H1.5 V428.6 H-1.5 Z" Fill="{StaticResource BrushRailHead}" />
+                  <Path Data="M-1.5,130 V428.6 M6.5,130 V428.6" Stroke="#2A1B12" StrokeThickness="0.25" />
+                </Canvas>
+                <Canvas x:Name="CanvasPlatform">
+                  <Canvas.RenderTransform>
+                    <TranslateTransform />
+                  </Canvas.RenderTransform>
+                  <Canvas x:Name="CanvasSwing" RenderTransformOrigin="139,0">
+                    <Canvas.RenderTransform>
+                      <ScaleTransform />
+                    </Canvas.RenderTransform>
+                    <Path Data="F1 M76.5,232 L94.5,214 H128.5 V217 L110.5,235 H76.5 Z M116,224 V220 L119,217 H140.5 L137.5,220 V224 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                      <Path.Effect>
+                        <BlurEffect Radius="8" />
+                      </Path.Effect>
+                    </Path>
+                    <Path Data="M116,224 V220 L119,217 H140.5 L137.5,220 V224 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                    <Path Classes="top" Data="M116,220 L119,217 H140.5 L137.5,220 Z" />
+                    <Path Data="M76.5,232 L94.5,214 H128.5 V217 L110.5,235 H76.5 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                    <Path Classes="top" Data="M76.5,232 L94.5,214 H128.5 L110.5,232 Z" />
+                    <Path Classes="side" Data="M110.5,232 L128.5,214 V217 L110.5,235 Z" />
+                    <Path Data="M82,230.5 L96.5,216 H123 L108.5,230.5 Z" Fill="#2B313A" Opacity="0.85" />
+                    <Path Classes="shine" Data="M76.5,232 H110.5 L128.5,214" />
+                  </Canvas>
+                  <Path Data="M134,230 V212 L136,210 H146 V228 L144,230 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Classes="top" Data="M134,212 L136,210 H146 L144,212 Z" />
+                  <Path Classes="side" Data="M144,212 L146,210 V228 L144,230 Z" />
+                  <Path Classes="shine" Data="M134,212 H144 V230" />
+                </Canvas>
                 <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                   <Path Classes="pipePrinter" Data="{StaticResource GeometryPipePrinter}" Stroke="#1E232B" StrokeThickness="5.6" />
                   <Path Data="{StaticResource GeometryPipePrinter}" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" />
@@ -981,43 +1019,6 @@
               </Canvas>
             </Grid>
             <ItemsControl x:Name="ItemsBlocksBToken" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,110.5946,0,10">
-              <ItemsControl.Tag>
-                <Canvas Width="0" Height="0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="translate(-126.5px,-364.5946px)" IsHitTestVisible="False">
-                  <Path Data="M116.5,130 H125.4 V428.6 H116.5 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                    <Path.Effect>
-                      <BlurEffect Radius="8" />
-                    </Path.Effect>
-                  </Path>
-                  <Canvas Canvas.Left="118">
-                    <Path Data="M0.5,130 H6.5 V428.6 H0.5 Z" Fill="{StaticResource BrushRust}" />
-                    <Path Data="M2.01,130 H4.2 V428.6 H2.01 Z" Fill="#4A2F21" />
-                    <Path Data="M1.5,130 H2.81 V428.6 H1.5 Z" Fill="{StaticResource BrushRust}" />
-                    <Path Classes="side" Data="M1.5,130 H2.81 V428.6 H1.5 Z" />
-                    <Path Data="M-1.5,130 H1.5 V428.6 H-1.5 Z" Fill="{StaticResource BrushRailHead}" />
-                    <Path Data="M-1.5,130 V428.6 M6.5,130 V428.6" Stroke="#2A1B12" StrokeThickness="0.25" />
-                  </Canvas>
-                  <Canvas x:Name="CanvasPlatform">
-                    <Canvas.RenderTransform>
-                      <TranslateTransform />
-                    </Canvas.RenderTransform>
-                    <Canvas x:Name="CanvasSwing" RenderTransformOrigin="118,0">
-                      <Canvas.RenderTransform>
-                        <ScaleTransform />
-                      </Canvas.RenderTransform>
-                      <Path Data="M76.5,232 L94.5,214 H128.5 V217 L110.5,235 H76.5 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                        <Path.Effect>
-                          <BlurEffect Radius="8" />
-                        </Path.Effect>
-                      </Path>
-                      <Path Data="M76.5,232 L94.5,214 H128.5 V217 L110.5,235 H76.5 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                      <Path Classes="top" Data="M76.5,232 L94.5,214 H128.5 L110.5,232 Z" />
-                      <Path Classes="side" Data="M110.5,232 L128.5,214 V217 L110.5,235 Z" />
-                      <Path Data="M82,230.5 L96.5,216 H123 L108.5,230.5 Z" Fill="#2B313A" Opacity="0.85" />
-                      <Path Classes="shine" Data="M76.5,232 H110.5 L128.5,214" />
-                    </Canvas>
-                  </Canvas>
-                </Canvas>
-              </ItemsControl.Tag>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
                   <views:BlockBToken BorderBrush="{Binding BrushPair}" />
