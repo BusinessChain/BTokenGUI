@@ -92,7 +92,7 @@
     <StreamGeometry x:Key="GeometryTankBToken">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V39.486 A16,4.571 0 0 1 20,39.486 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTankInterior">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeConverter">M36,67.236 C36,80 57,79 57,94.217</StreamGeometry>
-    <StreamGeometry x:Key="GeometryPipePrinter">M39.6,175.9 C66,177.9 69,112 96.5,112</StreamGeometry>
+    <StreamGeometry x:Key="GeometryPipePrinter">M11.7,159.15 C11.7,82 52,112 96.5,112</StreamGeometry>
     <StreamGeometry x:Key="GeometryRailTransport">M-1.5,431.2 V204 L-0.19,202.69 H0.5 V200.5 L1.4,199.6 H7.4 V431.2</StreamGeometry>
     <StreamGeometry x:Key="GeometryTankAnchor">M52,-5 L52,60 A16,4.571 0 0 1 20,60 L20,-5 A16,4.571 0 0 1 52,-5 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPipeAnchor">M-26,94.217 C-26,79 -5,80 -5,67.236</StreamGeometry>
@@ -891,7 +891,6 @@
                   <Panel IsHitTestVisible="False">
                     <Path Data="M137.5,56.3 L143.1,50.7 V77.3 L137.5,82.9 Z" Fill="{StaticResource BrushMetalTop}" />
                     <Path Data="M138.06,57.84 L142.54,53.36 V75.76 L138.06,80.24 Z" Fill="#05070A" />
-                    <TemplatedControl Classes="back" Theme="{StaticResource ThemeReceptacleFlange}" Margin="171.1,53.441,0,0" RenderTransformOrigin="18,8.459" RenderTransform="rotate(90deg) scale(0.7)" />
                     <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.3" />
                     <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
                     <Path Data="M145.6,43.3 V79.7 H194.4 M135,90.3 L145.6,79.7" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
@@ -1005,7 +1004,7 @@
                     <Path Classes="shine" Data="M76.5,232 H110.5 L128.5,214" />
                   </Canvas>
                 </Canvas>
-                <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Canvas.Left="18.1" Canvas.Top="167.441" RenderTransformOrigin="18,8.459" RenderTransform="rotate(90deg) scale(0.7)" />
+                <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Canvas.Left="-6.3" Canvas.Top="154.141" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                 <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                   <Path Classes="pipePrinter" Data="{StaticResource GeometryPipePrinter}" Stroke="#1E232B" StrokeThickness="5.6" />
                   <Path Data="{StaticResource GeometryPipePrinter}" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" />
