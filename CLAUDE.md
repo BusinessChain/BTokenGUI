@@ -6,7 +6,7 @@
 
 # Graphics work
 
-- Reto judges a graphics change by looking at the GUI and does not read Claude's report, so Claude answers a graphics change with just "Done". When a change has a consequence Reto must know, such as a form that can no longer be opened, Claude shows it as a temporary red note at the affected spot in the GUI and removes the note once Reto has seen it.
+- Reto judges a graphics change by looking at the GUI and does not read Claude's report, so Claude answers a graphics change with just "Done" followed by about three words naming the change, such as "Done: gooseneck cable". When a change has a consequence Reto must know, such as a form that can no longer be opened, Claude shows it as a temporary red note at the affected spot in the GUI and removes the note once Reto has seen it.
 - Every agent Claude starts or resumes for graphics work runs at xhigh effort.
 
 # Rendering pitfalls

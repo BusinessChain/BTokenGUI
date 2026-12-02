@@ -1007,8 +1007,11 @@
                 <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Canvas.Left="-6.3" Canvas.Top="154.141" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                 <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                   <Path Classes="pipePrinter" Data="{StaticResource GeometryPipePrinter}" Stroke="#1E232B" StrokeThickness="5.6" />
-                  <Path Data="{StaticResource GeometryPipePrinter}" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" />
-                  <Path Data="{StaticResource GeometryPipePrinter}" Stroke="{StaticResource BrushTintGlass}" StrokeThickness="5" Opacity="0.12" />
+                  <Path Data="{StaticResource GeometryPipePrinter}" Stroke="#6E6861" StrokeThickness="5" />
+                  <Path Data="{StaticResource GeometryPipePrinter}" Stroke="#9C958D" StrokeThickness="3.6" RenderTransform="translate(0.4px,-0.4px)" />
+                  <Path Data="{StaticResource GeometryPipePrinter}" Stroke="#D2CCC4" StrokeThickness="1.8" RenderTransform="translate(0.9px,-0.9px)" />
+                  <Path Data="{StaticResource GeometryPipePrinter}" Stroke="White" StrokeThickness="0.5" Opacity="0.7" RenderTransform="translate(1.3px,-1.3px)" />
+                  <Path Data="{StaticResource GeometryPipePrinter}" Stroke="#1E232B" StrokeThickness="5" StrokeDashArray="0.1,0.18" Opacity="0.4" />
                 </Canvas>
                 <Canvas Clip="M80,127 H125 V240 H80 Z">
                   <Panel x:Name="PanelLaser" Canvas.Left="99.5" Canvas.Top="49" Width="6" Height="96" IsVisible="False">
