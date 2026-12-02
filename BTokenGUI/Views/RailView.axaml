@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:BTokenGUI.Models"
-             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.RailView"
              x:DataType="models:Blockchain">
   <Grid IsVisible="{Binding IsFormRailOpen}">
@@ -11,12 +10,6 @@
         <Grid ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="{Binding Name, StringFormat='{}{0} rail'}" FontWeight="Bold" VerticalAlignment="Center" />
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormRailCommand}" />
-        </Grid>
-        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
-          <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Rail entropy" VerticalAlignment="Center" />
-          <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding ConfigurationsRail, StringFormat='{}{0:N0}', Mode=OneWay}" IsReadOnly="True" />
-          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Luck history" VerticalAlignment="Center" />
-          <views:PlotLuck Grid.Row="1" Grid.Column="0" Height="72" Lucks="{Binding LucksRail}" />
         </Grid>
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
           <Button Grid.Column="0" DataContext="{Binding BlockRail}" x:DataType="models:Blockchain+Block" Flyout="{StaticResource FlyoutBlock}" IsEnabled="{Binding Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">

@@ -6,7 +6,6 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Media;
-using BTokenGUI.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -15,7 +14,6 @@ namespace BTokenGUI.Models;
 public partial class Blockchain : ObservableObject
 {
   const int COUNT_POLLS_CHASE = 7;
-  const int COUNT_LUCKS_RAIL = 100;
 
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
@@ -34,14 +32,9 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(ShiftBlockRailCommand))]
   public partial Block BlockRail { get; set; }
-  [ObservableProperty]
-  public partial double ConfigurationsRail { get; set; } = 1;
-  [ObservableProperty]
-  public partial List<(DateTime Time, double Luck)> LucksRail { get; set; } = [];
   public IBrush BrushTip { get; private set; }
   public DateTime TimeStartChase { get; private set; }
   public DateTime TimeStartChorus { get; private set; }
-  List<Block> BlocksVisible = [];
   Blockchain BlockchainParent;
   string HashTip;
   int CountPollsChase;
@@ -108,39 +101,6 @@ public partial class Blockchain : ObservableObject
     IsFormRailOpen = false;
   }
 
-  void UpdateConfigurationsRail()
-  {
-    long timeNow = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-    List<Block> blocksVisible = Blocks.Reverse().TakeWhile(block => timeNow - block.UnixTimeSeconds < MainViewModel.SECONDS_AGE_MAX_BLOCKS).ToList();
-
-    if (blocksVisible.SequenceEqual(BlocksVisible))
-      return;
-
-    BlocksVisible = blocksVisible;
-    ConfigurationsRail = ComputeConfigurations(blocksVisible);
-    LucksRail = [.. LucksRail.TakeLast(COUNT_LUCKS_RAIL - 1), (DateTime.UtcNow, 1 / ConfigurationsRail)];
-  }
-
-  static double ComputeConfigurations(List<Block> blocks)
-  {
-    if (blocks.Count == 0)
-      return 1;
-
-    List<double> gapsMinutes = blocks
-      .Zip(blocks.Skip(1), (block, blockPrevious) => Math.Round((block.UnixTimeSeconds - blockPrevious.UnixTimeSeconds) / 60.0, MidpointRounding.AwayFromZero))
-      .ToList();
-
-    double orderings = gapsMinutes.GroupBy(gap => gap).Aggregate(Factorial(gapsMinutes.Count), (product, group) => product / Factorial(group.Count()));
-    double placements = Math.Max(1, MainViewModel.SECONDS_AGE_MAX_BLOCKS / 60.0 - gapsMinutes.Sum());
-
-    return orderings * placements;
-  }
-
-  static double Factorial(int n)
-  {
-    return Enumerable.Range(1, n).Aggregate(1.0, (product, k) => product * k);
-  }
-
   public void Update(JsonElement snapshotState)
   {
     Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor = Anchors
@@ -149,7 +109,6 @@ public partial class Blockchain : ObservableObject
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
 
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
-    UpdateConfigurationsRail();
 
     if (snapshotState.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
       PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));
