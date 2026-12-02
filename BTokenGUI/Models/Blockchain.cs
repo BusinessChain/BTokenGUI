@@ -24,8 +24,6 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   public partial bool IsPlaced { get; set; }
   [ObservableProperty]
-  public partial bool IsFormAnchorsOpen { get; set; }
-  [ObservableProperty]
   public partial bool IsFormTXsPoolOpen { get; set; }
   [ObservableProperty]
   public partial bool IsFormRailOpen { get; set; }
@@ -49,18 +47,6 @@ public partial class Blockchain : ObservableObject
     Flights = flights;
 
     Blocks.CollectionChanged += (_, _) => ShiftBlockRailCommand.NotifyCanExecuteChanged();
-  }
-
-  [RelayCommand]
-  void OpenFormAnchors()
-  {
-    IsFormAnchorsOpen = true;
-  }
-
-  [RelayCommand]
-  void CloseFormAnchors()
-  {
-    IsFormAnchorsOpen = false;
   }
 
   [RelayCommand]
@@ -110,13 +96,16 @@ public partial class Blockchain : ObservableObject
 
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
 
-    if (snapshotState.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
+    if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
       PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));
 
     PlaceChips(snapshotState);
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
+    {
       PlaceAnchors(anchorer.GetProperty("anchors"), placesAnchor);
+      PlaceOutputsAnchored(anchorer);
+    }
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
       PlaceTXsPool(tXPool);
@@ -254,6 +243,55 @@ public partial class Blockchain : ObservableObject
       place.Remove(anchor);
   }
 
+  void PlaceOutputsAnchored(JsonElement anchorer)
+  {
+    Dictionary<(string, int), long> valuesAnchored = anchorer.GetProperty("outputsAnchored").EnumerateArray()
+      .ToDictionary(outputJSON => (outputJSON.GetProperty("hashTX").GetString(), outputJSON.GetProperty("index").GetInt32()), outputJSON => outputJSON.GetProperty("value").GetInt64());
+
+    List<Chip> outputsAnchored = [];
+    long fundsUnconfirmed = 0;
+    long valueAnchored = 0;
+    long feesAnchors = 0;
+
+    foreach (JsonElement anchorJSON in anchorer.GetProperty("anchors").EnumerateArray().Where(anchorJSON => anchorJSON.GetProperty("heightConfirmed").GetInt32() == 0))
+    {
+      string hash = anchorJSON.GetProperty("hash").GetString();
+      Anchor anchor = Anchors.Concat(Blocks.SelectMany(block => block.Anchors)).First(anchorPlaced => anchorPlaced.Hash == hash);
+      string prefixCategory = anchorJSON.GetProperty("isMissed").GetBoolean() ? "missed " : "";
+      List<JsonElement> outputsJSON = anchorJSON.GetProperty("outputs").EnumerateArray().ToList();
+
+      feesAnchors += anchorJSON.GetProperty("fee").GetInt64();
+
+      foreach (JsonElement inputJSON in anchorJSON.GetProperty("inputs").EnumerateArray())
+      {
+        (string HashTX, int Index) output = (inputJSON.GetProperty("tXIDOutput").GetString(), inputJSON.GetProperty("indexOutput").GetInt32());
+
+        if (valuesAnchored.TryGetValue(output, out long valueInput))
+        {
+          outputsAnchored.Add(new Chip(anchor, output.HashTX, output.Index, valueInput, prefixCategory + "anchor, not counted"));
+          valueAnchored += valueInput;
+        }
+      }
+
+      for (int i = 0; i < outputsJSON.Count; i++)
+        if (outputsJSON[i].TryGetProperty("value", out JsonElement valueChange))
+        {
+          outputsAnchored.Add(new Chip(anchor, hash, i, valueChange.GetInt64(), prefixCategory + "change"));
+          fundsUnconfirmed += valueChange.GetInt64();
+        }
+    }
+
+    Tank.FundsUnconfirmed = fundsUnconfirmed;
+    Tank.ValueAnchored = valueAnchored;
+    Tank.FeesAnchors = feesAnchors;
+
+    if (!outputsAnchored.Select(chip => (chip.Hash, chip.Index, chip.Category)).SequenceEqual(Tank.OutputsAnchored.Select(chip => (chip.Hash, chip.Index, chip.Category))))
+    {
+      Tank.OutputsAnchored.Clear();
+      outputsAnchored.ForEach(Tank.OutputsAnchored.Add);
+    }
+  }
+
   void PlaceChips(JsonElement snapshotState)
   {
     if (Tank.Funds == null || Blocks.Count == 0 || Blocks[^1].IsFlying)
@@ -273,7 +311,7 @@ public partial class Blockchain : ObservableObject
         .Select(inputJSON => (inputJSON.GetProperty("tXIDOutput").GetString(), inputJSON.GetProperty("indexOutput").GetInt32()))
         .ToHashSet();
 
-      chipsSnapshot = anchorer.GetProperty("outputsSpendable").EnumerateArray().Select(outputJSON => new Chip(outputJSON, Name, isPaired: false));
+      chipsSnapshot = anchorer.GetProperty("outputsSpendable").EnumerateArray().Select(outputJSON => new Chip(outputJSON, Name, isPaired: false) { Category = "funds" });
     }
     else
     {

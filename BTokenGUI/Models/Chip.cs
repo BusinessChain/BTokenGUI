@@ -26,6 +26,10 @@ public partial class Blockchain
     [ObservableProperty]
     public partial TX TX { get; set; }
 
+    public string Category { get; init; }
+
+    public Anchor Anchor { get; }
+
     string NameBlockchain;
     bool IsLoadingTX;
 
@@ -35,6 +39,16 @@ public partial class Blockchain
       Hash = iDAccount;
       Value = value;
       BrushPair = CreateBrushPair(iDAccount);
+    }
+
+    public Chip(Anchor anchor, string hash, int index, long value, string category)
+    {
+      Anchor = anchor;
+      Hash = hash;
+      Index = index;
+      Value = value;
+      Category = category;
+      BrushPair = anchor.BrushPair;
     }
 
     public Chip(JsonElement output, string nameBlockchain, bool isPaired)

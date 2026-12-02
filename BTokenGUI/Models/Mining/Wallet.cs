@@ -18,11 +18,22 @@ public partial class Mining
 
     public ObservableCollection<Blockchain.Chip> Chips { get; } = [];
 
+    public ObservableCollection<Blockchain.Chip> OutputsAnchored { get; } = [];
+
     [ObservableProperty]
     public partial string Address { get; set; }
 
     [ObservableProperty]
     public partial long? Funds { get; set; }
+
+    [ObservableProperty]
+    public partial long? FundsUnconfirmed { get; set; }
+
+    [ObservableProperty]
+    public partial long ValueAnchored { get; set; }
+
+    [ObservableProperty]
+    public partial long FeesAnchors { get; set; }
 
     [ObservableProperty]
     public partial bool IsAutoActive { get; set; }

@@ -4,6 +4,16 @@
              xmlns:models="using:BTokenGUI.Models"
              x:Class="BTokenGUI.Views.WithdrawalView"
              x:DataType="vm:MainViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="TemplateOutput" x:DataType="models:Blockchain+Chip">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <Border Grid.Column="0" Width="10" Height="10" Margin="0,0,12,0" CornerRadius="2" Background="{Binding BrushPair}" VerticalAlignment="Center" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Grid.Column="1" Text="{Binding Hash}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Category}" IsVisible="{Binding Category, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Grid.Column="3" Margin="12,0,0,0" Text="{Binding Value, StringFormat='{}{0} sats'}" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
   <Grid DataContext="{Binding Mining}" x:DataType="models:Mining" IsVisible="{Binding WalletWithdrawal, Converter={x:Static ObjectConverters.IsNotNull}}">
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
@@ -13,32 +23,52 @@
           <Button Grid.Column="1" Classes="Close" Command="{Binding CancelWithdrawalCommand}" />
         </Grid>
         <SelectableTextBlock Text="{Binding WalletWithdrawal.Address, StringFormat='Funding address: {0}'}" IsVisible="{Binding WalletWithdrawal.Address, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
-        <SelectableTextBlock Text="{Binding WalletWithdrawal.Funds, StringFormat='Funds: {0}', TargetNullValue='Funds: unknown while the accounts synchronize'}" TextWrapping="Wrap" />
+        <SelectableTextBlock Text="{Binding WalletWithdrawal.Funds, StringFormat='Funds: {0}', TargetNullValue='Funds: unknown while the accounts synchronize'}" IsVisible="{Binding WalletWithdrawal.FundsUnconfirmed, Converter={x:Static ObjectConverters.IsNull}}" TextWrapping="Wrap" />
+        <SelectableTextBlock Text="{Binding WalletWithdrawal.Funds, StringFormat='Confirmed funds: {0}'}" IsVisible="{Binding WalletWithdrawal.FundsUnconfirmed, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+        <SelectableTextBlock Text="{Binding WalletWithdrawal.FundsUnconfirmed, StringFormat='Unconfirmed funds: {0}'}" IsVisible="{Binding WalletWithdrawal.FundsUnconfirmed, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
         <StackPanel Spacing="6">
           <SelectableTextBlock Text="Outputs" FontWeight="SemiBold" />
           <ScrollViewer MaxHeight="240">
-            <ItemsControl ItemsSource="{Binding WalletWithdrawal.Chips}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="models:Blockchain+Chip">
-                  <Button Command="{Binding LoadTXCommand}" IsEnabled="{Binding HashBlock, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                    <Button.Flyout>
-                      <Flyout>
-                        <StackPanel Spacing="12" MaxWidth="420">
-                          <SelectableTextBlock Text="Output TX" FontWeight="Bold" />
-                          <ContentControl Content="{Binding TX}" ContentTemplate="{StaticResource TemplateTX}" />
-                        </StackPanel>
-                      </Flyout>
-                    </Button.Flyout>
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-                      <Border Grid.Column="0" Width="10" Height="10" Margin="0,0,12,0" CornerRadius="2" Background="{Binding BrushPair}" VerticalAlignment="Center" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                      <TextBlock Grid.Column="1" Text="{Binding Hash}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Value, StringFormat='{}{0} sats'}" />
-                    </Grid>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding WalletWithdrawal.Chips}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:Blockchain+Chip">
+                    <Button Command="{Binding LoadTXCommand}" IsEnabled="{Binding HashBlock, Converter={x:Static ObjectConverters.IsNotNull}}" Content="{Binding}" ContentTemplate="{StaticResource TemplateOutput}" Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                      <Button.Flyout>
+                        <Flyout>
+                          <StackPanel Spacing="12" MaxWidth="420">
+                            <SelectableTextBlock Text="Output TX" FontWeight="Bold" />
+                            <ContentControl Content="{Binding TX}" ContentTemplate="{StaticResource TemplateTX}" />
+                          </StackPanel>
+                        </Flyout>
+                      </Button.Flyout>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl ItemsSource="{Binding WalletWithdrawal.OutputsAnchored}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:Blockchain+Chip">
+                    <Button Content="{Binding}" ContentTemplate="{StaticResource TemplateOutput}" Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                      <Button.Flyout>
+                        <Flyout>
+                          <ContentControl Content="{Binding Anchor}" ContentTemplate="{StaticResource TemplateFlyoutAnchor}" />
+                        </Flyout>
+                      </Button.Flyout>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </ScrollViewer>
+          <SelectableTextBlock IsVisible="{Binding WalletWithdrawal.OutputsAnchored.Count, FallbackValue=False}" TextWrapping="Wrap">
+            <SelectableTextBlock.Text>
+              <MultiBinding StringFormat="Anchor inputs: {0}, not counted, equal to the unconfirmed funds plus the anchor fees of {1}">
+                <Binding Path="WalletWithdrawal.ValueAnchored" />
+                <Binding Path="WalletWithdrawal.FeesAnchors" />
+              </MultiBinding>
+            </SelectableTextBlock.Text>
+          </SelectableTextBlock>
         </StackPanel>
         <Border Classes="Panel" Margin="0">
           <StackPanel Spacing="12" Margin="12">

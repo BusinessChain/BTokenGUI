@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -114,7 +115,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   public void Update(JsonElement snapshotAnchorer, JsonElement snapshotMiner)
   {
-    WalletBitcoin.Funds = snapshotAnchorer.GetProperty("funds").GetInt64();
+    WalletBitcoin.Funds = snapshotAnchorer.GetProperty("outputsSpendable").EnumerateArray().Sum(outputJSON => outputJSON.GetProperty("value").GetInt64());
     WalletBitcoin.Address = snapshotAnchorer.GetProperty("addressFunding").GetString();
 
     IsMining = snapshotMiner.GetProperty("isMining").GetBoolean();
