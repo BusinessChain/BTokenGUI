@@ -529,8 +529,8 @@
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" RenderTransformOrigin="36,27.5" RenderTransform="rotate(180deg)" />
             <Panel IsHitTestVisible="False">
               <Path Data="M20,60 A16,4.571 0 0 0 52,60 L52,-5 A16,4.571 0 0 1 20,-5 Z" Fill="{StaticResource BrushGlass}" />
-              <Path Data="M46,4 L46,50" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
-              <Path Data="M20,8 A16,4.571 0 0 0 52,8 M20,34 A16,4.571 0 0 0 52,34" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
+              <Path Data="M47,8 V46" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
+              <Path Data="M20,20 A16,4.571 0 0 0 52,20 M20,40 A16,4.571 0 0 0 52,40" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
               <Path Data="M20,-5 L20,60 M52,-5 L52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
               <Path Data="M20,60 A16,4.571 0 0 0 52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
               <TemplatedControl Classes="pipe down" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,52.994,0,0" />
