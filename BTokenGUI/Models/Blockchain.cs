@@ -318,33 +318,18 @@ public partial class Blockchain : ObservableObject
       JsonElement miner = snapshotState.GetProperty("miner");
 
       foreach (JsonElement creditJSON in miner.GetProperty("creditsSpent").EnumerateArray())
-      {
-        int heightSpent = creditJSON.GetProperty("heightSpent").GetInt32();
-        (string, int) keyAccount = (creditJSON.GetProperty("iDAccount").GetString(), 0);
+        heightsSpent[(creditJSON.GetProperty("hashTX").GetString(), creditJSON.GetProperty("index").GetInt32())] = creditJSON.GetProperty("heightSpent").GetInt32();
 
-        heightsSpent[(creditJSON.GetProperty("hashTX").GetString(), creditJSON.GetProperty("index").GetInt32())] = heightSpent;
-        heightsSpent[keyAccount] = Math.Max(heightSpent, heightsSpent.GetValueOrDefault(keyAccount));
-      }
-
-      chipsSnapshot = miner.GetProperty("accountsRevenue").EnumerateArray().SelectMany(accountJSON =>
-      {
-        List<Chip> chipsCredit = accountJSON.GetProperty("credits").EnumerateArray().Select(creditJSON => new Chip(creditJSON, Name, isPaired: true)).ToList();
-        long valueRemaining = accountJSON.GetProperty("balance").GetInt64() - chipsCredit.Sum(chip => chip.Value);
-
-        return valueRemaining > 0
-          ? chipsCredit.Prepend(new Chip(accountJSON.GetProperty("iDAccount").GetString(), valueRemaining))
-          : chipsCredit;
-      });
+      chipsSnapshot = miner.GetProperty("accountsRevenue").EnumerateArray()
+        .SelectMany(accountJSON => accountJSON.GetProperty("credits").EnumerateArray())
+        .Select(creditJSON => new Chip(creditJSON, Name, isPaired: true));
     }
 
     Dictionary<(string, int), Chip> chipsWithoutPlace = chipsSnapshot.ToDictionary(chip => (chip.Hash, chip.Index));
 
     foreach (Chip chip in Tank.Chips.ToList())
     {
-      if (chipsWithoutPlace.Remove((chip.Hash, chip.Index), out Chip chipSnapshot))
-        chip.Value = chipSnapshot.Value;
-
-      if (chipSnapshot != null || chip.IsFlying || chip.IsExploding)
+      if (chipsWithoutPlace.Remove((chip.Hash, chip.Index)) || chip.IsFlying || chip.IsExploding)
         continue;
 
       Block blockSpent = heightsSpent.TryGetValue((chip.Hash, chip.Index), out int heightSpent) ? Blocks.FirstOrDefault(block => block.Height == heightSpent) : null;
@@ -363,12 +348,7 @@ public partial class Blockchain : ObservableObject
     }
 
     foreach (Chip chip in chipsWithoutPlace.Values)
-      if (chip.HashBlock != null)
-        Move(chip, Blocks.FirstOrDefault(block => block.Hash == chip.HashBlock) ?? Blocks[^1], Tank.Chips, Tank.Chips.Count);
-      else if (Tank.Chips.FirstOrDefault(chipPlaced => chipPlaced.IsExploding) is Chip chipRemaining)
-        Tank.Chips[Tank.Chips.IndexOf(chipRemaining)] = chip;
-      else
-        Tank.Chips.Insert(0, chip);
+      Move(chip, Blocks.FirstOrDefault(block => block.Hash == chip.HashBlock) ?? Blocks[^1], Tank.Chips, Tank.Chips.Count);
   }
 
   static async Task<List<JsonElement>> LoadTXsBlock(string nameBlockchain, string hashBlock)

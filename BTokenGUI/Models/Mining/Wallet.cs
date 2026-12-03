@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -8,6 +10,10 @@ public partial class Mining
 {
   public partial class Wallet : ObservableObject
   {
+    const decimal UNITS_PER_BTK = 100_000_000;
+
+    static readonly int[] CountsCoinbaseLabeled = [1, 2, 5, 10, 20];
+
     Mining Mining;
 
     public string MethodWithdrawal { get; }
@@ -36,6 +42,15 @@ public partial class Mining
     public partial long FeesAnchors { get; set; }
 
     [ObservableProperty]
+    public partial double? Level { get; set; }
+
+    [ObservableProperty]
+    public partial long BlockReward { get; set; }
+
+    [ObservableProperty]
+    public partial List<string> LabelsScale { get; set; }
+
+    [ObservableProperty]
     public partial bool IsAutoActive { get; set; }
 
 
@@ -45,6 +60,11 @@ public partial class Mining
       MethodWithdrawal = methodWithdrawal;
       TitleWithdrawal = titleWithdrawal;
       IsAutoOffered = isAutoOffered;
+    }
+
+    partial void OnBlockRewardChanged(long value)
+    {
+      LabelsScale = CountsCoinbaseLabeled.Select(count => (count * value / UNITS_PER_BTK).ToString("0.########")).ToList();
     }
 
     [RelayCommand]

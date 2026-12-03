@@ -34,13 +34,6 @@ public partial class Blockchain
     bool IsLoadingTX;
 
 
-    public Chip(string iDAccount, long value)
-    {
-      Hash = iDAccount;
-      Value = value;
-      BrushPair = CreateBrushPair(iDAccount);
-    }
-
     public Chip(Anchor anchor, string hash, int index, long value, string category)
     {
       Anchor = anchor;

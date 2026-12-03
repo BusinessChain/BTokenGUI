@@ -14,6 +14,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BTokenGUI.Models;
+using BTokenGUI.ViewModels;
 
 namespace BTokenGUI.Views;
 
@@ -41,6 +42,11 @@ public partial class MiningView : UserControl
   const double OFFSET_INSERT = 36;
   const double SECONDS_SWING = 0.6;
   const double SCALE_SWUNG = -0.25;
+  const double BOTTOM_LIQUID = 60;
+  const double HEIGHT_LIQUID = 61.541;
+  const double SECONDS_LEVEL = 1.5;
+  const double SECONDS_DISSOLVE = 0.6;
+  const double SCALE_DISSOLVED = 0.4;
 
   bool IsCyclingNeutrons;
 
@@ -50,6 +56,33 @@ public partial class MiningView : UserControl
     InitializeComponent();
 
     ItemsFlights.ContainerPrepared += StartFlight;
+  }
+
+  protected override void OnDataContextChanged(EventArgs e)
+  {
+    base.OnDataContextChanged(e);
+
+    if (DataContext is MainViewModel viewModel)
+      viewModel.Mining.WalletBToken.PropertyChanged += (_, args) =>
+      {
+        if (args.PropertyName == nameof(Mining.Wallet.Level))
+          _ = AnimateLevel();
+      };
+  }
+
+  Task AnimateLevel()
+  {
+    Mining.Wallet tank = ((MainViewModel)DataContext).Mining.WalletBToken;
+
+    if (tank.Level is not double level || tank.Chips.Any(chip => chip.IsFlying))
+      return Task.CompletedTask;
+
+    return Animate(
+      CanvasLiquid,
+      0,
+      SECONDS_LEVEL,
+      new CubicEaseInOut(),
+      (TranslateTransform.YProperty, [((TranslateTransform)CanvasLiquid.RenderTransform).Y, BOTTOM_LIQUID - level * HEIGHT_LIQUID]));
   }
 
   async void StartFlight(object sender, ContainerPreparedEventArgs e)
@@ -117,7 +150,22 @@ public partial class MiningView : UserControl
       }
     }
 
+    bool isDissolved = controlPlace?.FindAncestorOfType<ItemsControl>() == ItemsLiquid;
+
+    if (isDissolved)
+      await Animate(
+        ((ContentPresenter)container).Child,
+        0,
+        SECONDS_DISSOLVE,
+        new CubicEaseIn(),
+        (Visual.OpacityProperty, [1, 0]),
+        (ScaleTransform.ScaleXProperty, [1, SCALE_DISSOLVED]),
+        (ScaleTransform.ScaleYProperty, [1, SCALE_DISSOLVED]));
+
     blockchain.Land(good);
+
+    if (isDissolved)
+      _ = AnimateLevel();
   }
 
   async Task Print(ContentPresenter container, Control controlPlace)
