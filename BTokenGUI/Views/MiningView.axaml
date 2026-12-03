@@ -241,76 +241,20 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Canvas>
-            <Panel Canvas.Left="-2" Canvas.Top="-20" Width="40" Height="40">
-              <Panel.OpacityMask>
-                <LinearGradientBrush StartPoint="100%,0%" EndPoint="0%,0%">
-                  <GradientStop Offset="0" Color="#00000000" />
-                  <GradientStop Offset="0.1" Color="#1F000000" />
-                  <GradientStop Offset="0.2" Color="#73000000" />
-                  <GradientStop Offset="0.28" Color="#CC000000" />
-                  <GradientStop Offset="0.35" Color="#FF000000" />
-                </LinearGradientBrush>
-              </Panel.OpacityMask>
+            <Panel Canvas.Left="-2" Canvas.Top="-20">
               <Path Data="M14,10.5 L2,12.5 A1.5,7.5 0 0 0 2,27.5 L14,29.5" Fill="{StaticResource BrushNozzle}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
               <Path Data="M13.27,11.22 L1.43,13.07 M12.66,13.28 L0.94,14.70 M12.24,16.36 L0.61,17.13 M12.10,20.00 L0.50,20.00 M12.24,23.64 L0.61,22.87 M12.66,26.72 L0.94,25.30 M13.27,28.78 L1.43,26.93" Stroke="#0E1116" StrokeThickness="0.35" Opacity="0.7" />
               <Path Data="M13.27,11.82 L1.43,13.57 M12.66,13.88 L0.94,15.20 M12.24,16.96 L0.61,17.63 M12.10,20.60 L0.50,20.50 M12.24,24.24 L0.61,23.37 M12.66,27.32 L0.94,25.80 M13.27,29.38 L1.43,27.43" Stroke="#B8C1CC" StrokeThickness="0.25" Opacity="0.45" />
               <Path Data="M40,10.5 H14 A1.9,9.5 0 0 0 14,29.5 H40 Z" Fill="{StaticResource BrushZincLying}" />
-              <Path Classes="outline" Data="M29,10.5 H14 M14,29.5 H29" StrokeThickness="0.25">
-                <Path.Stroke>
-                  <LinearGradientBrush StartPoint="22,0" EndPoint="29,0">
-                    <GradientStop Offset="0" Color="#FF1E232B" />
-                    <GradientStop Offset="1" Color="#001E232B" />
-                  </LinearGradientBrush>
-                </Path.Stroke>
-              </Path>
+              <Path Data="M40,10.5 H14 M14,29.5 H40" Stroke="#1E232B" StrokeThickness="0.25" />
               <Path Data="M15,15.25 H30" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.45" />
               <Path Data="M14.00,10.50 L10.43,11.07 L13.27,11.22 Z M13.27,11.22 L9.74,12.43 L12.66,13.28 Z M12.66,13.28 L9.22,14.94 L12.24,16.36 Z M12.24,16.36 L8.94,18.22 L12.10,20.00 Z M12.10,20.00 L8.94,21.78 L12.24,23.64 Z M12.24,23.64 L9.22,25.06 L12.66,26.72 Z M12.66,26.72 L9.74,27.57 L13.27,28.78 Z M13.27,28.78 L10.43,28.93 L14.00,29.50 Z" Fill="{StaticResource BrushZincLying}" Stroke="#1E232B" StrokeThickness="0.2" StrokeJoin="Round" />
               <Path Data="M2,12.5 A1.5,7.5 0 0 0 2,27.5" Stroke="#0A0C0F" StrokeThickness="0.5" />
               <Path Data="M2.8,12.7 A1.5,7.3 0 0 0 2.8,27.3" Stroke="#C9D1DC" StrokeThickness="0.25" Opacity="0.5" />
-              <Path Classes="flare" Data="M22,15.1 C30,15.6 36,13.5 40,8 V16.5 Z" IsVisible="False">
-                <Path.Fill>
-                  <LinearGradientBrush StartPoint="0,16" EndPoint="0,8">
-                    <GradientStop Offset="0" Color="#C6CDD4" />
-                    <GradientStop Offset="1" Color="#B4BCC5" />
-                  </LinearGradientBrush>
-                </Path.Fill>
-              </Path>
-              <Path Classes="flare" Data="M22,24.9 C30,24.4 36,26.5 40,32 V23.5 Z" IsVisible="False">
-                <Path.Fill>
-                  <LinearGradientBrush StartPoint="0,24" EndPoint="0,32">
-                    <GradientStop Offset="0" Color="#828A93" />
-                    <GradientStop Offset="1" Color="#5E6670" />
-                  </LinearGradientBrush>
-                </Path.Fill>
-              </Path>
-              <Path Classes="flare" Data="M18,15.4 L22,15.1 C30,15.6 36,13.5 40,8 M18,24.6 L22,24.9 C30,24.4 36,26.5 40,32" StrokeThickness="0.25" IsVisible="False">
-                <Path.Stroke>
-                  <LinearGradientBrush StartPoint="18,0" EndPoint="23,0">
-                    <GradientStop Offset="0" Color="#001E232B" />
-                    <GradientStop Offset="1" Color="#801E232B" />
-                  </LinearGradientBrush>
-                </Path.Stroke>
-              </Path>
             </Panel>
           </Canvas>
         </ControlTemplate>
       </Setter>
-      <Style Selector="^.back /template/ Panel">
-        <Setter Property="OpacityMask">
-          <LinearGradientBrush StartPoint="100%,0%" EndPoint="0%,0%">
-            <GradientStop Offset="0.3" Color="#00000000" />
-            <GradientStop Offset="0.38" Color="#4D000000" />
-            <GradientStop Offset="0.45" Color="#BF000000" />
-            <GradientStop Offset="0.55" Color="#FF000000" />
-          </LinearGradientBrush>
-        </Setter>
-      </Style>
-      <Style Selector="^.flareOnly /template/ Path">
-        <Setter Property="IsVisible" Value="False" />
-      </Style>
-      <Style Selector="^.flareOnly /template/ Path.flare">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
     </ControlTheme>
     <ControlTheme x:Key="ThemeRiserTip" TargetType="TemplatedControl">
       <Setter Property="Width" Value="12.3" />
@@ -1068,44 +1012,41 @@
                       </ControlTheme>
                     </ItemsControl.ItemContainerTheme>
                   </ItemsControl>
-                  <Path Data="M-40.92,47 C-70.46,47 -77.57,36.41 -100.1,29.28 L-108.68,36.53 L-111.6,41.2 L-113.28,55.08 L-110,70 L-108,70 L-113.28,84.92 L-111.6,98.8 L-108.68,103.47 L-100.1,110.72 C-77.57,103.59 -70.46,93 -40.92,93 A4.6,23 0 0 0 -40.92,47 Z" Fill="{StaticResource BrushZincLying}" />
-                  <Path Data="M-40.92,52.06 L-41.91,52.06 L-42.89,52.05 L-43.88,52.03 L-44.87,52.01 L-45.85,51.98 L-46.84,51.94 L-47.82,51.90 L-48.81,51.84 L-49.80,51.78 L-50.78,51.71 L-51.77,51.63 L-52.76,51.55 L-53.74,51.45 L-54.73,51.34 L-55.71,51.22 L-56.70,51.10 L-57.69,50.96 L-58.67,50.81 L-59.66,50.65 L-60.65,50.48 L-61.63,50.29 L-62.62,50.10 L-63.61,49.89 L-64.59,49.66 L-65.58,49.43 L-66.56,49.18 L-67.55,48.92 L-68.54,48.65 L-69.52,48.37 L-70.51,48.07 L-71.50,47.77 L-72.48,47.45 L-73.47,47.12 L-74.45,46.79 L-75.44,46.44 L-76.43,46.09 L-77.41,45.74 L-78.40,45.37 L-79.39,45.01 L-80.37,44.64 L-81.36,44.27 L-82.34,43.91 L-83.33,43.54 L-84.32,43.18 L-85.30,42.82 L-86.29,42.46 L-87.28,42.11 L-88.26,41.76 L-89.25,41.43 L-90.24,41.10 L-91.22,40.77 L-92.21,40.46 L-93.19,40.15 L-94.18,39.85 L-95.17,39.56 L-96.15,39.28 L-97.14,39.01 L-98.13,38.74 L-99.11,38.49 L-100.10,38.24 L-100.10,52.90 L-99.11,53.03 L-98.13,53.17 L-97.14,53.31 L-96.15,53.46 L-95.17,53.61 L-94.18,53.77 L-93.19,53.93 L-92.21,54.09 L-91.22,54.26 L-90.24,54.44 L-89.25,54.61 L-88.26,54.80 L-87.28,54.98 L-86.29,55.17 L-85.30,55.36 L-84.32,55.56 L-83.33,55.75 L-82.34,55.95 L-81.36,56.15 L-80.37,56.35 L-79.39,56.54 L-78.40,56.74 L-77.41,56.93 L-76.43,57.13 L-75.44,57.32 L-74.45,57.50 L-73.47,57.68 L-72.48,57.86 L-71.50,58.03 L-70.51,58.19 L-69.52,58.35 L-68.54,58.51 L-67.55,58.65 L-66.56,58.79 L-65.58,58.92 L-64.59,59.05 L-63.61,59.17 L-62.62,59.28 L-61.63,59.39 L-60.65,59.49 L-59.66,59.58 L-58.67,59.67 L-57.69,59.75 L-56.70,59.82 L-55.71,59.89 L-54.73,59.95 L-53.74,60.01 L-52.76,60.06 L-51.77,60.11 L-50.78,60.15 L-49.80,60.19 L-48.81,60.22 L-47.82,60.25 L-46.84,60.28 L-45.85,60.30 L-44.87,60.31 L-43.88,60.32 L-42.89,60.33 L-41.91,60.34 L-40.92,60.34 Z">
-                    <Path.Fill>
-                    <LinearGradientBrush StartPoint="-100.1,0" EndPoint="-80.1,0">
-                      <GradientStop Offset="0" Color="#00FFFFFF" />
-                      <GradientStop Offset="1" Color="#29FFFFFF" />
-                    </LinearGradientBrush>
-                    </Path.Fill>
-                  </Path>
-                  <Path Data="M-40.92,82.65 L-41.91,82.65 L-42.89,82.66 L-43.88,82.67 L-44.87,82.69 L-45.85,82.71 L-46.84,82.73 L-47.82,82.77 L-48.81,82.80 L-49.80,82.85 L-50.78,82.90 L-51.77,82.95 L-52.76,83.01 L-53.74,83.08 L-54.73,83.16 L-55.71,83.24 L-56.70,83.33 L-57.69,83.43 L-58.67,83.53 L-59.66,83.65 L-60.65,83.77 L-61.63,83.90 L-62.62,84.04 L-63.61,84.18 L-64.59,84.34 L-65.58,84.50 L-66.56,84.68 L-67.55,84.86 L-68.54,85.05 L-69.52,85.25 L-70.51,85.46 L-71.50,85.68 L-72.48,85.90 L-73.47,86.13 L-74.45,86.37 L-75.44,86.61 L-76.43,86.86 L-77.41,87.11 L-78.40,87.36 L-79.39,87.62 L-80.37,87.88 L-81.36,88.14 L-82.34,88.40 L-83.33,88.66 L-84.32,88.91 L-85.30,89.17 L-86.29,89.42 L-87.28,89.67 L-88.26,89.91 L-89.25,90.15 L-90.24,90.38 L-91.22,90.61 L-92.21,90.83 L-93.19,91.05 L-94.18,91.26 L-95.17,91.46 L-96.15,91.66 L-97.14,91.85 L-98.13,92.04 L-99.11,92.22 L-100.10,92.39 L-100.10,110.72 L-99.11,110.40 L-98.13,110.07 L-97.14,109.73 L-96.15,109.38 L-95.17,109.02 L-94.18,108.65 L-93.19,108.27 L-92.21,107.87 L-91.22,107.47 L-90.24,107.06 L-89.25,106.63 L-88.26,106.20 L-87.28,105.76 L-86.29,105.31 L-85.30,104.85 L-84.32,104.39 L-83.33,103.92 L-82.34,103.45 L-81.36,102.98 L-80.37,102.51 L-79.39,102.04 L-78.40,101.57 L-77.41,101.11 L-76.43,100.65 L-75.44,100.20 L-74.45,99.76 L-73.47,99.33 L-72.48,98.91 L-71.50,98.50 L-70.51,98.11 L-69.52,97.73 L-68.54,97.37 L-67.55,97.02 L-66.56,96.69 L-65.58,96.37 L-64.59,96.07 L-63.61,95.79 L-62.62,95.52 L-61.63,95.27 L-60.65,95.03 L-59.66,94.81 L-58.67,94.60 L-57.69,94.41 L-56.70,94.23 L-55.71,94.07 L-54.73,93.92 L-53.74,93.78 L-52.76,93.66 L-51.77,93.55 L-50.78,93.45 L-49.80,93.36 L-48.81,93.28 L-47.82,93.21 L-46.84,93.15 L-45.85,93.10 L-44.87,93.07 L-43.88,93.04 L-42.89,93.02 L-41.91,93.00 L-40.92,93.00 Z">
-                    <Path.Fill>
-                    <LinearGradientBrush StartPoint="-100.1,0" EndPoint="-80.1,0">
-                      <GradientStop Offset="0" Color="#00000000" />
-                      <GradientStop Offset="1" Color="#2E000000" />
-                    </LinearGradientBrush>
-                    </Path.Fill>
-                  </Path>
+                  <Canvas Clip="M-200,0 H-100.1 V29.28 C-77.57,36.41 -70.46,47 -40.92,47 V93 C-70.46,93 -77.57,103.59 -100.1,110.72 V140 H-200 Z">
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-124" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(0deg)" />
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-126.26" Canvas.Top="93.45" RenderTransformOrigin="36,0" RenderTransform="rotate(-14.07deg)" />
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-126.26" Canvas.Top="46.55" RenderTransformOrigin="36,0" RenderTransform="rotate(14.07deg)" />
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-130" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(-0deg)" />
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="99.25" RenderTransformOrigin="36,0" RenderTransform="rotate(-17.55deg)" />
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="40.75" RenderTransformOrigin="36,0" RenderTransform="rotate(17.55deg)" />
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="83.02" RenderTransformOrigin="36,0" RenderTransform="rotate(-7.81deg)" />
+                    <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="56.98" RenderTransformOrigin="36,0" RenderTransform="rotate(7.81deg)" />
+                  </Canvas>
+                  <Canvas Canvas.Left="-112" Canvas.Top="25" Width="76" Height="90">
+                    <Canvas.OpacityMask>
+                      <LinearGradientBrush StartPoint="1,0" EndPoint="11.9,0">
+                        <GradientStop Offset="0" Color="#00000000" />
+                        <GradientStop Offset="0.15" Color="#0F000000" />
+                        <GradientStop Offset="0.3" Color="#38000000" />
+                        <GradientStop Offset="0.5" Color="#80000000" />
+                        <GradientStop Offset="0.7" Color="#C7000000" />
+                        <GradientStop Offset="0.85" Color="#F0000000" />
+                        <GradientStop Offset="1" Color="#FF000000" />
+                      </LinearGradientBrush>
+                    </Canvas.OpacityMask>
+                    <Path Canvas.Left="112" Canvas.Top="-25" Data="M-40.92,47 C-70.46,47 -77.57,36.41 -100.1,29.28 L-111.5,25.67 L-111.5,114.33 L-100.1,110.72 C-77.57,103.59 -70.46,93 -40.92,93 A4.6,23 0 0 0 -40.92,47 Z" Fill="{StaticResource BrushZincLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  </Canvas>
                   <Path Data="M-54.92,46.05 A4.79,23.95 0 0 0 -54.92,93.95 M-70.92,41.73 A5.65,28.27 0 0 0 -70.92,98.27" Stroke="#1E232B" StrokeThickness="0.3" Opacity="0.6" />
                   <Path Data="M-54.32,46.14 A4.77,23.86 0 0 0 -54.32,93.86 M-70.32,41.96 A5.61,28.04 0 0 0 -70.32,98.04" Stroke="White" StrokeThickness="0.3" Opacity="0.35" />
-                  <Path Data="M-40.92,56.20 L-41.91,56.20 L-42.89,56.19 L-43.88,56.18 L-44.87,56.16 L-45.85,56.14 L-46.84,56.11 L-47.82,56.07 L-48.81,56.03 L-49.80,55.99 L-50.78,55.93 L-51.77,55.87 L-52.76,55.80 L-53.74,55.73 L-54.73,55.65 L-55.71,55.56 L-56.70,55.46 L-57.69,55.35 L-58.67,55.24 L-59.66,55.11 L-60.65,54.98 L-61.63,54.84 L-62.62,54.69 L-63.61,54.53 L-64.59,54.36 L-65.58,54.18 L-66.56,53.99 L-67.55,53.79 L-68.54,53.58 L-69.52,53.36 L-70.51,53.13 L-71.50,52.90 L-72.48,52.65 L-73.47,52.40 L-74.45,52.14 L-75.44,51.88 L-76.43,51.61 L-77.41,51.33 L-78.40,51.06 L-79.39,50.78 L-80.37,50.49 L-81.36,50.21 L-82.34,49.93 L-83.33,49.65 L-84.32,49.37 L-85.30,49.09 L-86.29,48.82 L-87.28,48.55 L-88.26,48.28 L-89.25,48.02 L-90.24,47.77 L-91.22,47.52 L-92.21,47.28 L-93.19,47.04 L-94.18,46.81 L-95.17,46.59 L-96.15,46.37 L-97.14,46.16 L-98.13,45.96" StrokeThickness="0.5" StrokeLineCap="Round">
+                  <Path Data="M-40.92,56.20 L-41.91,56.20 L-42.89,56.19 L-43.88,56.18 L-44.87,56.16 L-45.85,56.14 L-46.84,56.11 L-47.82,56.07 L-48.81,56.03 L-49.80,55.99 L-50.78,55.93 L-51.77,55.87 L-52.76,55.80 L-53.74,55.73 L-54.73,55.65 L-55.71,55.56 L-56.70,55.46 L-57.69,55.35 L-58.67,55.24 L-59.66,55.11 L-60.65,54.98 L-61.63,54.84 L-62.62,54.69 L-63.61,54.53 L-64.59,54.36 L-65.58,54.18 L-66.56,53.99 L-67.55,53.79 L-68.54,53.58 L-69.52,53.36 L-70.51,53.13 L-71.50,52.90 L-72.48,52.65 L-73.47,52.40 L-74.45,52.14 L-75.44,51.88 L-76.43,51.61 L-77.41,51.33 L-78.40,51.06 L-79.39,50.78 L-80.37,50.49 L-81.36,50.21 L-82.34,49.93 L-83.33,49.65 L-84.32,49.37 L-85.30,49.09 L-86.29,48.82 L-87.28,48.55 L-88.26,48.28 L-89.25,48.02 L-90.24,47.77 L-91.22,47.52 L-92.21,47.28" StrokeThickness="0.5" StrokeLineCap="Round">
                     <Path.Stroke>
-                    <LinearGradientBrush StartPoint="-100.1,0" EndPoint="-80.1,0">
+                    <LinearGradientBrush StartPoint="-92,0" EndPoint="-72,0">
                       <GradientStop Offset="0" Color="#00FFFFFF" />
                       <GradientStop Offset="1" Color="#73FFFFFF" />
                     </LinearGradientBrush>
                     </Path.Stroke>
                   </Path>
-                  <Path Data="M-40.92,47 C-70.46,47 -77.57,36.41 -100.1,29.28 M-100.1,110.72 C-77.57,103.59 -70.46,93 -40.92,93" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M-40.92,47 A4.6,23 0 1 1 -40.92,93 A4.6,23 0 1 1 -40.92,47 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <TemplatedControl Classes="back" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-124" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(0deg)" />
-                  <TemplatedControl Classes="back" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-126.26" Canvas.Top="93.45" RenderTransformOrigin="36,0" RenderTransform="rotate(-14.07deg)" />
-                  <TemplatedControl Classes="back" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-126.26" Canvas.Top="46.55" RenderTransformOrigin="36,0" RenderTransform="rotate(14.07deg)" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-130" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(-0deg)" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="99.25" RenderTransformOrigin="36,0" RenderTransform="rotate(-17.55deg)" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="40.75" RenderTransformOrigin="36,0" RenderTransform="rotate(17.55deg)" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="83.02" RenderTransformOrigin="36,0" RenderTransform="rotate(-7.81deg)" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="56.98" RenderTransformOrigin="36,0" RenderTransform="rotate(7.81deg)" />
-                  <TemplatedControl Classes="flareOnly" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-130" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(-0deg)" />
                   <Path Data="M-38.52,49.00 H-40.92 A4.20,21 0 0 0 -40.92,91.00 H-38.52 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M-38.52,49.00 A4.2,21 0 1 1 -38.52,91.00 A4.2,21 0 1 1 -38.52,49.00 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
                   <Path Data="M-38.82,52.00 A0.3,1.1 0 1 1 -38.22,52.00 A0.3,1.1 0 1 1 -38.82,52.00 Z M-36.27,57.27 A0.3,1.1 0 1 1 -35.67,57.27 A0.3,1.1 0 1 1 -36.27,57.27 Z M-35.22,70.00 A0.3,1.1 0 1 1 -34.62,70.00 A0.3,1.1 0 1 1 -35.22,70.00 Z M-36.27,82.73 A0.3,1.1 0 1 1 -35.67,82.73 A0.3,1.1 0 1 1 -36.27,82.73 Z M-38.82,88.00 A0.3,1.1 0 1 1 -38.22,88.00 A0.3,1.1 0 1 1 -38.82,88.00 Z M-41.37,82.73 A0.3,1.1 0 1 1 -40.77,82.73 A0.3,1.1 0 1 1 -41.37,82.73 Z M-42.42,70.00 A0.3,1.1 0 1 1 -41.82,70.00 A0.3,1.1 0 1 1 -42.42,70.00 Z M-41.37,57.27 A0.3,1.1 0 1 1 -40.77,57.27 A0.3,1.1 0 1 1 -41.37,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
