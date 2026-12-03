@@ -351,7 +351,6 @@ public partial class Blockchain : ObservableObject
       Tank.Chips.Remove(chip);
 
     HashSet<(string, int)> outputsConsumed = [];
-    Dictionary<(string, int), int> heightsSpent = [];
     IEnumerable<Chip> chipsSnapshot;
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
@@ -364,16 +363,9 @@ public partial class Blockchain : ObservableObject
       chipsSnapshot = anchorer.GetProperty("outputsSpendable").EnumerateArray().Select(outputJSON => new Chip(outputJSON, Name, isPaired: false) { Category = "funds" });
     }
     else
-    {
-      JsonElement miner = snapshotState.GetProperty("miner");
-
-      foreach (JsonElement creditJSON in miner.GetProperty("creditsSpent").EnumerateArray())
-        heightsSpent[(creditJSON.GetProperty("hashTX").GetString(), creditJSON.GetProperty("index").GetInt32())] = creditJSON.GetProperty("heightSpent").GetInt32();
-
-      chipsSnapshot = miner.GetProperty("accountsRevenue").EnumerateArray()
+      chipsSnapshot = snapshotState.GetProperty("miner").GetProperty("accountsRevenue").EnumerateArray()
         .SelectMany(accountJSON => accountJSON.GetProperty("credits").EnumerateArray())
         .Select(creditJSON => new Chip(creditJSON, Name, isPaired: true));
-    }
 
     Dictionary<(string, int), Chip> chipsWithoutPlace = chipsSnapshot.ToDictionary(chip => (chip.Hash, chip.Index));
 
@@ -382,10 +374,8 @@ public partial class Blockchain : ObservableObject
       if (chipsWithoutPlace.Remove((chip.Hash, chip.Index)) || chip.IsFlying || chip.IsExploding)
         continue;
 
-      Block blockSpent = heightsSpent.TryGetValue((chip.Hash, chip.Index), out int heightSpent) ? Blocks.FirstOrDefault(block => block.Height == heightSpent) : null;
-
-      if (outputsConsumed.Contains((chip.Hash, chip.Index)) || blockSpent != null)
-        Send(chip, Tank.Chips, blockSpent);
+      if (outputsConsumed.Contains((chip.Hash, chip.Index)))
+        Send(chip, Tank.Chips, null);
       else
         chip.IsExploding = true;
     }
