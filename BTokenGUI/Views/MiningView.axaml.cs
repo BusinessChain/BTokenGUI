@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -34,6 +35,7 @@ public partial class MiningView : UserControl
   const double OPACITY_PLASMA = 0.85;
   const double SECONDS_PRINT = 4;
   const double HEIGHT_PRINT = 78;
+  const int COUNT_STEPS_SWIVEL = 16;
   const double SPEED_TRANSPORT = 96;
   const double OFFSET_INSERT = 36;
   const double SECONDS_SWING = 0.6;
@@ -206,24 +208,35 @@ public partial class MiningView : UserControl
 
   async Task Print(ContentPresenter container, Control controlPlace)
   {
-    if (BedPrint.TranslatePoint(new Point(), container) is not Point pointBed)
+    if (BedPrint.TranslatePoint(new Point(), container) is not Point pointBed || FindCenter(CanvasNozzle, container) is not Point pointNozzle)
       return;
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
 
     Control block = container.Child;
     Panel layer = FindDescendant<Panel>(block, "layer");
+    Vector aimTop = pointBed + ((Path)layer.Children[0]).Data.Bounds.Center - pointNozzle;
+
+    Vector[] aims = Enumerable.Range(0, COUNT_STEPS_SWIVEL + 1)
+      .Select(i => aimTop + new Vector(0, HEIGHT_PRINT * (COUNT_STEPS_SWIVEL - i) / COUNT_STEPS_SWIVEL))
+      .ToArray();
+
+    double[] angles = aims.Select(aim => Math.Atan2(aim.Y, aim.X) * 180 / Math.PI).ToArray();
 
     block.RenderTransform = new TranslateTransform(pointBed.X, pointBed.Y);
     PanelLaser.IsVisible = true;
 
-    await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer, PanelLaser }
+    await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer }
       .Select(target => Animate(target, 0, SECONDS_PRINT, new LinearEasing(), (TranslateTransform.YProperty, [HEIGHT_PRINT, 0])))
-      .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, SECONDS_PRINT, new LinearEasing(), (TranslateTransform.YProperty, [-HEIGHT_PRINT, 0]))));
+      .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, SECONDS_PRINT, new LinearEasing(), (TranslateTransform.YProperty, [-HEIGHT_PRINT, 0])))
+      .Append(Animate(PanelLaser, 0, SECONDS_PRINT, new LinearEasing(), (Layoutable.WidthProperty, aims.Select(aim => aim.Length - Canvas.GetLeft(PanelLaser)).ToArray())))
+      .Append(AnimateSwivel(SECONDS_PRINT, new LinearEasing(), angles)));
 
     PanelLaser.IsVisible = false;
 
-    await Animate(layer, 0, SECONDS_COOL, new LinearEasing(), (Visual.OpacityProperty, [1, 0]));
+    await Task.WhenAll(
+      Animate(layer, 0, SECONDS_COOL, new LinearEasing(), (Visual.OpacityProperty, [1, 0])),
+      AnimateSwivel(SECONDS_COOL, new CubicEaseInOut(), [angles[^1], angles[0]]));
 
     if (controlPlace.TranslatePoint(new Point(), container) is Point pointPlace)
     {
@@ -295,6 +308,11 @@ public partial class MiningView : UserControl
     return Task.WhenAll(new[] { PathRingPlasmaBack, PathRingPlasmaFront }.Select(path => Animate(path, 0, seconds, new LinearEasing(), (Visual.OpacityProperty, opacities))));
   }
 
+  Task AnimateSwivel(double seconds, Easing easing, double[] angles)
+  {
+    return Task.WhenAll(new[] { CanvasNozzle, CanvasNozzleShadow }.Select(canvas => Animate(canvas, 0, seconds, easing, (RotateTransform.AngleProperty, angles))));
+  }
+
   static Task AnimateGlow(Control container)
   {
     return Animate(FindDescendant<Path>(container, "flash"), 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
@@ -325,7 +343,7 @@ public partial class MiningView : UserControl
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
 
     if (good.Origin == blockchain.BlocksAwaitingAnchor)
-      return TraceRoutePath("pipePrinter", blockchain, target);
+      return FindCenter(CanvasNozzle, target) is Point pointNozzle ? [pointNozzle] : [];
 
     if (isInflow)
       return TraceRoutePath("neckChip", blockchain, target);
