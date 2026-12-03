@@ -319,7 +319,7 @@ public partial class MiningView : UserControl
   List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, Visual target)
   {
     if (isOutflow && good is Blockchain.Anchor)
-      return TraceRoutePath("pipeAnchor", blockchain, target);
+      return TraceRoutePath("neckAnchor", blockchain, target);
 
     if (isOutflow && good is Blockchain.Block)
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
@@ -328,7 +328,7 @@ public partial class MiningView : UserControl
       return TraceRoutePath("pipePrinter", blockchain, target);
 
     if (isInflow)
-      return TraceRoutePath("tubeConverter", blockchain, target);
+      return TraceRoutePath("neckChip", blockchain, target);
 
     if (good is Blockchain.Anchor && good.Origin == blockchain.Anchors)
       return TraceRoutePath("busbarAnchor", blockchain, target);

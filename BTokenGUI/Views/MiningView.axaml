@@ -94,15 +94,13 @@
     </Style>
   </UserControl.Styles>
   <UserControl.Resources>
-    <StreamGeometry x:Key="GeometryTank">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V60 A16,4.571 0 0 1 43,64.11 V64.792 A7,2 0 0 1 29,64.792 V64.11 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTank">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V61.453 A16,4.571 0 0 1 46.66,64.87 A11,3.143 0 0 1 43,66.517 V68.093 A7,2 0 0 1 29,68.093 V66.517 A11,3.143 0 0 1 25.34,64.87 A16,4.571 0 0 1 20,61.453 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTankInterior">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubeConverter">M62,67.236 C62,80 57,79 57,94.217</StreamGeometry>
-    <StreamGeometry x:Key="GeometryPipePrinter">M11.7,159.15 C11.7,82 52,112 96.5,112</StreamGeometry>
+    <StreamGeometry x:Key="GeometryPipePrinter">M4.7,159.15 C4.7,82 52,112 96.5,112</StreamGeometry>
     <StreamGeometry x:Key="GeometryRailTransport">M-1.5,431.2 V204 L-0.19,202.69 H0.5 V200.5 L1.4,199.6 H7.4 V431.2</StreamGeometry>
-    <StreamGeometry x:Key="GeometryPipeAnchor">M-26,94.217 C-26,79 -31,80 -31,67.236</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverter">M22,30 H142 A8,40 0 0 1 142,110 H22 A8,40 0 0 1 22,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverterGlow">M18,26 H146 A8.8,44 0 0 1 146,114 H18 A8.8,44 0 0 1 18,26 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H194.4 V79.7 L183.8,90.3 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryLogoBitcoin">m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z</StreamGeometry>
     <SolidColorBrush x:Key="BrushBitcoin" Color="#F7931A" />
     <SolidColorBrush x:Key="BrushAluminum" Color="#4A525C" />
@@ -472,6 +470,7 @@
               <Path Data="M47,8 V46" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
               <Path Data="M20,20 A16,4.571 0 0 0 52,20 M20,40 A16,4.571 0 0 0 52,40" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
               <Path Data="M20,-1.541 V60 A16,4.571 0 0 0 52,60 V-1.541 M20,-1.541 A16,4.571 0 0 0 52,-1.541" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+              <Path Data="M29,65 V68.093 A7,2 0 0 0 43,68.093 V65 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
               <TemplatedControl Classes="pipe down" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,52.994,0,0" />
             </Panel>
           </Panel>
@@ -761,31 +760,33 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <Grid x:Name="GridMining" Margin="0,13.4054,105.5,0" DataContext="{Binding Mining}" x:DataType="models:Mining">
-              <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
-                <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,48,88,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" ZIndex="1">
+                <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,74.124,88,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <ItemsControl Classes="heap" ItemsSource="{Binding Tank.Chips}" ItemTemplate="{StaticResource TemplateChip}" />
                   </Panel>
                 </ContentControl>
-                <ContentControl Classes="tankAnchor" Theme="{StaticResource ThemeTank}" Margin="0,48,54,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ContentControl Classes="tankAnchor" Theme="{StaticResource ThemeTank}" Margin="0,74.124,54,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <ItemsControl Classes="heap" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateAnchor}" Margin="-40,-49.142,-40,0" Clip="M60,109.142 L60,47.601 A16,4.571 0 0 1 92,47.601 L92,109.142 A16,4.571 0 0 1 60,109.142 Z" />
                   </Panel>
                 </ContentControl>
-                <Button Command="{Binding Tank.OpenPanelCommand}" Width="66" Height="70.683" Margin="0,41.888,74,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V66.112 A16,4.571 0 0 1 0,66.112 Z M34,4.571 A16,4.571 0 0 1 66,4.571 V66.112 A16,4.571 0 0 1 34,66.112 Z" />
+                <Button Command="{Binding Tank.OpenPanelCommand}" Width="66" Height="70.683" Margin="0,68.012,74,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V66.112 A16,4.571 0 0 1 0,66.112 Z M34,4.571 A16,4.571 0 0 1 66,4.571 V66.112 A16,4.571 0 0 1 34,66.112 Z" />
                 <Panel Width="170" Margin="0,52.8576,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
-                  <Path Classes="aluminum" Data="M39.9,-10.8266 V-28.3 A12.45,12.45 0 0 1 46.1731,-39.1096 L47.9231,-40.1096 A12.45,12.45 0 0 1 54.1,-41.75 L253.475,-41.75 A2,1.94 0 0 0 254.49,-42.0185 L252.74,-41.0185 A2,1.94 0 0 0 253.725,-42.69 V-106.263 H249.35 V-109.763 L252.225,-112.638 H263.025 A7.437,2.84 -76.72 0 1 266.275,-109.388 V-43.69 A12.8,12.39 0 0 1 259.976,-33.017 L258.226,-32.017 A12.8,12.39 0 0 1 251.725,-30.3 L52.368,-30.3 A2,2 0 0 0 52.1,-29.3 V-11.8266 L50.35,-10.8266 Z" />
+                  <Path Classes="aluminum" Data="M39.9,15.2974 V-28.3 A12.45,12.45 0 0 1 46.1731,-39.1096 L47.9231,-40.1096 A12.45,12.45 0 0 1 54.1,-41.75 L253.475,-41.75 A2,1.94 0 0 0 254.49,-42.0185 L252.74,-41.0185 A2,1.94 0 0 0 253.725,-42.69 V-106.263 H249.35 V-109.763 L252.225,-112.638 H263.025 A7.437,2.84 -76.72 0 1 266.275,-109.388 V-43.69 A12.8,12.39 0 0 1 259.976,-33.017 L258.226,-32.017 A12.8,12.39 0 0 1 251.725,-30.3 L52.368,-30.3 A2,2 0 0 0 52.1,-29.3 V14.2974 L50.35,15.2974 Z" />
                   <Path Classes="top" Data="M46.1731,-39.1096 L47.9231,-40.1096 A12.45,12.45 0 0 1 54.1,-41.75 L253.475,-41.75 A2,1.94 0 0 0 254.49,-42.0185 L252.74,-41.0185 A2,1.94 0 0 1 251.725,-40.75 L52.35,-40.75 A12.45,12.45 0 0 0 46.1731,-39.1096 Z M249.35,-109.763 L252.225,-112.638 H263.025 L260.15,-109.763 Z" />
-                  <Path Classes="side" Data="M260.15,-109.763 L263.025,-112.638 A7.437,2.84 -76.72 0 1 266.275,-109.388 V-43.69 A12.8,12.39 0 0 1 259.976,-33.017 L258.226,-32.017 A12.8,12.39 0 0 0 264.525,-42.69 V-107.638 A3.432,1.311 -76.72 0 0 263.025,-109.138 L260.15,-106.263 Z M50.35,-10.8266 V-28.3 A2,2 0 0 1 52.35,-30.3 L52.368,-30.3 A2,2 0 0 0 52.1,-29.3 V-11.8266 Z" />
-                  <Path Classes="shine" Data="M251.725,-40.75 L52.35,-40.75 A12.45,12.45 0 0 0 46.1731,-39.1096 M50.35,-10.8266 V-28.3 M249.35,-109.763 H260.15 V-106.263 M264.525,-107.638 V-42.69 A12.8,12.39 0 0 1 258.226,-32.017" />
+                  <Path Classes="side" Data="M260.15,-109.763 L263.025,-112.638 A7.437,2.84 -76.72 0 1 266.275,-109.388 V-43.69 A12.8,12.39 0 0 1 259.976,-33.017 L258.226,-32.017 A12.8,12.39 0 0 0 264.525,-42.69 V-107.638 A3.432,1.311 -76.72 0 0 263.025,-109.138 L260.15,-106.263 Z M50.35,15.2974 V-28.3 A2,2 0 0 1 52.35,-30.3 L52.368,-30.3 A2,2 0 0 0 52.1,-29.3 V14.2974 Z" />
+                  <Path Classes="shine" Data="M251.725,-40.75 L52.35,-40.75 A12.45,12.45 0 0 0 46.1731,-39.1096 M50.35,15.2974 V-28.3 M249.35,-109.763 H260.15 V-106.263 M264.525,-107.638 V-42.69 A12.8,12.39 0 0 1 258.226,-32.017" />
                   <Path Data="M250.15,-108.888 H259.35 V-107.138 H250.15 Z" Fill="#05070A" />
-                  <Path Classes="aluminum" Data="M73.9,-10.8266 V-26.8 A12.45,12.45 0 0 1 80.1731,-37.6096 L81.9231,-38.6096 A12.45,12.45 0 0 1 88.1,-40.25 L250.85,-40.25 A2,1.94 0 0 0 251.865,-40.5185 L250.115,-39.5185 A2,1.94 0 0 0 251.1,-41.19 V-102.763 H249.35 V-106.263 H260.15 L263.025,-109.138 A3.0672,0.6114 -87.52 0 1 263.65,-106.763 V-42.19 A12.8,12.39 0 0 1 257.351,-31.517 L255.601,-30.517 A12.8,12.39 0 0 1 249.1,-28.8 L86.3679,-28.8 A2,2 0 0 0 86.1,-27.8 V-11.8266 L84.35,-10.8266 Z" />
+                  <Path Classes="aluminum" Data="M73.9,15.2974 V-26.8 A12.45,12.45 0 0 1 80.1731,-37.6096 L81.9231,-38.6096 A12.45,12.45 0 0 1 88.1,-40.25 L250.85,-40.25 A2,1.94 0 0 0 251.865,-40.5185 L250.115,-39.5185 A2,1.94 0 0 0 251.1,-41.19 V-102.763 H249.35 V-106.263 H260.15 L263.025,-109.138 A3.0672,0.6114 -87.52 0 1 263.65,-106.763 V-42.19 A12.8,12.39 0 0 1 257.351,-31.517 L255.601,-30.517 A12.8,12.39 0 0 1 249.1,-28.8 L86.3679,-28.8 A2,2 0 0 0 86.1,-27.8 V14.2974 L84.35,15.2974 Z" />
                   <Path Classes="top" Data="M80.1731,-37.6096 L81.9231,-38.6096 A12.45,12.45 0 0 1 88.1,-40.25 L250.85,-40.25 A2,1.94 0 0 0 251.865,-40.5185 L250.115,-39.5185 A2,1.94 0 0 1 249.1,-39.25 L86.35,-39.25 A12.45,12.45 0 0 0 80.1731,-37.6096 Z" />
-                  <Path Classes="side" Data="M260.15,-106.263 L263.025,-109.138 A3.0672,0.6114 -87.52 0 1 263.65,-106.763 V-42.19 A12.8,12.39 0 0 1 257.351,-31.517 L255.601,-30.517 A12.8,12.39 0 0 0 261.9,-41.19 V-101.513 A3.432,1.311 -76.72 0 0 260.4,-103.013 L260.15,-102.763 Z M84.35,-10.8266 V-26.8 A2,2 0 0 1 86.35,-28.8 L86.3679,-28.8 A2,2 0 0 0 86.1,-27.8 V-11.8266 Z" />
-                  <Path Classes="shine" Data="M249.1,-39.25 L86.35,-39.25 A12.45,12.45 0 0 0 80.1731,-37.6096 M84.35,-10.8266 V-26.8 M260.15,-106.263 V-102.763 M261.9,-101.513 V-41.19 A12.8,12.39 0 0 1 255.601,-30.517" />
+                  <Path Classes="side" Data="M260.15,-106.263 L263.025,-109.138 A3.0672,0.6114 -87.52 0 1 263.65,-106.763 V-42.19 A12.8,12.39 0 0 1 257.351,-31.517 L255.601,-30.517 A12.8,12.39 0 0 0 261.9,-41.19 V-101.513 A3.432,1.311 -76.72 0 0 260.4,-103.013 L260.15,-102.763 Z M84.35,15.2974 V-26.8 A2,2 0 0 1 86.35,-28.8 L86.3679,-28.8 A2,2 0 0 0 86.1,-27.8 V14.2974 Z" />
+                  <Path Classes="shine" Data="M249.1,-39.25 L86.35,-39.25 A12.45,12.45 0 0 0 80.1731,-37.6096 M84.35,15.2974 V-26.8 M260.15,-106.263 V-102.763 M261.9,-101.513 V-41.19 A12.8,12.39 0 0 1 255.601,-30.517" />
                   <Path Data="M250.15,-105.388 H259.35 V-103.638 H250.15 Z" Fill="#05070A" />
-                  <Path Classes="busbarChip" Data="M46,-11.3276 V-28.8 A7.225,7.225 0 0 1 53.225,-36.025 H252.6 A7.4,7.163 0 0 0 260,-43.19 V-113.263 L254.75,-108.013" />
-                  <Path Classes="busbarAnchor" Data="M80,-11.3276 V-27.3 A7.225,7.225 0 0 1 87.225,-34.525 H249.975 A7.4,7.163 0 0 0 257.375,-41.69 V-107.138 L254.75,-104.513" />
+                  <Path Classes="busbarChip" Data="M46,14.7964 V-28.8 A7.225,7.225 0 0 1 53.225,-36.025 H252.6 A7.4,7.163 0 0 0 260,-43.19 V-113.263 L254.75,-108.013" />
+                  <Path Classes="neckChip" Data="M46,81.2664 V96.0094" />
+                  <Path Classes="neckAnchor" Data="M80,96.0094 V81.2664" />
+                  <Path Classes="busbarAnchor" Data="M80,14.7964 V-27.3 A7.225,7.225 0 0 1 87.225,-34.525 H249.975 A7.4,7.163 0 0 0 257.375,-41.69 V-107.138 L254.75,-104.513" />
                 </Panel>
               </Panel>
               <Panel x:Name="PanelConverter" Width="164" Height="140" Margin="0,114,25,0" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}">
@@ -869,8 +870,8 @@
                 </Path>
                 <Path Classes="glow" Data="M62,30 A8,40 0 0 0 62,110 M102,30 A8,40 0 0 0 102,110" Stroke="White" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False" />
                 <Panel IsHitTestVisible="False">
-                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="42,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
-                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="86,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
+                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="47,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
+                  <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="81,23.208,0,0" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                   <TemplatedControl Classes="pipe down" Theme="{StaticResource ThemeReceptacleFlange}" Margin="64,99.794,0,0" RenderTransformOrigin="18,7.006" RenderTransform="scale(0.7)" />
                 </Panel>
                 <Panel Margin="15,0,-15,0">
@@ -879,15 +880,15 @@
                     <Path Data="M138.06,57.84 L142.54,53.36 V75.76 L138.06,80.24 Z" Fill="#05070A" />
                     <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.3" />
                     <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
-                    <Path Data="M145.6,43.3 V79.7 H194.4 M135,90.3 L145.6,79.7" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
+                    <Path Data="M145.6,43.3 V79.7 H180.4 M135,90.3 L145.6,79.7" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
                   </Panel>
                   <Panel Clip="{StaticResource GeometryCanister}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                    <ItemsControl x:Name="ItemsCanister" ItemsSource="{Binding BlocksAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="41.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
+                    <ItemsControl x:Name="ItemsCanister" ItemsSource="{Binding BlocksAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
                       <ItemsControl.ItemContainerTheme>
                         <ControlTheme TargetType="ContentPresenter">
                           <Setter Property="Margin" Value="-11.5,-6.25" />
-                          <Style Selector="^:nth-child(n+5)">
-                            <Setter Property="RenderTransform" Value="translate(-30.7px,-5.3px)" />
+                          <Style Selector="^:nth-child(n+4)">
+                            <Setter Property="RenderTransform" Value="translate(-21.7px,-5.3px)" />
                             <Setter Property="ZIndex" Value="-1" />
                           </Style>
                         </ControlTheme>
@@ -900,12 +901,12 @@
                     </ItemsControl>
                   </Panel>
                   <Panel IsHitTestVisible="False">
-                    <Path Data="M135,53.9 L145.6,43.3 H194.4 L183.8,53.9 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.268" />
-                    <Path Data="M183.8,53.9 L194.4,43.3 V79.7 L183.8,90.3 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.165" />
-                    <Path Data="M135,53.9 H183.8 V90.3 H135 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.099" />
-                    <Path Data="M135,53.9 H183.8 V90.3 H135 Z" Fill="{StaticResource BrushGlass}" />
-                    <Path Data="M179,59.9 V84.3" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
-                    <Path Data="M135,90.3 V53.9 L145.6,43.3 H194.4 V79.7 L183.8,90.3 Z M135,53.9 H183.8 V90.3 M183.8,53.9 L194.4,43.3" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeJoin="Round" Opacity="0.6" />
+                    <Path Data="M135,53.9 L145.6,43.3 H180.4 L169.8,53.9 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.268" />
+                    <Path Data="M169.8,53.9 L180.4,43.3 V79.7 L169.8,90.3 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.165" />
+                    <Path Data="M135,53.9 H169.8 V90.3 H135 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.099" />
+                    <Path Data="M135,53.9 H169.8 V90.3 H135 Z" Fill="{StaticResource BrushGlass}" />
+                    <Path Data="M165,59.9 V84.3" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
+                    <Path Data="M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z M135,53.9 H169.8 V90.3 M169.8,53.9 L180.4,43.3" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeJoin="Round" Opacity="0.6" />
                   </Panel>
                 </Panel>
               </Panel>
@@ -952,18 +953,6 @@
                 <Path Data="M0,225.865 V255.072" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" />
                 <Path Data="M0,225.865 V255.072" Stroke="{StaticResource BrushTintGlass}" StrokeThickness="5" Opacity="0.12" />
               </Canvas>
-              <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" IsHitTestVisible="False">
-                <Canvas Width="0" Height="0" Margin="0,48,186,0" HorizontalAlignment="Right" VerticalAlignment="Top">
-                  <Path Classes="tubeConverter" Data="{StaticResource GeometryTubeConverter}" Stroke="#1E232B" StrokeThickness="5.6" />
-                  <Path Data="{StaticResource GeometryTubeConverter}" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" />
-                  <Path Data="{StaticResource GeometryTubeConverter}" Stroke="{StaticResource BrushTintGlass}" StrokeThickness="5" Opacity="0.12" />
-                </Canvas>
-                <Canvas Width="0" Height="0" Margin="0,48,59,0" HorizontalAlignment="Right" VerticalAlignment="Top">
-                  <Path Classes="pipeAnchor" Data="{StaticResource GeometryPipeAnchor}" Stroke="#1E232B" StrokeThickness="5.6" StrokeJoin="Round" />
-                  <Path Data="{StaticResource GeometryPipeAnchor}" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" StrokeJoin="Round" />
-                  <Path Data="{StaticResource GeometryPipeAnchor}" Stroke="{StaticResource BrushTintGlass}" StrokeThickness="5" StrokeJoin="Round" Opacity="0.12" />
-                </Canvas>
-              </Panel>
               <Canvas Width="0" Height="0" Margin="0,0,21,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
                 <Path Data="M96.5,106 L100,104 H112 V116 L108.5,118 H106 V122 L103.5,127 H101.5 L99,122 V118 H96.5 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
                   <Path.Effect>
@@ -1011,7 +1000,7 @@
                     <Path Classes="shine" Data="M76.5,232 H110.5 L128.5,214" />
                   </Canvas>
                 </Canvas>
-                <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Canvas.Left="-6.3" Canvas.Top="154.141" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
+                <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Canvas.Left="-13.3" Canvas.Top="154.141" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                 <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                   <Path Classes="pipePrinter" Data="{StaticResource GeometryPipePrinter}" Stroke="#1E232B" StrokeThickness="5.6" />
                   <Path Data="{StaticResource GeometryPipePrinter}" Stroke="#6E6861" StrokeThickness="5" />
