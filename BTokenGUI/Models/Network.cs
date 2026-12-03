@@ -9,7 +9,9 @@ public partial class Network
 {
   public string Name { get; }
   public ObservableCollection<Peer> Peers { get; } = [];
+  public ObservableCollection<Peer> PeersOutbound { get; } = [];
 
+  const string CONNECTION_OUTBOUND = "OUTBOUND";
 
   public Network(string name)
   {
@@ -21,7 +23,10 @@ public partial class Network
     HashSet<string> iPs = peers.EnumerateArray().Select(peer => peer.GetProperty("ip").GetString()).ToHashSet();
 
     foreach (Peer peer in Peers.Where(peer => !iPs.Contains(peer.IP)).ToList())
+    {
       Peers.Remove(peer);
+      PeersOutbound.Remove(peer);
+    }
 
     foreach (JsonElement peerJSON in peers.EnumerateArray())
     {
@@ -36,5 +41,8 @@ public partial class Network
 
       peer.Update(peerJSON);
     }
+
+    foreach (Peer peer in Peers.Where(peer => peer.Connection == CONNECTION_OUTBOUND).Except(PeersOutbound).ToList())
+      PeersOutbound.Add(peer);
   }
 }
