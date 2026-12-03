@@ -811,7 +811,7 @@
                       <BlurEffect Radius="8" />
                     </Path.Effect>
                   </Path>
-                  <Canvas x:Name="CanvasNozzleShadow" Canvas.Left="177.9" Canvas.Top="66.8" RenderTransformOrigin="0,0">
+                  <Canvas x:Name="CanvasSwivelShadow" Canvas.Left="177.9" Canvas.Top="66.8" RenderTransformOrigin="0,0">
                     <Canvas.RenderTransform>
                       <RotateTransform Angle="46.5" />
                     </Canvas.RenderTransform>
@@ -942,22 +942,24 @@
                       </Path.Fill>
                     </Path>
                     <Path Data="M177.7,61.9 H179 M179.85,63.42 A3.9,3.9 0 0 1 181.43,65.15" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
-                    <Canvas x:Name="CanvasNozzle" Canvas.Left="177.9" Canvas.Top="66.8" RenderTransformOrigin="0,0">
-                      <Canvas.RenderTransform>
-                        <RotateTransform Angle="46.5" />
-                      </Canvas.RenderTransform>
-                      <Panel x:Name="PanelLaser" Canvas.Left="15.5" Canvas.Top="-3" Height="6" IsVisible="False">
-                        <Border Height="3" Background="#FF8C28" Opacity="0.8">
-                          <Border.Effect>
-                            <BlurEffect Radius="2" />
-                          </Border.Effect>
-                        </Border>
-                        <Border Height="0.8" Background="#FFE7B0" />
-                      </Panel>
-                      <Path Data="M4.1,-1.6 H7.2 V1.6 H4.1 A0.32,1.6 0 0 1 4.1,-1.6 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                      <Path Data="M7.2,-3.2 H11 A0.64,3.2 0 0 1 11,3.2 H7.2 A0.64,3.2 0 0 1 7.2,-3.2 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                      <Path Data="M11,-3.2 A0.64,3.2 0 0 1 11,3.2 L15.5,0.8 A0.16,0.8 0 0 0 15.5,-0.8 Z" Fill="{StaticResource BrushCopperLying}" Stroke="#3A1E0E" StrokeThickness="0.2" StrokeJoin="Round" />
-                      <Path Data="M4.6,-1.05 H7 M7.6,-2.2 H10.9 M11.6,-2 L15.1,-0.65" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
+                    <Canvas x:Name="CanvasNozzle" Canvas.Left="177.9" Canvas.Top="66.8">
+                      <Canvas x:Name="CanvasSwivel" RenderTransformOrigin="0,0">
+                        <Canvas.RenderTransform>
+                          <RotateTransform Angle="46.5" />
+                        </Canvas.RenderTransform>
+                        <Panel x:Name="PanelLaser" Canvas.Left="15.5" Canvas.Top="-3" Height="6" IsVisible="False">
+                          <Border Height="3" Background="#FF8C28" Opacity="0.8">
+                            <Border.Effect>
+                              <BlurEffect Radius="2" />
+                            </Border.Effect>
+                          </Border>
+                          <Border Height="0.8" Background="#FFE7B0" />
+                        </Panel>
+                        <Path Data="M4.1,-1.6 H7.2 V1.6 H4.1 A0.32,1.6 0 0 1 4.1,-1.6 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                        <Path Data="M7.2,-3.2 H11 A0.64,3.2 0 0 1 11,3.2 H7.2 A0.64,3.2 0 0 1 7.2,-3.2 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                        <Path Data="M11,-3.2 A0.64,3.2 0 0 1 11,3.2 L15.5,0.8 A0.16,0.8 0 0 0 15.5,-0.8 Z" Fill="{StaticResource BrushCopperLying}" Stroke="#3A1E0E" StrokeThickness="0.2" StrokeJoin="Round" />
+                        <Path Data="M4.6,-1.05 H7 M7.6,-2.2 H10.9 M11.6,-2 L15.1,-0.65" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
+                      </Canvas>
                     </Canvas>
                   </Canvas>
                 </Panel>

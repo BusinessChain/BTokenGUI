@@ -310,7 +310,7 @@ public partial class MiningView : UserControl
 
   Task AnimateSwivel(double seconds, Easing easing, double[] angles)
   {
-    return Task.WhenAll(new[] { CanvasNozzle, CanvasNozzleShadow }.Select(canvas => Animate(canvas, 0, seconds, easing, (RotateTransform.AngleProperty, angles))));
+    return Task.WhenAll(new[] { CanvasSwivel, CanvasSwivelShadow }.Select(canvas => Animate(canvas, 0, seconds, easing, (RotateTransform.AngleProperty, angles))));
   }
 
   static Task AnimateGlow(Control container)
