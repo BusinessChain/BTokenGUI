@@ -97,12 +97,14 @@ public partial class MiningView : UserControl
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMiniature = isOutflow && good is Blockchain.Block;
     bool isMined = good.Origin == blockchain.TXsPool;
+    bool isSubmitted = good.Origin == blockchain.Tank.Chips && blockchain.TXsPool.Contains(good);
 
     if ((isInflow || isOutflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
     if (isMined)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
+
     Control controlOrigin = isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin;
 
     if (FindCenter(controlOrigin, ItemsFlights) is Point pointOrigin)
@@ -118,20 +120,30 @@ public partial class MiningView : UserControl
 
       container.Opacity = 1;
 
-      if (isMined && FindCenter(ItemsLiquid, ItemsFlights) is Point pointTank)
+      if (isMined || isSubmitted)
       {
-        foreach (Point point in TraceRoutePath("pipeTank", blockchain, ItemsFlights))
-          ExtendRoute(route, point);
+        List<Point> routePipe = TraceRoutePath("pipeTank", blockchain, ItemsFlights);
 
-        ExtendRoute(route, pointTank);
+        if (isSubmitted)
+        {
+          routePipe.Reverse();
+
+          await AnimateCondensation((ContentPresenter)container, isDissolving: false);
+        }
+        else if (FindCenter(ItemsLiquid, ItemsFlights) is Point pointTank)
+          routePipe.Add(pointTank);
+
+        foreach (Point point in routePipe)
+          ExtendRoute(route, point);
 
         await AnimateRoute(container, route, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
 
-        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateChip"];
+        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources[isMined ? "TemplateChip" : "TemplateNeutron"];
 
-        await AnimateCondensation((ContentPresenter)container, isDissolving: false);
+        if (isMined)
+          await AnimateCondensation((ContentPresenter)container, isDissolving: false);
 
-        route = [pointTank];
+        route = [route[^1]];
       }
 
       if (FindCenter(isInflow ? PanelConverter : controlPlace, ItemsFlights) is Point pointEnd)
@@ -141,7 +153,7 @@ public partial class MiningView : UserControl
         foreach (Point point in routeDuct)
           ExtendRoute(route, point);
 
-        bool isPiped = isOutflow || routeDuct.Count > 0;
+        bool isPiped = isOutflow || isSubmitted || routeDuct.Count > 0;
 
         if (!isPiped)
           route.Add(pointEnd);

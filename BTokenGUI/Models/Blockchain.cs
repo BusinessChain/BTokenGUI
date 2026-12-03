@@ -112,7 +112,7 @@ public partial class Blockchain : ObservableObject
     }
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
-      PlaceTXsPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)));
+      PlaceTXsPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)), miner.GetProperty("accountsRevenue"));
 
     UpdateLights(snapshotState.GetProperty("tip").GetProperty("hash").GetString());
 
@@ -141,7 +141,7 @@ public partial class Blockchain : ObservableObject
     }
   }
 
-  void PlaceTXsPool(JsonElement tXPool, IEnumerable<Block> blocksNew)
+  void PlaceTXsPool(JsonElement tXPool, IEnumerable<Block> blocksNew, JsonElement accountsRevenue)
   {
     if (IsPlaced)
       BlocksTakingTXs.AddRange(blocksNew);
@@ -159,8 +159,15 @@ public partial class Blockchain : ObservableObject
       else
         chipsLeaving.Add(chip);
 
+    HashSet<string> addressesMiner = accountsRevenue.ValueKind == JsonValueKind.Array
+      ? accountsRevenue.EnumerateArray().Select(accountJSON => accountJSON.GetProperty("address").GetString()).ToHashSet()
+      : [];
+
     foreach (JsonElement tXJSON in tXsWithoutChip.Values)
-      TXsPool.Add(new Chip(tXJSON));
+      if (tXJSON.TryGetProperty("addressSource", out JsonElement addressSource) && addressesMiner.Contains(addressSource.GetString()))
+        Move(new Chip(tXJSON), Tank.Chips, TXsPool, TXsPool.Count);
+      else
+        TXsPool.Add(new Chip(tXJSON));
 
     long feeMax = TXsPool.Select(chip => chip.Fee).DefaultIfEmpty().Max();
 
