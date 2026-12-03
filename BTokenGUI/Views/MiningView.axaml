@@ -856,7 +856,7 @@
                   </Canvas>
                 </Canvas>
                 <Canvas IsHitTestVisible="False">
-                  <Path Data="M-51.92,47 C-78.96,47 -78.96,4.5 -106,4.5 C-102,4.5 -102,10 -102,14 C-102,18 -108,20.5 -116,20.5 V39.5 C-108,39.5 -102,43 -102,46 C-102,49 -108,52.5 -116,52.5 V71.5 C-108,71.5 -102,75 -102,78 C-102,81 -108,84.5 -116,84.5 V103.5 C-108,103.5 -102,107 -102,110 C-102,113 -108,116.5 -116,116.5 V135.5 C-83.96,135.5 -83.96,93 -51.92,93 A4.6,23 0 0 0 -51.92,47 Z M-137.5,20.5 H-106 V39.5 H-137.5 Z M-137.5,52.5 H-106 V71.5 H-137.5 Z M-137.5,84.5 H-106 V103.5 H-137.5 Z M-137.5,116.5 H-106 V135.5 H-137.5 Z M-129.5,4.5 H-106 V23.5 H-129.5 Z M-129.5,36.5 H-106 V55.5 H-129.5 Z M-129.5,68.5 H-106 V87.5 H-129.5 Z M-129.5,100.5 H-106 V119.5 H-129.5 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                  <Path Data="M-51.92,47 C-75.96,47 -81.71,33.94 -100,28 A8.4,42 0 0 0 -100,112 C-81.71,106.06 -75.96,93 -51.92,93 A4.6,23 0 0 0 -51.92,47 Z M-94.00,60.50 L-132.00,60.50 L-132.00,79.50 L-94.00,79.50 Z M-98.20,90.19 L-134.43,101.65 L-128.70,119.76 L-92.47,108.31 Z M-100.70,73.60 L-138.34,78.77 L-135.76,97.59 L-98.11,92.43 Z M-98.11,47.57 L-135.76,42.41 L-138.34,61.23 L-100.70,66.40 Z M-92.47,31.69 L-128.70,20.24 L-134.43,38.35 L-98.20,49.81 Z M-87.95,37.33 L-124.81,28.09 L-129.43,46.52 L-92.57,55.76 Z M-88.00,60.50 L-126.00,60.50 L-126.00,79.50 L-88.00,79.50 Z M-92.57,84.24 L-129.43,93.48 L-124.81,111.91 L-87.95,102.67 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
                     <Path.Effect>
                       <BlurEffect Radius="8" />
                     </Path.Effect>
@@ -871,46 +871,169 @@
                       <BlurEffect Radius="8" />
                     </Path.Effect>
                   </Path>
-                  <ItemsControl ItemsSource="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).NetworkBToken.PeersOutbound}" Canvas.Left="-136" Canvas.Top="6" ClipToBounds="False">
+                  <ItemsControl ItemsSource="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).NetworkBToken.PeersOutbound}" ClipToBounds="False">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <Canvas />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemContainerTheme>
                       <ControlTheme TargetType="ContentPresenter">
-                        <Style Selector="^:nth-child(odd)">
-                          <Setter Property="RenderTransform" Value="translate(8px,0px)" />
+                        <Style Selector="^:nth-child(1)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-127.00,70.00 L-130.00,70.00 C-144.00,70.00 -154.00,70.00 -166.00,70.00 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-127.00,70.00 L-130.00,70.00 C-144.00,70.00 -154.00,70.00 -166.00,70.00 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-127.00,70.00 L-130.00,70.00 C-144.00,70.00 -154.00,70.00 -166.00,70.00 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-127.00,70.00 L-130.00,70.00 C-144.00,70.00 -154.00,70.00 -166.00,70.00 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-127.00,70.00 L-130.00,70.00 C-144.00,70.00 -154.00,70.00 -166.00,70.00 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
+                        </Style>
+                        <Style Selector="^:nth-child(2)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-126.80,109.20 L-129.66,110.10 C-143.01,114.32 -153.01,114.32 -165.01,114.32 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-126.80,109.20 L-129.66,110.10 C-143.01,114.32 -153.01,114.32 -165.01,114.32 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-126.80,109.20 L-129.66,110.10 C-143.01,114.32 -153.01,114.32 -165.01,114.32 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-126.80,109.20 L-129.66,110.10 C-143.01,114.32 -153.01,114.32 -165.01,114.32 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-126.80,109.20 L-129.66,110.10 C-143.01,114.32 -153.01,114.32 -165.01,114.32 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
+                        </Style>
+                        <Style Selector="^:nth-child(3)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
+                        </Style>
+                        <Style Selector="^:nth-child(4)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
+                        </Style>
+                        <Style Selector="^:nth-child(5)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-126.80,30.80 L-129.66,29.90 C-143.01,25.68 -153.01,25.68 -165.01,25.68 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-126.80,30.80 L-129.66,29.90 C-143.01,25.68 -153.01,25.68 -165.01,25.68 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-126.80,30.80 L-129.66,29.90 C-143.01,25.68 -153.01,25.68 -165.01,25.68 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-126.80,30.80 L-129.66,29.90 C-143.01,25.68 -153.01,25.68 -165.01,25.68 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-126.80,30.80 L-129.66,29.90 C-143.01,25.68 -153.01,25.68 -165.01,25.68 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
+                        </Style>
+                        <Style Selector="^:nth-child(6)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-122.27,38.52 L-125.18,37.79 C-138.76,34.39 -148.76,34.39 -160.76,34.39 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-122.27,38.52 L-125.18,37.79 C-138.76,34.39 -148.76,34.39 -160.76,34.39 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-122.27,38.52 L-125.18,37.79 C-138.76,34.39 -148.76,34.39 -160.76,34.39 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-122.27,38.52 L-125.18,37.79 C-138.76,34.39 -148.76,34.39 -160.76,34.39 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-122.27,38.52 L-125.18,37.79 C-138.76,34.39 -148.76,34.39 -160.76,34.39 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
+                        </Style>
+                        <Style Selector="^:nth-child(7)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-121.00,70.00 L-124.00,70.00 C-138.00,70.00 -148.00,70.00 -160.00,70.00 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-121.00,70.00 L-124.00,70.00 C-138.00,70.00 -148.00,70.00 -160.00,70.00 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-121.00,70.00 L-124.00,70.00 C-138.00,70.00 -148.00,70.00 -160.00,70.00 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-121.00,70.00 L-124.00,70.00 C-138.00,70.00 -148.00,70.00 -160.00,70.00 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-121.00,70.00 L-124.00,70.00 C-138.00,70.00 -148.00,70.00 -160.00,70.00 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
+                        </Style>
+                        <Style Selector="^:nth-child(8)">
+                          <Setter Property="ContentTemplate">
+                            <DataTemplate x:DataType="models:Network+Peer">
+                              <Canvas>
+                                <Path Data="M-122.27,101.48 L-125.18,102.21 C-138.76,105.61 -148.76,105.61 -160.76,105.61 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                  <Path.Effect>
+                                    <BlurEffect Radius="8" />
+                                  </Path.Effect>
+                                </Path>
+                                <Path Data="M-122.27,101.48 L-125.18,102.21 C-138.76,105.61 -148.76,105.61 -160.76,105.61 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-122.27,101.48 L-125.18,102.21 C-138.76,105.61 -148.76,105.61 -160.76,105.61 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-122.27,101.48 L-125.18,102.21 C-138.76,105.61 -148.76,105.61 -160.76,105.61 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-122.27,101.48 L-125.18,102.21 C-138.76,105.61 -148.76,105.61 -160.76,105.61 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                              </Canvas>
+                            </DataTemplate>
+                          </Setter>
                         </Style>
                       </ControlTheme>
                     </ItemsControl.ItemContainerTheme>
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="models:Network+Peer">
-                        <Canvas Height="16">
-                          <Canvas Canvas.Top="8">
-                            <Path Data="M-400,-4.5 H1.5 V4.5 H-400 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                              <Path.Effect>
-                                <BlurEffect Radius="8" />
-                              </Path.Effect>
-                            </Path>
-                            <Path Data="M-400,-4.5 H1.5 V4.5 H-400 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" />
-                            <Path Data="M-400,-2.25 H-2" Stroke="White" StrokeThickness="0.4" Opacity="0.5" />
-                          </Canvas>
-                        </Canvas>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-128" Canvas.Top="14" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-128" Canvas.Top="46" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-128" Canvas.Top="78" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-128" Canvas.Top="110" />
-                  <Path Data="M-51.92,47 C-78.96,47 -78.96,4.5 -106,4.5 C-102,4.5 -102,10 -102,14 C-102,18 -108,20.5 -116,20.5 V39.5 C-108,39.5 -102,43 -102,46 C-102,49 -108,52.5 -116,52.5 V71.5 C-108,71.5 -102,75 -102,78 C-102,81 -108,84.5 -116,84.5 V103.5 C-108,103.5 -102,107 -102,110 C-102,113 -108,116.5 -116,116.5 V135.5 C-83.96,135.5 -83.96,93 -51.92,93 A4.6,23 0 0 0 -51.92,47 Z" Fill="{StaticResource BrushZincLying}" />
-                  <Path Data="M-51.92,52.06 L-52.82,52.03 L-53.72,51.95 L-54.62,51.82 L-55.53,51.64 L-56.43,51.41 L-57.33,51.13 L-58.23,50.81 L-59.13,50.45 L-60.03,50.05 L-60.93,49.60 L-61.83,49.13 L-62.74,48.61 L-63.64,48.07 L-64.54,47.49 L-65.44,46.88 L-66.34,46.25 L-67.24,45.58 L-68.14,44.90 L-69.05,44.19 L-69.95,43.47 L-70.85,42.72 L-71.75,41.96 L-72.65,41.18 L-73.55,40.39 L-74.45,39.59 L-75.35,38.78 L-76.26,37.96 L-77.16,37.14 L-78.06,36.31 L-78.96,35.48 L-79.86,34.66 L-80.76,33.83 L-81.66,33.01 L-82.57,32.19 L-83.47,31.38 L-84.37,30.58 L-85.27,29.79 L-86.17,29.01 L-87.07,28.25 L-87.97,27.50 L-88.87,26.78 L-89.78,26.07 L-90.68,25.39 L-91.58,24.72 L-92.48,24.09 L-93.38,23.48 L-94.28,22.90 L-95.18,22.36 L-96.09,21.84 L-96.99,21.37 L-97.89,20.92 L-98.79,20.52 L-99.69,20.16 L-100.59,19.84 L-101.49,19.56 L-102.39,19.33 L-103.30,19.15 L-104.20,19.02 L-105.10,18.94 L-106.00,18.91 L-106.00,42.49 L-105.10,42.50 L-104.20,42.55 L-103.30,42.62 L-102.39,42.72 L-101.49,42.84 L-100.59,42.99 L-99.69,43.16 L-98.79,43.36 L-97.89,43.57 L-96.99,43.81 L-96.09,44.07 L-95.18,44.35 L-94.28,44.64 L-93.38,44.95 L-92.48,45.28 L-91.58,45.62 L-90.68,45.98 L-89.78,46.35 L-88.87,46.73 L-87.97,47.12 L-87.07,47.52 L-86.17,47.93 L-85.27,48.35 L-84.37,48.77 L-83.47,49.20 L-82.57,49.64 L-81.66,50.08 L-80.76,50.52 L-79.86,50.97 L-78.96,51.41 L-78.06,51.86 L-77.16,52.31 L-76.26,52.75 L-75.35,53.19 L-74.45,53.63 L-73.55,54.06 L-72.65,54.48 L-71.75,54.90 L-70.85,55.31 L-69.95,55.71 L-69.05,56.10 L-68.14,56.48 L-67.24,56.85 L-66.34,57.21 L-65.44,57.55 L-64.54,57.88 L-63.64,58.19 L-62.74,58.48 L-61.83,58.76 L-60.93,59.02 L-60.03,59.26 L-59.13,59.47 L-58.23,59.67 L-57.33,59.84 L-56.43,59.99 L-55.53,60.11 L-54.62,60.21 L-53.72,60.28 L-52.82,60.33 L-51.92,60.34 Z" Fill="White" Opacity="0.16" />
-                  <Path Data="M-51.92,82.65 L-52.82,82.67 L-53.72,82.73 L-54.62,82.82 L-55.53,82.95 L-56.43,83.11 L-57.33,83.30 L-58.23,83.53 L-59.13,83.79 L-60.03,84.07 L-60.93,84.38 L-61.83,84.72 L-62.74,85.08 L-63.64,85.47 L-64.54,85.87 L-65.44,86.30 L-66.34,86.75 L-67.24,87.22 L-68.14,87.70 L-69.05,88.20 L-69.95,88.71 L-70.85,89.24 L-71.75,89.77 L-72.65,90.32 L-73.55,90.88 L-74.45,91.44 L-75.35,92.01 L-76.26,92.59 L-77.16,93.17 L-78.06,93.75 L-78.96,94.34 L-79.86,94.92 L-80.76,95.50 L-81.66,96.08 L-82.57,96.66 L-83.47,97.23 L-84.37,97.80 L-85.27,98.35 L-86.17,98.90 L-87.07,99.44 L-87.97,99.96 L-88.87,100.48 L-89.78,100.98 L-90.68,101.46 L-91.58,101.92 L-92.48,102.37 L-93.38,102.80 L-94.28,103.21 L-95.18,103.59 L-96.09,103.96 L-96.99,104.29 L-97.89,104.60 L-98.79,104.89 L-99.69,105.14 L-100.59,105.37 L-101.49,105.57 L-102.39,105.73 L-103.30,105.86 L-104.20,105.95 L-105.10,106.01 L-106.00,106.03 L-106.00,135.50 L-105.10,135.46 L-104.20,135.36 L-103.30,135.19 L-102.39,134.96 L-101.49,134.66 L-100.59,134.31 L-99.69,133.90 L-98.79,133.43 L-97.89,132.92 L-96.99,132.35 L-96.09,131.74 L-95.18,131.08 L-94.28,130.38 L-93.38,129.64 L-92.48,128.86 L-91.58,128.05 L-90.68,127.20 L-89.78,126.32 L-88.87,125.41 L-87.97,124.48 L-87.07,123.53 L-86.17,122.55 L-85.27,121.55 L-84.37,120.54 L-83.47,119.51 L-82.57,118.47 L-81.66,117.43 L-80.76,116.37 L-79.86,115.31 L-78.96,114.25 L-78.06,113.19 L-77.16,112.13 L-76.26,111.07 L-75.35,110.03 L-74.45,108.99 L-73.55,107.96 L-72.65,106.95 L-71.75,105.95 L-70.85,104.97 L-69.95,104.02 L-69.05,103.09 L-68.14,102.18 L-67.24,101.30 L-66.34,100.45 L-65.44,99.64 L-64.54,98.86 L-63.64,98.12 L-62.74,97.42 L-61.83,96.76 L-60.93,96.15 L-60.03,95.58 L-59.13,95.07 L-58.23,94.60 L-57.33,94.19 L-56.43,93.84 L-55.53,93.54 L-54.62,93.31 L-53.72,93.14 L-52.82,93.04 L-51.92,93.00 Z" Fill="Black" Opacity="0.18" />
-                  <Path Data="M-65.92,39.93 A6.01,30.07 0 0 0 -65.92,100.07 M-81.92,22.27 A9.55,47.73 0 0 0 -81.92,117.73" Stroke="#1E232B" StrokeThickness="0.3" Opacity="0.6" />
-                  <Path Data="M-65.32,40.47 A5.91,29.53 0 0 0 -65.32,99.53 M-81.32,22.98 A9.4,47.02 0 0 0 -81.32,117.02" Stroke="White" StrokeThickness="0.3" Opacity="0.35" />
-                  <Path Data="M-51.92,56.20 L-52.82,56.18 L-53.72,56.12 L-54.62,56.02 L-55.53,55.88 L-56.43,55.70 L-57.33,55.49 L-58.23,55.24 L-59.13,54.96 L-60.03,54.65 L-60.93,54.31 L-61.83,53.94 L-62.74,53.55 L-63.64,53.13 L-64.54,52.68 L-65.44,52.22 L-66.34,51.73 L-67.24,51.22 L-68.14,50.69 L-69.05,50.15 L-69.95,49.59 L-70.85,49.02 L-71.75,48.43 L-72.65,47.83 L-73.55,47.22 L-74.45,46.61 L-75.35,45.98 L-76.26,45.36 L-77.16,44.72 L-78.06,44.09 L-78.96,43.45 L-79.86,42.81 L-80.76,42.18 L-81.66,41.54 L-82.57,40.92 L-83.47,40.29 L-84.37,39.68 L-85.27,39.07 L-86.17,38.47 L-87.07,37.88 L-87.97,37.31 L-88.87,36.75 L-89.78,36.21 L-90.68,35.68 L-91.58,35.17 L-92.48,34.68 L-93.38,34.22 L-94.28,33.77 L-95.18,33.35 L-96.09,32.96 L-96.99,32.59 L-97.89,32.25 L-98.79,31.94 L-99.69,31.66 L-100.59,31.41 L-101.49,31.20 L-102.39,31.02 L-103.30,30.88 L-104.20,30.78" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.45" />
-                  <Path Data="M-51.92,47 C-78.96,47 -78.96,4.5 -106,4.5 C-102,4.5 -102,10 -102,14 C-102,18 -108,20.5 -116,20.5 V39.5 C-108,39.5 -102,43 -102,46 C-102,49 -108,52.5 -116,52.5 V71.5 C-108,71.5 -102,75 -102,78 C-102,81 -108,84.5 -116,84.5 V103.5 C-108,103.5 -102,107 -102,110 C-102,113 -108,116.5 -116,116.5 V135.5 C-83.96,135.5 -83.96,93 -51.92,93 A4.6,23 0 0 0 -51.92,47 Z" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-124" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(0deg)" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-126.26" Canvas.Top="93.45" RenderTransformOrigin="36,0" RenderTransform="rotate(-14.07deg)" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-126.26" Canvas.Top="46.55" RenderTransformOrigin="36,0" RenderTransform="rotate(14.07deg)" />
+                  <Path Data="M-51.92,47 C-75.96,47 -81.71,33.94 -100,28 A8.4,42 0 0 0 -100,112 C-81.71,106.06 -75.96,93 -51.92,93 A4.6,23 0 0 0 -51.92,47 Z" Fill="{StaticResource BrushZincLying}" />
+                  <Path Data="M-51.92,52.06 L-52.72,52.06 L-53.52,52.04 L-54.32,52.02 L-55.13,52.00 L-55.93,51.96 L-56.73,51.91 L-57.53,51.86 L-58.33,51.80 L-59.13,51.72 L-59.93,51.64 L-60.73,51.54 L-61.54,51.44 L-62.34,51.32 L-63.14,51.19 L-63.94,51.05 L-64.74,50.90 L-65.54,50.73 L-66.34,50.55 L-67.15,50.36 L-67.95,50.16 L-68.75,49.94 L-69.55,49.71 L-70.35,49.46 L-71.15,49.20 L-71.95,48.93 L-72.75,48.64 L-73.56,48.34 L-74.36,48.02 L-75.16,47.69 L-75.96,47.35 L-76.76,47.00 L-77.56,46.64 L-78.36,46.27 L-79.17,45.89 L-79.97,45.51 L-80.77,45.12 L-81.57,44.72 L-82.37,44.32 L-83.17,43.92 L-83.97,43.53 L-84.77,43.13 L-85.58,42.74 L-86.38,42.35 L-87.18,41.97 L-87.98,41.59 L-88.78,41.22 L-89.58,40.87 L-90.38,40.52 L-91.19,40.18 L-91.99,39.86 L-92.79,39.54 L-93.59,39.24 L-94.39,38.95 L-95.19,38.67 L-95.99,38.40 L-96.79,38.14 L-97.60,37.90 L-98.40,37.67 L-99.20,37.45 L-100.00,37.24 L-100.00,52.36 L-99.20,52.47 L-98.40,52.59 L-97.60,52.72 L-96.79,52.85 L-95.99,52.98 L-95.19,53.13 L-94.39,53.28 L-93.59,53.44 L-92.79,53.60 L-91.99,53.77 L-91.19,53.94 L-90.38,54.13 L-89.58,54.31 L-88.78,54.51 L-87.98,54.70 L-87.18,54.90 L-86.38,55.11 L-85.58,55.32 L-84.77,55.53 L-83.97,55.74 L-83.17,55.96 L-82.37,56.17 L-81.57,56.39 L-80.77,56.60 L-79.97,56.81 L-79.17,57.02 L-78.36,57.22 L-77.56,57.42 L-76.76,57.62 L-75.96,57.81 L-75.16,57.99 L-74.36,58.17 L-73.56,58.33 L-72.75,58.50 L-71.95,58.65 L-71.15,58.80 L-70.35,58.94 L-69.55,59.07 L-68.75,59.20 L-67.95,59.31 L-67.15,59.43 L-66.34,59.53 L-65.54,59.62 L-64.74,59.71 L-63.94,59.80 L-63.14,59.87 L-62.34,59.94 L-61.54,60.00 L-60.73,60.06 L-59.93,60.11 L-59.13,60.16 L-58.33,60.20 L-57.53,60.23 L-56.73,60.26 L-55.93,60.29 L-55.13,60.31 L-54.32,60.32 L-53.52,60.33 L-52.72,60.34 L-51.92,60.34 Z" Fill="White" Opacity="0.16" />
+                  <Path Data="M-51.92,82.65 L-52.72,82.65 L-53.52,82.66 L-54.32,82.67 L-55.13,82.69 L-55.93,82.72 L-56.73,82.75 L-57.53,82.79 L-58.33,82.84 L-59.13,82.89 L-59.93,82.95 L-60.73,83.02 L-61.54,83.09 L-62.34,83.17 L-63.14,83.26 L-63.94,83.36 L-64.74,83.47 L-65.54,83.59 L-66.34,83.71 L-67.15,83.85 L-67.95,83.99 L-68.75,84.15 L-69.55,84.31 L-70.35,84.48 L-71.15,84.67 L-71.95,84.86 L-72.75,85.06 L-73.56,85.28 L-74.36,85.50 L-75.16,85.73 L-75.96,85.97 L-76.76,86.21 L-77.56,86.47 L-78.36,86.73 L-79.17,87.00 L-79.97,87.27 L-80.77,87.55 L-81.57,87.82 L-82.37,88.11 L-83.17,88.39 L-83.97,88.67 L-84.77,88.95 L-85.58,89.22 L-86.38,89.50 L-87.18,89.77 L-87.98,90.03 L-88.78,90.29 L-89.58,90.54 L-90.38,90.79 L-91.19,91.03 L-91.99,91.26 L-92.79,91.48 L-93.59,91.69 L-94.39,91.90 L-95.19,92.09 L-95.99,92.28 L-96.79,92.46 L-97.60,92.63 L-98.40,92.80 L-99.20,92.95 L-100.00,93.10 L-100.00,112.00 L-99.20,111.73 L-98.40,111.45 L-97.60,111.15 L-96.79,110.84 L-95.99,110.51 L-95.19,110.17 L-94.39,109.81 L-93.59,109.44 L-92.79,109.05 L-91.99,108.65 L-91.19,108.23 L-90.38,107.80 L-89.58,107.35 L-88.78,106.89 L-87.98,106.42 L-87.18,105.94 L-86.38,105.45 L-85.58,104.95 L-84.77,104.45 L-83.97,103.94 L-83.17,103.43 L-82.37,102.92 L-81.57,102.41 L-80.77,101.90 L-79.97,101.40 L-79.17,100.91 L-78.36,100.42 L-77.56,99.94 L-76.76,99.48 L-75.96,99.03 L-75.16,98.60 L-74.36,98.18 L-73.56,97.77 L-72.75,97.39 L-71.95,97.02 L-71.15,96.67 L-70.35,96.33 L-69.55,96.02 L-68.75,95.72 L-67.95,95.44 L-67.15,95.18 L-66.34,94.93 L-65.54,94.70 L-64.74,94.49 L-63.94,94.30 L-63.14,94.12 L-62.34,93.95 L-61.54,93.80 L-60.73,93.66 L-59.93,93.54 L-59.13,93.43 L-58.33,93.34 L-57.53,93.26 L-56.73,93.19 L-55.93,93.13 L-55.13,93.08 L-54.32,93.05 L-53.52,93.02 L-52.72,93.00 L-51.92,93.00 Z" Fill="Black" Opacity="0.18" />
+                  <Path Data="M-65.92,45.19 A4.96,24.81 0 0 0 -65.92,94.81 M-81.92,37.37 A6.53,32.63 0 0 0 -81.92,102.63" Stroke="#1E232B" StrokeThickness="0.3" Opacity="0.6" />
+                  <Path Data="M-65.32,45.36 A4.93,24.64 0 0 0 -65.32,94.64 M-81.32,37.75 A6.45,32.25 0 0 0 -81.32,102.25" Stroke="White" StrokeThickness="0.3" Opacity="0.35" />
+                  <Path Data="M-51.92,56.20 L-52.72,56.20 L-53.52,56.19 L-54.32,56.17 L-55.13,56.15 L-55.93,56.12 L-56.73,56.09 L-57.53,56.05 L-58.33,56.00 L-59.13,55.94 L-59.93,55.87 L-60.73,55.80 L-61.54,55.72 L-62.34,55.63 L-63.14,55.53 L-63.94,55.42 L-64.74,55.30 L-65.54,55.18 L-66.34,55.04 L-67.15,54.89 L-67.95,54.74 L-68.75,54.57 L-69.55,54.39 L-70.35,54.20 L-71.15,54.00 L-71.95,53.79 L-72.75,53.57 L-73.56,53.34 L-74.36,53.09 L-75.16,52.84 L-75.96,52.58 L-76.76,52.31 L-77.56,52.03 L-78.36,51.75 L-79.17,51.46 L-79.97,51.16 L-80.77,50.86 L-81.57,50.55 L-82.37,50.25 L-83.17,49.94 L-83.97,49.64 L-84.77,49.33 L-85.58,49.03 L-86.38,48.73 L-87.18,48.44 L-87.98,48.15 L-88.78,47.86 L-89.58,47.59 L-90.38,47.32 L-91.19,47.06 L-91.99,46.81 L-92.79,46.57 L-93.59,46.34 L-94.39,46.11 L-95.19,45.90 L-95.99,45.69 L-96.79,45.50 L-97.60,45.31 L-98.40,45.13" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.45" />
+                  <Path Data="M-51.92,47 C-75.96,47 -81.71,33.94 -100,28 A8.4,42 0 0 0 -100,112 C-81.71,106.06 -75.96,93 -51.92,93 A4.6,23 0 0 0 -51.92,47 Z" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M-51.92,47 A4.6,23 0 1 1 -51.92,93 A4.6,23 0 1 1 -51.92,47 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-136" Canvas.Top="30" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-136" Canvas.Top="62" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-136" Canvas.Top="94" />
-                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-136" Canvas.Top="126" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-130" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(-0deg)" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="99.25" RenderTransformOrigin="36,0" RenderTransform="rotate(-17.55deg)" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="40.75" RenderTransformOrigin="36,0" RenderTransform="rotate(17.55deg)" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="83.02" RenderTransformOrigin="36,0" RenderTransform="rotate(-7.81deg)" />
+                  <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="56.98" RenderTransformOrigin="36,0" RenderTransform="rotate(7.81deg)" />
                   <Path Data="M-49.52,49.00 H-51.92 A4.20,21 0 0 0 -51.92,91.00 H-49.52 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M-49.52,49.00 A4.2,21 0 1 1 -49.52,91.00 A4.2,21 0 1 1 -49.52,49.00 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
                   <Path Data="M-49.82,52.00 A0.3,1.1 0 1 1 -49.22,52.00 A0.3,1.1 0 1 1 -49.82,52.00 Z M-47.27,57.27 A0.3,1.1 0 1 1 -46.67,57.27 A0.3,1.1 0 1 1 -47.27,57.27 Z M-46.22,70.00 A0.3,1.1 0 1 1 -45.62,70.00 A0.3,1.1 0 1 1 -46.22,70.00 Z M-47.27,82.73 A0.3,1.1 0 1 1 -46.67,82.73 A0.3,1.1 0 1 1 -47.27,82.73 Z M-49.82,88.00 A0.3,1.1 0 1 1 -49.22,88.00 A0.3,1.1 0 1 1 -49.82,88.00 Z M-52.37,82.73 A0.3,1.1 0 1 1 -51.77,82.73 A0.3,1.1 0 1 1 -52.37,82.73 Z M-53.42,70.00 A0.3,1.1 0 1 1 -52.82,70.00 A0.3,1.1 0 1 1 -53.42,70.00 Z M-52.37,57.27 A0.3,1.1 0 1 1 -51.77,57.27 A0.3,1.1 0 1 1 -52.37,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
