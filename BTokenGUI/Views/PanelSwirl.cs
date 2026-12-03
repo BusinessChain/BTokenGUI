@@ -19,7 +19,6 @@ public class PanelSwirl : Panel
   public static readonly StyledProperty<Point> CenterStartProperty = AvaloniaProperty.Register<PanelSwirl, Point>(nameof(CenterStart));
   public static readonly StyledProperty<double> RadiusStartProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusStart));
   public static readonly StyledProperty<double> RadiusRingProperty = AvaloniaProperty.Register<PanelSwirl, double>(nameof(RadiusRing));
-  public static readonly StyledProperty<int> SeedProperty = AvaloniaProperty.Register<PanelSwirl, int>(nameof(Seed));
 
   static readonly DateTime TimeStart = DateTime.UtcNow;
 
@@ -47,12 +46,6 @@ public class PanelSwirl : Panel
   {
     get { return GetValue(RadiusRingProperty); }
     set { SetValue(RadiusRingProperty, value); }
-  }
-
-  public int Seed
-  {
-    get { return GetValue(SeedProperty); }
-    set { SetValue(SeedProperty, value); }
   }
 
   protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -83,7 +76,7 @@ public class PanelSwirl : Panel
 
     foreach (Control child in Children)
     {
-      Random random = new(child.DataContext.GetHashCode() + Seed);
+      Random random = new(child.DataContext.GetHashCode());
 
       double phaseOrbit = 2 * Math.PI * random.NextDouble();
       double speedAngular = SPEED_ANGULAR_MIN + (SPEED_ANGULAR_MAX - SPEED_ANGULAR_MIN) * random.NextDouble();

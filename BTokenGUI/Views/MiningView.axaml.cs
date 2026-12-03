@@ -28,13 +28,9 @@ public partial class MiningView : UserControl
   const double SECONDS_CREATION = 2 * SECONDS_DRAW;
   const double SPACING_ROUTE = 6;
   const double SPEED_OUTFLOW = 128;
-  const double SECONDS_GATHER = 1;
   const double SECONDS_HEAT = 1.25;
-  const double SECONDS_INFUSE = 1;
   const double SECONDS_COOL = 1.25;
-  const double SECONDS_PART = 1;
-  const double SECONDS_BUILDUP = SECONDS_GATHER + SECONDS_HEAT + SECONDS_INFUSE;
-  const double SECONDS_SWIRL = SECONDS_BUILDUP + SECONDS_REACTION + SECONDS_COOL;
+  const double SECONDS_SWIRL = SECONDS_HEAT + SECONDS_REACTION + SECONDS_COOL;
   const double OPACITY_PLASMA = 0.85;
   const double SECONDS_PRINT = 4;
   const double HEIGHT_PRINT = 78;
@@ -100,9 +96,13 @@ public partial class MiningView : UserControl
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMiniature = isOutflow && good is Blockchain.Block;
+    bool isMined = good.Origin == blockchain.TXsPool;
 
     if ((isInflow || isOutflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
+
+    if (isMined)
+      ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
     Control controlOrigin = isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin;
 
     if (FindCenter(controlOrigin, ItemsFlights) is Point pointOrigin)
@@ -114,9 +114,25 @@ public partial class MiningView : UserControl
       container.Opacity = isInflow || isOutflow ? 0 : 1;
 
       if (isInflow || isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (isMiniature ? SECONDS_BUILDUP : SECONDS_SWIRL) : 0)));
+        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (isMiniature ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
 
       container.Opacity = 1;
+
+      if (isMined && FindCenter(ItemsLiquid, ItemsFlights) is Point pointTank)
+      {
+        foreach (Point point in TraceRoutePath("pipeTank", blockchain, ItemsFlights))
+          ExtendRoute(route, point);
+
+        ExtendRoute(route, pointTank);
+
+        await AnimateRoute(container, route, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
+
+        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateChip"];
+
+        await AnimateCondensation((ContentPresenter)container, isDissolving: false);
+
+        route = [pointTank];
+      }
 
       if (FindCenter(isInflow ? PanelConverter : controlPlace, ItemsFlights) is Point pointEnd)
       {
@@ -153,19 +169,27 @@ public partial class MiningView : UserControl
     bool isDissolved = controlPlace?.FindAncestorOfType<ItemsControl>() == ItemsLiquid;
 
     if (isDissolved)
-      await Animate(
-        ((ContentPresenter)container).Child,
-        0,
-        SECONDS_DISSOLVE,
-        new CubicEaseIn(),
-        (Visual.OpacityProperty, [1, 0]),
-        (ScaleTransform.ScaleXProperty, [1, SCALE_DISSOLVED]),
-        (ScaleTransform.ScaleYProperty, [1, SCALE_DISSOLVED]));
+      await AnimateCondensation((ContentPresenter)container, isDissolving: true);
 
     blockchain.Land(good);
 
     if (isDissolved)
       _ = AnimateLevel();
+  }
+
+  static Task AnimateCondensation(ContentPresenter container, bool isDissolving)
+  {
+    double[] opacities = isDissolving ? [1, 0] : [0, 1];
+    double[] scales = isDissolving ? [1, SCALE_DISSOLVED] : [SCALE_DISSOLVED, 1];
+
+    return Animate(
+      container.Child,
+      0,
+      SECONDS_DISSOLVE,
+      new CubicEaseInOut(),
+      (Visual.OpacityProperty, opacities),
+      (ScaleTransform.ScaleXProperty, scales),
+      (ScaleTransform.ScaleYProperty, scales));
   }
 
   async Task Print(ContentPresenter container, Control controlPlace)
@@ -234,13 +258,7 @@ public partial class MiningView : UserControl
 
     IsCyclingNeutrons = true;
 
-    Panel panelConverter = ItemsNeutronsConverter.ItemsPanelRoot;
-    Panel panelInfused = ItemsNeutronsInfused.ItemsPanelRoot;
-
-    await Animate(panelConverter, 0, SECONDS_GATHER, new CubicEaseInOut(), (Visual.OpacityProperty, [0, 1]));
-
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
-    await Animate(panelInfused, 0, SECONDS_INFUSE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
 
     if (FindCenter(PanelConverter, CanvasFront) is Point pointConverter)
     {
@@ -252,13 +270,10 @@ public partial class MiningView : UserControl
       await Task.WhenAll(
         AnimateGlow(container),
         Animate(PanelFlash, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 0.85, 0.85, 0])),
-        Animate(PanelFlash, 0, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scalesFlash), (ScaleTransform.ScaleYProperty, scalesFlash)),
-        Animate(panelInfused, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [1, 1, 0, 0])));
+        Animate(PanelFlash, 0, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scalesFlash), (ScaleTransform.ScaleYProperty, scalesFlash)));
     }
 
     await AnimatePlasma(SECONDS_COOL, [OPACITY_PLASMA, 0]);
-
-    await Animate(panelConverter, 0, SECONDS_PART, new CubicEaseInOut(), (Visual.OpacityProperty, [1, 0]));
 
     IsCyclingNeutrons = false;
   }

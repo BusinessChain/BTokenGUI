@@ -37,6 +37,8 @@ public partial class Blockchain : ObservableObject
   string HashTip;
   int CountPollsChase;
   ObservableCollection<Good> Flights;
+  List<Block> BlocksTakingTXs = [];
+  bool IsDepartingTXs;
 
 
   public Blockchain(string name, Blockchain blockchainParent, Mining.Wallet tank, ObservableCollection<Good> flights)
@@ -94,6 +96,8 @@ public partial class Blockchain : ObservableObject
       .Concat(Blocks.SelectMany(block => block.Anchors.Select(anchor => (anchor, block.Anchors))))
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
 
+    HashSet<string> hashesBlockPlaced = Blocks.Select(block => block.Hash).ToHashSet();
+
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
 
     if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
@@ -108,7 +112,7 @@ public partial class Blockchain : ObservableObject
     }
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
-      PlaceTXsPool(tXPool);
+      PlaceTXsPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)));
 
     UpdateLights(snapshotState.GetProperty("tip").GetProperty("hash").GetString());
 
@@ -137,14 +141,23 @@ public partial class Blockchain : ObservableObject
     }
   }
 
-  void PlaceTXsPool(JsonElement tXPool)
+  void PlaceTXsPool(JsonElement tXPool, IEnumerable<Block> blocksNew)
   {
+    if (IsPlaced)
+      BlocksTakingTXs.AddRange(blocksNew);
+
     Dictionary<string, JsonElement> tXsWithoutChip = tXPool.EnumerateArray()
       .ToDictionary(tXJSON => tXJSON.GetProperty("hash").GetString());
 
+    List<Chip> chipsLeaving = [];
+
     foreach (Chip chip in TXsPool.ToList())
-      if (!tXsWithoutChip.Remove(chip.Hash))
+      if (tXsWithoutChip.Remove(chip.Hash))
+        continue;
+      else if (chip.IsExploding)
         TXsPool.Remove(chip);
+      else
+        chipsLeaving.Add(chip);
 
     foreach (JsonElement tXJSON in tXsWithoutChip.Values)
       TXsPool.Add(new Chip(tXJSON));
@@ -153,6 +166,43 @@ public partial class Blockchain : ObservableObject
 
     foreach (Chip chip in TXsPool)
       chip.FeeRelative = feeMax == 0 ? 1 : (double)chip.Fee / feeMax;
+
+    if (IsDepartingTXs || BlocksTakingTXs.Any(block => block.IsFlying))
+      return;
+
+    if (chipsLeaving.Count > 0)
+      _ = DepartTXs(chipsLeaving, [.. BlocksTakingTXs]);
+
+    BlocksTakingTXs.Clear();
+  }
+
+  async Task DepartTXs(List<Chip> chipsLeaving, List<Block> blocks)
+  {
+    IsDepartingTXs = true;
+
+    Dictionary<string, Block> blocksTX = [];
+
+    foreach (Block block in blocks)
+      foreach (JsonElement tXJSON in await LoadTXsBlock(Name, block.Hash) ?? [])
+        blocksTX[tXJSON.GetProperty("hash").GetString()] = block;
+
+    foreach (Chip chip in chipsLeaving)
+      if (blocksTX.TryGetValue(chip.Hash, out Block block))
+        Send(chip, TXsPool, block);
+      else
+        chip.IsExploding = true;
+
+    IsDepartingTXs = false;
+  }
+
+  void Send(Chip chip, ObservableCollection<Chip> origin, Block destination)
+  {
+    origin.Remove(chip);
+    chip.Origin = origin;
+    chip.Destination = destination;
+    chip.Chain = this;
+    chip.IsFlying = true;
+    Flights.Add(chip);
   }
 
   void PlaceBlocks(JsonElement headers, ObservableCollection<Block> blocks, Action<Block, int> insert)
@@ -335,14 +385,7 @@ public partial class Blockchain : ObservableObject
       Block blockSpent = heightsSpent.TryGetValue((chip.Hash, chip.Index), out int heightSpent) ? Blocks.FirstOrDefault(block => block.Height == heightSpent) : null;
 
       if (outputsConsumed.Contains((chip.Hash, chip.Index)) || blockSpent != null)
-      {
-        Tank.Chips.Remove(chip);
-        chip.Origin = Tank.Chips;
-        chip.Destination = blockSpent;
-        chip.Chain = this;
-        chip.IsFlying = true;
-        Flights.Add(chip);
-      }
+        Send(chip, Tank.Chips, blockSpent);
       else
         chip.IsExploding = true;
     }

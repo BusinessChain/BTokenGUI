@@ -12,7 +12,7 @@ public partial class Mining
   {
     const decimal UNITS_PER_BTK = 100_000_000;
 
-    static readonly int[] CountsCoinbaseLabeled = [1, 2, 5, 10, 20];
+    static readonly int[] CountsCoinbaseLabeled = [1, 5, 10, 20, 50, 200];
 
     Mining Mining;
 
