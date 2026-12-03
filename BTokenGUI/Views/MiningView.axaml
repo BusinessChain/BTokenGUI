@@ -94,7 +94,7 @@
     </Style>
   </UserControl.Styles>
   <UserControl.Resources>
-    <StreamGeometry x:Key="GeometryTank">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V61.453 A16,4.571 0 0 1 46.66,64.87 A11,3.143 0 0 1 43,66.517 V68.093 A7,2 0 0 1 29,68.093 V66.517 A11,3.143 0 0 1 25.34,64.87 A16,4.571 0 0 1 20,61.453 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTank">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V61.453 A16,4.571 0 0 1 46.66,64.87 A11,3.143 0 0 1 43.7,66.338 V69.941 A7.7,2.2 0 0 1 28.3,69.941 V66.338 A11,3.143 0 0 1 25.34,64.87 A16,4.571 0 0 1 20,61.453 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTankInterior">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPipePrinter">M4.7,159.15 C4.7,82 52,112 96.5,112</StreamGeometry>
     <StreamGeometry x:Key="GeometryRailTransport">M-1.5,431.2 V204 L-0.19,202.69 H0.5 V200.5 L1.4,199.6 H7.4 V431.2</StreamGeometry>
@@ -470,7 +470,7 @@
               <Path Data="M47,8 V46" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
               <Path Data="M20,20 A16,4.571 0 0 0 52,20 M20,40 A16,4.571 0 0 0 52,40" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
               <Path Data="M20,-1.541 V60 A16,4.571 0 0 0 52,60 V-1.541 M20,-1.541 A16,4.571 0 0 0 52,-1.541" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Data="M29,65 V68.093 A7,2 0 0 0 43,68.093 V65 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+              <Path Data="M28.3,65 V69.941 A7.7,2.2 0 0 0 43.7,69.941 V65 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
               <TemplatedControl Classes="pipe down" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,52.994,0,0" />
             </Panel>
           </Panel>
