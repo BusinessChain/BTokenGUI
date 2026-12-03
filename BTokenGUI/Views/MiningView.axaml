@@ -632,15 +632,7 @@
     <DataTemplate x:Key="TemplateMiniature" x:DataType="models:Blockchain+Block">
       <Panel Width="32" Height="32">
         <LayoutTransformControl LayoutTransform="scale(0.25)" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <views:BlockBToken BorderBrush="{Binding BrushPair}">
-            <views:BlockBToken.Inside>
-              <Ellipse Width="18" Height="50" Margin="6,33,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{Binding BrushPair}">
-                <Ellipse.Effect>
-                  <BlurEffect Radius="8" />
-                </Ellipse.Effect>
-              </Ellipse>
-            </views:BlockBToken.Inside>
-          </views:BlockBToken>
+          <views:BlockBToken BorderBrush="{Binding BrushPair}" Inside="{x:Null}" />
         </LayoutTransformControl>
       </Panel>
     </DataTemplate>
