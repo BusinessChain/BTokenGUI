@@ -503,6 +503,7 @@
             <Panel IsHitTestVisible="False">
               <Path Data="M20,-1.541 A16,4.571 0 1 1 52,-1.541 A16,4.571 0 1 1 20,-1.541 Z" Fill="{StaticResource BrushMetalTop}" />
               <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,-10,0,0" />
+              <Path Data="M28.3,-10.493 A11.2,3.2 0 0 0 43.7,-10.493 V-6.469 A7.7,2.2 0 0 1 28.3,-6.469 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
             </Panel>
             <Panel IsHitTestVisible="False">
               <Path Data="M20,-1.541 A16,4.571 0 0 0 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z" Fill="{StaticResource BrushGlass}" />
@@ -911,15 +912,16 @@
                 </Panel>
               </Panel>
               <Canvas Width="0" Height="0" Margin="0,0,48,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="translate(0px,382.8576px)" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                <Path Classes="aluminum" Data="M-65.1,-56.7236 V-38.592 A12.45,12.45 0 0 0 -52.65,-26.142 H127.1 A2,1.94 0 0 1 129.1,-24.202 V6.987 A3.432,1.311 -76.72 0 1 127.6,11.487 L127.35,11.737 V15.237 H138.15 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 128.85,-37.592 H-50.9 A2,2 0 0 1 -52.9,-39.592 V-57.7236 L-54.65,-56.7236 Z" />
+                <Path Classes="aluminum" Data="M-65.1,-83.6306 V-38.592 A12.45,12.45 0 0 0 -52.65,-26.142 H127.1 A2,1.94 0 0 1 129.1,-24.202 V6.987 A3.432,1.311 -76.72 0 1 127.6,11.487 L127.35,11.737 V15.237 H138.15 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 128.85,-37.592 H-50.9 A2,2 0 0 1 -52.9,-39.592 V-84.6306 L-54.65,-83.6306 Z" />
                 <Path Classes="top" Data="M-52.3142,-38.1778 A2,2 0 0 0 -50.9,-37.592 H128.85 A12.8,12.39 0 0 1 137.901,-33.963 L136.151,-32.963 A12.8,12.39 0 0 0 127.1,-36.592 H-52.65 A2,2 0 0 1 -54.0642,-37.1778 Z M127.35,11.737 L127.6,11.487 A3.432,1.311 -76.72 0 0 129.1,6.987 H139.9 A3.432,1.311 -76.72 0 1 138.4,11.487 L138.15,11.737 Z" />
-                <Path Classes="side" Data="M136.151,-32.963 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 A3.432,1.311 -76.72 0 1 138.4,11.487 L138.15,11.737 V15.237 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 137.901,-33.963 Z M-54.65,-56.7236 V-38.592 A2,2 0 0 0 -54.0642,-37.1778 L-52.3142,-38.1778 A2,2 0 0 1 -52.9,-39.592 V-57.7236 Z" />
-                <Path Classes="shine" Data="M-54.65,-56.7236 V-38.592 A2,2 0 0 0 -52.65,-36.592 H127.1 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 M127.35,11.737 H138.15 V15.237" />
+                <Path Classes="side" Data="M136.151,-32.963 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 A3.432,1.311 -76.72 0 1 138.4,11.487 L138.15,11.737 V15.237 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 137.901,-33.963 Z M-54.65,-83.6306 V-38.592 A2,2 0 0 0 -54.0642,-37.1778 L-52.3142,-38.1778 A2,2 0 0 1 -52.9,-39.592 V-84.6306 Z" />
+                <Path Classes="shine" Data="M-54.65,-83.6306 V-38.592 A2,2 0 0 0 -52.65,-36.592 H127.1 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 M127.35,11.737 H138.15 V15.237" />
                 <Path Data="M128.15,12.612 H137.35 V14.362 H128.15 Z" Fill="#05070A" />
-                <Path Classes="busbarChip" Data="M-59,-57.2236 V-39.092 A7.225,7.225 0 0 0 -51.775,-31.867 H127.975 A7.4,7.165 0 0 1 135.375,-24.702 V10.862 L132.75,13.487" />
+                <Path Classes="neckTank" Data="M-59,-158.8576 V-149.7646" />
+                <Path Classes="busbarChip" Data="M-59,-84.1306 V-39.092 A7.225,7.225 0 0 0 -51.775,-31.867 H127.975 A7.4,7.165 0 0 1 135.375,-24.702 V10.862 L132.75,13.487" />
               </Canvas>
               <Canvas Width="0" Height="0" Margin="0,0,143,0" HorizontalAlignment="Right" VerticalAlignment="Top" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                <ContentControl Theme="{StaticResource ThemeTankBToken}" Canvas.Top="261.541">
+                <ContentControl Theme="{StaticResource ThemeTankBToken}" Canvas.Top="234.634">
                   <Panel Classes.glowing="{Binding Tank.IsAutoActive}">
                     <Button Command="{Binding Tank.OpenPanelCommand}" Height="68" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
                     <Path Classes="glow" Data="{StaticResource GeometryTankInterior}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
@@ -947,11 +949,6 @@
                     </ItemsControl>
                   </Panel>
                 </ContentControl>
-              </Canvas>
-              <Canvas Width="0" Height="0" Margin="0,0,107,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                <Path Classes="pipeTank" Data="M0,225.865 V255.072" Stroke="#1E232B" StrokeThickness="5.6" />
-                <Path Data="M0,225.865 V255.072" Stroke="{StaticResource BrushWindowBackground}" StrokeThickness="5" />
-                <Path Data="M0,225.865 V255.072" Stroke="{StaticResource BrushTintGlass}" StrokeThickness="5" Opacity="0.12" />
               </Canvas>
               <Canvas Width="0" Height="0" Margin="0,0,21,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
                 <Path Data="M96.5,106 L100,104 H112 V116 L108.5,118 H106 V122 L103.5,127 H101.5 L99,122 V118 H96.5 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">

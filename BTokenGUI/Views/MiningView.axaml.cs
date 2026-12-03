@@ -122,7 +122,7 @@ public partial class MiningView : UserControl
 
       if (isMined || isSubmitted)
       {
-        List<Point> routePipe = TraceRoutePath("pipeTank", blockchain, ItemsFlights);
+        List<Point> routePipe = TraceRoutePath("neckTank", blockchain, ItemsFlights);
 
         if (isSubmitted)
         {
