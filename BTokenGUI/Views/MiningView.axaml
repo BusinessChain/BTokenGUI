@@ -1145,12 +1145,12 @@
                   <Path Data="{StaticResource GeometryConverter}" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
                   <Path Data="M142,30 A8,40 0 1 1 142,110 A8,40 0 1 1 142,30 Z" Fill="{StaticResource BrushMetal}" />
                   <Path Data="M142,30 A8,40 0 0 0 142,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-                  <Path Data="M139.01,53.64 H140.01 V86.54 H139.01 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                  <Path Data="M139.01,53.64 H140.01 L146.59,47.06 H145.59 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                  <Path Classes="top" Data="M139.01,53.64 H140.01 L146.59,47.06 H145.59 Z" />
-                  <Path Data="M140.01,53.64 L146.59,47.06 V79.96 L140.01,86.54 Z" Fill="{StaticResource BrushMetalTop}" />
-                  <Path Data="M141.123,54.935 A0.217,1.078 0 1 1 141.557,54.935 A0.217,1.078 0 1 1 141.123,54.935 Z M145.043,51.015 A0.217,1.078 0 1 1 145.477,51.015 A0.217,1.078 0 1 1 145.043,51.015 Z M141.123,82.585 A0.217,1.078 0 1 1 141.557,82.585 A0.217,1.078 0 1 1 141.123,82.585 Z M145.043,78.665 A0.217,1.078 0 1 1 145.477,78.665 A0.217,1.078 0 1 1 145.043,78.665 Z M141.123,68.76 A0.217,1.078 0 1 1 141.557,68.76 A0.217,1.078 0 1 1 141.123,68.76 Z" Fill="#1A1E25" />
-                  <Panel x:Name="PortHatch" Width="12" Height="22.4" Margin="141.06,57.84,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                  <Path Data="M139.01,56.84 H140.01 V89.74 H139.01 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                  <Path Data="M139.01,56.84 H140.01 L146.59,50.26 H145.59 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                  <Path Classes="top" Data="M139.01,56.84 H140.01 L146.59,50.26 H145.59 Z" />
+                  <Path Data="M140.01,56.84 L146.59,50.26 V83.16 L140.01,89.74 Z" Fill="{StaticResource BrushMetalTop}" />
+                  <Path Data="M141.123,58.135 A0.217,1.078 0 1 1 141.557,58.135 A0.217,1.078 0 1 1 141.123,58.135 Z M145.043,54.215 A0.217,1.078 0 1 1 145.477,54.215 A0.217,1.078 0 1 1 145.043,54.215 Z M141.123,85.785 A0.217,1.078 0 1 1 141.557,85.785 A0.217,1.078 0 1 1 141.123,85.785 Z M145.043,81.865 A0.217,1.078 0 1 1 145.477,81.865 A0.217,1.078 0 1 1 145.043,81.865 Z M141.123,71.96 A0.217,1.078 0 1 1 141.557,71.96 A0.217,1.078 0 1 1 141.123,71.96 Z" Fill="#1A1E25" />
+                  <Panel x:Name="PortHatch" Width="12" Height="22.4" Margin="141.06,61.04,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
                     <Path Data="M0,0 H12 V22.4 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
                     <Path Data="M0,0 L4.48,-4.48 H16.48 L12,0 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
                     <Path Data="M12,0 L16.48,-4.48 V17.92 L12,22.4 Z" Fill="#05070A" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
@@ -1170,8 +1170,8 @@
                 </Panel>
                 <Panel Margin="15,0,-15,0">
                   <Panel IsHitTestVisible="False">
-                    <Path Data="M137.5,56.3 L143.1,50.7 V77.3 L137.5,82.9 Z" Fill="{StaticResource BrushMetalTop}" />
-                    <Path Data="M138.06,57.84 L142.54,53.36 V75.76 L138.06,80.24 Z" Fill="#05070A" />
+                    <Path Data="M137.5,59.5 L143.1,53.9 V80.5 L137.5,86.1 Z" Fill="{StaticResource BrushMetalTop}" />
+                    <Path Data="M138.06,61.04 L142.54,56.56 V78.96 L138.06,83.44 Z" Fill="#05070A" />
                     <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.3" />
                     <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
                     <Path Data="M145.6,43.3 V79.7 H180.4 M135,90.3 L145.6,79.7" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
