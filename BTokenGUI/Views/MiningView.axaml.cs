@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
+using Avalonia.Data.Converters;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -45,6 +46,8 @@ public partial class MiningView : UserControl
   const double SECONDS_LEVEL = 1.5;
   const double SECONDS_DISSOLVE = 0.6;
   const double SCALE_DISSOLVED = 0.4;
+
+  public static readonly FuncValueConverter<int, string, bool> ConverterCountExceeds = new((count, index) => count > int.Parse(index));
 
   bool IsCyclingNeutrons;
 
