@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using BTokenGUI.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace BTokenGUI.ViewModels;
 
@@ -21,6 +22,12 @@ public partial class MainViewModel : ObservableObject
 
   [ObservableProperty]
   public partial Network NetworkBToken { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsClient { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsClientNextStart { get; set; }
 
   public Blockchain BlockchainBitcoin { get; }
 
@@ -55,9 +62,13 @@ public partial class MainViewModel : ObservableObject
         JsonElement snapshotState = await Node.SendRequest("getSnapshotState", new Dictionary<string, object> { ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS, ["countTXsPool"] = COUNT_TXS_POOL }).ConfigureAwait(false);
         JsonElement networksJSON = snapshotState.GetProperty("networks");
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
+        JsonElement clientBTokenJSON = snapshotState.GetProperty("clientBToken");
 
         Dispatcher.UIThread.Post(() =>
         {
+          IsClient = clientBTokenJSON.GetProperty("isClient").GetBoolean();
+          IsClientNextStart = clientBTokenJSON.GetProperty("isClientNextStart").GetBoolean();
+
           foreach (JsonProperty networkJSON in networksJSON.EnumerateObject())
           {
             Network network = Networks.FirstOrDefault(n => n.Name == networkJSON.Name);
@@ -96,6 +107,19 @@ public partial class MainViewModel : ObservableObject
 
         Dispatcher.UIThread.Post(() => StatusConnection = "Connecting to node");
       }
+    }
+  }
+
+  [RelayCommand]
+  async Task ToggleClient()
+  {
+    try
+    {
+      await Node.SendRequest("setClient", new Dictionary<string, object> { ["isClient"] = !IsClientNextStart });
+    }
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
+    {
+      Trace.WriteLine($"ToggleClient failed with {exception.GetType().Name}: {exception.Message}");
     }
   }
 }

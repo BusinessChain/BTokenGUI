@@ -2,11 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BTokenGUI.ViewModels"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.NetworksView"
              x:DataType="vm:MainViewModel">
   <Border Classes="Panel">
     <DockPanel Margin="20">
       <SelectableTextBlock DockPanel.Dock="Top" Text="Networks" FontWeight="Bold" Margin="0,0,0,10" />
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+        <CheckBox Content="Client" IsChecked="{Binding IsClientNextStart, Mode=OneWay}" Command="{Binding ToggleClientCommand}" />
+        <SelectableTextBlock Text="Takes effect after a restart of the node" VerticalAlignment="Center">
+          <SelectableTextBlock.IsVisible>
+            <MultiBinding Converter="{x:Static views:NetworksView.ConverterDiffer}">
+              <Binding Path="IsClient" />
+              <Binding Path="IsClientNextStart" />
+            </MultiBinding>
+          </SelectableTextBlock.IsVisible>
+        </SelectableTextBlock>
+      </StackPanel>
       <ScrollViewer>
         <ItemsControl ItemsSource="{Binding Networks}">
           <ItemsControl.ItemTemplate>
