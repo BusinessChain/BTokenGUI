@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Media;
@@ -35,6 +36,7 @@ public partial class Blockchain : ObservableObject
   public DateTime TimeStartChorus { get; private set; }
   Blockchain BlockchainParent;
   string HashTip;
+  int HeightTip;
   int CountPollsChase;
   ObservableCollection<Good> Flights;
   List<Block> BlocksTakingTXs = [];
@@ -114,19 +116,27 @@ public partial class Blockchain : ObservableObject
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
       PlaceTXsPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)), miner.GetProperty("accountsRevenue"));
 
-    UpdateLights(snapshotState.GetProperty("tip").GetProperty("hash").GetString());
+    JsonElement tip = snapshotState.GetProperty("tip");
+
+    UpdateLights(tip.GetProperty("hash").GetString(), tip.GetProperty("height").GetInt32());
 
     IsPlaced = true;
   }
 
-  void UpdateLights(string hashTip)
+  void UpdateLights(string hashTip, int heightTip)
   {
     if (hashTip != HashTip)
     {
       if (HashTip != null)
+      {
         TimeStartChorus = DateTime.UtcNow;
 
+        if (BlockchainParent == null && heightTip > HeightTip && OperatingSystem.IsWindows())
+          MessageBeep(0);
+      }
+
       HashTip = hashTip;
+      HeightTip = heightTip;
 
       if (BlockchainParent != null)
         BrushTip = Good.CreateBrushPair(hashTip);
@@ -421,6 +431,9 @@ public partial class Blockchain : ObservableObject
     if (IsPlaced)
       Flights.Add(good);
   }
+
+  [DllImport("user32.dll")]
+  static extern bool MessageBeep(uint type);
 
   public void Land(Good good)
   {
