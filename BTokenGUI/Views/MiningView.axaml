@@ -103,6 +103,8 @@
     <StreamGeometry x:Key="GeometryConverter">M33,30 H142 A8,40 0 0 1 142,110 H33 A8,40 0 0 1 33,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverterGlow">M29,26 H146 A8.8,44 0 0 1 146,114 H29 A8.8,44 0 0 1 29,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryBellMouth">M11.8,41 A12.2,4.6 0 1 1 36.2,41 A12.2,4.6 0 1 1 11.8,41 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryLogoBitcoin">m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z</StreamGeometry>
     <SolidColorBrush x:Key="BrushBitcoin" Color="#F7931A" />
     <SolidColorBrush x:Key="BrushAluminum" Color="#4A525C" />
@@ -167,6 +169,16 @@
       <GradientStop Offset="0.35" Color="#A8603A" />
       <GradientStop Offset="0.7" Color="#F0B48C" />
       <GradientStop Offset="1" Color="#6A381E" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrushGold" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Offset="0" Color="#7A4E0C" />
+      <GradientStop Offset="0.35" Color="#D9A632" />
+      <GradientStop Offset="0.7" Color="#FFEBA6" />
+      <GradientStop Offset="1" Color="#A8741A" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrushGoldTop" StartPoint="100%,0%" EndPoint="0%,100%">
+      <GradientStop Offset="0" Color="#FFE9A0" />
+      <GradientStop Offset="1" Color="#B57A1E" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="BrushZincLying" StartPoint="0%,100%" EndPoint="0%,0%">
       <GradientStop Offset="0" Color="#5C646E" />
@@ -771,7 +783,7 @@
         <GradientStop Offset="1" Color="#06FFFFFF" />
       </RadialGradientBrush>
     </Border.Background>
-    <DockPanel>
+    <Panel>
       <ScrollViewer VerticalScrollBarVisibility="Hidden" IsVisible="{Binding BlockchainBToken.IsPlaced}">
         <Panel>
           <Panel.Styles>
@@ -1362,6 +1374,60 @@
           <ItemsControl x:Name="ItemsFlights" Classes="flights" ItemsSource="{Binding Mining.Flights}" />
         </Panel>
       </ScrollViewer>
-    </DockPanel>
+      <Panel Width="48" Height="48" Margin="0,2,8,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="rotate(-38deg)" DataContext="{Binding BlockchainBitcoin}" x:DataType="models:Blockchain" Classes.glowing="{Binding IsBellOn}">
+        <Path Classes="glow" Data="{StaticResource GeometryBell}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
+          <Path.Effect>
+            <BlurEffect Radius="10" />
+          </Path.Effect>
+        </Path>
+        <Path Data="{StaticResource GeometryBell}" Margin="-14.04,1.72,14.04,-1.72" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
+          <Path.Effect>
+            <BlurEffect Radius="8" />
+          </Path.Effect>
+        </Path>
+        <ToggleButton IsChecked="{Binding IsBellOn}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+          <ToggleButton.Template>
+            <ControlTemplate>
+              <Panel>
+                <Path Data="M17.4,26 C17.4,22.4 20.3,20.4 24,20.4 C27.7,20.4 30.6,22.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 Z" Fill="{StaticResource BrushGold}" Stroke="#4A2E08" StrokeThickness="0.3" StrokeJoin="Round" />
+                <Path Data="M27.2,21.8 C28.9,22.7 29.6,24.4 29.7,26.6 C29.9,31.2 30.6,33.8 32.2,35.8" Stroke="White" StrokeThickness="0.8" StrokeLineCap="Round" Opacity="0.6" />
+                <Path Data="M10.5,41 A13.5,5.4 0 1 1 37.5,41 A13.5,5.4 0 1 1 10.5,41 Z" Fill="{StaticResource BrushGoldTop}" Stroke="#4A2E08" StrokeThickness="0.3" />
+                <Path Data="{StaticResource GeometryBellMouth}">
+                  <Path.Fill>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                      <GradientStop Offset="0" Color="#4A2206" />
+                      <GradientStop Offset="1" Color="#A35E1C" />
+                    </LinearGradientBrush>
+                  </Path.Fill>
+                </Path>
+                <Path Data="M23.5,38.6 A3.3,3.3 0 1 1 30.1,38.6 A3.3,3.3 0 1 1 23.5,38.6 Z" Clip="{StaticResource GeometryBellMouth}" Stroke="#5A2E08" StrokeThickness="0.3">
+                  <Path.Fill>
+                    <RadialGradientBrush Center="26.8,38.6" GradientOrigin="28.1,37.8" RadiusX="3.6" RadiusY="3.6">
+                      <GradientStop Offset="0" Color="#FFF0B8" />
+                      <GradientStop Offset="0.35" Color="#F7B23C" />
+                      <GradientStop Offset="0.85" Color="#C4661A" />
+                      <GradientStop Offset="1" Color="#8A400C" />
+                    </RadialGradientBrush>
+                  </Path.Fill>
+                </Path>
+                <Path Data="M21.2,18.6 V21.4 A2.8,0.8 0 0 0 26.8,21.4 V18.6 Z" Fill="{StaticResource BrushGold}" Stroke="#4A2E08" StrokeThickness="0.3" StrokeJoin="Round" />
+                <Path Data="M21.2,18.6 A2.8,0.8 0 1 1 26.8,18.6 A2.8,0.8 0 1 1 21.2,18.6 Z" Fill="{StaticResource BrushGoldTop}" Stroke="#4A2E08" StrokeThickness="0.3" />
+                <Path Data="M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 A1.6,0.457 0 0 1 22.4,18.6 Z" Stroke="#1E0A04" StrokeThickness="0.3" StrokeJoin="Round">
+                  <Path.Fill>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                      <GradientStop Offset="0" Color="#2E1006" />
+                      <GradientStop Offset="0.35" Color="#5E2410" />
+                      <GradientStop Offset="0.7" Color="#A0482A" />
+                      <GradientStop Offset="1" Color="#3E160A" />
+                    </LinearGradientBrush>
+                  </Path.Fill>
+                </Path>
+                <Path Data="M25.4,7.6 L24.7,16.8" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.4" />
+              </Panel>
+            </ControlTemplate>
+          </ToggleButton.Template>
+        </ToggleButton>
+      </Panel>
+    </Panel>
   </Border>
 </UserControl>

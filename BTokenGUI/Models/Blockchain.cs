@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
@@ -29,6 +30,8 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   public partial bool IsFormRailOpen { get; set; }
   [ObservableProperty]
+  public partial bool IsBellOn { get; set; } = !File.Exists(PathBell) || bool.Parse(File.ReadAllText(PathBell));
+  [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(ShiftBlockRailCommand))]
   public partial Block BlockRail { get; set; }
   public IBrush BrushTip { get; private set; }
@@ -41,6 +44,7 @@ public partial class Blockchain : ObservableObject
   ObservableCollection<Good> Flights;
   List<Block> BlocksTakingTXs = [];
   bool IsDepartingTXs;
+  static readonly string PathBell = Path.Combine(Wallet.DirectoryWallet, "bell");
 
 
   public Blockchain(string name, Blockchain blockchainParent, Mining.Wallet tank, ObservableCollection<Good> flights)
@@ -91,6 +95,11 @@ public partial class Blockchain : ObservableObject
     IsFormRailOpen = false;
   }
 
+  partial void OnIsBellOnChanged(bool value)
+  {
+    File.WriteAllText(PathBell, value.ToString());
+  }
+
   public void Update(JsonElement snapshotState)
   {
     Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor = Anchors
@@ -131,7 +140,7 @@ public partial class Blockchain : ObservableObject
       {
         TimeStartChorus = DateTime.UtcNow;
 
-        if (BlockchainParent == null && heightTip > HeightTip && OperatingSystem.IsWindows())
+        if (BlockchainParent == null && IsBellOn && heightTip > HeightTip && OperatingSystem.IsWindows())
           MessageBeep(0);
       }
 

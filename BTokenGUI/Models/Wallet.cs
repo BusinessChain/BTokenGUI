@@ -50,21 +50,21 @@ public partial class Wallet : ObservableObject
 
   const string ID_HEIGHT_SCANNED_LAST = "heightScannedLast";
   const string NAME_FIELD_VALUE = "value";
+  public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "WalletGUI");
 
 
   public Wallet()
   {
-    string directoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "WalletGUI");
-    PathKey = Path.Combine(directoryWallet, "key");
+    PathKey = Path.Combine(DirectoryWallet, "key");
 
-    Directory.CreateDirectory(directoryWallet);
+    Directory.CreateDirectory(DirectoryWallet);
 
     if (!File.Exists(PathKey))
       File.WriteAllText(PathKey, Crypto.GenerateKeyPrivate() + Environment.NewLine);
 
     SetKeyPrivate(LoadKeysPrivate().Last());
 
-    LiteDatabase liteDatabase = new(Path.Combine(directoryWallet, "wallet.db"));
+    LiteDatabase liteDatabase = new(Path.Combine(DirectoryWallet, "wallet.db"));
     AppDomain.CurrentDomain.ProcessExit += (s, e) => { liteDatabase.Dispose(); };
 
     TXsStored = liteDatabase.GetCollection<BsonDocument>("transactions");
