@@ -1374,13 +1374,13 @@
           <ItemsControl x:Name="ItemsFlights" Classes="flights" ItemsSource="{Binding Mining.Flights}" />
         </Panel>
       </ScrollViewer>
-      <Panel Width="48" Height="48" Margin="0,2,8,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="rotate(-38deg)" DataContext="{Binding BlockchainBitcoin}" x:DataType="models:Blockchain" Classes.glowing="{Binding IsBellOn}">
+      <Panel Width="48" Height="48" Margin="0,2,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="rotate(38deg)" DataContext="{Binding BlockchainBitcoin}" x:DataType="models:Blockchain" Classes.glowing="{Binding IsBellOn}">
         <Path Classes="glow" Data="{StaticResource GeometryBell}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
           <Path.Effect>
             <BlurEffect Radius="10" />
           </Path.Effect>
         </Path>
-        <Path Data="{StaticResource GeometryBell}" Margin="-14.04,1.72,14.04,-1.72" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
+        <Path Data="{StaticResource GeometryBell}" Margin="-1.72,14.04,1.72,-14.04" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
           <Path.Effect>
             <BlurEffect Radius="8" />
           </Path.Effect>
@@ -1402,7 +1402,7 @@
                 </Path>
                 <Path Data="M23.5,38.6 A3.3,3.3 0 1 1 30.1,38.6 A3.3,3.3 0 1 1 23.5,38.6 Z" Clip="{StaticResource GeometryBellMouth}" Stroke="#5A2E08" StrokeThickness="0.3">
                   <Path.Fill>
-                    <RadialGradientBrush Center="26.8,38.6" GradientOrigin="28.1,37.8" RadiusX="3.6" RadiusY="3.6">
+                    <RadialGradientBrush Center="26.8,38.6" GradientOrigin="27.1,37.2" RadiusX="3.6" RadiusY="3.6">
                       <GradientStop Offset="0" Color="#FFF0B8" />
                       <GradientStop Offset="0.35" Color="#F7B23C" />
                       <GradientStop Offset="0.85" Color="#C4661A" />
