@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -10,8 +11,12 @@ public partial class Network
   public string Name { get; }
   public ObservableCollection<Peer> Peers { get; } = [];
   public ObservableCollection<Peer> PeersOutbound { get; } = [];
+  public ObservableCollection<Peer> ConnectionsInbound { get; } = [];
 
   const string CONNECTION_OUTBOUND = "OUTBOUND";
+  public const int COUNT_CELLS = 250;
+  public const int COUNT_SLOTS = 8;
+  const int SECONDS_TIMEOUT_HANDSHAKE = 60;
 
   public Network(string name)
   {
@@ -35,7 +40,11 @@ public partial class Network
 
       if (peer == null)
       {
-        peer = new Peer(iP);
+        if (peerJSON.GetProperty("connection").GetString() == CONNECTION_OUTBOUND)
+          peer = new Peer(iP);
+        else
+          peer = ConnectionsInbound.FirstOrDefault(c => c.IP == iP && !c.IsLeaving) ?? new Peer(iP);
+
         Peers.Add(peer);
       }
 
@@ -44,5 +53,60 @@ public partial class Network
 
     foreach (Peer peer in Peers.Where(peer => peer.Connection == CONNECTION_OUTBOUND).Except(PeersOutbound).ToList())
       PeersOutbound.Add(peer);
+  }
+
+  public void UpdateInbound(JsonElement inbound)
+  {
+    foreach (Peer connection in ConnectionsInbound.Where(c => c.IsLeaving).ToList())
+      ConnectionsInbound.Remove(connection);
+
+    List<string> queue = ReadIPs(inbound, "queue");
+    List<string> slotsSegments = ReadIPs(inbound, "slotsSegments");
+    List<string> slotsBlocks = ReadIPs(inbound, "slotsBlocks");
+
+    foreach (string iP in queue.Where(iP => !ConnectionsInbound.Any(c => c.IP == iP && c.IndexQueue >= 0)).ToList())
+      ConnectionsInbound.Add(new Peer(iP) { IndexQueue = queue.IndexOf(iP) });
+
+    foreach (Peer peer in Peers.Except(PeersOutbound).Except(ConnectionsInbound).ToList())
+      ConnectionsInbound.Add(peer);
+
+    foreach (Peer connection in ConnectionsInbound)
+    {
+      bool isPeer = Peers.Contains(connection);
+
+      if (connection.IndexQueue >= 0)
+      {
+        connection.IndexQueue = isPeer ? -1 : queue.IndexOf(connection.IP);
+        connection.TimeQueued = DateTime.UtcNow;
+      }
+
+      if (connection.IndexQueue >= 0)
+        continue;
+
+      if (connection.IndexCell < 0)
+        connection.IndexCell = Enumerable.Range(0, COUNT_CELLS).Except(ConnectionsInbound.Select(c => c.IndexCell)).DefaultIfEmpty(-1).First();
+
+      connection.IsLeaving = !isPeer
+        && (connection.Connection != null || queue.Contains(connection.IP) || DateTime.UtcNow - connection.TimeQueued > TimeSpan.FromSeconds(SECONDS_TIMEOUT_HANDSHAKE));
+    }
+
+    List<Peer> peersInbound = ConnectionsInbound.Where(c => !c.IsLeaving && Peers.Contains(c)).ToList();
+
+    AssignSlots(peersInbound, slotsSegments, peer => peer.IndexSlotSegments, (peer, index) => peer.IndexSlotSegments = index);
+    AssignSlots(peersInbound, slotsBlocks, peer => peer.IndexSlotBlocks, (peer, index) => peer.IndexSlotBlocks = index);
+  }
+
+  static List<string> ReadIPs(JsonElement inbound, string nameList)
+  {
+    return inbound.ValueKind == JsonValueKind.Object ? inbound.GetProperty(nameList).EnumerateArray().Select(iP => iP.GetString()).ToList() : [];
+  }
+
+  static void AssignSlots(List<Peer> peersInbound, List<string> iPsServed, Func<Peer, int> getIndexSlot, Action<Peer, int> setIndexSlot)
+  {
+    foreach (Peer peer in peersInbound.Where(peer => !iPsServed.Contains(peer.IP)))
+      setIndexSlot(peer, -1);
+
+    foreach (Peer peer in peersInbound.Where(peer => iPsServed.Contains(peer.IP) && getIndexSlot(peer) < 0))
+      setIndexSlot(peer, Enumerable.Range(0, COUNT_SLOTS).Except(peersInbound.Select(getIndexSlot)).DefaultIfEmpty(-1).First());
   }
 }

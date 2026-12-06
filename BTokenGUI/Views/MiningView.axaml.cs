@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -10,7 +11,6 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
-using Avalonia.Data.Converters;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -47,8 +47,11 @@ public partial class MiningView : UserControl
   const double SECONDS_LEVEL = 1.5;
   const double SECONDS_DISSOLVE = 0.6;
   const double SCALE_DISSOLVED = 0.4;
-
-  public static readonly FuncValueConverter<int, string, bool> ConverterCountExceeds = new((count, index) => count > int.Parse(index));
+  const double OFFSET_MOUTH_NOZZLE = 23.6;
+  const double OFFSET_CENTER_RING = 3;
+  const double SECONDS_BEAM_FLASH = 0.8;
+  const double SCALE_BEAM_RECEPTOR = 0.6;
+  const double SCALE_BEAM_CELL = 0.35;
 
   bool IsCyclingNeutrons;
 
@@ -58,14 +61,26 @@ public partial class MiningView : UserControl
     InitializeComponent();
 
     ItemsFlights.ContainerPrepared += StartFlight;
+    ItemsRingsInbound.ContainerPrepared += ReleaseRing;
 
-    foreach (TemplatedControl nozzle in CanvasNozzlesOutbound.Children)
+    foreach ((Canvas nozzles, Canvas shadows) in new[] { (CanvasNozzlesOutbound, CanvasNozzlesOutboundShadow), (CanvasNozzlesInbound, CanvasNozzlesInboundShadow) })
+      foreach (TemplatedControl nozzle in nozzles.Children)
+      {
+        TemplatedControl shadow = new() { Theme = nozzle.Theme, Classes = { "shadow" }, RenderTransform = nozzle.RenderTransform };
+
+        shadow.Classes.Set("block", nozzle.Classes.Contains("block"));
+        Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
+        Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
+        shadows.Children.Add(shadow);
+      }
+
+    foreach (TemplatedControl nozzle in CanvasNozzlesInbound.Children)
     {
-      TemplatedControl shadow = new() { Theme = nozzle.Theme, Classes = { "shadow" } };
+      TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Classes = { "beam" } };
 
-      Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
-      Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
-      CanvasNozzlesOutboundShadow.Children.Add(shadow);
+      Canvas.SetRight(beam, OFFSET_MOUTH_NOZZLE * (nozzle.RenderTransform?.Value.M11 ?? 1));
+      Canvas.SetTop(beam, -beam.Height / 2);
+      CanvasPipesInbound.Children.Add(new Canvas { RenderTransformOrigin = RelativePoint.TopLeft, Children = { beam } });
     }
 
     CanvasNozzlesOutbound.LayoutUpdated += (_, _) => AimNozzles();
@@ -73,34 +88,158 @@ public partial class MiningView : UserControl
 
   void AimNozzles()
   {
-    if (!CanvasNozzlesOutbound.IsEffectivelyVisible
-      || ItemsBlocksBitcoin.TranslatePoint(new Point(0, ItemsBlocksBitcoin.Bounds.Height), CanvasNozzlesOutbound) is not Point pointTop
+    if (ItemsBlocksBitcoin.TranslatePoint(new Point(0, ItemsBlocksBitcoin.Bounds.Height), CanvasNozzlesOutbound) is not Point pointTop
       || ItemsBlocksBToken.TranslatePoint(new Point(), CanvasNozzlesOutbound) is not Point pointBottom)
       return;
 
-    for (int i = 0; i < CanvasNozzlesOutbound.Children.Count; i++)
-    {
-      Control nozzle = CanvasNozzlesOutbound.Children[i];
-      Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));
-      RotateTransform swivel = (RotateTransform)FindDescendant<Canvas>(nozzle, "swivel").RenderTransform;
-      double angle = 0;
-
-      FindDescendant<Canvas>(CanvasNozzlesOutboundShadow.Children[i], "swivel").RenderTransform = swivel;
-
-      if (ItemsPipesOutbound.ContainerFromIndex(i) is Control pipe)
+    if (CanvasNozzlesOutbound.IsEffectivelyVisible)
+      for (int i = 0; i < CanvasNozzlesOutbound.Children.Count; i++)
       {
-        Vector aim = pointTop + (pointBottom - pointTop) * ((uint)((Network.Peer)pipe.DataContext).IP.GetHashCode() / (double)uint.MaxValue) - pointSocket;
+        Control pipe = ItemsPipesOutbound.ContainerFromIndex(i);
 
-        Canvas.SetLeft(pipe, pointSocket.X);
-        Canvas.SetTop(pipe, pointSocket.Y);
-        pipe.RenderTransform = swivel;
-        FindDescendant<Panel>(pipe, "beam").Width = Math.Max(Point.Distance(pointTop, pointSocket), Point.Distance(pointBottom, pointSocket));
-        angle = Math.Atan2(-aim.Y, -aim.X) * 180 / Math.PI;
+        AimNozzle(CanvasNozzlesOutbound.Children[i], CanvasNozzlesOutboundShadow.Children[i], pipe, ((Network.Peer)pipe?.DataContext)?.IP, pointTop, pointBottom);
       }
 
-      swivel.Angle = angle;
-      ((RotateTransform)FindDescendant<Canvas>(nozzle, "bellows").RenderTransform).Angle = angle / 2;
+    if (CanvasInbound.IsEffectivelyVisible && DataContext is MainViewModel { NetworkBToken: Network network } && FindBorderInbound() is (Point pointTopInbound, Point pointBottomInbound))
+      for (int i = 0; i < CanvasNozzlesInbound.Children.Count; i++)
+      {
+        Control pipe = CanvasPipesInbound.Children[i];
+        string iP = network.ConnectionsInbound
+          .FirstOrDefault(c => !c.IsLeaving && (i < Network.COUNT_SLOTS ? c.IndexSlotSegments == i : c.IndexSlotBlocks == i - Network.COUNT_SLOTS))?.IP;
+
+        pipe.IsVisible = iP != null;
+        AimNozzle(CanvasNozzlesInbound.Children[i], CanvasNozzlesInboundShadow.Children[i], pipe, iP, pointTopInbound, pointBottomInbound);
+      }
+  }
+
+  static void AimNozzle(Control nozzle, Control shadow, Control pipe, string iP, Point pointTop, Point pointBottom)
+  {
+    Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));
+    RotateTransform swivel = (RotateTransform)FindDescendant<Canvas>(nozzle, "swivel").RenderTransform;
+    double angle = 0;
+
+    FindDescendant<Canvas>(shadow, "swivel").RenderTransform = swivel;
+    nozzle.Classes.Set("lit", iP != null);
+
+    if (iP != null)
+    {
+      Vector aim = FindPointPeer(iP, pointTop, pointBottom) - pointSocket;
+
+      Canvas.SetLeft(pipe, pointSocket.X);
+      Canvas.SetTop(pipe, pointSocket.Y);
+      pipe.RenderTransform = swivel;
+      FindDescendant<Control>(pipe, "beam").Width = Math.Max(Point.Distance(pointTop, pointSocket), Point.Distance(pointBottom, pointSocket));
+      angle = Math.Atan2(-aim.Y, -aim.X) * 180 / Math.PI;
     }
+
+    swivel.Angle = angle;
+    ((RotateTransform)FindDescendant<Canvas>(nozzle, "bellows").RenderTransform).Angle = angle / 2;
+  }
+
+  static Point FindPointPeer(string iP, Point pointTop, Point pointBottom)
+  {
+    return pointTop + (pointBottom - pointTop) * ((uint)iP.GetHashCode() / (double)uint.MaxValue);
+  }
+
+  (Point Top, Point Bottom)? FindBorderInbound()
+  {
+    if (ItemsBlocksBitcoin.TranslatePoint(new Point(), CanvasInbound) is not Point pointBorder)
+      return null;
+
+    return (new Point(pointBorder.X, 0), new Point(pointBorder.X, CanvasInbound.Height));
+  }
+
+  async void ReleaseRing(object sender, ContainerPreparedEventArgs e)
+  {
+    Control ring = e.Container;
+    Network.Peer connection = (Network.Peer)ring.DataContext;
+    bool isArriving = connection.IndexQueue >= 0;
+
+    ring.Opacity = 0;
+
+    await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+
+    if ((isArriving ? FindCenter(PadReceptor, CanvasInbound) : FindPlaceRing(connection)) is not Point pointStart)
+      return;
+
+    Canvas.SetLeft(ring, pointStart.X - OFFSET_CENTER_RING);
+    Canvas.SetTop(ring, pointStart.Y - OFFSET_CENTER_RING);
+    ring.Transitions = (Transitions)Resources["TransitionsRing"];
+
+    if (isArriving && FindBorderInbound() is (Point pointTop, Point pointBottom))
+      await FlashBeam(pointStart, FindPointPeer(connection.IP, pointTop, pointBottom), SCALE_BEAM_RECEPTOR);
+
+    ring.Opacity = 1;
+    connection.PropertyChanged += (_, args) =>
+    {
+      if (args.PropertyName is nameof(Network.Peer.IndexQueue) or nameof(Network.Peer.IndexCell) or nameof(Network.Peer.IndexSlotSegments) or nameof(Network.Peer.IndexSlotBlocks) or nameof(Network.Peer.IsLeaving))
+        ArrangeInbound(ring);
+    };
+    ArrangeInbound(ring);
+  }
+
+  void ArrangeInbound(Control ring)
+  {
+    Network.Peer connection = (Network.Peer)ring.DataContext;
+
+    if (!connection.IsLeaving && FindPlaceRing(connection) is Point point)
+    {
+      Canvas.SetLeft(ring, point.X - OFFSET_CENTER_RING);
+      Canvas.SetTop(ring, point.Y - OFFSET_CENTER_RING);
+    }
+
+    HoneycombInbound.InvalidateVisual();
+    AimNozzles();
+  }
+
+  Point? FindPlaceRing(Network.Peer connection)
+  {
+    if (connection.IndexSlotSegments >= 0)
+      return CanvasNozzlesInbound.Children[connection.IndexSlotSegments].TranslatePoint(new Point(), CanvasInbound);
+
+    if (connection.IndexSlotBlocks >= 0)
+      return CanvasNozzlesInbound.Children[Network.COUNT_SLOTS + connection.IndexSlotBlocks].TranslatePoint(new Point(), CanvasInbound);
+
+    if (connection.IndexCell >= 0)
+      return HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound);
+
+    if (connection.IndexQueue >= 0)
+      return FindCenter(CanvasQueueInbound.Children[Math.Min(connection.IndexQueue, CanvasQueueInbound.Children.Count - 1)], CanvasInbound);
+
+    return null;
+  }
+
+  void PulseCells(MainViewModel viewModel, NotifyCollectionChangedEventArgs args)
+  {
+    if (args.NewItems == null || !viewModel.BlockchainBToken.IsPlaced || viewModel.NetworkBToken == null || !CanvasInbound.IsEffectivelyVisible || FindBorderInbound() is not (Point pointTop, Point pointBottom))
+      return;
+
+    foreach (Blockchain.Chip chip in args.NewItems)
+      if (viewModel.NetworkBToken.ConnectionsInbound.FirstOrDefault(c => c.IP == chip.IPPeerRelaying && c.IndexCell >= 0 && !c.IsLeaving) is Network.Peer connection
+        && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell)
+        _ = FlashBeam(pointCell, FindPointPeer(connection.IP, pointTop, pointBottom), SCALE_BEAM_CELL);
+  }
+
+  async Task FlashBeam(Point pointOrigin, Point pointTarget, double scaleThickness)
+  {
+    Vector aim = pointTarget - pointOrigin;
+    TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Width = aim.Length, Opacity = 0 };
+    Canvas holder = new()
+    {
+      RenderTransformOrigin = RelativePoint.TopLeft,
+      RenderTransform = new TransformGroup { Children = { new ScaleTransform(1, scaleThickness), new RotateTransform(Math.Atan2(-aim.Y, -aim.X) * 180 / Math.PI) } },
+      Children = { beam }
+    };
+
+    Canvas.SetRight(beam, 0);
+    Canvas.SetTop(beam, -beam.Height / 2);
+    Canvas.SetLeft(holder, pointOrigin.X);
+    Canvas.SetTop(holder, pointOrigin.Y);
+    CanvasFlashesInbound.Children.Add(holder);
+
+    await Animate(beam, 0, SECONDS_BEAM_FLASH, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
+
+    Dispatcher.UIThread.Post(() => CanvasFlashesInbound.Children.Remove(holder));
   }
 
   protected override void OnDataContextChanged(EventArgs e)
@@ -108,11 +247,15 @@ public partial class MiningView : UserControl
     base.OnDataContextChanged(e);
 
     if (DataContext is MainViewModel viewModel)
+    {
       viewModel.Mining.WalletBToken.PropertyChanged += (_, args) =>
       {
         if (args.PropertyName == nameof(Mining.Wallet.Level))
           _ = AnimateLevel();
       };
+
+      viewModel.BlockchainBToken.TXsPool.CollectionChanged += (_, args) => PulseCells(viewModel, args);
+    }
   }
 
   Task AnimateLevel()

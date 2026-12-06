@@ -30,6 +30,8 @@ public partial class Blockchain
 
     public Anchor Anchor { get; }
 
+    public string IPPeerRelaying { get; }
+
     string NameBlockchain;
     bool IsLoadingTX;
 
@@ -62,6 +64,9 @@ public partial class Blockchain
       BrushPair = CreateBrushPair(Hash);
       Fee = tX.GetProperty("fee").GetInt64();
       TX = new TX(tX);
+
+      if (tX.TryGetProperty("ipPeerRelaying", out JsonElement iPPeerRelaying))
+        IPPeerRelaying = iPPeerRelaying.GetString();
     }
 
     [RelayCommand]
