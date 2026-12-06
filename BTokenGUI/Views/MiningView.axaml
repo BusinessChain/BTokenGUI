@@ -101,9 +101,7 @@
     <StreamGeometry x:Key="GeometryFairing">M-40.92,47 C-61.74,47 -71.42,41.74 -83.21,36.14 A6.77,33.86 0 0 0 -83.21,103.86 C-71.42,98.26 -61.74,93 -40.92,93 A4.6,23 0 0 0 -40.92,47 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryNozzleSocket">F1 M0.4,-3.6 H2.2 V3.6 H0.4 A0.72,3.6 0 0 1 0.4,-3.6 Z M2.2,-5.8 H3.3 A1.16,5.8 0 0 1 3.3,5.8 H2.2 A1.16,5.8 0 0 1 2.2,-5.8 Z M-2.45,-5.55 H0.9 V-3.65 H-2.45 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryNozzleSwivel">F1 M-7.9,-6.4 A1.7,1.7 0 1 1 -4.5,-6.4 A1.7,1.7 0 1 1 -7.9,-6.4 Z M-23.6,-3.75 L-17.6,-4.75 H-11.6 C-8.5,-3.35 -5.2,-1.9 -3.9,-1.9 Q-3.1,-1.9 -2.6,-2.19 A3.4,3.4 0 1 1 -2.6,2.19 Q-3.1,1.9 -3.9,1.9 C-5.2,1.9 -8.5,3.35 -11.6,4.75 H-17.6 L-23.6,3.75 A0.75,3.75 0 0 1 -23.6,-3.75 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryNozzleBlockSwivel">F1 M-7.9,-6.4 A1.7,1.7 0 1 1 -4.5,-6.4 A1.7,1.7 0 1 1 -7.9,-6.4 Z M-23.6,-4.5 L-21.6,-6.5 H-8 V-1.9 H-3.9 Q-3.1,-1.9 -2.6,-2.19 A3.4,3.4 0 1 1 -2.6,2.19 Q-3.1,1.9 -3.9,1.9 H-8 V2.5 L-10,4.5 H-23.6 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryNozzleFeed">M-2.3,-4.6 C-3.6,-4.6 -4.4,-4.9 -5,-5.5 M-7.4,-5.2 C-7.9,-4.75 -8.386,-3.916 -8.733,-2.767</StreamGeometry>
-    <StreamGeometry x:Key="GeometrySocketCable">M-77.30,18.81 C-79.86,16.42 -83.50,15.20 -87.00,15.00 C-90.50,14.80 -92.00,12.50 -92.00,8.50</StreamGeometry>
     <StreamGeometry x:Key="GeometryNozzleTeeth">M-17.6,-4.75 L-19.385,-4.465 L-17.965,-4.39 Z M-17.965,-4.39 L-19.73,-3.785 L-18.27,-3.36 Z M-18.27,-3.36 L-19.99,-2.53 L-18.48,-1.82 Z M-18.48,-1.82 L-20.13,-0.89 L-18.55,0 Z M-18.55,0 L-20.13,0.89 L-18.48,1.82 Z M-18.48,1.82 L-19.99,2.53 L-18.27,3.36 Z M-18.27,3.36 L-19.73,3.785 L-17.965,4.39 Z M-17.965,4.39 L-19.385,4.465 L-17.6,4.75 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryRailTransport">M-1.5,431.2 V204 L-0.19,202.69 H0.5 V200.5 L1.4,199.6 H7.4 V431.2</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverter">M33,30 H142 A8,40 0 0 1 142,110 H33 A8,40 0 0 1 33,30 Z</StreamGeometry>
@@ -114,6 +112,11 @@
     <StreamGeometry x:Key="GeometryLogoBitcoin">m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z</StreamGeometry>
     <Transitions x:Key="TransitionsSwivel">
       <DoubleTransition Property="{x:Static RotateTransform.AngleProperty}" Duration="0:0:1.25" Easing="CubicEaseInOut" />
+    </Transitions>
+    <Transitions x:Key="TransitionsAim">
+      <DoubleTransition Property="{x:Static views:NozzleInbound.AimXProperty}" Duration="0:0:1.25" Easing="CubicEaseInOut" />
+      <DoubleTransition Property="{x:Static views:NozzleInbound.AimYProperty}" Duration="0:0:1.25" Easing="CubicEaseInOut" />
+      <DoubleTransition Property="{x:Static views:NozzleInbound.AimZProperty}" Duration="0:0:1.25" Easing="CubicEaseInOut" />
     </Transitions>
     <Transitions x:Key="TransitionsRing">
       <DoubleTransition Property="{x:Static Canvas.LeftProperty}" Duration="0:0:1" Easing="CubicEaseInOut" />
@@ -300,11 +303,11 @@
               <Canvas.RenderTransform>
                 <RotateTransform Transitions="{StaticResource TransitionsSwivel}" />
               </Canvas.RenderTransform>
-              <Path Classes="round" Data="M-17.6,-4.75 L-23.6,-3.75 A0.75,3.75 0 0 0 -23.6,3.75 L-17.6,4.75" Fill="{StaticResource BrushNozzle}" Stroke="#1E232B" StrokeThickness="0.2" StrokeJoin="Round" />
-              <Path Classes="round" Data="M-17.965,-4.39 L-23.885,-3.465 M-18.27,-3.36 L-24.13,-2.65 M-18.48,-1.82 L-24.295,-1.435 M-18.55,0 L-24.35,0 M-18.48,1.82 L-24.295,1.435 M-18.27,3.36 L-24.13,2.65 M-17.965,4.39 L-23.885,3.465" Stroke="#0E1116" StrokeThickness="0.25" Opacity="0.7" />
-              <Path Classes="round" Data="M-17.965,-4.09 L-23.885,-3.215 M-18.27,-3.06 L-24.13,-2.4 M-18.48,-1.52 L-24.295,-1.185 M-18.55,0.3 L-24.35,0.25 M-18.48,2.12 L-24.295,1.685 M-18.27,3.66 L-24.13,2.9 M-17.965,4.69 L-23.885,3.715" Stroke="#B8C1CC" StrokeThickness="0.2" Opacity="0.45" />
-              <Path Classes="round" Data="M-11.6,-4.75 H-17.6 A0.95,4.75 0 0 0 -17.6,4.75 H-11.6 Z" Fill="{StaticResource BrushZincLying}" />
-              <Path Classes="round" Data="M-11.6,-4.75 H-17.6 A0.95,4.75 0 0 0 -17.6,4.75 H-11.6 Z" Fill="{StaticResource BrushNozzle}">
+              <Path Data="M-17.6,-4.75 L-23.6,-3.75 A0.75,3.75 0 0 0 -23.6,3.75 L-17.6,4.75" Fill="{StaticResource BrushNozzle}" Stroke="#1E232B" StrokeThickness="0.2" StrokeJoin="Round" />
+              <Path Data="M-17.965,-4.39 L-23.885,-3.465 M-18.27,-3.36 L-24.13,-2.65 M-18.48,-1.82 L-24.295,-1.435 M-18.55,0 L-24.35,0 M-18.48,1.82 L-24.295,1.435 M-18.27,3.36 L-24.13,2.65 M-17.965,4.39 L-23.885,3.465" Stroke="#0E1116" StrokeThickness="0.25" Opacity="0.7" />
+              <Path Data="M-17.965,-4.09 L-23.885,-3.215 M-18.27,-3.06 L-24.13,-2.4 M-18.48,-1.52 L-24.295,-1.185 M-18.55,0.3 L-24.35,0.25 M-18.48,2.12 L-24.295,1.685 M-18.27,3.66 L-24.13,2.9 M-17.965,4.69 L-23.885,3.715" Stroke="#B8C1CC" StrokeThickness="0.2" Opacity="0.45" />
+              <Path Data="M-11.6,-4.75 H-17.6 A0.95,4.75 0 0 0 -17.6,4.75 H-11.6 Z" Fill="{StaticResource BrushZincLying}" />
+              <Path Data="M-11.6,-4.75 H-17.6 A0.95,4.75 0 0 0 -17.6,4.75 H-11.6 Z" Fill="{StaticResource BrushNozzle}">
                 <Path.OpacityMask>
                   <LinearGradientBrush StartPoint="-13.1,0" EndPoint="-17.6,0">
                     <GradientStop Offset="0" Color="#00000000" />
@@ -313,26 +316,17 @@
                   </LinearGradientBrush>
                 </Path.OpacityMask>
               </Path>
-              <Path Classes="round" Data="M-11.6,-4.75 H-17.6 M-17.6,4.75 H-11.6" Stroke="#1E232B" StrokeThickness="0.2" />
-              <Path Classes="round highlight" Data="M-17.1,-2.375 H-13.6" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.45" />
-              <Path Classes="round" Data="M-12.1,-4.75 H-11.6 C-8.5,-3.35 -5.2,-1.9 -3.9,-1.9 Q-3.1,-1.9 -2.6,-2.19 A3.4,3.4 0 1 1 -2.6,2.19 Q-3.1,1.9 -3.9,1.9 C-5.2,1.9 -8.5,3.35 -11.6,4.75 H-12.1 Z" Fill="{StaticResource BrushZincLying}" />
-              <Path Classes="round" Data="M-11.6,-4.75 C-8.5,-3.35 -5.2,-1.9 -3.9,-1.9 Q-3.1,-1.9 -2.6,-2.19 A3.4,3.4 0 1 1 -2.6,2.19 Q-3.1,1.9 -3.9,1.9 C-5.2,1.9 -8.5,3.35 -11.6,4.75" Stroke="#1E232B" StrokeThickness="0.2" StrokeLineCap="Round" />
-              <Path Classes="round highlight" Data="M-11.6,-2.375 C-8.5,-1.675 -5.6,-1 -4.6,-0.95" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.45" />
-              <Path Classes="round" Data="{StaticResource GeometryNozzleTeeth}" Fill="{StaticResource BrushZincLying}" Stroke="#1E232B" StrokeThickness="0.15" StrokeJoin="Round" />
-              <Path Classes="round" Data="M-23.6,-3.75 A0.75,3.75 0 0 0 -23.6,3.75" Stroke="#0A0C0F" StrokeThickness="0.35" />
-              <Path Classes="round" Data="M-23.2,-3.65 A0.75,3.65 0 0 0 -23.2,3.65" Stroke="#C9D1DC" StrokeThickness="0.2" Opacity="0.5" />
-              <Path Classes="round" Data="M-9.643,-3.042 L-9.729,-2.755 A0.95,0.271 16.807 0 0 -7.911,-2.205 L-7.824,-2.492 A0.95,0.271 16.807 0 1 -9.643,-3.042 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.1" StrokeJoin="Round" />
-              <Path Classes="round" Data="M-9.643,-3.042 A0.95,0.271 16.807 0 1 -7.824,-2.492 A0.95,0.271 16.807 0 1 -9.643,-3.042 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.1" />
-              <Path Classes="round" Data="M-9.556,-3.016 A0.08,0.05 16.807 1 1 -9.402,-2.969 A0.08,0.05 16.807 1 1 -9.556,-3.016 Z M-8.064,-2.565 A0.08,0.05 16.807 1 1 -7.911,-2.519 A0.08,0.05 16.807 1 1 -8.064,-2.565 Z" Fill="#1A1E25" />
-              <Path Classes="boxy" Data="M-23.6,-4.5 L-21.6,-6.5 H-8 L-10,-4.5 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.15" StrokeJoin="Round" IsVisible="False" />
-              <Path Classes="boxy" Data="M-10,-4.5 L-8,-6.5 V2.5 L-10,4.5 Z" Fill="#6B7686" Stroke="#1E232B" StrokeThickness="0.15" StrokeJoin="Round" IsVisible="False" />
-              <Path Classes="boxy" Data="F0 M-23.6,-4.5 H-10 V4.5 H-23.6 Z M-22.2,-3.1 H-11.4 V3.1 H-22.2 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.15" StrokeJoin="Round" IsVisible="False" />
-              <Path Classes="boxy" Data="M-22.2,-3.1 H-11.4 V3.1 H-22.2 Z" Fill="#15191E" Stroke="#1E232B" StrokeThickness="0.15" IsVisible="False" />
-              <Path Classes="boxy" Data="M-21.6,-6.5 L-23.6,-4.5 V4.5" Stroke="#0A0C0F" StrokeThickness="0.35" StrokeJoin="Round" IsVisible="False" />
-              <Path Classes="boxy highlight" Data="M-10.35,-4.1 V4.1" Stroke="White" StrokeThickness="0.25" StrokeLineCap="Round" Opacity="0.5" IsVisible="False" />
-              <Path Classes="boxy" Data="M-9,-1.9 H-3.9 Q-3.1,-1.9 -2.6,-2.19 A3.4,3.4 0 1 1 -2.6,2.19 Q-3.1,1.9 -3.9,1.9 H-9 Z" Fill="{StaticResource BrushZincLying}" IsVisible="False" />
-              <Path Classes="boxy" Data="M-9,-1.9 H-3.9 Q-3.1,-1.9 -2.6,-2.19 M-2.6,2.19 Q-3.1,1.9 -3.9,1.9 H-9" Stroke="#1E232B" StrokeThickness="0.2" IsVisible="False" />
-              <Path Classes="boxy highlight" Data="M-9,-0.95 H-4.6" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.45" IsVisible="False" />
+              <Path Data="M-11.6,-4.75 H-17.6 M-17.6,4.75 H-11.6" Stroke="#1E232B" StrokeThickness="0.2" />
+              <Path Classes="highlight" Data="M-17.1,-2.375 H-13.6" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.45" />
+              <Path Data="M-12.1,-4.75 H-11.6 C-8.5,-3.35 -5.2,-1.9 -3.9,-1.9 Q-3.1,-1.9 -2.6,-2.19 A3.4,3.4 0 1 1 -2.6,2.19 Q-3.1,1.9 -3.9,1.9 C-5.2,1.9 -8.5,3.35 -11.6,4.75 H-12.1 Z" Fill="{StaticResource BrushZincLying}" />
+              <Path Data="M-11.6,-4.75 C-8.5,-3.35 -5.2,-1.9 -3.9,-1.9 Q-3.1,-1.9 -2.6,-2.19 A3.4,3.4 0 1 1 -2.6,2.19 Q-3.1,1.9 -3.9,1.9 C-5.2,1.9 -8.5,3.35 -11.6,4.75" Stroke="#1E232B" StrokeThickness="0.2" StrokeLineCap="Round" />
+              <Path Classes="highlight" Data="M-11.6,-2.375 C-8.5,-1.675 -5.6,-1 -4.6,-0.95" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.45" />
+              <Path Data="{StaticResource GeometryNozzleTeeth}" Fill="{StaticResource BrushZincLying}" Stroke="#1E232B" StrokeThickness="0.15" StrokeJoin="Round" />
+              <Path Data="M-23.6,-3.75 A0.75,3.75 0 0 0 -23.6,3.75" Stroke="#0A0C0F" StrokeThickness="0.35" />
+              <Path Data="M-23.2,-3.65 A0.75,3.65 0 0 0 -23.2,3.65" Stroke="#C9D1DC" StrokeThickness="0.2" Opacity="0.5" />
+              <Path Data="M-9.643,-3.042 L-9.729,-2.755 A0.95,0.271 16.807 0 0 -7.911,-2.205 L-7.824,-2.492 A0.95,0.271 16.807 0 1 -9.643,-3.042 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.1" StrokeJoin="Round" />
+              <Path Data="M-9.643,-3.042 A0.95,0.271 16.807 0 1 -7.824,-2.492 A0.95,0.271 16.807 0 1 -9.643,-3.042 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.1" />
+              <Path Data="M-9.556,-3.016 A0.08,0.05 16.807 1 1 -9.402,-2.969 A0.08,0.05 16.807 1 1 -9.556,-3.016 Z M-8.064,-2.565 A0.08,0.05 16.807 1 1 -7.911,-2.519 A0.08,0.05 16.807 1 1 -8.064,-2.565 Z" Fill="#1A1E25" />
               <Path Data="{StaticResource GeometryNozzleFeed}" Stroke="#1E232B" StrokeThickness="1.3" />
               <Path Data="{StaticResource GeometryNozzleFeed}" Stroke="#6B7686" StrokeThickness="1.05" />
               <Path Data="{StaticResource GeometryNozzleFeed}" Stroke="#A9B3BF" StrokeThickness="0.55" RenderTransform="translate(0px,-0.17px)" />
@@ -353,26 +347,14 @@
               <Path Classes="highlight" Data="M-5.591,-5.991 L-5.727,-5.854 L-5.9,-5.754 L-6.1,-5.702 L-6.313,-5.704 L-6.525,-5.764 L-6.719,-5.881 L-6.881,-6.049 L-6.996,-6.26 L-7.054,-6.5 L-7.047,-6.754 L-6.971,-7.003 L-6.83,-7.23 L-6.629,-7.416 L-6.381,-7.547 L-6.1,-7.61 L-5.806,-7.597 L-5.519,-7.506 L-5.26,-7.34 L-5.049,-7.107 L-4.902,-6.821 L-4.834,-6.5 L-4.852,-6.166 L-4.959,-5.841 L-5.15,-5.55 L-5.415,-5.314 L-5.739,-5.152 L-6.1,-5.078 L-6.475,-5.101 L-6.837,-5.223 L-7.161,-5.439" Stroke="White" StrokeThickness="0.1" StrokeJoin="Round" Opacity="0.45" />
               <Path Data="M-6.8,-6.4 A0.6,0.6 0 1 1 -5.6,-6.4 A0.6,0.6 0 1 1 -6.8,-6.4 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.12" />
               <Path Classes="highlight" Data="M-5.75,-7.95 A1.55,1.55 0 0 1 -4.72,-6.9" Stroke="White" StrokeThickness="0.2" StrokeLineCap="Round" Opacity="0.6" />
-              <Path Classes="shade round" Data="{StaticResource GeometryNozzleSwivel}" Fill="Black" Opacity="0.3" IsVisible="False" />
-              <Path Classes="lit round" Data="{StaticResource GeometryNozzleTeeth}" Fill="#3AA6FF" Stroke="#3AA6FF" StrokeThickness="0.7" StrokeJoin="Round" Opacity="0.9" IsVisible="False">
+              <Path Classes="shade" Data="{StaticResource GeometryNozzleSwivel}" Fill="Black" Opacity="0.3" IsVisible="False" />
+              <Path Classes="lit" Data="{StaticResource GeometryNozzleTeeth}" Fill="#3AA6FF" Stroke="#3AA6FF" StrokeThickness="0.7" StrokeJoin="Round" Opacity="0.9" IsVisible="False">
                 <Path.Effect>
                   <BlurEffect Radius="1.5" />
                 </Path.Effect>
               </Path>
-              <Path Classes="lit round" Data="{StaticResource GeometryNozzleTeeth}" Fill="#8AD6FF" Stroke="#2A8BE6" StrokeThickness="0.15" StrokeJoin="Round" IsVisible="False" />
-              <Path Classes="silhouette round" Data="{StaticResource GeometryNozzleSwivel}" Fill="Black" IsVisible="False">
-                <Path.Effect>
-                  <BlurEffect Radius="8" />
-                </Path.Effect>
-              </Path>
-              <Path Classes="shadeBlock" Data="{StaticResource GeometryNozzleBlockSwivel}" Fill="Black" Opacity="0.3" IsVisible="False" />
-              <Path Classes="litBlock" Data="M-22.2,-3.1 H-11.4 V3.1 H-22.2 Z M-23.6,-4.5 V4.5" Fill="#3AA6FF" Stroke="#3AA6FF" StrokeThickness="0.7" Opacity="0.9" IsVisible="False">
-                <Path.Effect>
-                  <BlurEffect Radius="1.5" />
-                </Path.Effect>
-              </Path>
-              <Path Classes="litBlock" Data="M-22.2,-3.1 H-11.4 V3.1 H-22.2 Z" Fill="#8AD6FF" Stroke="#2A8BE6" StrokeThickness="0.15" IsVisible="False" />
-              <Path Classes="silhouetteBlock" Data="{StaticResource GeometryNozzleBlockSwivel}" Fill="Black" IsVisible="False">
+              <Path Classes="lit" Data="{StaticResource GeometryNozzleTeeth}" Fill="#8AD6FF" Stroke="#2A8BE6" StrokeThickness="0.15" StrokeJoin="Round" IsVisible="False" />
+              <Path Classes="silhouette" Data="{StaticResource GeometryNozzleSwivel}" Fill="Black" IsVisible="False">
                 <Path.Effect>
                   <BlurEffect Radius="8" />
                 </Path.Effect>
@@ -404,35 +386,19 @@
       <Style Selector="^.shaded /template/ Path.highlight">
         <Setter Property="Opacity" Value="0.3" />
       </Style>
-      <Style Selector="^.block /template/ Path.boxy">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
-      <Style Selector="^.block.lit /template/ Path.litBlock">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
-      <Style Selector="^.block.shaded /template/ Path.shadeBlock">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
       <Style Selector="^.shadow /template/ Path">
         <Setter Property="IsVisible" Value="False" />
       </Style>
       <Style Selector="^.shadow /template/ Path.silhouette">
         <Setter Property="IsVisible" Value="True" />
       </Style>
-      <Style Selector="^.block.shadow /template/ Path.silhouetteBlock">
-        <Setter Property="IsVisible" Value="True" />
-      </Style>
-      <Style Selector="^.block /template/ Path.round">
-        <Setter Property="IsVisible" Value="False" />
-      </Style>
     </ControlTheme>
     <ControlTheme x:Key="ThemeBeam" TargetType="TemplatedControl">
-      <Setter Property="Height" Value="10" />
       <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Panel>
+          <Panel Height="10" Margin="0,-5">
             <Border Height="7" Background="#3AA6FF" Opacity="0.35">
               <Border.Effect>
                 <BlurEffect Radius="4" />
@@ -1057,11 +1023,6 @@
                     </Path.Effect>
                   </Path>
                   <Canvas Margin="-10,10,10,-10" Opacity="0.35" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel">
-                    <Path Data="{StaticResource GeometrySocketCable}" Stroke="Black" StrokeThickness="3" IsVisible="{Binding !IsClient}">
-                      <Path.Effect>
-                        <BlurEffect Radius="8" />
-                      </Path.Effect>
-                    </Path>
                     <Canvas Canvas.Left="-58.5" Canvas.Top="45.75" RenderTransformOrigin="0,0" RenderTransform="rotate(11deg)">
                       <Path Data="M-10,0 V-1.6 L-7.4,-4.2 H-6.2 V-6 L-2.28,-12.28 L-0.28,-14.28 H8.8 V-4.2 H12.6 V-2.6 L10,0 Z" Fill="Black">
                         <Path.Effect>
@@ -1081,8 +1042,8 @@
                         </Path>
                       </Canvas>
                     </Canvas>
-                    <Canvas Canvas.Left="-176" Canvas.Top="-96" IsVisible="{Binding !IsClient}">
-                      <Path Data="M0,0 L10,-10 H114 V90 L104,100 H86.5 V104.5 H81.5 V100 H0 Z" Fill="Black">
+                    <Canvas Canvas.Left="-120" Canvas.Top="126" IsVisible="{Binding !IsClient}">
+                      <Path Data="M0,0 L19.8,-9.9 L123.72,2.1 V102.1 L103.92,112 L0,100 Z" Fill="Black">
                         <Path.Effect>
                           <BlurEffect Radius="8" />
                         </Path.Effect>
@@ -1090,69 +1051,76 @@
                       <Canvas x:Name="CanvasNozzlesInboundShadow" />
                     </Canvas>
                   </Canvas>
-                  <Canvas x:Name="CanvasInbound" Canvas.Left="-176" Canvas.Top="-96" Height="100" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding !IsClient}">
-                    <Canvas x:Name="CanvasPipesInbound" />
-                    <Canvas x:Name="CanvasNozzlesInbound">
-                      <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-4.3" Canvas.Top="13" />
-                      <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-4.3" Canvas.Top="26" />
-                      <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-4.3" Canvas.Top="39" />
-                      <TemplatedControl Theme="{StaticResource ThemeNozzle}" Canvas.Left="-4.3" Canvas.Top="52" />
-                      <TemplatedControl Classes="shaded" Theme="{StaticResource ThemeNozzle}" Canvas.Left="0.7" Canvas.Top="6.5" ZIndex="-1" />
-                      <TemplatedControl Classes="shaded" Theme="{StaticResource ThemeNozzle}" Canvas.Left="0.7" Canvas.Top="19.5" ZIndex="-1" />
-                      <TemplatedControl Classes="shaded" Theme="{StaticResource ThemeNozzle}" Canvas.Left="0.7" Canvas.Top="32.5" ZIndex="-1" />
-                      <TemplatedControl Classes="shaded" Theme="{StaticResource ThemeNozzle}" Canvas.Left="0.7" Canvas.Top="45.5" ZIndex="-1" />
-                      <TemplatedControl Classes="block" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="-3" Canvas.Top="65" />
-                      <TemplatedControl Classes="block" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="-3" Canvas.Top="74" />
-                      <TemplatedControl Classes="block" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="-3" Canvas.Top="83" />
-                      <TemplatedControl Classes="block" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="-3" Canvas.Top="92" />
-                      <TemplatedControl Classes="block shaded" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="0.5" Canvas.Top="60.5" ZIndex="-1" />
-                      <TemplatedControl Classes="block shaded" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="0.5" Canvas.Top="69.5" ZIndex="-1" />
-                      <TemplatedControl Classes="block shaded" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="0.5" Canvas.Top="78.5" ZIndex="-1" />
-                      <TemplatedControl Classes="block shaded" Theme="{StaticResource ThemeNozzle}" RenderTransform="scale(0.7)" Canvas.Left="0.5" Canvas.Top="87.5" ZIndex="-1" />
+                  <Canvas x:Name="CanvasInbound" Canvas.Left="-120" Canvas.Top="126" Height="100" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding !IsClient}">
+                    <Path Classes="aluminum" Data="M0,0 L19.8,-9.9 L123.72,2.1 V102.1 L103.92,112 V12 Z" />
+                    <Path Classes="top" Data="M0,0 L19.8,-9.9 L123.72,2.1 L103.92,12 Z" />
+                    <Path Classes="side" Data="M103.92,12 L123.72,2.1 V102.1 L103.92,112 Z" />
+                    <Canvas RenderTransformOrigin="0,0">
+                      <Canvas.RenderTransform>
+                        <MatrixTransform Matrix="{x:Static views:NozzleInbound.MatrixFace}" />
+                      </Canvas.RenderTransform>
+                      <Path Classes="aluminum" Data="M0,0 H120 V100 H0 Z" />
+                      <Path Classes="shine" Data="M0,0 H120 V100" />
+                      <Path Data="M2.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M115.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M2.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M115.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
+                      <Path Data="M3.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M116.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M3.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M116.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
+                      <Path Classes="aluminum" Data="M62,19 V6.5 L63.5,5 H115.5 V17.5 L114,19 Z" />
+                      <Path Classes="top" Data="M62,6.5 L63.5,5 H115.5 L114,6.5 Z" />
+                      <Path Classes="side" Data="M114,6.5 L115.5,5 V17.5 L114,19 Z" />
+                      <Path Classes="shine" Data="M62,6.5 H114 V19" />
+                      <Path Data="M69,12 m-3.6,0 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z" Fill="{StaticResource BrushGold}" Stroke="#1E232B" StrokeThickness="0.25" />
+                      <Path Data="M69,12 m-2.4,0 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0 Z" Fill="#05070A" Stroke="#7A4E0C" StrokeThickness="0.25" />
+                      <Path Data="M69.9,10.4 a1.1,1.1 0 0 1 0.9,1" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
+                      <Panel x:Name="PadReceptor" Canvas.Left="66.6" Canvas.Top="9.6" Width="4.8" Height="4.8" />
+                      <Path Data="M76,9.4 H110 A2.6,2.6 0 0 1 110,14.6 H76 A2.6,2.6 0 0 1 76,9.4 Z" Fill="#15191E" Stroke="#0A0C0F" StrokeThickness="0.2" />
+                      <Path Data="M76,14.3 H110" Stroke="White" StrokeThickness="0.25" Opacity="0.25" />
+                      <Canvas x:Name="CanvasQueueInbound">
+                        <Canvas.Styles>
+                          <Style Selector="Ellipse">
+                            <Setter Property="Canvas.Top" Value="10.3" />
+                            <Setter Property="Width" Value="3.4" />
+                            <Setter Property="Height" Value="3.4" />
+                            <Setter Property="Fill" Value="#05070A" />
+                            <Setter Property="Stroke" Value="#4A525C" />
+                            <Setter Property="StrokeThickness" Value="0.25" />
+                          </Style>
+                        </Canvas.Styles>
+                        <Ellipse Canvas.Left="106.3" />
+                        <Ellipse Canvas.Left="100.3" />
+                        <Ellipse Canvas.Left="94.3" />
+                        <Ellipse Canvas.Left="88.3" />
+                        <Ellipse Canvas.Left="82.3" />
+                        <Ellipse Canvas.Left="76.3" />
+                      </Canvas>
+                      <Path Data="M112.6,41.18 V78.82 L80,97.64 L47.4,78.82 V41.18 L80,22.36 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
+                      <Path Data="M111.7,41.7 V78.3 L80,96.6 L48.3,78.3 V41.7 L80,23.4 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.3" />
+                      <Path Data="M110.9,42.16 V77.84 L80,95.68 L49.1,77.84 V42.16 L80,24.32 Z" Fill="#0A0D12" Stroke="#1E232B" StrokeThickness="0.3" />
+                      <views:Honeycomb x:Name="HoneycombInbound" Connections="{Binding NetworkBToken.ConnectionsInbound}" Canvas.Left="47" Canvas.Top="27" Width="66" Height="66" />
+                      <Path Data="M82,25.06 L109.3,40.82" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
                     </Canvas>
-                    <Path Data="M81.5,100 V102 H86.5 V100 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.2" StrokeJoin="Round" />
-                    <Path Data="M82.4,102 V104.5 A1.6,0.46 0 0 0 85.6,104.5 V102 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.2" StrokeJoin="Round" />
-                    <Path Data="M83.3,100.3 V101.8 M84.7,100.3 V101.8" Stroke="#1E232B" StrokeThickness="0.15" Opacity="0.6" />
-                    <Path Data="M85.9,100.4 V101.7" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.4" />
-                    <Path Classes="aluminum" Data="M0,0 L10,-10 H114 V90 L104,100 H0 Z" />
-                    <Path Classes="top" Data="M0,0 L10,-10 H114 L104,0 Z" />
-                    <Path Classes="side" Data="M104,0 L114,-10 V90 L104,100 Z" />
-                    <Path Classes="shine" Data="M0,0 H104 V100" />
-                    <Path Data="M2.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M99.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M2.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M99.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M3.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M100.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M3.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M100.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
-                    <Path Classes="aluminum" Data="M8,20 V7.5 L9.5,6 H61.5 V18.5 L60,20 Z" />
-                    <Path Classes="top" Data="M8,7.5 L9.5,6 H61.5 L60,7.5 Z" />
-                    <Path Classes="side" Data="M60,7.5 L61.5,6 V18.5 L60,20 Z" />
-                    <Path Classes="shine" Data="M8,7.5 H60 V20" />
-                    <Path Data="M15,13 m-3.6,0 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z" Fill="{StaticResource BrushGold}" Stroke="#1E232B" StrokeThickness="0.25" />
-                    <Path Data="M15,13 m-2.4,0 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0 Z" Fill="#05070A" Stroke="#7A4E0C" StrokeThickness="0.25" />
-                    <Path Data="M15.9,11.4 a1.1,1.1 0 0 1 0.9,1" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
-                    <Panel x:Name="PadReceptor" Canvas.Left="12.6" Canvas.Top="10.6" Width="4.8" Height="4.8" />
-                    <Path Data="M22,10.4 H56 A2.6,2.6 0 0 1 56,15.6 H22 A2.6,2.6 0 0 1 22,10.4 Z" Fill="#15191E" Stroke="#0A0C0F" StrokeThickness="0.2" />
-                    <Path Data="M22,15.3 H56" Stroke="White" StrokeThickness="0.25" Opacity="0.25" />
-                    <Canvas x:Name="CanvasQueueInbound">
+                    <Canvas x:Name="CanvasNozzlesInbound">
                       <Canvas.Styles>
-                        <Style Selector="Ellipse">
-                          <Setter Property="Canvas.Top" Value="11.3" />
-                          <Setter Property="Width" Value="3.4" />
-                          <Setter Property="Height" Value="3.4" />
-                          <Setter Property="Fill" Value="#05070A" />
-                          <Setter Property="Stroke" Value="#4A525C" />
-                          <Setter Property="StrokeThickness" Value="0.25" />
+                        <Style Selector="views|NozzleInbound">
+                          <Setter Property="Transitions" Value="{StaticResource TransitionsAim}" />
                         </Style>
                       </Canvas.Styles>
-                      <Ellipse Canvas.Left="52.3" />
-                      <Ellipse Canvas.Left="46.3" />
-                      <Ellipse Canvas.Left="40.3" />
-                      <Ellipse Canvas.Left="34.3" />
-                      <Ellipse Canvas.Left="28.3" />
-                      <Ellipse Canvas.Left="22.3" />
+                      <views:NozzleInbound Canvas.Left="32.91" Canvas.Top="19.05" ZIndex="16" />
+                      <views:NozzleInbound Canvas.Left="32.91" Canvas.Top="31.55" ZIndex="15" />
+                      <views:NozzleInbound Canvas.Left="32.91" Canvas.Top="44.05" ZIndex="14" />
+                      <views:NozzleInbound Canvas.Left="32.91" Canvas.Top="56.55" ZIndex="13" />
+                      <views:NozzleInbound Canvas.Left="11.26" Canvas.Top="10.3" ZIndex="12" />
+                      <views:NozzleInbound Canvas.Left="11.26" Canvas.Top="22.8" ZIndex="11" />
+                      <views:NozzleInbound Canvas.Left="11.26" Canvas.Top="35.3" ZIndex="10" />
+                      <views:NozzleInbound Canvas.Left="11.26" Canvas.Top="47.8" ZIndex="9" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="25.98" Canvas.Top="69.5" ZIndex="8" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="25.98" Canvas.Top="78.5" ZIndex="7" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="25.98" Canvas.Top="87.5" ZIndex="6" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="25.98" Canvas.Top="96.5" ZIndex="5" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="10.39" Canvas.Top="63.2" ZIndex="4" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="10.39" Canvas.Top="72.2" ZIndex="3" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="10.39" Canvas.Top="81.2" ZIndex="2" />
+                      <views:NozzleInbound IsBlock="True" Canvas.Left="10.39" Canvas.Top="90.2" ZIndex="1" />
                     </Canvas>
-                    <Path Data="M66,60 m-35.5,0 a35.5,35.5 0 1 0 71,0 a35.5,35.5 0 1 0 -71,0 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
-                    <Path Data="M66,60 m-34,0 a34,34 0 1 0 68,0 a34,34 0 1 0 -68,0 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M66,60 m-32.5,0 a32.5,32.5 0 1 0 65,0 a32.5,32.5 0 1 0 -65,0 Z" Fill="#0A0D12" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <views:Honeycomb x:Name="HoneycombInbound" Connections="{Binding NetworkBToken.ConnectionsInbound}" Canvas.Left="33" Canvas.Top="27" Width="66" Height="66" />
-                    <Path Data="M83.4,29.7 A34.8,34.8 0 0 1 99.8,49.2" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
+                    <Canvas x:Name="CanvasPipesInbound" />
                     <Canvas x:Name="CanvasFlashesInbound" />
                     <ItemsControl x:Name="ItemsRingsInbound" ItemsSource="{Binding NetworkBToken.ConnectionsInbound}" ClipToBounds="False">
                       <ItemsControl.ItemsPanel>
@@ -1188,7 +1156,7 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="models:Network+Peer">
                         <Canvas>
-                          <TemplatedControl Classes="beam" Theme="{StaticResource ThemeBeam}" Canvas.Right="23.6" Canvas.Top="-5" />
+                          <TemplatedControl Classes="beam" Theme="{StaticResource ThemeBeam}" Canvas.Right="23.6" />
                         </Canvas>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -1215,12 +1183,6 @@
                     </Path.Stroke>
                   </Path>
                   <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel">
-                    <Canvas IsVisible="{Binding !IsClient}">
-                      <Path Data="{StaticResource GeometrySocketCable}" Stroke="#0A0C0F" StrokeThickness="3" />
-                      <Path Data="{StaticResource GeometrySocketCable}" Stroke="#262B33" StrokeThickness="2.6" />
-                      <Path Data="{StaticResource GeometrySocketCable}" Stroke="#4A525C" StrokeThickness="1.5" RenderTransform="translate(0px,-0.4px)" />
-                      <Path Data="{StaticResource GeometrySocketCable}" Stroke="#A9B3BF" StrokeThickness="0.45" Opacity="0.6" RenderTransform="translate(0px,-0.75px)" />
-                    </Canvas>
                     <Canvas Canvas.Left="-58.5" Canvas.Top="45.75" RenderTransformOrigin="0,0" RenderTransform="rotate(11deg)">
                       <Path Data="M-10,0 V-1.6 L-7.4,-4.2 H12.6 V-2.6 L10,0 Z" Fill="{StaticResource BrushAluminum}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                       <Path Data="M-10,-1.6 L-7.4,-4.2 H12.6 L10,-1.6 Z" Fill="#66FFFFFF" />

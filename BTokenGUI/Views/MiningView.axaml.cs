@@ -47,7 +47,6 @@ public partial class MiningView : UserControl
   const double SECONDS_LEVEL = 1.5;
   const double SECONDS_DISSOLVE = 0.6;
   const double SCALE_DISSOLVED = 0.4;
-  const double OFFSET_MOUTH_NOZZLE = 23.6;
   const double OFFSET_CENTER_RING = 3;
   const double SECONDS_BEAM_FLASH = 0.8;
   const double SCALE_BEAM_RECEPTOR = 0.6;
@@ -63,24 +62,37 @@ public partial class MiningView : UserControl
     ItemsFlights.ContainerPrepared += StartFlight;
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
 
-    foreach ((Canvas nozzles, Canvas shadows) in new[] { (CanvasNozzlesOutbound, CanvasNozzlesOutboundShadow), (CanvasNozzlesInbound, CanvasNozzlesInboundShadow) })
-      foreach (TemplatedControl nozzle in nozzles.Children)
-      {
-        TemplatedControl shadow = new() { Theme = nozzle.Theme, Classes = { "shadow" }, RenderTransform = nozzle.RenderTransform };
-
-        shadow.Classes.Set("block", nozzle.Classes.Contains("block"));
-        Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
-        Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
-        shadows.Children.Add(shadow);
-      }
-
-    foreach (TemplatedControl nozzle in CanvasNozzlesInbound.Children)
+    foreach (TemplatedControl nozzle in CanvasNozzlesOutbound.Children)
     {
-      TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Classes = { "beam" } };
+      TemplatedControl shadow = new() { Theme = nozzle.Theme, Classes = { "shadow" } };
 
-      Canvas.SetRight(beam, OFFSET_MOUTH_NOZZLE * (nozzle.RenderTransform?.Value.M11 ?? 1));
-      Canvas.SetTop(beam, -beam.Height / 2);
-      CanvasPipesInbound.Children.Add(new Canvas { RenderTransformOrigin = RelativePoint.TopLeft, Children = { beam } });
+      Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
+      Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
+      CanvasNozzlesOutboundShadow.Children.Add(shadow);
+    }
+
+    StyledProperty<double>[] propertiesAim = [NozzleInbound.AimXProperty, NozzleInbound.AimYProperty, NozzleInbound.AimZProperty];
+
+    foreach (NozzleInbound nozzle in CanvasNozzlesInbound.Children)
+    {
+      NozzleInbound shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Effect = new BlurEffect { Radius = 8 } };
+      TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Classes = { "beam" } };
+      Canvas pipe = new() { RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new RotateTransform(), Children = { beam } };
+
+      foreach (StyledProperty<double> property in propertiesAim)
+        shadow.Bind(property, nozzle.GetObservable(property));
+
+      Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
+      Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
+      CanvasNozzlesInboundShadow.Children.Add(shadow);
+      Canvas.SetRight(beam, 0);
+      CanvasPipesInbound.Children.Add(pipe);
+
+      nozzle.PropertyChanged += (_, args) =>
+      {
+        if (propertiesAim.Any(property => property == args.Property))
+          PlaceBeam(nozzle, pipe);
+      };
     }
 
     CanvasNozzlesOutbound.LayoutUpdated += (_, _) => AimNozzles();
@@ -103,12 +115,15 @@ public partial class MiningView : UserControl
     if (CanvasInbound.IsEffectivelyVisible && DataContext is MainViewModel { NetworkBToken: Network network } && FindBorderInbound() is (Point pointTopInbound, Point pointBottomInbound))
       for (int i = 0; i < CanvasNozzlesInbound.Children.Count; i++)
       {
+        NozzleInbound nozzle = (NozzleInbound)CanvasNozzlesInbound.Children[i];
         Control pipe = CanvasPipesInbound.Children[i];
+        Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));
         string iP = network.ConnectionsInbound
           .FirstOrDefault(c => !c.IsLeaving && (i < Network.COUNT_SLOTS ? c.IndexSlotSegments == i : c.IndexSlotBlocks == i - Network.COUNT_SLOTS))?.IP;
 
+        nozzle.Aim(iP == null ? null : FindPointPeer(iP, pointTopInbound, pointBottomInbound) - pointSocket);
         pipe.IsVisible = iP != null;
-        AimNozzle(CanvasNozzlesInbound.Children[i], CanvasNozzlesInboundShadow.Children[i], pipe, iP, pointTopInbound, pointBottomInbound);
+        FindDescendant<Control>(pipe, "beam").Width = FindLengthBeam(pointSocket, pointTopInbound, pointBottomInbound);
       }
   }
 
@@ -128,12 +143,26 @@ public partial class MiningView : UserControl
       Canvas.SetLeft(pipe, pointSocket.X);
       Canvas.SetTop(pipe, pointSocket.Y);
       pipe.RenderTransform = swivel;
-      FindDescendant<Control>(pipe, "beam").Width = Math.Max(Point.Distance(pointTop, pointSocket), Point.Distance(pointBottom, pointSocket));
+      FindDescendant<Control>(pipe, "beam").Width = FindLengthBeam(pointSocket, pointTop, pointBottom);
       angle = Math.Atan2(-aim.Y, -aim.X) * 180 / Math.PI;
     }
 
     swivel.Angle = angle;
     ((RotateTransform)FindDescendant<Canvas>(nozzle, "bellows").RenderTransform).Angle = angle / 2;
+  }
+
+  static double FindLengthBeam(Point pointOrigin, Point pointTop, Point pointBottom)
+  {
+    return Math.Max(Point.Distance(pointTop, pointOrigin), Point.Distance(pointBottom, pointOrigin));
+  }
+
+  static void PlaceBeam(NozzleInbound nozzle, Control pipe)
+  {
+    (Point pointMouth, Vector direction) = nozzle.GetMouth();
+
+    Canvas.SetLeft(pipe, Canvas.GetLeft(nozzle) + pointMouth.X);
+    Canvas.SetTop(pipe, Canvas.GetTop(nozzle) + pointMouth.Y);
+    ((RotateTransform)pipe.RenderTransform).Angle = Math.Atan2(-direction.Y, -direction.X) * 180 / Math.PI;
   }
 
   static Point FindPointPeer(string iP, Point pointTop, Point pointBottom)
@@ -232,7 +261,6 @@ public partial class MiningView : UserControl
     };
 
     Canvas.SetRight(beam, 0);
-    Canvas.SetTop(beam, -beam.Height / 2);
     Canvas.SetLeft(holder, pointOrigin.X);
     Canvas.SetTop(holder, pointOrigin.Y);
     CanvasFlashesInbound.Children.Add(holder);

@@ -14,6 +14,7 @@ public class Honeycomb : Control
   const double WIDTH_WALLS = 0.5;
   const double RADIUS_HALOS = 3.6;
   const int DIGITS_DISTANCE = 6;
+  const double ANGLE_ROTATION = Math.PI / 6;
 
   public static readonly StyledProperty<IEnumerable<Network.Peer>> ConnectionsProperty = AvaloniaProperty.Register<Honeycomb, IEnumerable<Network.Peer>>(nameof(Connections));
 
@@ -50,11 +51,20 @@ public class Honeycomb : Control
     double pitchRows = PITCH_CELLS * Math.Sqrt(3) / 2;
 
     return Enumerable.Range(-extent, 2 * extent + 1)
-      .SelectMany(row => Enumerable.Range(-extent, 2 * extent + 1).Select(column => new Point((column + (row & 1) / 2.0) * PITCH_CELLS, row * pitchRows)))
-      .OrderBy(center => Math.Round(Math.Sqrt(center.X * center.X + center.Y * center.Y), DIGITS_DISTANCE))
-      .ThenBy(center => Math.Atan2(center.Y, center.X))
+      .SelectMany(row => Enumerable.Range(-extent, 2 * extent + 1).Select(column => (Row: row, Column: column, Center: new Point((column + (row & 1) / 2.0) * PITCH_CELLS, row * pitchRows))))
+      .OrderBy(cell => FindDistanceHex(cell.Row, cell.Column))
+      .ThenBy(cell => Math.Round(Math.Sqrt(cell.Center.X * cell.Center.X + cell.Center.Y * cell.Center.Y), DIGITS_DISTANCE))
+      .ThenBy(cell => Math.Atan2(cell.Center.Y, cell.Center.X))
       .Take(Network.COUNT_CELLS)
+      .Select(cell => cell.Center.Transform(Matrix.CreateRotation(ANGLE_ROTATION)))
       .ToArray();
+  }
+
+  static int FindDistanceHex(int row, int column)
+  {
+    int axial = column - (row - (row & 1)) / 2;
+
+    return Math.Max(Math.Abs(row), Math.Max(Math.Abs(axial), Math.Abs(axial + row)));
   }
 
   static Geometry CreateGeometryCell()
@@ -66,7 +76,7 @@ public class Honeycomb : Control
     {
       for (int i = 0; i < 6; i++)
       {
-        double angle = Math.PI / 6 + i * Math.PI / 3;
+        double angle = Math.PI / 6 + ANGLE_ROTATION + i * Math.PI / 3;
         Point corner = new(radius * Math.Cos(angle), radius * Math.Sin(angle));
 
         if (i == 0)
