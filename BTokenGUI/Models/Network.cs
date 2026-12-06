@@ -10,6 +10,7 @@ public partial class Network
   public string Name { get; }
   public ObservableCollection<Peer> Peers { get; } = [];
   public ObservableCollection<Peer> PeersOutbound { get; } = [];
+  public ObservableCollection<Peer> PeersInbound { get; } = [];
 
   const string CONNECTION_OUTBOUND = "OUTBOUND";
 
@@ -26,6 +27,7 @@ public partial class Network
     {
       Peers.Remove(peer);
       PeersOutbound.Remove(peer);
+      PeersInbound.Remove(peer);
     }
 
     foreach (JsonElement peerJSON in peers.EnumerateArray())
@@ -42,7 +44,7 @@ public partial class Network
       peer.Update(peerJSON);
     }
 
-    foreach (Peer peer in Peers.Where(peer => peer.Connection == CONNECTION_OUTBOUND).Except(PeersOutbound).ToList())
-      PeersOutbound.Add(peer);
+    foreach (Peer peer in Peers.Except(PeersOutbound).Except(PeersInbound).ToList())
+      (peer.Connection == CONNECTION_OUTBOUND ? PeersOutbound : PeersInbound).Add(peer);
   }
 }
