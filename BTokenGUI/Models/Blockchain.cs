@@ -183,10 +183,16 @@ public partial class Blockchain : ObservableObject
       : [];
 
     foreach (JsonElement tXJSON in tXsWithoutChip.Values)
+    {
+      Chip chip = new(tXJSON);
+
       if (tXJSON.TryGetProperty("addressSource", out JsonElement addressSource) && addressesMiner.Contains(addressSource.GetString()))
-        Move(new Chip(tXJSON), Tank.Chips, TXsPool, TXsPool.Count);
+        Move(chip, Tank.Chips, TXsPool, TXsPool.Count);
+      else if (chip.IPPeerRelaying != null)
+        Move(chip, chip.IPPeerRelaying, TXsPool, TXsPool.Count);
       else
-        TXsPool.Add(new Chip(tXJSON));
+        TXsPool.Add(chip);
+    }
 
     long feeMax = TXsPool.Select(chip => chip.Fee).DefaultIfEmpty().Max();
 

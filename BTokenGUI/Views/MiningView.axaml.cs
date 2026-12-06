@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -104,9 +103,7 @@ public partial class MiningView : UserControl
     if (DataContext is not MainViewModel { NetworkBToken: Network network })
       return;
 
-    if (CanvasOutbound.IsEffectivelyVisible
-      && ItemsBlocksBitcoin.TranslatePoint(new Point(0, ItemsBlocksBitcoin.Bounds.Height), CanvasNozzlesOutbound) is Point pointTop
-      && ItemsBlocksBToken.TranslatePoint(new Point(), CanvasNozzlesOutbound) is Point pointBottom)
+    if (CanvasOutbound.IsEffectivelyVisible && FindBorderOutbound() is (Point pointTop, Point pointBottom))
       AimNozzlesBox(CanvasNozzlesOutbound, CanvasPipesOutbound, i => network.PeersOutbound.ElementAtOrDefault(i)?.IP, pointTop, pointBottom);
 
     if (CanvasInbound.IsEffectivelyVisible && FindBorderInbound() is (Point pointTopInbound, Point pointBottomInbound))
@@ -152,6 +149,15 @@ public partial class MiningView : UserControl
     return pointTop + (pointBottom - pointTop) * ((uint)iP.GetHashCode() / (double)uint.MaxValue);
   }
 
+  (Point Top, Point Bottom)? FindBorderOutbound()
+  {
+    if (ItemsBlocksBitcoin.TranslatePoint(new Point(0, ItemsBlocksBitcoin.Bounds.Height), CanvasNozzlesOutbound) is not Point pointTop
+      || ItemsBlocksBToken.TranslatePoint(new Point(), CanvasNozzlesOutbound) is not Point pointBottom)
+      return null;
+
+    return (pointTop, pointBottom);
+  }
+
   (Point Top, Point Bottom)? FindBorderInbound()
   {
     if (ItemsBlocksBitcoin.TranslatePoint(new Point(), CanvasInbound) is not Point pointBorder)
@@ -178,7 +184,7 @@ public partial class MiningView : UserControl
     ring.Transitions = (Transitions)Resources["TransitionsRing"];
 
     if (isArriving && FindBorderInbound() is (Point pointTop, Point pointBottom))
-      await FlashBeam(pointStart, FindPointPeer(connection.IP, pointTop, pointBottom), SCALE_BEAM_RECEPTOR);
+      await FlashBeam(pointStart, FindPointPeer(connection.IP, pointTop, pointBottom), SCALE_BEAM_RECEPTOR, SECONDS_BEAM_FLASH);
 
     ring.Opacity = 1;
     connection.PropertyChanged += (_, args) =>
@@ -220,18 +226,7 @@ public partial class MiningView : UserControl
     return null;
   }
 
-  void PulseCells(MainViewModel viewModel, NotifyCollectionChangedEventArgs args)
-  {
-    if (args.NewItems == null || !viewModel.BlockchainBToken.IsPlaced || viewModel.NetworkBToken == null || !CanvasInbound.IsEffectivelyVisible || FindBorderInbound() is not (Point pointTop, Point pointBottom))
-      return;
-
-    foreach (Blockchain.Chip chip in args.NewItems)
-      if (viewModel.NetworkBToken.ConnectionsInbound.FirstOrDefault(c => c.IP == chip.IPPeerRelaying && c.IndexCell >= 0 && !c.IsLeaving) is Network.Peer connection
-        && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell)
-        _ = FlashBeam(pointCell, FindPointPeer(connection.IP, pointTop, pointBottom), SCALE_BEAM_CELL);
-  }
-
-  async Task FlashBeam(Point pointOrigin, Point pointTarget, double scaleThickness)
+  async Task FlashBeam(Point pointOrigin, Point pointTarget, double scaleThickness, double seconds)
   {
     Vector aim = pointTarget - pointOrigin;
     TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Width = aim.Length, Opacity = 0 };
@@ -247,9 +242,50 @@ public partial class MiningView : UserControl
     Canvas.SetTop(holder, pointOrigin.Y);
     CanvasFlashesInbound.Children.Add(holder);
 
-    await Animate(beam, 0, SECONDS_BEAM_FLASH, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
+    await Animate(beam, 0, seconds, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
 
     Dispatcher.UIThread.Post(() => CanvasFlashesInbound.Children.Remove(holder));
+  }
+
+  List<Point> ReceiveFromPeer(string iP, Blockchain blockchain)
+  {
+    Network network = ((MainViewModel)DataContext).NetworkBToken;
+    int indexNozzle = network.PeersOutbound.ToList().FindIndex(peer => peer.IP == iP);
+
+    if (indexNozzle >= 0
+      && CanvasPipesOutbound.Children[indexNozzle].TransformToVisual(ItemsFlights) is Matrix matrixPipe
+      && CanvasNozzlesOutbound.TransformToVisual(ItemsFlights) is Matrix matrixNozzles
+      && FindBorderOutbound() is (Point pointTop, Point pointBottom))
+    {
+      Control nozzle = CanvasNozzlesOutbound.Children[indexNozzle];
+      Point pointMouth = new Point() * matrixPipe;
+      Vector direction = new Point(-1, 0) * matrixPipe - pointMouth;
+      List<Point> route = [pointMouth + direction / direction.Length * Point.Distance(pointMouth, FindPointPeer(iP, pointTop, pointBottom) * matrixNozzles)];
+
+      ExtendRoute(route, pointMouth);
+      ExtendRoute(route, new Point(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle)) * matrixNozzles);
+
+      return route;
+    }
+
+    if (network.ConnectionsInbound.FirstOrDefault(c => c.IP == iP && c.IndexCell >= 0 && !c.IsLeaving) is Network.Peer connection
+      && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell
+      && CanvasInbound.TransformToVisual(ItemsFlights) is Matrix matrixInbound
+      && FindBorderInbound() is (Point pointTopInbound, Point pointBottomInbound))
+    {
+      Point pointPeer = FindPointPeer(iP, pointTopInbound, pointBottomInbound);
+      List<Point> route = [pointPeer * matrixInbound];
+
+      ExtendRoute(route, pointCell * matrixInbound);
+      _ = FlashBeam(pointCell, pointPeer, SCALE_BEAM_CELL, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW);
+
+      foreach (Point point in TraceRoutePath("bellows", blockchain, ItemsFlights))
+        ExtendRoute(route, point);
+
+      return route;
+    }
+
+    return [];
   }
 
   protected override void OnDataContextChanged(EventArgs e)
@@ -264,7 +300,6 @@ public partial class MiningView : UserControl
           _ = AnimateLevel();
       };
 
-      viewModel.BlockchainBToken.TXsPool.CollectionChanged += (_, args) => PulseCells(viewModel, args);
       viewModel.PropertyChanged += (_, args) =>
       {
         if (args.PropertyName == nameof(MainViewModel.NetworkBToken))
@@ -309,17 +344,17 @@ public partial class MiningView : UserControl
     if ((isInflow || isOutflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
-    if (isMined)
+    if (isMined || good.Origin is string)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
 
-    Control controlOrigin = isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin;
+    List<Point> route = good.Origin is string iPPeer
+      ? ReceiveFromPeer(iPPeer, blockchain)
+      : FindCenter(isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
 
-    if (FindCenter(controlOrigin, ItemsFlights) is Point pointOrigin)
+    if (route.Count > 0)
     {
-      List<Point> route = [pointOrigin];
-
-      Canvas.SetLeft(container, pointOrigin.X - OFFSET_CENTER_GEM);
-      Canvas.SetTop(container, pointOrigin.Y - OFFSET_CENTER_GEM);
+      Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
+      Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
       container.Opacity = isInflow || isOutflow ? 0 : 1;
 
       if (isInflow || isOutflow)
@@ -515,6 +550,9 @@ public partial class MiningView : UserControl
 
     if (isInflow)
       return TraceRoutePath("neckChip", blockchain, target);
+
+    if (good.Origin is string)
+      return TraceRoutePath("poolGuard", blockchain, target);
 
     if (good is Blockchain.Anchor && good.Origin == blockchain.Anchors)
       return TraceRoutePath("busbarAnchor", blockchain, target);
