@@ -51,7 +51,7 @@ public partial class MiningView : UserControl
   const double SECONDS_BEAM_FLASH = 0.8;
   const double SCALE_BEAM_RECEPTOR = 0.6;
   const double SCALE_BEAM_CELL = 0.35;
-  const double TILT_OUTBOUND = 45;
+  const double TILT_OUTBOUND = 30;
 
   bool IsCyclingNeutrons;
 
