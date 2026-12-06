@@ -901,7 +901,7 @@
                   </Canvas>
                 </Canvas>
                 <Canvas IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).NetworkBToken}" x:DataType="models:Network">
-                  <Path Data="M-40.92,47 C-70.46,47 -77.57,36.41 -100.1,29.28 L-108.68,36.53 L-111.6,41.2 L-113.28,55.08 L-110,70 L-108,70 L-113.28,84.92 L-111.6,98.8 L-108.68,103.47 L-100.1,110.72 C-77.57,103.59 -70.46,93 -40.92,93 A4.6,23 0 0 0 -40.92,47 Z M-94.00,60.50 L-132.00,60.50 L-132.00,79.50 L-94.00,79.50 Z M-98.20,90.19 L-134.43,101.65 L-128.70,119.76 L-92.47,108.31 Z M-100.70,73.60 L-138.34,78.77 L-135.76,97.59 L-98.11,92.43 Z M-98.11,47.57 L-135.76,42.41 L-138.34,61.23 L-100.70,66.40 Z M-92.47,31.69 L-128.70,20.24 L-134.43,38.35 L-98.20,49.81 Z M-87.95,37.33 L-124.81,28.09 L-129.43,46.52 L-92.57,55.76 Z M-88.00,60.50 L-126.00,60.50 L-126.00,79.50 L-88.00,79.50 Z M-92.57,84.24 L-129.43,93.48 L-124.81,111.91 L-87.95,102.67 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                  <Path Data="M-40.92,47 C-70.46,47 -77.57,36.41 -100.1,29.28 L-108.68,36.53 L-111.6,41.2 L-113.28,55.08 L-110,70 L-108,70 L-113.28,84.92 L-111.6,98.8 L-108.68,103.47 L-100.1,110.72 C-77.57,103.59 -70.46,93 -40.92,93 A4.6,23 0 0 0 -40.92,47 Z M-94.00,60.50 L-132.00,60.50 L-132.00,79.50 L-94.00,79.50 Z M-98.20,90.19 L-134.43,101.65 L-128.70,119.76 L-92.47,108.31 Z M-104.70,69.60 L-142.34,74.77 L-139.76,93.59 L-102.11,88.43 Z M-102.11,51.57 L-139.76,46.41 L-142.34,65.23 L-104.70,70.40 Z M-92.47,31.69 L-128.70,20.24 L-134.43,38.35 L-98.20,49.81 Z M-87.95,37.33 L-124.81,28.09 L-129.43,46.52 L-92.57,55.76 Z M-88.00,60.50 L-126.00,60.50 L-126.00,79.50 L-88.00,79.50 Z M-92.57,84.24 L-129.43,93.48 L-124.81,111.91 L-87.95,102.67 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
                     <Path.Effect>
                       <BlurEffect Radius="8" />
                     </Path.Effect>
@@ -988,15 +988,15 @@
                           <Setter Property="ContentTemplate">
                             <DataTemplate x:DataType="models:Network+Peer">
                               <Canvas>
-                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                <Path Data="M-136.10,83.50 L-139.07,83.91 C-152.94,85.81 -162.94,85.81 -174.94,85.81 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
                                   <Path.Effect>
                                     <BlurEffect Radius="8" />
                                   </Path.Effect>
                                 </Path>
-                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#1E232B" StrokeThickness="9" />
-                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
-                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
-                                <Path Data="M-132.10,87.50 L-135.07,87.91 C-148.94,89.81 -158.94,89.81 -170.94,89.81 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                                <Path Data="M-136.10,83.50 L-139.07,83.91 C-152.94,85.81 -162.94,85.81 -174.94,85.81 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-136.10,83.50 L-139.07,83.91 C-152.94,85.81 -162.94,85.81 -174.94,85.81 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-136.10,83.50 L-139.07,83.91 C-152.94,85.81 -162.94,85.81 -174.94,85.81 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-136.10,83.50 L-139.07,83.91 C-152.94,85.81 -162.94,85.81 -174.94,85.81 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
                               </Canvas>
                             </DataTemplate>
                           </Setter>
@@ -1005,15 +1005,15 @@
                           <Setter Property="ContentTemplate">
                             <DataTemplate x:DataType="models:Network+Peer">
                               <Canvas>
-                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
+                                <Path Data="M-136.10,56.50 L-139.07,56.09 C-152.94,54.19 -162.94,54.19 -174.94,54.19 H-420" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="9" Opacity="0.35">
                                   <Path.Effect>
                                     <BlurEffect Radius="8" />
                                   </Path.Effect>
                                 </Path>
-                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#1E232B" StrokeThickness="9" />
-                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
-                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
-                                <Path Data="M-132.10,52.50 L-135.07,52.09 C-148.94,50.19 -158.94,50.19 -170.94,50.19 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
+                                <Path Data="M-136.10,56.50 L-139.07,56.09 C-152.94,54.19 -162.94,54.19 -174.94,54.19 H-420" Stroke="#1E232B" StrokeThickness="9" />
+                                <Path Data="M-136.10,56.50 L-139.07,56.09 C-152.94,54.19 -162.94,54.19 -174.94,54.19 H-420" Stroke="#6B7686" StrokeThickness="8.4" />
+                                <Path Data="M-136.10,56.50 L-139.07,56.09 C-152.94,54.19 -162.94,54.19 -174.94,54.19 H-420" Stroke="#A9B3BF" StrokeThickness="5" RenderTransform="translate(0px,-1.2px)" />
+                                <Path Data="M-136.10,56.50 L-139.07,56.09 C-152.94,54.19 -162.94,54.19 -174.94,54.19 H-420" Stroke="#E2E8EF" StrokeThickness="1.4" Opacity="0.8" RenderTransform="translate(0px,-2.2px)" />
                               </Canvas>
                             </DataTemplate>
                           </Setter>
@@ -1096,8 +1096,8 @@
                     <TemplatedControl Classes="shaded" Classes.lit="{Binding PeersOutbound.Count, Converter={x:Static views:MiningView.ConverterCountExceeds}, ConverterParameter=0}" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-130" Canvas.Top="70" RenderTransformOrigin="36,0" RenderTransform="rotate(-0deg)" />
                     <TemplatedControl Classes.lit="{Binding PeersOutbound.Count, Converter={x:Static views:MiningView.ConverterCountExceeds}, ConverterParameter=1}" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="99.25" RenderTransformOrigin="36,0" RenderTransform="rotate(-17.55deg)" />
                     <TemplatedControl Classes.lit="{Binding PeersOutbound.Count, Converter={x:Static views:MiningView.ConverterCountExceeds}, ConverterParameter=4}" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-131.34" Canvas.Top="40.75" RenderTransformOrigin="36,0" RenderTransform="rotate(17.55deg)" />
-                    <TemplatedControl Classes.lit="{Binding PeersOutbound.Count, Converter={x:Static views:MiningView.ConverterCountExceeds}, ConverterParameter=2}" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="83.02" RenderTransformOrigin="36,0" RenderTransform="rotate(-7.81deg)" />
-                    <TemplatedControl Classes.lit="{Binding PeersOutbound.Count, Converter={x:Static views:MiningView.ConverterCountExceeds}, ConverterParameter=3}" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-135.41" Canvas.Top="56.98" RenderTransformOrigin="36,0" RenderTransform="rotate(7.81deg)" />
+                    <TemplatedControl Classes.lit="{Binding PeersOutbound.Count, Converter={x:Static views:MiningView.ConverterCountExceeds}, ConverterParameter=2}" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-139.41" Canvas.Top="79.02" RenderTransformOrigin="36,0" RenderTransform="rotate(-7.81deg)" />
+                    <TemplatedControl Classes.lit="{Binding PeersOutbound.Count, Converter={x:Static views:MiningView.ConverterCountExceeds}, ConverterParameter=3}" Theme="{StaticResource ThemeNozzle}" Canvas.Left="-139.41" Canvas.Top="60.98" RenderTransformOrigin="36,0" RenderTransform="rotate(7.81deg)" />
                   </Canvas>
                   <Canvas Canvas.Left="-112" Canvas.Top="25" Width="76" Height="90">
                     <Canvas.OpacityMask>
