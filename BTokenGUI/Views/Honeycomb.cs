@@ -10,9 +10,9 @@ namespace BTokenGUI.Views;
 
 public class Honeycomb : Control
 {
-  const double PITCH_CELLS = 3.6;
+  const double PITCH_CELLS = 3.2;
   const double WIDTH_WALLS = 0.5;
-  const double RADIUS_HALOS = 3.6;
+  const double RADIUS_HALOS = 3.2;
   const int DIGITS_DISTANCE = 6;
   const double ANGLE_ROTATION = Math.PI / 6;
 
