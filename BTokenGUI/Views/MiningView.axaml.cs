@@ -7,6 +7,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
 using Avalonia.Data.Converters;
@@ -57,6 +58,49 @@ public partial class MiningView : UserControl
     InitializeComponent();
 
     ItemsFlights.ContainerPrepared += StartFlight;
+
+    foreach (TemplatedControl nozzle in CanvasNozzlesOutbound.Children)
+    {
+      TemplatedControl shadow = new() { Theme = nozzle.Theme, Classes = { "shadow" } };
+
+      Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
+      Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
+      CanvasNozzlesOutboundShadow.Children.Add(shadow);
+    }
+
+    CanvasNozzlesOutbound.LayoutUpdated += (_, _) => AimNozzles();
+  }
+
+  void AimNozzles()
+  {
+    if (!CanvasNozzlesOutbound.IsEffectivelyVisible
+      || ItemsBlocksBitcoin.TranslatePoint(new Point(0, ItemsBlocksBitcoin.Bounds.Height), CanvasNozzlesOutbound) is not Point pointTop
+      || ItemsBlocksBToken.TranslatePoint(new Point(), CanvasNozzlesOutbound) is not Point pointBottom)
+      return;
+
+    for (int i = 0; i < CanvasNozzlesOutbound.Children.Count; i++)
+    {
+      Control nozzle = CanvasNozzlesOutbound.Children[i];
+      Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));
+      RotateTransform swivel = (RotateTransform)FindDescendant<Canvas>(nozzle, "swivel").RenderTransform;
+      double angle = 0;
+
+      FindDescendant<Canvas>(CanvasNozzlesOutboundShadow.Children[i], "swivel").RenderTransform = swivel;
+
+      if (ItemsPipesOutbound.ContainerFromIndex(i) is Control pipe)
+      {
+        Vector aim = pointTop + (pointBottom - pointTop) * ((uint)((Network.Peer)pipe.DataContext).IP.GetHashCode() / (double)uint.MaxValue) - pointSocket;
+
+        Canvas.SetLeft(pipe, pointSocket.X);
+        Canvas.SetTop(pipe, pointSocket.Y);
+        pipe.RenderTransform = swivel;
+        FindDescendant<Panel>(pipe, "beam").Width = Math.Max(Point.Distance(pointTop, pointSocket), Point.Distance(pointBottom, pointSocket));
+        angle = Math.Atan2(-aim.Y, -aim.X) * 180 / Math.PI;
+      }
+
+      swivel.Angle = angle;
+      ((RotateTransform)FindDescendant<Canvas>(nozzle, "bellows").RenderTransform).Angle = angle / 2;
+    }
   }
 
   protected override void OnDataContextChanged(EventArgs e)
