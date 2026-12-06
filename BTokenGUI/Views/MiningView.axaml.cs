@@ -38,10 +38,6 @@ public partial class MiningView : UserControl
   const double SECONDS_PRINT = 4;
   const double HEIGHT_PRINT = 78;
   const int COUNT_STEPS_SWIVEL = 16;
-  const double SPEED_TRANSPORT = 96;
-  const double OFFSET_INSERT = 36;
-  const double SECONDS_SWING = 0.6;
-  const double SCALE_SWUNG = -0.25;
   const double BOTTOM_LIQUID = 60;
   const double HEIGHT_LIQUID = 61.541;
   const double SECONDS_LEVEL = 1.5;
@@ -417,14 +413,14 @@ public partial class MiningView : UserControl
 
   async Task Print(ContentPresenter container, Control controlPlace)
   {
-    if (BedPrint.TranslatePoint(new Point(), container) is not Point pointBed || FindCenter(CanvasNozzle, container) is not Point pointNozzle)
+    if (controlPlace.TranslatePoint(new Point(), container) is not Point pointPlace || FindCenter(CanvasNozzle, container) is not Point pointNozzle)
       return;
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
 
     Control block = container.Child;
     Panel layer = FindDescendant<Panel>(block, "layer");
-    Vector aimTop = pointBed + ((Path)layer.Children[0]).Data.Bounds.Center - pointNozzle;
+    Vector aimTop = pointPlace + ((Path)layer.Children[0]).Data.Bounds.Center - pointNozzle;
 
     Vector[] aims = Enumerable.Range(0, COUNT_STEPS_SWIVEL + 1)
       .Select(i => aimTop + new Vector(0, HEIGHT_PRINT * (COUNT_STEPS_SWIVEL - i) / COUNT_STEPS_SWIVEL))
@@ -432,7 +428,7 @@ public partial class MiningView : UserControl
 
     double[] angles = aims.Select(aim => Math.Atan2(aim.Y, aim.X) * 180 / Math.PI).ToArray();
 
-    block.RenderTransform = new TranslateTransform(pointBed.X, pointBed.Y);
+    block.RenderTransform = new TranslateTransform(pointPlace.X, pointPlace.Y);
     PanelLaser.IsVisible = true;
 
     await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer }
@@ -446,43 +442,6 @@ public partial class MiningView : UserControl
     await Task.WhenAll(
       Animate(layer, 0, SECONDS_COOL, new LinearEasing(), (Visual.OpacityProperty, [1, 0])),
       AnimateSwivel(SECONDS_COOL, new CubicEaseInOut(), [angles[^1], angles[0]]));
-
-    if (controlPlace.TranslatePoint(new Point(), container) is Point pointPlace)
-    {
-      List<Point> routeCarriage = [pointBed];
-
-      ExtendRoute(routeCarriage, new Point(pointBed.X, pointPlace.Y - OFFSET_INSERT));
-
-      List<Point> routeInsert = [routeCarriage[^1]];
-
-      ExtendRoute(routeInsert, new Point(pointBed.X, pointPlace.Y));
-      ExtendRoute(routeInsert, pointPlace);
-
-      await Task.WhenAll(AnimateTransport(block, routeCarriage, new Point()), AnimateTransport(CanvasPlatform, routeCarriage, pointBed));
-      await Animate(CanvasSwing, 0, SECONDS_SWING, new CubicEaseInOut(), (ScaleTransform.ScaleXProperty, [1, SCALE_SWUNG]));
-      await AnimateTransport(block, routeInsert, new Point());
-
-      routeCarriage.Reverse();
-
-      _ = ReturnCarriage(routeCarriage, pointBed);
-    }
-  }
-
-  async Task ReturnCarriage(List<Point> route, Point pointBed)
-  {
-    await AnimateTransport(CanvasPlatform, route, pointBed);
-    await Animate(CanvasSwing, 0, SECONDS_SWING, new CubicEaseInOut(), (ScaleTransform.ScaleXProperty, [SCALE_SWUNG, 1]));
-  }
-
-  static Task AnimateTransport(Animatable target, List<Point> route, Point origin)
-  {
-    return Animate(
-      target,
-      0,
-      (route.Count - 1) * SPACING_ROUTE / SPEED_TRANSPORT,
-      new CubicEaseInOut(),
-      (TranslateTransform.XProperty, route.Select(point => point.X - origin.X).ToArray()),
-      (TranslateTransform.YProperty, route.Select(point => point.Y - origin.Y).ToArray()));
   }
 
   async Task CycleNeutrons(Control container)

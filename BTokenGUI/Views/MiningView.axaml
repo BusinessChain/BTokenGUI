@@ -98,7 +98,6 @@
     <StreamGeometry x:Key="GeometryTankInterior">M20,-1.541 A16,4.571 0 0 1 52,-1.541 V60 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPoolGuard">M-32.72,-16.48 L-31.97,-16.37 -31.22,-16.09 -30.47,-16.05 -29.72,-16.35 -28.97,-16.63 -28.22,-16.49 -27.12,-15.96 -25.91,-15.41 -24.71,-15.13 -23.50,-15.04 -22.28,-14.93 -21.05,-14.89 -19.75,-15.08 -18.40,-15.37 -17.10,-15.35 -15.95,-14.78 -14.92,-13.90 -13.87,-13.19 -12.70,-12.78 -11.51,-12.39 -10.44,-11.75 -9.48,-10.92 -8.51,-10.14 -7.48,-9.48 -6.47,-8.79 -5.54,-7.99 -4.53,-7.30 -3.28,-6.87 -1.89,-6.56 -0.70,-5.97 0.04,-4.92 0.50,-3.62 1.00,-2.41 1.66,-1.35 2.35,-0.33 2.94,0.75 3.58,1.79 4.38,2.74 5.24,3.67 5.87,4.74 6.22,5.94 6.63,7.11 7.41,8.12 8.39,9.09 9.09,10.19 9.30,11.45 9.19,12.78 9.10,14.08 9.09,15.34 9.01,16.59 8.91,17.83 9.10,19.03 9.66,20.22 10.26,21.44 10.46,22.41 10.24,23.16 10.02,23.91 10.12,24.66 10.42,25.41 10.54,26.16 10.38,26.91 10.13,27.66 9.97,28.41 9.77,29.16 9.39,29.91 9.04,30.66 9.11,31.41 9.71,32.16 10.42,32.91 10.74,33.66 10.61,34.41 10.38,35.16 10.29,35.92 10.25,36.67 10.07,37.42 9.83,38.17 10.48,38.92 10.37,39.67 10.09,40.42 10.05,41.17 10.35,41.92 10.63,42.67 10.49,43.42 9.97,44.17 9.47,44.92 9.28,45.67 9.31,46.42 9.37,47.06 9.55,47.34 10.01,47.58 10.62,47.78 10.98,47.97 10.81,48.24 10.37,48.57 10.14,48.89 10.29,49.12 10.49,49.33 10.49,49.60 10.32,49.95 10.25,50.26 10.35,50.52 10.46,50.77 10.50,51.06 10.70,51.27 11.24,51.26 11.95,51.09 11.49,51.72 11.69,51.90 11.69,52.23 11.79,52.50 12.21,52.48 12.80,52.25 13.19,52.18 13.25,52.46 13.15,52.96 13.12,53.42 13.18,53.78 13.25,54.17 13.36,54.53 13.64,54.62 14.11,54.33 14.60,53.95 14.91,53.88 15.05,54.18 15.21,54.48 15.49,54.47 15.82,54.26 16.09,54.21 16.29,54.43 16.49,54.72 16.71,54.93 16.95,55.16 17.18,55.57 17.43,55.94 17.73,55.89 18.05,55.29 18.80,54.58 19.55,54.26 20.30,54.39 21.05,54.62 21.80,54.71 22.55,54.75 23.30,54.93 24.05,55.17 24.80,55.23 24.33,57.52 23.97,59.78 23.31,61.91 21.70,63.77 22.81,66.03 22.52,67.84 21.75,70.06 21.95,72.40 21.32,74.33 22.10,76.89 23.35,78.57 23.97,80.70 24.32,82.83 24.80,85.20 24.05,85.09 23.30,85.15 22.55,85.40 21.80,85.52 21.05,85.23 20.30,84.66 19.55,84.22 18.80,84.14 18.05,84.34 16.85,84.55 15.62,84.69 14.36,84.92 13.07,85.23 11.76,85.41 10.52,85.13 9.38,84.44 8.29,83.69 7.14,83.20 5.93,82.95 4.72,82.65 3.61,82.08 2.57,81.38 1.51,80.76 0.39,80.24 -0.71,79.70 -1.73,79.01 -2.75,78.33 -3.94,77.88 -5.28,77.61 -6.60,77.24 -7.61,76.47 -8.30,75.34 -8.86,74.11 -9.49,72.99 -10.21,71.99 -10.90,70.96 -11.53,69.90 -12.25,68.92 -13.18,68.08 -14.19,67.26 -14.97,66.28 -15.44,65.12 -15.81,63.92 -16.41,62.84 -17.27,61.86 -18.09,60.84 -18.60,59.68 -18.81,58.42 -18.93,57.15 -19.06,55.90 -19.08,54.63 -18.89,53.35 -18.68,52.09 -18.79,50.88 -19.33,49.71 -20.02,48.52 -20.44,47.28 -20.45,46.42 -20.31,45.67 -20.29,44.92 -20.37,44.17 -20.36,43.42 -20.18,42.67 -20.02,41.92 -20.04,41.17 -20.17,40.42 -20.09,39.67 -19.67,38.92 -19.18,38.17 -19.03,37.42 -19.34,36.67 -19.86,35.92 -20.27,35.16 -20.47,34.41 -20.62,33.66 -20.77,32.91 -20.20,32.16 -20.09,31.41 -20.15,30.66 -20.40,29.91 -20.52,29.16 -20.23,28.41 -19.66,27.66 -19.22,26.91 -19.14,26.16 -19.34,25.41 -19.57,24.66 -19.77,23.91 -20.09,23.16 -20.55,22.41 -20.91,21.90 -20.87,21.66 -20.44,21.39 -20.00,21.10 -19.88,20.81 -20.05,20.57 -20.22,20.34 -20.16,20.06 -20.00,19.74 -19.97,19.44 -20.10,19.20 -20.24,18.96 -20.28,18.68 -20.38,18.42 -20.77,18.31 -21.40,18.36 -20.81,17.73 -21.29,17.70 -21.56,17.58 -21.58,17.28 -21.57,16.93 -21.79,16.77 -22.25,16.83 -22.70,16.91 -22.92,16.80 -22.97,16.49 -22.99,16.15 -23.07,15.84 -23.12,15.48 -23.09,14.98 -23.10,14.49 -23.33,14.30 -23.80,14.53 -24.33,14.95 -24.73,15.18 -24.96,15.09 -25.13,14.86 -25.36,14.76 -25.62,14.75 -25.86,14.67 -26.05,14.43 -26.27,14.21 -26.53,14.18 -26.80,14.26 -27.05,14.15 -27.27,13.70 -27.51,13.19 -27.79,13.03 -28.22,13.34 -28.97,13.86 -29.72,14.27 -30.47,14.47 -31.22,14.62 -31.97,14.77 -32.72,14.76 -33.20,12.31 -33.55,10.08 -34.17,7.86 -35.42,6.09 -36.20,3.44 -35.57,1.42 -35.77,-1.01 -35.00,-3.32 -34.71,-5.23 -35.82,-7.57 -34.21,-9.53 -33.55,-11.75 -33.19,-14.10 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPoolGuardAxis">M-40.92,-1 H-28 A23,23 0 0 1 -5,22 V47 A23,23 0 0 0 18,70 H36</StreamGeometry>
-    <StreamGeometry x:Key="GeometryRailTransport">M-1.5,431.2 V204 L-0.19,202.69 H0.5 V200.5 L1.4,199.6 H7.4 V431.2</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverter">M33,30 H142 A8,40 0 0 1 142,110 H33 A8,40 0 0 1 33,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverterGlow">M29,26 H146 A8.8,44 0 0 1 146,114 H29 A8.8,44 0 0 1 29,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
@@ -166,13 +165,18 @@
     </LinearGradientBrush>
     <SolidColorBrush x:Key="BrushTintGlass" Color="#BFD4E6" />
     <SolidColorBrush x:Key="BrushZinc" Color="#9AA3AC" />
-    <SolidColorBrush x:Key="BrushRust" Color="#6E4632" />
-    <LinearGradientBrush x:Key="BrushRailHead" StartPoint="0%,0%" EndPoint="100%,0%">
-      <GradientStop Offset="0" Color="#4E3222" />
-      <GradientStop Offset="0.35" Color="#9A7B66" />
-      <GradientStop Offset="0.7" Color="#D9DCDF" />
-      <GradientStop Offset="1" Color="#6A4431" />
+    <LinearGradientBrush x:Key="BrushHousing" StartPoint="0%,0%" EndPoint="100%,0%">
+      <GradientStop Offset="0" Color="#121519" />
+      <GradientStop Offset="0.35" Color="#1A1E24" />
+      <GradientStop Offset="0.7" Color="#2E343C" />
+      <GradientStop Offset="1" Color="#1A1E24" />
     </LinearGradientBrush>
+    <RadialGradientBrush x:Key="BrushBall" Center="60%,30%" GradientOrigin="68%,22%" RadiusX="65%" RadiusY="65%">
+      <GradientStop Offset="0" Color="#F4F7FA" />
+      <GradientStop Offset="0.25" Color="#C9D1DC" />
+      <GradientStop Offset="0.7" Color="#6B7686" />
+      <GradientStop Offset="1" Color="#2A303A" />
+    </RadialGradientBrush>
     <LinearGradientBrush x:Key="BrushCopperLying" StartPoint="0%,100%" EndPoint="0%,0%">
       <GradientStop Offset="0" Color="#5A2E17" />
       <GradientStop Offset="0.35" Color="#A8603A" />
@@ -822,6 +826,15 @@
                   <Path Classes="busbarAnchor" Data="M117.55,14.7964 V-27.3 A7.225,7.225 0 0 1 124.775,-34.525 H249.975 A7.4,7.163 0 0 0 257.375,-41.69 V-107.138 L254.75,-104.513" />
                 </Panel>
               </Panel>
+              <Canvas Width="0" Height="0" Margin="0,0,48,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="translate(0px,382.8576px)" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
+                <Path Classes="aluminum" Data="M-27.55,-83.6306 V-38.592 A12.45,12.45 0 0 0 -15.1,-26.142 H127.1 A2,1.94 0 0 1 129.1,-24.202 V6.987 A3.432,1.311 -76.72 0 1 127.6,11.487 L127.35,11.737 V15.237 H138.15 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 128.85,-37.592 H-13.35 A2,2 0 0 1 -15.35,-39.592 V-84.6306 L-17.1,-83.6306 Z" />
+                <Path Classes="top" Data="M-14.7642,-38.1778 A2,2 0 0 0 -13.35,-37.592 H128.85 A12.8,12.39 0 0 1 137.901,-33.963 L136.151,-32.963 A12.8,12.39 0 0 0 127.1,-36.592 H-15.1 A2,2 0 0 1 -16.5142,-37.1778 Z M127.35,11.737 L127.6,11.487 A3.432,1.311 -76.72 0 0 129.1,6.987 H139.9 A3.432,1.311 -76.72 0 1 138.4,11.487 L138.15,11.737 Z" />
+                <Path Classes="side" Data="M136.151,-32.963 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 A3.432,1.311 -76.72 0 1 138.4,11.487 L138.15,11.737 V15.237 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 137.901,-33.963 Z M-17.1,-83.6306 V-38.592 A2,2 0 0 0 -16.5142,-37.1778 L-14.7642,-38.1778 A2,2 0 0 1 -15.35,-39.592 V-84.6306 Z" />
+                <Path Classes="shine" Data="M-17.1,-83.6306 V-38.592 A2,2 0 0 0 -15.1,-36.592 H127.1 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 M127.35,11.737 H138.15 V15.237" />
+                <Path Data="M128.15,12.612 H137.35 V14.362 H128.15 Z" Fill="#05070A" />
+                <Path Classes="neckTank" Data="M-21.45,-158.8576 V-149.7646" />
+                <Path Classes="busbarChip" Data="M-21.45,-84.1306 V-39.092 A7.225,7.225 0 0 0 -14.225,-31.867 H127.975 A7.4,7.165 0 0 1 135.375,-24.702 V10.862 L132.75,13.487" />
+              </Canvas>
               <Panel x:Name="PanelConverter" Width="164" Height="140" Margin="0,114,-12.55,0" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}">
                 <Path Classes="glow" Data="{StaticResource GeometryConverterGlow}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Opacity="0" IsHitTestVisible="False">
                   <Path.Effect>
@@ -839,16 +852,16 @@
                   </Path.Effect>
                 </Path>
                 <Canvas Margin="5,10,-5,-10" IsHitTestVisible="False">
-                  <Path Data="M175.1,58.2 H176.5 V60.4 L177.5,61.4 H179.3 L180,62.9 A4.4,4.4 0 0 1 180,70.7 L179.3,72.2 H177.5 L176.5,73.2 V75.4 H175.1 A1.72,8.6 0 0 1 175.1,58.2 Z" Fill="Black" Opacity="0.35">
+                  <Path Data="M154.4,89.98 L157.53,86.77 Q157.97,86.24 159.11,86.24 H165.13 Q165.78,86.24 165.78,86.98 L162.15,92.54 A2.38,2.38 0 0 1 158.9,93.41 L154.56,90.63 Q154.4,90.5 154.4,89.98 Z" Fill="Black" Opacity="0.35">
                     <Path.Effect>
                       <BlurEffect Radius="8" />
                     </Path.Effect>
                   </Path>
-                  <Canvas x:Name="CanvasSwivelShadow" Canvas.Left="177.9" Canvas.Top="66.8" RenderTransformOrigin="0,0">
+                  <Canvas x:Name="CanvasSwivelShadow" Canvas.Left="160.09" Canvas.Top="91.35" RenderTransformOrigin="0,0">
                     <Canvas.RenderTransform>
-                      <RotateTransform Angle="46.5" />
+                      <RotateTransform Angle="76.8" />
                     </Canvas.RenderTransform>
-                    <Path Data="M4.1,-1.6 H7.2 V-3.2 H11 L15.5,-0.8 V0.8 L11,3.2 H7.2 V1.6 H4.1 Z" Fill="Black" Opacity="0.35">
+                    <Path Data="M1.6,-1.2 H4.2 C5.2,-1.2 5.6,-3.2 6.6,-3.2 H9.6 L14.1,-0.8 V0.8 L9.6,3.2 H6.6 C5.6,3.2 5.2,1.2 4.2,1.2 H1.6 Z" Fill="Black" Opacity="0.35">
                       <Path.Effect>
                         <BlurEffect Radius="8" />
                       </Path.Effect>
@@ -1112,6 +1125,57 @@
                     <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
                     <Path Data="M145.6,43.3 V79.7 H180.4 M135,90.3 L145.6,79.7" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
                   </Panel>
+                  <Canvas IsHitTestVisible="False">
+                    <Canvas x:Name="CanvasNozzle" Canvas.Left="160.09" Canvas.Top="91.35">
+                      <Canvas x:Name="CanvasSwivel" RenderTransformOrigin="0,0">
+                        <Canvas.RenderTransform>
+                          <RotateTransform Angle="76.8" />
+                        </Canvas.RenderTransform>
+                        <Panel x:Name="PanelLaser" Canvas.Left="14.1" Canvas.Top="-3" Height="6" IsVisible="False">
+                          <Border Height="3" Background="#FF8C28" Opacity="0.8">
+                            <Border.Effect>
+                              <BlurEffect Radius="2" />
+                            </Border.Effect>
+                          </Border>
+                          <Border Height="0.8" Background="#FFE7B0" />
+                        </Panel>
+                        <Path Data="M1.6,-1.2 H4.2 C5.2,-1.2 5.6,-3.2 6.6,-3.2 V3.2 C5.6,3.2 5.2,1.2 4.2,1.2 H1.6 Z" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round">
+                          <Path.Fill>
+                            <LinearGradientBrush StartPoint="0%,100%" EndPoint="0%,0%">
+                              <GradientStop Offset="0" Color="#5C646E" />
+                              <GradientStop Offset="0.35" Color="#8A939C" />
+                              <GradientStop Offset="0.7" Color="#C6CDD4" />
+                              <GradientStop Offset="1" Color="#7A838D" />
+                            </LinearGradientBrush>
+                          </Path.Fill>
+                        </Path>
+                        <Path Data="M6.6,-3.2 H9.6 A0.64,3.2 0 0 1 9.6,3.2 H6.6 A0.64,3.2 0 0 1 6.6,-3.2 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                        <Path Data="M9.6,-3.2 A0.64,3.2 0 0 1 9.6,3.2 L14.1,0.8 A0.16,0.8 0 0 0 14.1,-0.8 Z" Fill="{StaticResource BrushCopperLying}" Stroke="#3A1E0E" StrokeThickness="0.2" StrokeJoin="Round" />
+                        <Path Data="M2.5,-0.75 H4.1 M6.9,-2.2 H9.5 M10.3,-2 L13.7,-0.65" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
+                      </Canvas>
+                    </Canvas>
+                    <Path Data="M157.71,91.35 A2.38,2.38 0 1 1 162.47,91.35 A2.38,2.38 0 1 1 157.71,91.35 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.2" />
+                    <Path Data="F1 M156.73,89.18 A3.36,0.96 0 0 0 163.45,89.18 L163.17,90.51 A3.08,0.88 0 0 1 157.01,90.51 Z M154.67,90.19 A0.91,0.26 0 0 0 156.49,90.19 V90.68 A0.91,0.26 0 0 1 154.67,90.68 Z M160.69,90.19 A0.91,0.26 0 0 0 162.5,90.19 V90.68 A0.91,0.26 0 0 1 160.69,90.68 Z" Fill="{StaticResource BrushHousing}" Stroke="#1E232B" StrokeThickness="0.2" StrokeJoin="Round" />
+                    <Path Data="M161.63,91.27 A3.08,0.88 0 0 0 163.17,90.51 M161.69,90.85 A0.91,0.26 0 0 0 162.5,90.68" Stroke="White" StrokeThickness="0.25" StrokeLineCap="Round" Opacity="0.5" />
+                    <Path Data="M154.4,89.98 L157.53,86.77 Q157.97,86.24 159.11,86.24 H165.13 Q165.78,86.24 165.78,86.98 V87.08 L162.65,90.19 Q162.1,90.72 161.07,90.72 H155.05 Q154.4,90.72 154.4,90.4 Z" Fill="{StaticResource BrushHousing}" Stroke="#1E232B" StrokeThickness="0.2" StrokeJoin="Round" />                    <Canvas RenderTransformOrigin="0,0">
+                      <Canvas.RenderTransform>
+                        <MatrixTransform Matrix="1,0,0.5,-0.5,154,90.3" />
+                      </Canvas.RenderTransform>
+                      <Path Data="M1.05,0 H7.07 A1.05,1.05 0 0 1 8.12,1.05 V7.07 A1.05,1.05 0 0 1 7.07,8.12 H1.05 A1.05,1.05 0 0 1 0,7.07 V1.05 A1.05,1.05 0 0 1 1.05,0 Z" Stroke="#1E232B" StrokeThickness="0.2">
+                        <Path.Fill>
+                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Offset="0" Color="#23282F" />
+                            <GradientStop Offset="0.35" Color="#2C323A" />
+                            <GradientStop Offset="0.7" Color="#3A414B" />
+                            <GradientStop Offset="1" Color="#2C323A" />
+                          </LinearGradientBrush>
+                        </Path.Fill>
+                      </Path>
+                      <Path Data="M1.75,4.06 A2.31,2.31 0 1 1 6.37,4.06 A2.31,2.31 0 1 1 1.75,4.06 Z" Fill="{StaticResource BrushBall}" Stroke="#05070A" StrokeThickness="0.35" />
+                      <Path Data="M0.5,1.05 a0.55,0.55 0 1 0 1.1,0 a0.55,0.55 0 1 0 -1.1,0 M6.52,1.05 a0.55,0.55 0 1 0 1.1,0 a0.55,0.55 0 1 0 -1.1,0 M0.5,7.07 a0.55,0.55 0 1 0 1.1,0 a0.55,0.55 0 1 0 -1.1,0 M6.52,7.07 a0.55,0.55 0 1 0 1.1,0 a0.55,0.55 0 1 0 -1.1,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
+                      <Path Data="M1,1.4 a0.15,0.15 0 1 0 0.3,0 a0.15,0.15 0 1 0 -0.3,0 M7.02,1.4 a0.15,0.15 0 1 0 0.3,0 a0.15,0.15 0 1 0 -0.3,0 M1,7.42 a0.15,0.15 0 1 0 0.3,0 a0.15,0.15 0 1 0 -0.3,0 M7.02,7.42 a0.15,0.15 0 1 0 0.3,0 a0.15,0.15 0 1 0 -0.3,0" Fill="White" Opacity="0.6" />
+                    </Canvas>
+                  </Canvas>
                   <Panel Clip="{StaticResource GeometryCanister}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                     <ItemsControl x:Name="ItemsCanister" ItemsSource="{Binding BlocksAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
                       <ItemsControl.ItemContainerTheme>
@@ -1138,54 +1202,8 @@
                     <Path Data="M165,59.9 V84.3" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
                     <Path Data="M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z M135,53.9 H169.8 V90.3 M169.8,53.9 L180.4,43.3" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeJoin="Round" Opacity="0.6" />
                   </Panel>
-                  <Canvas IsHitTestVisible="False">
-                    <Path Data="M176.5,58.2 H175.1 A1.72,8.6 0 0 0 175.1,75.4 H176.5 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M176.5,58.2 A1.72,8.6 0 1 1 176.5,75.4 A1.72,8.6 0 1 1 176.5,58.2 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M176.34,59.3 A0.16,0.8 0 1 1 176.66,59.3 A0.16,0.8 0 1 1 176.34,59.3 Z M176.34,74.3 A0.16,0.8 0 1 1 176.66,74.3 A0.16,0.8 0 1 1 176.34,74.3 Z" Fill="#1A1E25" />
-                    <Path Data="M176.5,60.4 A1,1 0 0 0 177.5,61.4 H179.3 A1.08,5.4 0 0 1 179.3,72.2 H177.5 A1,1 0 0 0 176.5,73.2 A1.28,6.4 0 0 1 176.5,60.4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M179.3,61.4 A1.08,5.4 0 1 1 179.3,72.2 A1.08,5.4 0 1 1 179.3,61.4 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M179.3,62.629 A4.4,4.4 0 0 1 179.3,70.971 A0.834,4.171 0 0 1 179.3,62.629 Z" Stroke="#1E232B" StrokeThickness="0.3">
-                      <Path.Fill>
-                        <RadialGradientBrush Center="180.6,65.2" GradientOrigin="181.3,64.4" RadiusX="4.6" RadiusY="4.6">
-                          <GradientStop Offset="0" Color="#F4F7FA" />
-                          <GradientStop Offset="0.25" Color="#C9D1DC" />
-                          <GradientStop Offset="0.7" Color="#6B7686" />
-                          <GradientStop Offset="1" Color="#2A303A" />
-                        </RadialGradientBrush>
-                      </Path.Fill>
-                    </Path>
-                    <Path Data="M177.7,61.9 H179 M179.85,63.42 A3.9,3.9 0 0 1 181.43,65.15" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
-                    <Canvas x:Name="CanvasNozzle" Canvas.Left="177.9" Canvas.Top="66.8">
-                      <Canvas x:Name="CanvasSwivel" RenderTransformOrigin="0,0">
-                        <Canvas.RenderTransform>
-                          <RotateTransform Angle="46.5" />
-                        </Canvas.RenderTransform>
-                        <Panel x:Name="PanelLaser" Canvas.Left="15.5" Canvas.Top="-3" Height="6" IsVisible="False">
-                          <Border Height="3" Background="#FF8C28" Opacity="0.8">
-                            <Border.Effect>
-                              <BlurEffect Radius="2" />
-                            </Border.Effect>
-                          </Border>
-                          <Border Height="0.8" Background="#FFE7B0" />
-                        </Panel>
-                        <Path Data="M4.1,-1.6 H7.2 V1.6 H4.1 A0.32,1.6 0 0 1 4.1,-1.6 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                        <Path Data="M7.2,-3.2 H11 A0.64,3.2 0 0 1 11,3.2 H7.2 A0.64,3.2 0 0 1 7.2,-3.2 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                        <Path Data="M11,-3.2 A0.64,3.2 0 0 1 11,3.2 L15.5,0.8 A0.16,0.8 0 0 0 15.5,-0.8 Z" Fill="{StaticResource BrushCopperLying}" Stroke="#3A1E0E" StrokeThickness="0.2" StrokeJoin="Round" />
-                        <Path Data="M4.6,-1.05 H7 M7.6,-2.2 H10.9 M11.6,-2 L15.1,-0.65" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
-                      </Canvas>
-                    </Canvas>
-                  </Canvas>
                 </Panel>
               </Panel>
-              <Canvas Width="0" Height="0" Margin="0,0,48,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="translate(0px,382.8576px)" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                <Path Classes="aluminum" Data="M-27.55,-83.6306 V-38.592 A12.45,12.45 0 0 0 -15.1,-26.142 H127.1 A2,1.94 0 0 1 129.1,-24.202 V6.987 A3.432,1.311 -76.72 0 1 127.6,11.487 L127.35,11.737 V15.237 H138.15 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 128.85,-37.592 H-13.35 A2,2 0 0 1 -15.35,-39.592 V-84.6306 L-17.1,-83.6306 Z" />
-                <Path Classes="top" Data="M-14.7642,-38.1778 A2,2 0 0 0 -13.35,-37.592 H128.85 A12.8,12.39 0 0 1 137.901,-33.963 L136.151,-32.963 A12.8,12.39 0 0 0 127.1,-36.592 H-15.1 A2,2 0 0 1 -16.5142,-37.1778 Z M127.35,11.737 L127.6,11.487 A3.432,1.311 -76.72 0 0 129.1,6.987 H139.9 A3.432,1.311 -76.72 0 1 138.4,11.487 L138.15,11.737 Z" />
-                <Path Classes="side" Data="M136.151,-32.963 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 A3.432,1.311 -76.72 0 1 138.4,11.487 L138.15,11.737 V15.237 L138.4,14.987 A7.437,2.84 -76.72 0 0 141.65,5.237 V-25.202 A12.8,12.39 0 0 0 137.901,-33.963 Z M-17.1,-83.6306 V-38.592 A2,2 0 0 0 -16.5142,-37.1778 L-14.7642,-38.1778 A2,2 0 0 1 -15.35,-39.592 V-84.6306 Z" />
-                <Path Classes="shine" Data="M-17.1,-83.6306 V-38.592 A2,2 0 0 0 -15.1,-36.592 H127.1 A12.8,12.39 0 0 1 139.9,-24.202 V6.987 M127.35,11.737 H138.15 V15.237" />
-                <Path Data="M128.15,12.612 H137.35 V14.362 H128.15 Z" Fill="#05070A" />
-                <Path Classes="neckTank" Data="M-21.45,-158.8576 V-149.7646" />
-                <Path Classes="busbarChip" Data="M-21.45,-84.1306 V-39.092 A7.225,7.225 0 0 0 -14.225,-31.867 H127.975 A7.4,7.165 0 0 1 135.375,-24.702 V10.862 L132.75,13.487" />
-              </Canvas>
               <Canvas Width="0" Height="0" Margin="0,0,105.45,0" HorizontalAlignment="Right" VerticalAlignment="Top" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                 <ContentControl Theme="{StaticResource ThemeTankBToken}" Canvas.Top="234.634">
                   <Panel Classes.glowing="{Binding Tank.IsAutoActive}">
@@ -1217,47 +1235,16 @@
                 </ContentControl>
               </Canvas>
               <Canvas Width="0" Height="0" Margin="0,0,21,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
-                <Canvas x:Name="BedPrint" Canvas.Left="78.5" Canvas.Top="135" />
-                <Canvas Canvas.Left="141.6" Canvas.Top="-2.6">
-                  <Path Data="{StaticResource GeometryRailTransport}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                    <Path.Effect>
-                      <BlurEffect Radius="8" />
-                    </Path.Effect>
-                  </Path>
-                  <Path Data="{StaticResource GeometryRailTransport}" Fill="{StaticResource BrushRust}" />
-                  <Path Data="M2.81,201.89 L4.2,200.5 V431.2 H2.81 Z" Fill="#4A2F21" />
-                  <Path Classes="side" Data="M1.5,204 L2.81,202.69 V431.2 H1.5 Z M6.5,200.5 L7.4,199.6 V431.2 H6.5 Z" />
-                  <Path Data="M-1.5,204 H1.5 V431.2 H-1.5 Z" Fill="{StaticResource BrushRailHead}" />
-                  <Path Classes="top" Data="M-1.5,204 H1.5 L2.81,202.69 H2.01 L4.2,200.5 H6.5 L7.4,199.6 H1.4 L0.5,200.5 H2.8 L0.61,202.69 H-0.19 Z" />
-                  <Path Classes="shine" Data="M-1.5,204 H1.5" />
-                  <Path Data="{StaticResource GeometryRailTransport}" Stroke="#2A1B12" StrokeThickness="0.25" StrokeJoin="Round" />
-                </Canvas>
-                <Canvas x:Name="CanvasPlatform">
-                  <Canvas.RenderTransform>
-                    <TranslateTransform />
-                  </Canvas.RenderTransform>
-                  <Path Data="M138.7,233 V207 L140.1,205.6 V206.4 H143.1 L144.41,205.09 V204.49 H145.81 V230.49 L143.3,233 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Classes="top" Data="M138.7,207 H143.3 L145.81,204.49 H144.41 V205.09 L143.1,206.4 H140.1 V205.6 Z" />
-                  <Path Classes="side" Data="M143.3,207 L145.81,204.49 V230.49 L143.3,233 Z" />
-                  <Path Classes="shine" Data="M138.7,207 H143.3 V233" />
-                  <Canvas x:Name="CanvasSwing" RenderTransformOrigin="138.7,0">
-                    <Canvas.RenderTransform>
-                      <ScaleTransform />
-                    </Canvas.RenderTransform>
-                    <Path Data="F1 M76.5,232 L94.5,214 H128.5 V217 L110.5,235 H76.5 Z M116,224 V220 L119,217 H138.7 V224 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                      <Path.Effect>
-                        <BlurEffect Radius="8" />
-                      </Path.Effect>
-                    </Path>
-                    <Path Data="M116,224 V220 L119,217 H138.7 V224 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                    <Path Classes="top" Data="M116,220 L119,217 H138.7 V220 Z" />
-                    <Path Data="M76.5,232 L94.5,214 H128.5 V217 L110.5,235 H76.5 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                    <Path Classes="top" Data="M76.5,232 L94.5,214 H128.5 L110.5,232 Z" />
-                    <Path Classes="side" Data="M110.5,232 L128.5,214 V217 L110.5,235 Z" />
-                    <Path Data="M82,230.5 L96.5,216 H123 L108.5,230.5 Z" Fill="#2B313A" Opacity="0.85" />
-                    <Path Classes="shine" Data="M76.5,232 H110.5 L128.5,214" />
-                  </Canvas>
-                </Canvas>
+                <Path Data="M76.2,474.89 V462.89 L96.8,442.29 H128.8 V454.29 L108.2,474.89 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                  <Path.Effect>
+                    <BlurEffect Radius="8" />
+                  </Path.Effect>
+                </Path>
+                <Path Data="M76.2,474.89 V462.89 L96.8,442.29 H128.8 V454.29 L108.2,474.89 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                <Path Classes="top" Data="M76.2,462.89 L96.8,442.29 H128.8 L108.2,462.89 Z" />
+                <Path Classes="side" Data="M108.2,462.89 L128.8,442.29 V454.29 L108.2,474.89 Z" />
+                <Path Data="M79.5,461.59 L97.5,443.59 H125.5 L107.5,461.59 Z" Fill="#2B313A" Opacity="0.85" />
+                <Path Classes="shine" Data="M76.2,462.89 H108.2 V474.89" />
               </Canvas>
             </Grid>
             <ItemsControl x:Name="ItemsBlocksBToken" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,110.5946,0,10">

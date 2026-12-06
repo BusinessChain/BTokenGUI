@@ -19,10 +19,15 @@ public class Nozzle : Control
   const double SCALE_BLOCK = 0.7;
   const int COUNT_POINTS_CIRCLE = 40;
   const int COUNT_FINS = 14;
-  const float RADIUS_FLANGE = 5.8f;
-  const float HEIGHT_FLANGE = 2.2f;
-  const float RADIUS_COLLAR = 3.6f;
-  const float HEIGHT_COLLAR = 4f;
+  const float RADIUS_CORNER_HOUSING = 1.5f;
+  const float HEIGHT_PLATE = 0.6f;
+  const float RADIUS_LUG = 1.3f;
+  const float HEIGHT_LUGS = 1.3f;
+  const float RADIUS_HOLE = 0.6f;
+  const float RADIUS_RING_BASE = 4.8f;
+  const float RADIUS_RING_TOP = 4.4f;
+  const float HEIGHT_RING = 3.2f;
+  const float RADIUS_SEAM = 3.3f;
   const float HEIGHT_BALL = 4.4f;
   const float RADIUS_BALL = 3.4f;
   const float RADIUS_NECK = 1.9f;
@@ -39,8 +44,10 @@ public class Nozzle : Control
   const int COUNT_SEGMENTS_NECK = 8;
 
   static readonly Vector2[] ProfileNeck = [new(11.6f, RADIUS_BODY), new(8.5f, 3.35f), new(5.2f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
+  static readonly Vector2[] CentersLug = [new(4.3f, 4.3f), new(-4.3f, 4.3f), new(-4.3f, -4.3f), new(4.3f, -4.3f)];
 
-  static readonly Color[] ColorsMetal = [Color.Parse("#1E232B"), Color.Parse("#6B7686"), Color.Parse("#C9D1DC"), Color.Parse("#2A303A")];
+  static readonly Color[] ColorsHousing = [Color.Parse("#23282F"), Color.Parse("#2C323A"), Color.Parse("#3A414B"), Color.Parse("#2C323A")];
+  static readonly Color[] ColorsHousingWall = [Color.Parse("#121519"), Color.Parse("#1A1E24"), Color.Parse("#2E343C"), Color.Parse("#1A1E24")];
   static readonly Color[] ColorsZinc = [Color.Parse("#5C646E"), Color.Parse("#8A939C"), Color.Parse("#C6CDD4"), Color.Parse("#7A838D")];
   static readonly Color[] ColorsMouth = [Color.Parse("#15191E"), Color.Parse("#3C434C"), Color.Parse("#8C96A3"), Color.Parse("#2A3038")];
   static readonly Color ColorFaceDark = Color.Parse("#3A414B");
@@ -273,6 +280,25 @@ public class Nozzle : Control
     context.DrawGeometry(CreateBrushAcross(start, end, Math.Max(radiusStart, radiusEnd), colors), IsShadow ? null : PenEdge, CreatePolygon(hull));
   }
 
+  void DrawHousingPart(DrawingContext context, Vector2[] centers, float radiusBottom, float radiusTop, float heightBottom, float heightTop)
+  {
+    Vector3 normal = Orient(Vector3.UnitZ, Tilt);
+    Vector2 middle = centers.Aggregate((sum, center) => sum + center) / centers.Length;
+    float extent = centers.Max(center => Vector2.Distance(center, middle)) + radiusBottom;
+    Vector3 bottom = Orient(new Vector3(middle, heightBottom), Tilt);
+    Vector3 top = Orient(new Vector3(middle, heightTop), Tilt);
+
+    List<Point> Outline(float height, float radius)
+    {
+      return centers.SelectMany(center => ProjectCircle(Orient(new Vector3(center, height), Tilt), normal, radius)).ToList();
+    }
+
+    List<Point> outlineTop = FindHull(Outline(heightTop, radiusTop));
+
+    context.DrawGeometry(CreateBrushAcross(bottom, top, extent, ColorsHousingWall), IsShadow ? null : PenEdge, CreatePolygon(FindHull(Outline(heightBottom, radiusBottom).Concat(outlineTop))));
+    context.DrawGeometry(CreateBrushAcross(bottom, top, extent, ColorsHousing), IsShadow ? null : PenEdge, CreatePolygon(outlineTop));
+  }
+
   void DrawDisk(DrawingContext context, Vector3 center, Vector3 axis, float radius, IBrush brush, IPen pen)
   {
     context.DrawGeometry(IsShadow ? Brushes.Black : brush, IsShadow ? null : pen, CreatePolygon(ProjectCircle(center, axis, radius)));
@@ -421,9 +447,16 @@ public class Nozzle : Control
     Vector3 normal = Orient(Vector3.UnitZ, Tilt);
     Vector3 center = HEIGHT_BALL * normal;
 
-    DrawFrustum(context, Vector3.Zero, RADIUS_FLANGE, HEIGHT_FLANGE * normal, RADIUS_FLANGE, normal, ColorsMetal);
-    DrawDisk(context, HEIGHT_FLANGE * normal, normal, RADIUS_FLANGE, CreateBrushFace(normal), PenEdge);
-    DrawFrustum(context, HEIGHT_FLANGE * normal, RADIUS_COLLAR, HEIGHT_COLLAR * normal, RADIUS_COLLAR, normal, ColorsMetal);
+    DrawHousingPart(context, CentersLug, RADIUS_CORNER_HOUSING, RADIUS_CORNER_HOUSING, 0, HEIGHT_PLATE);
+
+    for (int i = 0; i < 2; i++)
+      DrawHousingPart(context, [CentersLug[i], CentersLug[i + 2]], RADIUS_LUG, RADIUS_LUG, HEIGHT_PLATE, HEIGHT_LUGS);
+
+    foreach (Vector2 centerLug in CentersLug)
+      DrawDisk(context, Orient(new Vector3(centerLug, HEIGHT_LUGS), Tilt), normal, RADIUS_HOLE, BrushOpening, PenEdge);
+
+    DrawHousingPart(context, [Vector2.Zero], RADIUS_RING_BASE, RADIUS_RING_TOP, HEIGHT_LUGS, HEIGHT_RING);
+    DrawDisk(context, HEIGHT_RING * normal, normal, RADIUS_SEAM, BrushOpening, null);
     DrawBall(context, center, RADIUS_BALL);
     DrawNeck(context, center, aim);
 
