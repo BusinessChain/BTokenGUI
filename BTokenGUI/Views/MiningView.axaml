@@ -165,6 +165,10 @@
     </LinearGradientBrush>
     <SolidColorBrush x:Key="BrushTintGlass" Color="#BFD4E6" />
     <SolidColorBrush x:Key="BrushZinc" Color="#9AA3AC" />
+    <LinearGradientBrush x:Key="BrushRailLip" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Offset="0" Color="#5A626D" />
+      <GradientStop Offset="1" Color="#3A414B" />
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="BrushHousing" StartPoint="0%,0%" EndPoint="100%,0%">
       <GradientStop Offset="0" Color="#121519" />
       <GradientStop Offset="0.35" Color="#1A1E24" />
@@ -606,22 +610,8 @@
             <Path Width="0.8" Height="10" HorizontalAlignment="Right" Data="M0,1.4 H0.8 L0,2.2 Z" Fill="#6E7888" />
             <Border Height="0.8" Margin="0,7,0.8,0" VerticalAlignment="Top" Background="#6E7888" />
             <Path Width="0.8" Height="10" HorizontalAlignment="Right" Data="M0,7 H0.8 L0,7.8 Z" Fill="#6E7888" />
-            <Border Height="2.2" Margin="0,0,0.8,0" VerticalAlignment="Top">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                  <GradientStop Offset="0" Color="#5A626D" />
-                  <GradientStop Offset="1" Color="#3A414B" />
-                </LinearGradientBrush>
-              </Border.Background>
-            </Border>
-            <Border Height="2.2" Margin="0,7.8,0.8,0" VerticalAlignment="Top">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                  <GradientStop Offset="0" Color="#5A626D" />
-                  <GradientStop Offset="1" Color="#3A414B" />
-                </LinearGradientBrush>
-              </Border.Background>
-            </Border>
+            <Border Height="2.2" Margin="0,0,0.8,0" VerticalAlignment="Top" Background="{StaticResource BrushRailLip}" />
+            <Border Height="2.2" Margin="0,7.8,0.8,0" VerticalAlignment="Top" Background="{StaticResource BrushRailLip}" />
             <Path Width="0.8" Height="10" HorizontalAlignment="Right" Data="M0,0 V2.2 L0.8,1.4 V7 L0,7.8 V10" Stroke="#6E7888" StrokeThickness="0.25" StrokeJoin="Round" />
             <Border Height="0.3" Margin="0,0,0.8,0" VerticalAlignment="Top" Background="#8F99A6" />
             <Border Height="0.3" Margin="0,1.95,0.8,0" VerticalAlignment="Top" Background="#1E232B" Opacity="0.8" />
@@ -735,6 +725,28 @@
         <ControlTemplate TargetType="ItemsControl">
           <Panel>
             <TemplatedControl Theme="{StaticResource ThemeRail}" />
+            <Canvas Classes="pedestal" Width="0" Height="0" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="False" IsHitTestVisible="False">
+              <Path Data="M-29.7,64 H-0.8 V77.7 H2.3 V89.7 L-18.3,110.3 H-50.3 V98.3 L-29.7,77.7 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                <Path.Effect>
+                  <BlurEffect Radius="8" />
+                </Path.Effect>
+              </Path>
+              <Path Data="M-29.7,63 H-0.8 V77.7 H-29.7 Z">
+                <Path.Fill>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="#3A414B" />
+                    <GradientStop Offset="1" Color="#2E343C" />
+                  </LinearGradientBrush>
+                </Path.Fill>
+              </Path>
+              <Path Data="M-29.7,64 V77.7 M-0.8,64 V77.7" Stroke="#1E232B" StrokeThickness="0.25" />
+              <Path Data="M-50.3,98.3 H-18.3 V110.3 H-50.3 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+              <Path Data="M-18.3,98.3 L2.3,77.7 V89.7 L-18.3,110.3 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+              <Path Classes="side" Data="M-18.3,98.3 L2.3,77.7 V89.7 L-18.3,110.3 Z" />
+              <Path Data="M-50.3,98.3 L-29.7,77.7 H2.3 L-18.3,98.3 Z" Fill="#6E7888" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+              <Path Data="M-47,97 L-29,79 H-1 L-19,97 Z" Fill="#2B313A" Opacity="0.85" />
+              <Path Classes="shine" Data="M-50.3,98.3 H-18.3 V110.3" />
+            </Canvas>
             <views:RailLights />
             <Button Command="{Binding OpenFormRailCommand}" x:DataType="models:Blockchain" Height="30" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
             <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
@@ -746,6 +758,9 @@
           <views:PanelBlocks />
         </ItemsPanelTemplate>
       </Setter>
+      <Style Selector="^.pedestal /template/ Canvas.pedestal">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
     </ControlTheme>
   </UserControl.Resources>
   <Border Classes="Panel">
@@ -1234,20 +1249,8 @@
                   </Panel>
                 </ContentControl>
               </Canvas>
-              <Canvas Width="0" Height="0" Margin="0,0,21,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
-                <Path Data="M76.2,474.89 V462.89 L96.8,442.29 H128.8 V454.29 L108.2,474.89 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                  <Path.Effect>
-                    <BlurEffect Radius="8" />
-                  </Path.Effect>
-                </Path>
-                <Path Data="M76.2,474.89 V462.89 L96.8,442.29 H128.8 V454.29 L108.2,474.89 Z" Fill="{StaticResource BrushZinc}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                <Path Classes="top" Data="M76.2,462.89 L96.8,442.29 H128.8 L108.2,462.89 Z" />
-                <Path Classes="side" Data="M108.2,462.89 L128.8,442.29 V454.29 L108.2,474.89 Z" />
-                <Path Data="M79.5,461.59 L97.5,443.59 H125.5 L107.5,461.59 Z" Fill="#2B313A" Opacity="0.85" />
-                <Path Classes="shine" Data="M76.2,462.89 H108.2 V474.89" />
-              </Canvas>
             </Grid>
-            <ItemsControl x:Name="ItemsBlocksBToken" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,110.5946,0,10">
+            <ItemsControl x:Name="ItemsBlocksBToken" Classes="pedestal" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,110.5946,0,10">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
                   <views:BlockBToken BorderBrush="{Binding BrushPair}" />
