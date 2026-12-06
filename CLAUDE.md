@@ -8,6 +8,7 @@
 
 - Reto judges a graphics change by looking at the GUI and does not read Claude's report, so Claude answers a graphics change with just "Done" followed by about three words naming the change, such as "Done: gooseneck cable". When a change has a consequence Reto must know, such as a form that can no longer be opened, Claude shows it as a temporary red note at the affected spot in the GUI and removes the note once Reto has seen it.
 - Every agent Claude starts or resumes for graphics work runs at xhigh effort.
+- When Claude passes a marked screenshot or sketch of Reto's to an agent, the agent first reports to Claude how it reads the marks and which sizes and positions it plans, and Claude checks that reading against Reto's words before the agent's drawing reaches Reto. Reason: an agent once read a hatching that covered only part of a face as covering all of it.
 
 # Rendering pitfalls
 

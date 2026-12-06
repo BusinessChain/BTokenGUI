@@ -37,35 +37,8 @@ public class Nozzle : Control
   const float HALF_WIDTH_BOX = 3f;
   const float INSET_WINDOW = 1.4f;
   const int COUNT_SEGMENTS_NECK = 8;
-  const int COUNT_POINTS_CURVE = 12;
-  const float RADIUS_FITTING = 0.65f;
-  const float RADIUS_COUPLING = 0.95f;
-  const float RADIUS_BELLOWS = 0.85f;
-  const int COUNT_RIBS = 5;
-  const float HANDLE_BELLOWS = 0.8f;
-  const float RADIUS_PUMP = 1.7f;
-  const float THICKNESS_PUMP = 0.7f;
-  const float RADIUS_HUB = 0.6f;
-  const float RADIUS_SPIRAL_START = 0.72f;
-  const float RADIUS_SPIRAL_END = 1.5f;
-  const float ANGLE_SPIRAL_START = MathF.PI / 4;
-  const float ANGLE_SPIRAL_SWEEP = 2.5f * MathF.PI;
-  const int COUNT_POINTS_SPIRAL = 32;
-  const float DISTANCE_FLANGE_OUTLET = 8.733f;
-  const float RADIUS_FLANGE_OUTLET = 0.95f;
-  const float HEIGHT_FLANGE_OUTLET = 0.3f;
-  const float HANDLE_FLANGE_OUTLET = 0.9f;
 
   static readonly Vector2[] ProfileNeck = [new(11.6f, RADIUS_BODY), new(8.5f, 3.35f), new(5.2f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
-  static readonly Vector2 PointFitting = new(2.2f, -4.6f);
-  static readonly Vector2 PointCoupling = new(0.9f, -4.6f);
-  static readonly Vector2 PointBellowsFixed = new(0.45f, -4.6f);
-  static readonly Vector2 PointBellowsSwivel = new(-2f, -4.6f);
-  static readonly Vector2 PointCollarSwivel = new(-2.45f, -4.6f);
-  static readonly Vector2[] CurveFeed = [new(-2.3f, -4.6f), new(-3.6f, -4.6f), new(-4.4f, -4.9f), new(-5f, -5.5f)];
-  static readonly Vector2 CenterPump = new(-6.2f, -6.4f);
-  static readonly Vector2 PointOutlet = new(-7.4f, -5.2f);
-  static readonly Vector2 HandleOutlet = new(-7.9f, -4.75f);
 
   static readonly Color[] ColorsMetal = [Color.Parse("#1E232B"), Color.Parse("#6B7686"), Color.Parse("#C9D1DC"), Color.Parse("#2A303A")];
   static readonly Color[] ColorsZinc = [Color.Parse("#5C646E"), Color.Parse("#8A939C"), Color.Parse("#C6CDD4"), Color.Parse("#7A838D")];
@@ -82,21 +55,6 @@ public class Nozzle : Control
   static readonly IBrush BrushLit = new SolidColorBrush(Color.Parse("#8AD6FF"));
   static readonly IBrush BrushGlow = new SolidColorBrush(Color.Parse("#3AA6FF"), 0.55);
   static readonly IBrush BrushSteel = new SolidColorBrush(Color.Parse("#AEB7C2"));
-  static readonly (IBrush Brush, double Thickness, double Offset)[] LayersPipe =
-  [
-    (new SolidColorBrush(Color.Parse("#1E232B")), 1.3, 0),
-    (new SolidColorBrush(Color.Parse("#6B7686")), 1.05, 0),
-    (new SolidColorBrush(Color.Parse("#A9B3BF")), 0.55, -0.17),
-    (new SolidColorBrush(Color.Parse("#E2E8EF"), 0.8), 0.18, -0.33)
-  ];
-  static readonly (IBrush Brush, double Thickness, double Offset)[] LayersBellows =
-  [
-    (new SolidColorBrush(Color.Parse("#1E232B")), 2 * RADIUS_BELLOWS + 0.15, 0),
-    (new SolidColorBrush(Color.Parse("#6B7686")), 2 * RADIUS_BELLOWS, 0),
-    (new SolidColorBrush(Color.Parse("#C9D1DC")), 0.6, -0.35)
-  ];
-  static readonly IBrush BrushRib = new SolidColorBrush(Color.Parse("#1E232B"), 0.75);
-  static readonly IPen PenSpiral = new Pen(new SolidColorBrush(Color.Parse("#1E232B"), 0.8), 0.15, lineJoin: PenLineJoin.Round);
 
   public static readonly StyledProperty<double> AimXProperty = AvaloniaProperty.Register<Nozzle, double>(nameof(AimX));
   public static readonly StyledProperty<double> AimYProperty = AvaloniaProperty.Register<Nozzle, double>(nameof(AimY));
@@ -410,18 +368,6 @@ public class Nozzle : Control
     DrawDisk(context, end, aim, RADIUS_MOUTH * 0.9f, null, IsLit ? null : PenRimInner);
   }
 
-  static Vector3 MapSide(Vector3 center, Vector3 axis, Vector3 up, Vector2 pointSide)
-  {
-    return center - pointSide.X * axis - pointSide.Y * up;
-  }
-
-  static IEnumerable<Vector3> SampleBezier(Vector3 start, Vector3 handleStart, Vector3 handleEnd, Vector3 end)
-  {
-    return Enumerable.Range(0, COUNT_POINTS_CURVE + 1)
-      .Select(i => (float)i / COUNT_POINTS_CURVE)
-      .Select(t => (1 - t) * (1 - t) * (1 - t) * start + 3 * (1 - t) * (1 - t) * t * handleStart + 3 * (1 - t) * t * t * handleEnd + t * t * t * end);
-  }
-
   List<Vector2> SampleProfileNeck()
   {
     if (IsBlock)
@@ -431,17 +377,6 @@ public class Nozzle : Control
       .Select(i => 1 - (float)i / COUNT_SEGMENTS_NECK)
       .Select(t => (1 - t) * (1 - t) * (1 - t) * ProfileNeck[0] + 3 * (1 - t) * (1 - t) * t * ProfileNeck[1] + 3 * (1 - t) * t * t * ProfileNeck[2] + t * t * t * ProfileNeck[3])
       .ToList();
-  }
-
-  static (Vector3 Point, Vector3 Normal) FindPointNeck(Vector3 center, List<Vector2> profile, float distance, Vector3 aim, Vector3 up)
-  {
-    int index = Math.Clamp(profile.FindLastIndex(point => point.X <= distance), 0, profile.Count - 2);
-    Vector2 start = profile[index];
-    Vector2 end = profile[index + 1];
-    float slope = (end.Y - start.Y) / (end.X - start.X);
-    float radius = start.Y + slope * (distance - start.X);
-
-    return (center + distance * aim + radius * up, Vector3.Normalize(up - slope * aim));
   }
 
   static Geometry CreatePolyline(IList<Point> points)
@@ -461,77 +396,9 @@ public class Nozzle : Control
     return geometry;
   }
 
-  void DrawTube(DrawingContext context, IEnumerable<Vector3> points, (IBrush Brush, double Thickness, double Offset)[] layers)
+  void DrawNeck(DrawingContext context, Vector3 center, Vector3 aim)
   {
-    double scale = IsBlock ? SCALE_BLOCK : 1;
-    Geometry geometry = CreatePolyline(points.Select(Project).ToList());
-
-    foreach ((IBrush brush, double thickness, double offset) in IsShadow ? layers.Take(1) : layers)
-      using (context.PushTransform(Matrix.CreateTranslation(0, offset * scale)))
-        context.DrawGeometry(null, new Pen(IsShadow ? Brushes.Black : brush, thickness * scale, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geometry);
-  }
-
-  void DrawBellows(DrawingContext context, Vector3 start, Vector3 directionStart, Vector3 end, Vector3 directionEnd)
-  {
-    List<Vector3> points = SampleBezier(start, start + HANDLE_BELLOWS * directionStart, end - HANDLE_BELLOWS * directionEnd, end).ToList();
-
-    DrawTube(context, points, LayersBellows);
-
-    if (IsShadow)
-      return;
-
-    double scale = IsBlock ? SCALE_BLOCK : 1;
-    Pen penRib = new(BrushRib, 0.18 * scale);
-
-    for (int i = 1; i <= COUNT_RIBS; i++)
-    {
-      int index = i * (points.Count - 1) / (COUNT_RIBS + 1);
-      Vector along = Project(points[index + 1]) - Project(points[index - 1]);
-      Vector across = new Vector(-along.Y, along.X) / Math.Max(along.Length, 1e-6) * RADIUS_BELLOWS * scale;
-      Point point = Project(points[index]);
-
-      context.DrawLine(penRib, point - across, point + across);
-    }
-  }
-
-  void DrawPump(DrawingContext context, Vector3 center, Vector3 aim, Vector3 up, Vector3 side)
-  {
-    Vector3 axis = Vector3.Dot(side, TowardViewer) >= 0 ? side : -side;
-    Vector3 centerPump = MapSide(center, aim, up, CenterPump);
-    Vector3 front = centerPump + THICKNESS_PUMP / 2 * axis;
-    IBrush brushFace = IsShadow ? Brushes.Black : new RadialGradientBrush
-    {
-      Center = new RelativePoint(0.65, 0.3, RelativeUnit.Relative),
-      GradientOrigin = new RelativePoint(0.75, 0.2, RelativeUnit.Relative),
-      RadiusX = new RelativeScalar(0.65, RelativeUnit.Relative),
-      RadiusY = new RelativeScalar(0.65, RelativeUnit.Relative),
-      GradientStops =
-      {
-        new GradientStop(Color.Parse("#F4F7FA"), 0),
-        new GradientStop(Color.Parse("#C9D1DC"), 0.25),
-        new GradientStop(Color.Parse("#6B7686"), 0.7),
-        new GradientStop(Color.Parse("#2A303A"), 1)
-      }
-    };
-
-    DrawFrustum(context, centerPump - THICKNESS_PUMP / 2 * axis, RADIUS_PUMP, front, RADIUS_PUMP, axis, ColorsMetal);
-    DrawDisk(context, front, axis, RADIUS_PUMP, brushFace, PenEdge);
-
-    if (IsShadow)
-      return;
-
-    List<Point> spiral = Enumerable.Range(0, COUNT_POINTS_SPIRAL + 1)
-      .Select(i => (float)i / COUNT_POINTS_SPIRAL)
-      .Select(t => (Radius: RADIUS_SPIRAL_START + (RADIUS_SPIRAL_END - RADIUS_SPIRAL_START) * t, Angle: ANGLE_SPIRAL_START + ANGLE_SPIRAL_SWEEP * t))
-      .Select(turn => Project(front - turn.Radius * MathF.Cos(turn.Angle) * aim - turn.Radius * MathF.Sin(turn.Angle) * up))
-      .ToList();
-
-    context.DrawGeometry(null, PenSpiral, CreatePolyline(spiral));
-    DrawDisk(context, front, axis, RADIUS_HUB, CreateBrushAcross(front + RADIUS_HUB * up, front - RADIUS_HUB * up, RADIUS_HUB, ColorsMetal), PenEdge);
-  }
-
-  void DrawNeck(DrawingContext context, Vector3 center, List<Vector2> profile, Vector3 aim)
-  {
+    List<Vector2> profile = SampleProfileNeck();
     float radiusMax = profile.Max(point => point.Y);
     Vector along = Project(center + aim) - Project(center);
     Vector across = along.Length < 1e-6 ? new Vector(1, 0) : new Vector(-along.Y, along.X) / along.Length;
@@ -548,38 +415,17 @@ public class Nozzle : Control
       context.DrawGeometry(null, PenEdge, CreatePolyline(circles.Select(circle => circle.MaxBy(point => sign * (point.X * across.X + point.Y * across.Y))).ToList()));
   }
 
-  void DrawMachinery(DrawingContext context, Vector3 center, Vector3 aim, Vector3 up, Vector3 side, List<Vector2> profile)
-  {
-    (Vector3 pointFlange, Vector3 normalFlange) = FindPointNeck(center, profile, DISTANCE_FLANGE_OUTLET, aim, up);
-    Vector3 topFlange = pointFlange + HEIGHT_FLANGE_OUTLET * normalFlange;
-    Vector3 outlet = MapSide(center, aim, up, PointOutlet);
-
-    DrawTube(context, SampleBezier(MapSide(center, aim, up, CurveFeed[0]), MapSide(center, aim, up, CurveFeed[1]), MapSide(center, aim, up, CurveFeed[2]), MapSide(center, aim, up, CurveFeed[3])), LayersPipe);
-    DrawPump(context, center, aim, up, side);
-    DrawTube(context, SampleBezier(outlet, MapSide(center, aim, up, HandleOutlet), topFlange + HANDLE_FLANGE_OUTLET * normalFlange, topFlange), LayersPipe);
-    DrawFrustum(context, pointFlange, RADIUS_FLANGE_OUTLET, topFlange, RADIUS_FLANGE_OUTLET, normalFlange, ColorsMetal);
-    DrawDisk(context, topFlange, normalFlange, RADIUS_FLANGE_OUTLET, CreateBrushFace(normalFlange), PenEdge);
-  }
-
   public override void Render(DrawingContext context)
   {
     Vector3 aim = GetAim();
     Vector3 normal = Orient(Vector3.UnitZ, Tilt);
     Vector3 center = HEIGHT_BALL * normal;
-    (Vector3 up, Vector3 side) = FindBasis(aim);
-    (Vector3 upRest, _) = FindBasis(normal);
-    List<Vector2> profile = SampleProfileNeck();
 
     DrawFrustum(context, Vector3.Zero, RADIUS_FLANGE, HEIGHT_FLANGE * normal, RADIUS_FLANGE, normal, ColorsMetal);
     DrawDisk(context, HEIGHT_FLANGE * normal, normal, RADIUS_FLANGE, CreateBrushFace(normal), PenEdge);
     DrawFrustum(context, HEIGHT_FLANGE * normal, RADIUS_COLLAR, HEIGHT_COLLAR * normal, RADIUS_COLLAR, normal, ColorsMetal);
     DrawBall(context, center, RADIUS_BALL);
-    DrawFrustum(context, MapSide(center, normal, upRest, PointFitting), RADIUS_FITTING, MapSide(center, normal, upRest, PointCoupling), RADIUS_FITTING, normal, ColorsMetal);
-    DrawFrustum(context, MapSide(center, normal, upRest, PointCoupling), RADIUS_COUPLING, MapSide(center, normal, upRest, PointBellowsFixed), RADIUS_COUPLING, normal, ColorsMetal);
-    DrawBellows(context, MapSide(center, normal, upRest, PointBellowsFixed), normal, MapSide(center, aim, up, PointBellowsSwivel), aim);
-    DrawFrustum(context, MapSide(center, aim, up, PointBellowsSwivel), RADIUS_COUPLING, MapSide(center, aim, up, PointCollarSwivel), RADIUS_COUPLING, aim, ColorsMetal);
-    DrawNeck(context, center, profile, aim);
-    DrawMachinery(context, center, aim, up, side, profile);
+    DrawNeck(context, center, aim);
 
     if (IsBlock)
     {
