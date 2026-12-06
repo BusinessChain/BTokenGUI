@@ -453,7 +453,7 @@ public partial class MiningView : UserControl
 
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
 
-    if (FindCenter(PanelConverter, CanvasFront) is Point pointConverter)
+    if (PanelConverter.TranslatePoint(new Point(87.5, 70), CanvasFront) is Point pointConverter)
     {
       Canvas.SetLeft(PanelFlash, pointConverter.X - PanelFlash.Width / 2);
       Canvas.SetTop(PanelFlash, pointConverter.Y - PanelFlash.Height / 2);
