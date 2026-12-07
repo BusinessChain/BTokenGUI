@@ -42,7 +42,7 @@ public partial class MiningView : UserControl
   const double SECONDS_LEVEL = 1.5;
   const double SECONDS_DISSOLVE = 0.6;
   const double SCALE_DISSOLVED = 0.4;
-  const double OFFSET_CENTER_RING = 3;
+  internal const double OFFSET_CENTER_RING = 3;
   const double SPACING_TRACK = 0.5;
   const double SPEED_RING = 50;
   const double SECONDS_HOP = 1;
@@ -70,59 +70,38 @@ public partial class MiningView : UserControl
 
     ItemsFlights.ContainerPrepared += StartFlight;
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
+    MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound);
+    BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
+  }
 
+  internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes)
+  {
     StyledProperty<double>[] propertiesAim = [Nozzle.AimXProperty, Nozzle.AimYProperty, Nozzle.AimZProperty];
 
-    foreach ((Canvas face, Canvas nozzles, Canvas shadows, Canvas pipes) in new[]
+    foreach (Nozzle nozzle in nozzles.Children)
     {
-      (CanvasFaceOutbound, CanvasNozzlesOutbound, CanvasNozzlesOutboundShadow, CanvasPipesOutbound),
-      (CanvasFaceInbound, CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound)
-    })
-    {
-      face.RenderTransform ??= new MatrixTransform(Nozzle.MatrixFace);
+      Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Turn = nozzle.Turn, Effect = new BlurEffect { Radius = 8 } };
+      TemplatedControl beam = new() { Theme = (ControlTheme)nozzles.FindResource("ThemeBeam"), Classes = { "beam" } };
+      Canvas pipe = new() { RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new RotateTransform(), Children = { beam } };
 
-      foreach (Nozzle nozzle in nozzles.Children)
-      {
-        Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Turn = nozzle.Turn, Effect = new BlurEffect { Radius = 8 } };
-        TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Classes = { "beam" } };
-        Canvas pipe = new() { RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new RotateTransform(), Children = { beam } };
+      nozzle.Aim(null);
+      nozzle.Transitions = (Transitions)nozzles.FindResource("TransitionsAim");
 
-        nozzle.Aim(null);
-        nozzle.Transitions = (Transitions)Resources["TransitionsAim"];
+      foreach (StyledProperty<double> property in propertiesAim)
+        shadow.Bind(property, nozzle.GetObservable(property));
 
-        foreach (StyledProperty<double> property in propertiesAim)
-          shadow.Bind(property, nozzle.GetObservable(property));
+      Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
+      Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
+      shadows.Children.Add(shadow);
+      Canvas.SetRight(beam, 0);
+      pipes.Children.Add(pipe);
 
-        Canvas.SetLeft(shadow, Canvas.GetLeft(nozzle));
-        Canvas.SetTop(shadow, Canvas.GetTop(nozzle));
-        shadows.Children.Add(shadow);
-        Canvas.SetRight(beam, 0);
-        pipes.Children.Add(pipe);
-
-        nozzle.PropertyChanged += (_, args) =>
-        {
-          if (propertiesAim.Any(property => property == args.Property))
-            PlaceBeam(nozzle, pipe);
-        };
-      }
-    }
-
-    foreach (Nozzle nozzle in CanvasNozzlesOutbound.Children)
-    {
-      Panel glow = new() { Width = 2 * OFFSET_CENTER_RING, Height = 2 * OFFSET_CENTER_RING, Children = { new Path { Theme = (ControlTheme)Resources["ThemeGlowBase"], Classes = { "glow" } } } };
-      Point pointBase = new Point(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle)) * CanvasFaceOutbound.RenderTransform.Value.Invert();
-
-      Canvas.SetLeft(glow, pointBase.X - OFFSET_CENTER_RING);
-      Canvas.SetTop(glow, pointBase.Y - OFFSET_CENTER_RING);
-      CanvasFaceOutbound.Children.Add(glow);
       nozzle.PropertyChanged += (_, args) =>
       {
-        if (args.Property == Nozzle.IsLitProperty)
-          glow.Classes.Set("glowing", nozzle.IsLit);
+        if (propertiesAim.Any(property => property == args.Property))
+          PlaceBeam(nozzle, pipe);
       };
     }
-
-    CanvasNozzlesOutbound.LayoutUpdated += (_, _) => AimNozzles();
   }
 
   void AimNozzles()
@@ -130,8 +109,8 @@ public partial class MiningView : UserControl
     if (DataContext is not MainViewModel { NetworkBToken: Network network })
       return;
 
-    if (CanvasOutbound.IsEffectivelyVisible && FindBorder(CanvasOutbound) is (Point pointTop, Point pointBottom))
-      AimNozzlesBox(CanvasNozzlesOutbound, CanvasPipesOutbound, i => network.PeersOutbound.ElementAtOrDefault(i)?.IP, pointTop, pointBottom);
+    if (BoxOutboundBToken.IsEffectivelyVisible && FindBorder(BoxOutboundBToken) is (Point pointTop, Point pointBottom))
+      BoxOutboundBToken.AimNozzles(pointTop, pointBottom);
 
     if (CanvasInbound.IsEffectivelyVisible && FindBorder(CanvasInbound) is (Point pointTopInbound, Point pointBottomInbound))
       AimNozzlesBox(
@@ -142,7 +121,7 @@ public partial class MiningView : UserControl
         pointBottomInbound);
   }
 
-  static void AimNozzlesBox(Canvas nozzles, Canvas pipes, Func<int, string> getIP, Point pointTop, Point pointBottom)
+  internal static void AimNozzlesBox(Canvas nozzles, Canvas pipes, Func<int, string> getIP, Point pointTop, Point pointBottom)
   {
     for (int i = 0; i < nozzles.Children.Count; i++)
     {
@@ -170,7 +149,7 @@ public partial class MiningView : UserControl
     return pointTop + (pointBottom - pointTop) * ((uint)iP.GetHashCode() / (double)uint.MaxValue);
   }
 
-  (Point Top, Point Bottom)? FindBorder(Canvas panel)
+  (Point Top, Point Bottom)? FindBorder(Visual panel)
   {
     Control railTop = FindDescendant<Control>(ItemsBlocksBitcoin, "rail");
 
@@ -341,20 +320,18 @@ public partial class MiningView : UserControl
   List<Point> ReceiveFromPeer(string iP, Blockchain blockchain)
   {
     Network network = ((MainViewModel)DataContext).NetworkBToken;
-    int indexNozzle = network.PeersOutbound.ToList().FindIndex(peer => peer.IP == iP);
 
-    if (indexNozzle >= 0
-      && CanvasPipesOutbound.Children[indexNozzle].TransformToVisual(ItemsFlights) is Matrix matrixPipe
-      && CanvasNozzlesOutbound.TransformToVisual(ItemsFlights) is Matrix matrixNozzles
-      && FindBorder(CanvasOutbound) is (Point pointTop, Point pointBottom))
+    if (BoxOutboundBToken.FindNozzle(iP) is (Nozzle nozzle, Canvas pipe)
+      && pipe.TransformToVisual(ItemsFlights) is Matrix matrixPipe
+      && BoxOutboundBToken.TransformToVisual(ItemsFlights) is Matrix matrixBox
+      && FindBorder(BoxOutboundBToken) is (Point pointTop, Point pointBottom))
     {
-      Control nozzle = CanvasNozzlesOutbound.Children[indexNozzle];
       Point pointMouth = new Point() * matrixPipe;
       Vector direction = new Point(-1, 0) * matrixPipe - pointMouth;
-      List<Point> route = [pointMouth + direction / direction.Length * Point.Distance(pointMouth, FindPointPeer(iP, pointTop, pointBottom) * matrixNozzles)];
+      List<Point> route = [pointMouth + direction / direction.Length * Point.Distance(pointMouth, FindPointPeer(iP, pointTop, pointBottom) * matrixBox)];
 
       ExtendRoute(route, pointMouth);
-      ExtendRoute(route, new Point(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle)) * matrixNozzles);
+      ExtendRoute(route, new Point(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle)) * matrixBox);
 
       return route;
     }
@@ -381,14 +358,13 @@ public partial class MiningView : UserControl
 
   Task PulseParts(List<string> iPsParts)
   {
-    List<string> iPsOutbound = ((MainViewModel)DataContext).NetworkBToken.PeersOutbound.Select(peer => peer.IP).ToList();
     List<Task> pulses = [];
 
-    if (FindBorder(CanvasOutbound) is (Point pointTop, Point pointBottom))
+    if (FindBorder(BoxOutboundBToken) is (Point pointTop, Point pointBottom))
       for (int i = 0; i < iPsParts.Count; i++)
-        if (iPsOutbound.IndexOf(iPsParts[i]) is int indexNozzle and >= 0)
+        if (BoxOutboundBToken.FindNozzle(iPsParts[i]) is (_, Canvas pipe))
           pulses.Add(PulseBeam(
-            (Canvas)CanvasPipesOutbound.Children[indexNozzle],
+            pipe,
             FindPointPeer(iPsParts[i], pointTop, pointBottom),
             iPsParts.Take(i).Count(iP => iP == iPsParts[i]) * SECONDS_GAP_PULSES));
 
@@ -416,7 +392,7 @@ public partial class MiningView : UserControl
     bool isRejectedByNetwork = good.Destination is Network;
 
     if ((isRejectedByNetwork
-      ? CanvasFaceOutbound.TranslatePoint(((Path)CanvasFaceOutbound.Children[0]).Data.Bounds.Center, ItemsFlights)
+      ? BoxOutboundBToken.FindCenterFace(ItemsFlights)
       : PanelConverter.TranslatePoint(CenterConverter, ItemsFlights)) is not Point pointPurge)
       return;
 
@@ -444,19 +420,11 @@ public partial class MiningView : UserControl
     base.OnDataContextChanged(e);
 
     if (DataContext is MainViewModel viewModel)
-    {
       viewModel.Mining.WalletBToken.PropertyChanged += (_, args) =>
       {
         if (args.PropertyName == nameof(Mining.Wallet.Level))
           _ = AnimateLevel();
       };
-
-      viewModel.PropertyChanged += (_, args) =>
-      {
-        if (args.PropertyName == nameof(MainViewModel.NetworkBToken))
-          viewModel.NetworkBToken.PeersOutbound.CollectionChanged += (_, _) => AimNozzles();
-      };
-    }
   }
 
   Task AnimateLevel()

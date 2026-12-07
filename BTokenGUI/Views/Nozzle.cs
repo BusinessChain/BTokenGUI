@@ -75,7 +75,6 @@ public class Nozzle : Control
   public static readonly StyledProperty<bool> IsBlockProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsBlock));
   public static readonly StyledProperty<bool> IsShadowProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsShadow));
   public static readonly StyledProperty<double> TurnProperty = AvaloniaProperty.Register<Nozzle, double>(nameof(Turn));
-  public static readonly Matrix MatrixFace = new(AxisScreenX.X, AxisScreenY.X, AxisScreenX.Y, AxisScreenY.Y, 0, 0);
 
   Vector3 axisX = AxisScreenX;
   Vector3 axisY = AxisScreenY;
