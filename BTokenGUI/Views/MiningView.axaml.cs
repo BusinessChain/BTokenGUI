@@ -52,7 +52,7 @@ public partial class MiningView : UserControl
   const double LENGTH_PULSE = 18;
   const double SPEED_PULSE = 512;
   const double SECONDS_GAP_PULSES = 0.3;
-  const double DISTANCE_MIN_PEERS = 276;
+  const double DISTANCE_MIN_PEERS = 330;
   const int COUNT_PEERS_LED = 10;
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
@@ -105,6 +105,21 @@ public partial class MiningView : UserControl
             PlaceBeam(nozzle, pipe);
         };
       }
+    }
+
+    foreach (Nozzle nozzle in CanvasNozzlesOutbound.Children)
+    {
+      Panel glow = new() { Width = 2 * OFFSET_CENTER_RING, Height = 2 * OFFSET_CENTER_RING, Children = { new Path { Theme = (ControlTheme)Resources["ThemeGlowBase"], Classes = { "glow" } } } };
+      Point pointBase = new Point(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle)) * CanvasFaceOutbound.RenderTransform.Value.Invert();
+
+      Canvas.SetLeft(glow, pointBase.X - OFFSET_CENTER_RING);
+      Canvas.SetTop(glow, pointBase.Y - OFFSET_CENTER_RING);
+      CanvasFaceOutbound.Children.Add(glow);
+      nozzle.PropertyChanged += (_, args) =>
+      {
+        if (args.Property == Nozzle.IsLitProperty)
+          glow.Classes.Set("glowing", nozzle.IsLit);
+      };
     }
 
     CanvasNozzlesOutbound.LayoutUpdated += (_, _) => AimNozzles();
@@ -163,12 +178,15 @@ public partial class MiningView : UserControl
 
   (Point Top, Point Bottom)? FindBorder(Canvas panel)
   {
-    if (ItemsBlocksBitcoin.TranslatePoint(new Point(), panel) is not Point pointBorder)
+    Control railTop = FindDescendant<Control>(ItemsBlocksBitcoin, "rail");
+
+    if (railTop.TranslatePoint(new Point(0, railTop.Bounds.Height), panel) is not Point pointTop
+      || FindDescendant<Control>(ItemsBlocksBToken, "rail").TranslatePoint(new Point(), panel) is not Point pointBottom)
       return null;
 
-    double xBorder = Math.Min(pointBorder.X, -DISTANCE_MIN_PEERS);
+    double xBorder = Math.Min(pointTop.X, -DISTANCE_MIN_PEERS);
 
-    return (new Point(xBorder, 0), new Point(xBorder, panel.Height));
+    return (new Point(xBorder, pointTop.Y), new Point(xBorder, pointBottom.Y));
   }
 
   async void ReleaseRing(object sender, ContainerPreparedEventArgs e)
@@ -214,7 +232,7 @@ public partial class MiningView : UserControl
     {
       Point pointBase = new(Canvas.GetLeft(ring) + OFFSET_CENTER_RING, Canvas.GetTop(ring) + OFFSET_CENTER_RING);
       TranslateTransform shiftLast = ring.RenderTransform as TranslateTransform ?? new TranslateTransform();
-      Point pointRing = pointBase + new Vector(shiftLast.X, shiftLast.Y);
+      Point pointRing = FindPointRing(ring);
       List<Point> routeBack = [.. routeLast.Take(routeLast.IndexOf(routeLast.MinBy(pointLast => Point.Distance(pointLast, pointRing))) + 1).Reverse()];
       int indexJoin = routeBack.FindIndex(routePlace.Contains);
       List<Point> route = [pointRing];
@@ -242,6 +260,23 @@ public partial class MiningView : UserControl
     ShowQueueInbound();
     HoneycombInbound.InvalidateVisual();
     AimNozzles();
+    GlowBase(ring);
+    await move;
+    GlowBase(ring);
+  }
+
+  static Point FindPointRing(Control ring)
+  {
+    TranslateTransform shift = ring.RenderTransform as TranslateTransform ?? new TranslateTransform();
+
+    return new Point(Canvas.GetLeft(ring) + OFFSET_CENTER_RING + shift.X, Canvas.GetTop(ring) + OFFSET_CENTER_RING + shift.Y);
+  }
+
+  static void GlowBase(Control ring)
+  {
+    Network.Peer connection = (Network.Peer)ring.DataContext;
+
+    ((ContentPresenter)ring).Child.Classes.Set("glowing", (connection.IndexSlotSegments >= 0 || connection.IndexSlotBlocks >= 0) && Point.Distance(FindPointRing(ring), ((List<Point>)ring.Tag)[^1]) < SPACING_TRACK);
   }
 
   void ShowQueueInbound()
