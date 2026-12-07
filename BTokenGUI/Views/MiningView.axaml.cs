@@ -52,6 +52,8 @@ public partial class MiningView : UserControl
   const double TILT_OUTBOUND = 30;
 
   bool IsCyclingNeutrons;
+  Task TaskPrintLast = Task.CompletedTask;
+  int CountBlocksQueued;
 
 
   public MiningView()
@@ -486,8 +488,23 @@ public partial class MiningView : UserControl
       (ScaleTransform.ScaleYProperty, scales));
   }
 
-  async Task Print(ContentPresenter container, Control controlPlace)
+  Task Print(ContentPresenter container, Control controlPlace)
   {
+    CountBlocksQueued += 1;
+    TaskPrintLast = PrintAfter(TaskPrintLast, container, controlPlace);
+
+    return TaskPrintLast;
+  }
+
+  async Task PrintAfter(Task printPrevious, ContentPresenter container, Control controlPlace)
+  {
+    await printPrevious;
+
+    double secondsPrint = SECONDS_PRINT / CountBlocksQueued;
+    double secondsCool = SECONDS_COOL / CountBlocksQueued;
+
+    CountBlocksQueued -= 1;
+
     if (controlPlace.TranslatePoint(new Point(), container) is not Point pointPlace || FindCenter(CanvasNozzle, container) is not Point pointNozzle)
       return;
 
@@ -507,16 +524,16 @@ public partial class MiningView : UserControl
     PanelLaser.IsVisible = true;
 
     await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer }
-      .Select(target => Animate(target, 0, SECONDS_PRINT, new LinearEasing(), (TranslateTransform.YProperty, [HEIGHT_PRINT, 0])))
-      .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, SECONDS_PRINT, new LinearEasing(), (TranslateTransform.YProperty, [-HEIGHT_PRINT, 0])))
-      .Append(Animate(PanelLaser, 0, SECONDS_PRINT, new LinearEasing(), (Layoutable.WidthProperty, aims.Select(aim => aim.Length - Canvas.GetLeft(PanelLaser)).ToArray())))
-      .Append(AnimateSwivel(SECONDS_PRINT, new LinearEasing(), angles)));
+      .Select(target => Animate(target, 0, secondsPrint, new LinearEasing(), (TranslateTransform.YProperty, [HEIGHT_PRINT, 0])))
+      .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, secondsPrint, new LinearEasing(), (TranslateTransform.YProperty, [-HEIGHT_PRINT, 0])))
+      .Append(Animate(PanelLaser, 0, secondsPrint, new LinearEasing(), (Layoutable.WidthProperty, aims.Select(aim => aim.Length - Canvas.GetLeft(PanelLaser)).ToArray())))
+      .Append(AnimateSwivel(secondsPrint, new LinearEasing(), angles)));
 
     PanelLaser.IsVisible = false;
 
     await Task.WhenAll(
-      Animate(layer, 0, SECONDS_COOL, new LinearEasing(), (Visual.OpacityProperty, [1, 0])),
-      AnimateSwivel(SECONDS_COOL, new CubicEaseInOut(), [angles[^1], angles[0]]));
+      Animate(layer, 0, secondsCool, new LinearEasing(), (Visual.OpacityProperty, [1, 0])),
+      AnimateSwivel(secondsCool, new CubicEaseInOut(), [angles[^1], angles[0]]));
   }
 
   async Task CycleNeutrons(Control container)
