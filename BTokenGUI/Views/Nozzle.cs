@@ -73,7 +73,13 @@ public class Nozzle : Control
   public static readonly StyledProperty<bool> IsLitProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsLit));
   public static readonly StyledProperty<bool> IsBlockProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsBlock));
   public static readonly StyledProperty<bool> IsShadowProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsShadow));
+  public static readonly StyledProperty<double> TurnProperty = AvaloniaProperty.Register<Nozzle, double>(nameof(Turn));
   public static readonly Matrix MatrixFace = new(AxisScreenX.X, AxisScreenY.X, AxisScreenX.Y, AxisScreenY.Y, 0, 0);
+
+  Vector3 axisX = AxisScreenX;
+  Vector3 axisY = AxisScreenY;
+  Vector3 towardViewer = TowardViewer;
+  Vector3 towardLight = TowardLight;
 
 
   static Nozzle()
@@ -117,22 +123,38 @@ public class Nozzle : Control
     set { SetValue(IsShadowProperty, value); }
   }
 
+  public double Turn
+  {
+    get { return GetValue(TurnProperty); }
+    set { SetValue(TurnProperty, value); }
+  }
+
+  protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+  {
+    base.OnPropertyChanged(change);
+
+    if (change.Property != TurnProperty)
+      return;
+
+    System.Numerics.Matrix4x4 rotation = System.Numerics.Matrix4x4.CreateRotationY((float)(Turn * Math.PI / 180));
+
+    axisX = Vector3.TransformNormal(AxisScreenX, rotation);
+    axisY = Vector3.TransformNormal(AxisScreenY, rotation);
+    towardViewer = Vector3.TransformNormal(TowardViewer, rotation);
+    towardLight = Vector3.TransformNormal(TowardLight, rotation);
+  }
+
   public void Aim(Vector? aimScreen)
   {
     Vector3 aim = Vector3.UnitZ;
 
     if (aimScreen is Vector vector)
-      aim = Vector3.Normalize((float)vector.X * AxisScreenX / AxisScreenX.LengthSquared() + (float)vector.Y * AxisScreenY / AxisScreenY.LengthSquared());
+      aim = Vector3.Normalize((float)vector.X * axisX / axisX.LengthSquared() + (float)vector.Y * axisY / axisY.LengthSquared());
 
     IsLit = aimScreen != null;
     AimX = aim.X;
     AimY = aim.Y;
     AimZ = aim.Z;
-  }
-
-  public double GetHalfWidthHousing()
-  {
-    return (CentersLug[0].X + RADIUS_CORNER_HOUSING) * (IsBlock ? SCALE_BLOCK : 1);
   }
 
   public (Point Center, Vector Direction) GetMouth()
@@ -153,7 +175,7 @@ public class Nozzle : Control
   {
     double scale = IsBlock ? SCALE_BLOCK : 1;
 
-    return new Point(Vector3.Dot(AxisScreenX, point) * scale, Vector3.Dot(AxisScreenY, point) * scale);
+    return new Point(Vector3.Dot(axisX, point) * scale, Vector3.Dot(axisY, point) * scale);
   }
 
   static (Vector3 U, Vector3 V) FindBasis(Vector3 axis)
@@ -259,7 +281,7 @@ public class Nozzle : Control
     if (IsShadow)
       return Brushes.Black;
 
-    double light = Math.Max(0, Vector3.Dot(normal, TowardLight));
+    double light = Math.Max(0, Vector3.Dot(normal, towardLight));
 
     return new SolidColorBrush(new Color(
       255,
@@ -341,7 +363,7 @@ public class Nozzle : Control
     }
 
     foreach ((Vector3 normal, float signU, float signV) in new[] { (u, 1f, 0f), (-u, -1f, 0f), (v, 0f, 1f), (-v, 0f, -1f) })
-      if (Vector3.Dot(normal, TowardViewer) > 0)
+      if (Vector3.Dot(normal, towardViewer) > 0)
       {
         List<Point> corners = signU != 0
           ? [Project(Corner(DISTANCE_BOX, signU, 1, 0)), Project(Corner(DISTANCE_MOUTH_BOX, signU, 1, 0)), Project(Corner(DISTANCE_MOUTH_BOX, signU, -1, 0)), Project(Corner(DISTANCE_BOX, signU, -1, 0))]
@@ -350,7 +372,7 @@ public class Nozzle : Control
         context.DrawGeometry(CreateBrushFace(normal), IsShadow ? null : PenEdge, CreatePolygon(corners));
       }
 
-    if (Vector3.Dot(aim, TowardViewer) <= 0)
+    if (Vector3.Dot(aim, towardViewer) <= 0)
       return;
 
     context.DrawGeometry(IsShadow ? Brushes.Black : BrushSteel, IsShadow ? null : PenEdge, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, 0)));
@@ -380,11 +402,11 @@ public class Nozzle : Control
       float angle = 2 * MathF.PI * i / COUNT_FINS;
       Vector3 radial = MathF.Cos(angle) * u + MathF.Sin(angle) * v;
 
-      if (Vector3.Dot(radial, TowardViewer) > 0)
+      if (Vector3.Dot(radial, towardViewer) > 0)
         context.DrawLine(PenFin, Project(start + RADIUS_BODY * radial), Project(end + RADIUS_MOUTH * radial));
     }
 
-    if (Vector3.Dot(aim, TowardViewer) <= 0)
+    if (Vector3.Dot(aim, towardViewer) <= 0)
       return;
 
     if (IsLit)

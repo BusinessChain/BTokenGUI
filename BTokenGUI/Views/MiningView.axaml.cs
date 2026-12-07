@@ -46,7 +46,6 @@ public partial class MiningView : UserControl
   const double SPACING_TRACK = 0.5;
   const double SPEED_RING = 50;
   const double SECONDS_HOP = 1;
-  const double GAP_PARKING = 2;
   const double SECONDS_BEAM_FLASH = 0.8;
   const double SCALE_BEAM_RECEPTOR = 0.6;
   const double SCALE_BEAM_CELL = 0.35;
@@ -80,11 +79,11 @@ public partial class MiningView : UserControl
       (CanvasFaceInbound, CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound)
     })
     {
-      face.RenderTransform = new MatrixTransform(Nozzle.MatrixFace);
+      face.RenderTransform ??= new MatrixTransform(Nozzle.MatrixFace);
 
       foreach (Nozzle nozzle in nozzles.Children)
       {
-        Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Effect = new BlurEffect { Radius = 8 } };
+        Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Turn = nozzle.Turn, Effect = new BlurEffect { Radius = 8 } };
         TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Classes = { "beam" } };
         Canvas pipe = new() { RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new RotateTransform(), Children = { beam } };
 
@@ -182,7 +181,7 @@ public partial class MiningView : UserControl
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
-    List<Point> routeStart = isArriving ? TraceRouteTrack(TrackReceptor, 0) : TraceRouteRing(connection);
+    List<Point> routeStart = isArriving ? TraceRouteTrack(TrackReceptor) : TraceRouteRing(connection);
 
     if (routeStart is not [.., Point pointStart])
       return;
@@ -271,7 +270,7 @@ public partial class MiningView : UserControl
 
     if (connection.IndexQueue >= 0 && CanvasQueueInbound.TranslatePoint(CanvasQueueInbound.Children[Math.Min(connection.IndexQueue / COUNT_PEERS_LED, CanvasQueueInbound.Children.Count - 1)].Bounds.Center, CanvasInbound) is Point pointLed)
     {
-      List<Point> routeTrack = TraceRouteTrack(TrackReceptor, 0);
+      List<Point> routeTrack = TraceRouteTrack(TrackReceptor);
 
       return routeTrack[..(routeTrack.IndexOf(routeTrack.MinBy(point => Point.Distance(point, pointLed))) + 1)];
     }
@@ -281,14 +280,12 @@ public partial class MiningView : UserControl
 
   List<Point> TraceRouteNozzle(Point pointCell, int indexNozzle)
   {
-    return [pointCell, .. TraceRouteTrack((Path)CanvasTracksInbound.Children[indexNozzle], ((Nozzle)CanvasNozzlesInbound.Children[indexNozzle]).GetHalfWidthHousing() + GAP_PARKING)];
+    return [pointCell, .. TraceRouteTrack((Path)CanvasTracksInbound.Children[indexNozzle])];
   }
 
-  List<Point> TraceRouteTrack(Path track, double distanceStart)
+  List<Point> TraceRouteTrack(Path track)
   {
-    track.Data.TryGetSegment(distanceStart, track.Data.ContourLength, true, out Geometry segment);
-
-    return [.. SampleRoute(segment, SPACING_TRACK).Select(point => track.TranslatePoint(point, CanvasInbound)).OfType<Point>().Reverse()];
+    return [.. SampleRoute(track.Data, SPACING_TRACK).Select(point => track.TranslatePoint(point, CanvasInbound)).OfType<Point>().Reverse()];
   }
 
   async Task FlashBeam(Point pointOrigin, Point pointTarget, double scaleThickness, double seconds)
