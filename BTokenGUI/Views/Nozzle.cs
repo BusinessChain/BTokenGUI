@@ -49,6 +49,7 @@ public class Nozzle : Control
 
   static readonly Vector2[] ProfileNeck = [new(DISTANCE_BODY, RADIUS_BODY), new(6.66f, 3.35f), new(4.68f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
   static readonly Vector2[] CentersLug = [new(4.3f, 4.3f), new(-4.3f, 4.3f), new(-4.3f, -4.3f), new(4.3f, -4.3f)];
+  static readonly Vector3 CenterBall = HEIGHT_BALL * Vector3.UnitZ;
 
   static readonly Color[] ColorsHousing = [Color.Parse("#23282F"), Color.Parse("#2C323A"), Color.Parse("#3A414B"), Color.Parse("#2C323A")];
   static readonly Color[] ColorsHousingWall = [Color.Parse("#121519"), Color.Parse("#1A1E24"), Color.Parse("#2E343C"), Color.Parse("#1A1E24")];
@@ -144,26 +145,33 @@ public class Nozzle : Control
     towardLight = Vector3.TransformNormal(TowardLight, rotation);
   }
 
-  public void Aim(Vector? aimScreen)
+  public double Aim(Vector? offsetPeer)
   {
     Vector3 aim = Vector3.UnitZ;
+    double lengthBeam = 0;
 
-    if (aimScreen is Vector vector)
-      aim = Vector3.Normalize((float)vector.X * axisX / axisX.LengthSquared() + (float)vector.Y * axisY / axisY.LengthSquared());
+    if (offsetPeer is Vector offset)
+    {
+      Vector toPeer = offset - Project(CenterBall);
+      Vector3 across = Vector3.Normalize((float)toPeer.X * Vector3.Cross(axisY, towardViewer) + (float)toPeer.Y * Vector3.Cross(towardViewer, axisX));
 
-    IsLit = aimScreen != null;
+      aim = Vector3.Normalize(towardViewer.Z * towardViewer + across.Z * across);
+      lengthBeam = toPeer.Length - ((Vector)Project((IsBlock ? DISTANCE_MOUTH_BOX : DISTANCE_MOUTH) * aim)).Length;
+    }
+
+    IsLit = offsetPeer != null;
     AimX = aim.X;
     AimY = aim.Y;
     AimZ = aim.Z;
+
+    return lengthBeam;
   }
 
   public (Point Center, Vector Direction) GetMouth()
   {
     Vector3 aim = GetAim();
 
-    Vector3 center = HEIGHT_BALL * Vector3.UnitZ;
-
-    return (Project(center + (IsBlock ? DISTANCE_MOUTH_BOX : DISTANCE_MOUTH) * aim), Project(center + aim) - Project(center));
+    return (Project(CenterBall + (IsBlock ? DISTANCE_MOUTH_BOX : DISTANCE_MOUTH) * aim), Project(CenterBall + aim) - Project(CenterBall));
   }
 
   Vector3 GetAim()
@@ -453,7 +461,6 @@ public class Nozzle : Control
   public override void Render(DrawingContext context)
   {
     Vector3 aim = GetAim();
-    Vector3 center = HEIGHT_BALL * Vector3.UnitZ;
 
     DrawHousingPart(context, CentersLug, RADIUS_CORNER_HOUSING, RADIUS_CORNER_HOUSING, 0, HEIGHT_PLATE);
 
@@ -465,15 +472,15 @@ public class Nozzle : Control
 
     DrawHousingPart(context, [Vector2.Zero], RADIUS_RING_BASE, RADIUS_RING_TOP, HEIGHT_LUGS, HEIGHT_RING);
     DrawDisk(context, HEIGHT_RING * Vector3.UnitZ, Vector3.UnitZ, RADIUS_SEAM, BrushOpening, null);
-    DrawBall(context, center);
-    DrawNeck(context, center, aim);
+    DrawBall(context, CenterBall);
+    DrawNeck(context, CenterBall, aim);
 
     if (IsBlock)
     {
-      DrawBox(context, center, aim);
+      DrawBox(context, CenterBall, aim);
       return;
     }
 
-    DrawMouth(context, center, aim);
+    DrawMouth(context, CenterBall, aim);
   }
 }

@@ -52,7 +52,7 @@ public partial class MiningView : UserControl
   const double LENGTH_PULSE = 18;
   const double SPEED_PULSE = 512;
   const double SECONDS_GAP_PULSES = 0.3;
-  const double DISTANCE_MIN_PEERS = 330;
+  const double DISTANCE_MIN_PEERS = 54;
   const int COUNT_PEERS_LED = 10;
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
@@ -151,15 +151,9 @@ public partial class MiningView : UserControl
       Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));
       string iP = getIP(i);
 
-      nozzle.Aim(iP == null ? null : FindPointPeer(iP, pointTop, pointBottom) - pointSocket);
+      FindDescendant<Control>(pipe, "beam").Width = nozzle.Aim(iP == null ? null : FindPointPeer(iP, pointTop, pointBottom) - pointSocket);
       pipe.IsVisible = iP != null;
-      FindDescendant<Control>(pipe, "beam").Width = FindLengthBeam(pointSocket, pointTop, pointBottom);
     }
-  }
-
-  static double FindLengthBeam(Point pointOrigin, Point pointTop, Point pointBottom)
-  {
-    return Math.Max(Point.Distance(pointTop, pointOrigin), Point.Distance(pointBottom, pointOrigin));
   }
 
   static void PlaceBeam(Nozzle nozzle, Control pipe)
