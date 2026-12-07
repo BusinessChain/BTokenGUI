@@ -57,7 +57,7 @@ public partial class MiningView : UserControl
   const int COUNT_PEERS_LED = 10;
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
-  const double RADIUS_GLOW_LED = 2;
+  const double RADIUS_GLOW_LED = 3;
   static readonly Point CenterConverter = new(87.5, 70);
 
   bool IsCyclingNeutrons;
@@ -182,7 +182,7 @@ public partial class MiningView : UserControl
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
-    List<Point> routeStart = TraceRouteRing(connection);
+    List<Point> routeStart = isArriving ? TraceRouteTrack(TrackReceptor, 0) : TraceRouteRing(connection);
 
     if (routeStart is not [.., Point pointStart])
       return;
@@ -193,7 +193,10 @@ public partial class MiningView : UserControl
     ring.Transitions = (Transitions)Resources["TransitionsRing"];
 
     if (isArriving && FindBorder(CanvasInbound) is (Point pointTop, Point pointBottom))
+    {
       await FlashBeam(pointStart, FindPointPeer(connection.IP, pointTop, pointBottom), SCALE_BEAM_RECEPTOR, SECONDS_BEAM_FLASH);
+      ring.Opacity = 1;
+    }
 
     connection.PropertyChanged += (_, args) =>
     {
@@ -203,25 +206,28 @@ public partial class MiningView : UserControl
     ArrangeInbound(ring);
   }
 
-  void ArrangeInbound(Control ring)
+  async void ArrangeInbound(Control ring)
   {
     Network.Peer connection = (Network.Peer)ring.DataContext;
+    Task move = Task.CompletedTask;
 
     if (!connection.IsLeaving && TraceRouteRing(connection) is [.., Point pointPlace] routePlace && ring.Tag is List<Point> routeLast && pointPlace != routeLast[^1])
     {
       Point pointBase = new(Canvas.GetLeft(ring) + OFFSET_CENTER_RING, Canvas.GetTop(ring) + OFFSET_CENTER_RING);
       TranslateTransform shiftLast = ring.RenderTransform as TranslateTransform ?? new TranslateTransform();
       Point pointRing = pointBase + new Vector(shiftLast.X, shiftLast.Y);
+      List<Point> routeBack = [.. routeLast.Take(routeLast.IndexOf(routeLast.MinBy(pointLast => Point.Distance(pointLast, pointRing))) + 1).Reverse()];
+      int indexJoin = routeBack.FindIndex(routePlace.Contains);
       List<Point> route = [pointRing];
 
-      foreach (Point point in routeLast.Take(routeLast.IndexOf(routeLast.MinBy(pointLast => Point.Distance(pointLast, pointRing))) + 1).Reverse().Concat(routePlace))
+      foreach (Point point in indexJoin < 0 ? routeBack.Concat(routePlace) : routeBack.Take(indexJoin).Concat(routePlace.Skip(routePlace.IndexOf(routeBack[indexJoin]))))
         ExtendRoute(route, point, SPACING_TRACK);
 
       ring.Tag = routePlace;
       ring.RenderTransform = new TranslateTransform(shiftLast.X, shiftLast.Y);
 
       if (route.Count > 1)
-        _ = Animate(
+        move = Animate(
           ring,
           0,
           Math.Max(SECONDS_HOP, (route.Count - 1) * SPACING_TRACK / SPEED_RING),
@@ -229,6 +235,9 @@ public partial class MiningView : UserControl
           (TranslateTransform.XProperty, route.Select(point => point.X - pointBase.X).ToArray()),
           (TranslateTransform.YProperty, route.Select(point => point.Y - pointBase.Y).ToArray()));
     }
+
+    if (connection.IndexQueue >= 0)
+      await move;
 
     ring.Opacity = connection.IndexQueue >= 0 ? 0 : 1;
     ShowQueueInbound();
@@ -260,20 +269,26 @@ public partial class MiningView : UserControl
         : connection.IndexSlotBlocks >= 0 ? TraceRouteNozzle(pointCell, Network.COUNT_SLOTS + connection.IndexSlotBlocks)
         : [pointCell];
 
-    if (connection.IndexQueue >= 0 && FindCenter(PadReceptor, CanvasInbound) is Point pointReceptor)
-      return [pointReceptor];
+    if (connection.IndexQueue >= 0 && CanvasQueueInbound.TranslatePoint(CanvasQueueInbound.Children[Math.Min(connection.IndexQueue / COUNT_PEERS_LED, CanvasQueueInbound.Children.Count - 1)].Bounds.Center, CanvasInbound) is Point pointLed)
+    {
+      List<Point> routeTrack = TraceRouteTrack(TrackReceptor, 0);
+
+      return routeTrack[..(routeTrack.IndexOf(routeTrack.MinBy(point => Point.Distance(point, pointLed))) + 1)];
+    }
 
     return null;
   }
 
   List<Point> TraceRouteNozzle(Point pointCell, int indexNozzle)
   {
-    Path track = (Path)CanvasTracksInbound.Children[indexNozzle];
-    double distanceParking = ((Nozzle)CanvasNozzlesInbound.Children[indexNozzle]).GetHalfWidthHousing() + GAP_PARKING;
+    return [pointCell, .. TraceRouteTrack((Path)CanvasTracksInbound.Children[indexNozzle], ((Nozzle)CanvasNozzlesInbound.Children[indexNozzle]).GetHalfWidthHousing() + GAP_PARKING)];
+  }
 
-    track.Data.TryGetSegment(distanceParking, track.Data.ContourLength, true, out Geometry segment);
+  List<Point> TraceRouteTrack(Path track, double distanceStart)
+  {
+    track.Data.TryGetSegment(distanceStart, track.Data.ContourLength, true, out Geometry segment);
 
-    return [pointCell, .. SampleRoute(segment, SPACING_TRACK).Select(point => track.TranslatePoint(point, CanvasInbound)).OfType<Point>().Reverse()];
+    return [.. SampleRoute(segment, SPACING_TRACK).Select(point => track.TranslatePoint(point, CanvasInbound)).OfType<Point>().Reverse()];
   }
 
   async Task FlashBeam(Point pointOrigin, Point pointTarget, double scaleThickness, double seconds)

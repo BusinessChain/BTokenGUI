@@ -947,12 +947,50 @@
                       <Path Classes="top" Data="M100,27.75 L101.5,26.25 H109.5 L108,27.75 Z" />
                       <Path Classes="side" Data="M108,27.75 L109.5,26.25 V72.25 L108,73.75 Z" />
                       <Path Classes="shine" Data="M100,27.75 H108 V73.75" />
+                      <Canvas>
+                        <Canvas.Effect>
+                          <DropShadowEffect OffsetX="-0.15" OffsetY="0.15" BlurRadius="0" Color="Black" Opacity="0.3" />
+                        </Canvas.Effect>
+                        <Canvas x:Name="CanvasTracksInbound">
+                          <Canvas.Effect>
+                            <DropShadowEffect OffsetX="0.15" OffsetY="-0.15" BlurRadius="0" Color="White" Opacity="0.2" />
+                          </Canvas.Effect>
+                          <Canvas.Styles>
+                            <Style Selector="Path">
+                              <Setter Property="Stroke" Value="#5E5853" />
+                              <Setter Property="StrokeThickness" Value="0.7" />
+                              <Setter Property="StrokeLineCap" Value="Round" />
+                              <Setter Property="StrokeJoin" Value="Round" />
+                            </Style>
+                          </Canvas.Styles>
+                          <Path Data="M32,22 V30 L41.03,39.03" />
+                          <Path Data="M32,45 H41.03" />
+                          <Path Data="M32,68 H44.24" />
+                          <Path Data="M32,91 V83 L45.99,69.01" />
+                          <Path Data="M7,10.5 H20.5 L32,22 V30 L41.03,39.03" />
+                          <Path Data="M7,33.5 H20.5 L32,45 H41.03" />
+                          <Path Data="M7,56.5 H20.5 L32,68 H44.24" />
+                          <Path Data="M7,79.5 H20.5 L32,91 V83 L45.99,69.01" />
+                          <Path Data="M52,15.28 V27.52" />
+                          <Path Data="M68,8 V18.28" />
+                          <Path Data="M84,8 V26.37" />
+                          <Path Data="M93.35,19.53 V31.75" />
+                          <Path Data="M52,84.72 V72.48" />
+                          <Path Data="M68,92 V81.72" />
+                          <Path Data="M84,92 V73.63" />
+                          <Path Data="M93.35,80.47 V68.25" />
+                          <Path x:Name="TrackReceptor" Data="M104,33.25 L101.8,35.45 V71.14 H96.7 L93.9,68.34" />
+                        </Canvas>
+                      </Canvas>
                       <Path Data="M104,33.25 m-3.6,0 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z" Fill="{StaticResource BrushGold}" Stroke="#1E232B" StrokeThickness="0.25" />
                       <Path Data="M104,33.25 m-2.4,0 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0 Z" Fill="#05070A" Stroke="#7A4E0C" StrokeThickness="0.25" />
                       <Path Data="M104.9,31.65 a1.1,1.1 0 0 1 0.9,1" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
-                      <Panel x:Name="PadReceptor" Canvas.Left="101.6" Canvas.Top="30.85" Width="4.8" Height="4.8" />
                       <Path Data="M100.6,38.5 H103 V72.1 H100.6 Z" Fill="#0A0D12" Stroke="#0A0C0F" StrokeThickness="0.2" />
                       <Path Data="M100.85,38.7 V71.9" Stroke="White" StrokeThickness="0.2" Opacity="0.25" />
+                      <Path Data="M99.4,70.55 A0.3,0.3 0 0 1 99.7,70.25 H100.9 V72.03 H99.7 A0.3,0.3 0 0 1 99.4,71.73 Z" Fill="{StaticResource BrushGold}" Stroke="#1E232B" StrokeThickness="0.15" />
+                      <Path Data="M101,70.55 H99.65 V71.73 H101 Z" Fill="#0A0D12" />
+                      <Path Data="M101,70.55 H99.65 V71.73 H101" Stroke="#7A4E0C" StrokeThickness="0.12" />
+                      <Path Data="M99.8,70.38 H100.75" Stroke="White" StrokeThickness="0.1" StrokeLineCap="Round" Opacity="0.6" />
                       <Path Data="M101,70.67 H102.6 V71.61 H101 Z M101,69.35 H102.6 V70.29 H101 Z M101,68.03 H102.6 V68.97 H101 Z M101,66.71 H102.6 V67.65 H101 Z M101,65.39 H102.6 V66.33 H101 Z M101,64.07 H102.6 V65.01 H101 Z M101,62.75 H102.6 V63.69 H101 Z M101,61.43 H102.6 V62.37 H101 Z M101,60.11 H102.6 V61.05 H101 Z M101,58.79 H102.6 V59.73 H101 Z M101,57.47 H102.6 V58.41 H101 Z M101,56.15 H102.6 V57.09 H101 Z M101,54.83 H102.6 V55.77 H101 Z M101,53.51 H102.6 V54.45 H101 Z M101,52.19 H102.6 V53.13 H101 Z M101,50.87 H102.6 V51.81 H101 Z M101,49.55 H102.6 V50.49 H101 Z M101,48.23 H102.6 V49.17 H101 Z M101,46.91 H102.6 V47.85 H101 Z M101,45.59 H102.6 V46.53 H101 Z M101,44.27 H102.6 V45.21 H101 Z M101,42.95 H102.6 V43.89 H101 Z M101,41.63 H102.6 V42.57 H101 Z M101,40.31 H102.6 V41.25 H101 Z M101,38.99 H102.6 V39.93 H101 Z" Fill="#1A2027" />
                       <Canvas x:Name="CanvasQueueInbound">
                         <Canvas.Styles>
@@ -1005,40 +1043,6 @@
                         <TextBlock Text="150" Canvas.Top="51.07" />
                         <TextBlock Text="200" Canvas.Top="44.47" />
                         <TextBlock Text="250" Canvas.Top="37.87" />
-                      </Canvas>
-                      <Canvas>
-                        <Canvas.Effect>
-                          <DropShadowEffect OffsetX="-0.15" OffsetY="0.15" BlurRadius="0" Color="Black" Opacity="0.3" />
-                        </Canvas.Effect>
-                        <Canvas x:Name="CanvasTracksInbound">
-                          <Canvas.Effect>
-                            <DropShadowEffect OffsetX="0.15" OffsetY="-0.15" BlurRadius="0" Color="White" Opacity="0.2" />
-                          </Canvas.Effect>
-                          <Canvas.Styles>
-                            <Style Selector="Path">
-                              <Setter Property="Stroke" Value="#5E5853" />
-                              <Setter Property="StrokeThickness" Value="0.7" />
-                              <Setter Property="StrokeLineCap" Value="Round" />
-                              <Setter Property="StrokeJoin" Value="Round" />
-                            </Style>
-                          </Canvas.Styles>
-                          <Path Data="M32,22 V30 L41.03,39.03" />
-                          <Path Data="M32,45 H41.03" />
-                          <Path Data="M32,68 H44.24" />
-                          <Path Data="M32,91 V83 L45.99,69.01" />
-                          <Path Data="M7,10.5 H20.5 L32,22 V30 L41.03,39.03" />
-                          <Path Data="M7,33.5 H20.5 L32,45 H41.03" />
-                          <Path Data="M7,56.5 H20.5 L32,68 H44.24" />
-                          <Path Data="M7,79.5 H20.5 L32,91 V83 L45.99,69.01" />
-                          <Path Data="M52,15.28 V27.52" />
-                          <Path Data="M68,8 V18.28" />
-                          <Path Data="M84,8 V26.37" />
-                          <Path Data="M93.35,19.53 V31.75" />
-                          <Path Data="M52,84.72 V72.48" />
-                          <Path Data="M68,92 V81.72" />
-                          <Path Data="M84,92 V73.63" />
-                          <Path Data="M93.35,80.47 V68.25" />
-                        </Canvas>
                       </Canvas>
                       <Path Data="M98.3,33.08 V66.92 L69,83.83 L39.7,66.92 V33.08 L69,16.17 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
                       <Path Data="M97.4,33.6 V66.4 L69,82.79 L40.6,66.4 V33.6 L69,17.21 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.3" />

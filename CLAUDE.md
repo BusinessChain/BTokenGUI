@@ -10,6 +10,7 @@
 - Every agent Claude starts or resumes for graphics work runs at xhigh effort.
 - Claude starts a fresh agent for every new drawing task and no longer resumes it once that task is complete, overriding the global rule of keeping an agent for a likely next task.
 - When Claude passes a marked screenshot or sketch of Reto's to an agent, the agent first reports to Claude how it reads the marks and which sizes and positions it plans, and Claude checks that reading against Reto's words before the agent's drawing reaches Reto. Reason: an agent once read a hatching that covered only part of a face as covering all of it.
+- A graphics agent renders only the one solution it finds best, unless Reto asks for variants, and Claude shows that render to Reto, who approves it before the agent changes the repository.
 
 # Rendering pitfalls
 
