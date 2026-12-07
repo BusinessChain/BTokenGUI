@@ -991,20 +991,20 @@
                       <Path Classes="shine" Data="M0,0 H110 V100" />
                       <Path Data="M2.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M105.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M2.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M105.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
                       <Path Data="M3.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M106.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M3.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M106.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
-                      <Path Classes="aluminum" Data="M56,19 V6.5 L57.5,5 H103.5 V17.5 L102,19 Z" />
-                      <Path Classes="top" Data="M56,6.5 L57.5,5 H103.5 L102,6.5 Z" />
-                      <Path Classes="side" Data="M102,6.5 L103.5,5 V17.5 L102,19 Z" />
-                      <Path Classes="shine" Data="M56,6.5 H102 V19" />
-                      <Path Data="M62,12 m-3.6,0 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z" Fill="{StaticResource BrushGold}" Stroke="#1E232B" StrokeThickness="0.25" />
-                      <Path Data="M62,12 m-2.4,0 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0 Z" Fill="#05070A" Stroke="#7A4E0C" StrokeThickness="0.25" />
-                      <Path Data="M62.9,10.4 a1.1,1.1 0 0 1 0.9,1" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
-                      <Panel x:Name="PadReceptor" Canvas.Left="59.6" Canvas.Top="9.6" Width="4.8" Height="4.8" />
-                      <Path Data="M68,9.4 H98 A2.6,2.6 0 0 1 98,14.6 H68 A2.6,2.6 0 0 1 68,9.4 Z" Fill="#15191E" Stroke="#0A0C0F" StrokeThickness="0.2" />
-                      <Path Data="M68,14.3 H98" Stroke="White" StrokeThickness="0.25" Opacity="0.25" />
+                      <Path Classes="aluminum" Data="M100,73.75 V27.75 L101.5,26.25 H109.5 V72.25 L108,73.75 Z" />
+                      <Path Classes="top" Data="M100,27.75 L101.5,26.25 H109.5 L108,27.75 Z" />
+                      <Path Classes="side" Data="M108,27.75 L109.5,26.25 V72.25 L108,73.75 Z" />
+                      <Path Classes="shine" Data="M100,27.75 H108 V73.75" />
+                      <Path Data="M104,33.25 m-3.6,0 a3.6,3.6 0 1 0 7.2,0 a3.6,3.6 0 1 0 -7.2,0 Z" Fill="{StaticResource BrushGold}" Stroke="#1E232B" StrokeThickness="0.25" />
+                      <Path Data="M104,33.25 m-2.4,0 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0 Z" Fill="#05070A" Stroke="#7A4E0C" StrokeThickness="0.25" />
+                      <Path Data="M104.9,31.65 a1.1,1.1 0 0 1 0.9,1" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
+                      <Panel x:Name="PadReceptor" Canvas.Left="101.6" Canvas.Top="30.85" Width="4.8" Height="4.8" />
+                      <Path Data="M101.4,39.25 V69.25 A2.6,2.6 0 0 0 106.6,69.25 V39.25 A2.6,2.6 0 0 0 101.4,39.25 Z" Fill="#15191E" Stroke="#0A0C0F" StrokeThickness="0.2" />
+                      <Path Data="M101.7,39.25 V69.25" Stroke="White" StrokeThickness="0.25" Opacity="0.25" />
                       <Canvas x:Name="CanvasQueueInbound">
                         <Canvas.Styles>
                           <Style Selector="Ellipse">
-                            <Setter Property="Canvas.Top" Value="10.3" />
+                            <Setter Property="Canvas.Left" Value="102.3" />
                             <Setter Property="Width" Value="3.4" />
                             <Setter Property="Height" Value="3.4" />
                             <Setter Property="Fill" Value="#05070A" />
@@ -1012,12 +1012,12 @@
                             <Setter Property="StrokeThickness" Value="0.25" />
                           </Style>
                         </Canvas.Styles>
-                        <Ellipse Canvas.Left="96.3" />
-                        <Ellipse Canvas.Left="90.3" />
-                        <Ellipse Canvas.Left="84.3" />
-                        <Ellipse Canvas.Left="78.3" />
-                        <Ellipse Canvas.Left="72.3" />
-                        <Ellipse Canvas.Left="66.3" />
+                        <Ellipse Canvas.Top="67.55" />
+                        <Ellipse Canvas.Top="61.55" />
+                        <Ellipse Canvas.Top="55.55" />
+                        <Ellipse Canvas.Top="49.55" />
+                        <Ellipse Canvas.Top="43.55" />
+                        <Ellipse Canvas.Top="37.55" />
                       </Canvas>
                       <Canvas>
                         <Canvas.Effect>
@@ -1035,29 +1035,29 @@
                               <Setter Property="StrokeJoin" Value="Round" />
                             </Style>
                           </Canvas.Styles>
-                          <Path Data="M38,15.25 H48.6 L67.8,34.45" />
-                          <Path Data="M38,27.75 H48.6 L59.9,39.05" />
-                          <Path Data="M38,40.25 H48.6 L51.95,43.6" />
-                          <Path Data="M38,52.75 H50.85" />
-                          <Path Data="M13,9 H31.75 L38,15.25 H48.6 L67.8,34.45" />
-                          <Path Data="M13,21.5 H31.75 L38,27.75 H48.6 L59.9,39.05" />
-                          <Path Data="M13,34 H31.75 L38,40.25 H48.6 L51.95,43.6" />
-                          <Path Data="M13,46.5 H31.75 L38,52.75 H50.85" />
-                          <Path Data="M30,66.5 H50.2" />
-                          <Path Data="M30,75.5 H50.2" />
-                          <Path Data="M30,84.5 H65.75" />
-                          <Path Data="M30,93.5 H62.41 L69.45,86.46" />
-                          <Path Data="M12,62 H25.5 L30,66.5 H50.2" />
-                          <Path Data="M12,71 H25.5 L30,75.5 H50.2" />
-                          <Path Data="M12,80 H25.5 L30,84.5 H65.75" />
-                          <Path Data="M12,89 H25.5 L30,93.5 H62.41 L69.45,86.46" />
+                          <Path Data="M32,22 V30 L41.03,39.03" />
+                          <Path Data="M32,45 H41.03" />
+                          <Path Data="M32,68 H44.24" />
+                          <Path Data="M32,91 V83 L45.99,69.01" />
+                          <Path Data="M7,10.5 H20.5 L32,22 V30 L41.03,39.03" />
+                          <Path Data="M7,33.5 H20.5 L32,45 H41.03" />
+                          <Path Data="M7,56.5 H20.5 L32,68 H44.24" />
+                          <Path Data="M7,79.5 H20.5 L32,91 V83 L45.99,69.01" />
+                          <Path Data="M52,8 V27.52" />
+                          <Path Data="M68,8 V18.28" />
+                          <Path Data="M84,8 V26.37" />
+                          <Path Data="M100,8 V13.5 L85.99,27.51" />
+                          <Path Data="M52,92 V72.48" />
+                          <Path Data="M68,92 V81.72" />
+                          <Path Data="M84,92 V73.63" />
+                          <Path Data="M100,92 V86.5 L85.99,72.49" />
                         </Canvas>
                       </Canvas>
-                      <Path Data="M106,43.08 V76.92 L76.7,93.83 L47.4,76.92 V43.08 L76.7,26.17 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
-                      <Path Data="M105.1,43.6 V76.4 L76.7,92.79 L48.3,76.4 V43.6 L76.7,27.21 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.3" />
-                      <Path Data="M104.2,44.12 V75.88 L76.7,91.75 L49.2,75.88 V44.12 L76.7,28.25 Z" Fill="#0A0D12" Stroke="#1E232B" StrokeThickness="0.3" />
-                      <views:Honeycomb x:Name="HoneycombInbound" Connections="{Binding NetworkBToken.ConnectionsInbound}" Canvas.Left="43.7" Canvas.Top="27" Width="66" Height="66" />
-                      <Path Data="M78.4,28.7 L103.9,43.4" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
+                      <Path Data="M98.3,33.08 V66.92 L69,83.83 L39.7,66.92 V33.08 L69,16.17 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
+                      <Path Data="M97.4,33.6 V66.4 L69,82.79 L40.6,66.4 V33.6 L69,17.21 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.3" />
+                      <Path Data="M96.5,34.12 V65.88 L69,81.75 L41.5,65.88 V34.12 L69,18.25 Z" Fill="#0A0D12" Stroke="#1E232B" StrokeThickness="0.3" />
+                      <views:Honeycomb x:Name="HoneycombInbound" Connections="{Binding NetworkBToken.ConnectionsInbound}" Canvas.Left="36" Canvas.Top="17" Width="66" Height="66" />
+                      <Path Data="M70.7,18.7 L96.2,33.4" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.6" />
                     </Canvas>
                     <ItemsControl x:Name="ItemsRingsInbound" ItemsSource="{Binding NetworkBToken.ConnectionsInbound}" ClipToBounds="False">
                       <ItemsControl.ItemsPanel>
@@ -1079,22 +1079,22 @@
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <Canvas x:Name="CanvasNozzlesInbound">
-                      <views:Nozzle Canvas.Left="32.91" Canvas.Top="19.05" ZIndex="16" />
-                      <views:Nozzle Canvas.Left="32.91" Canvas.Top="31.55" ZIndex="15" />
-                      <views:Nozzle Canvas.Left="32.91" Canvas.Top="44.05" ZIndex="14" />
-                      <views:Nozzle Canvas.Left="32.91" Canvas.Top="56.55" ZIndex="13" />
-                      <views:Nozzle Canvas.Left="11.26" Canvas.Top="10.3" ZIndex="12" />
-                      <views:Nozzle Canvas.Left="11.26" Canvas.Top="22.8" ZIndex="11" />
-                      <views:Nozzle Canvas.Left="11.26" Canvas.Top="35.3" ZIndex="10" />
-                      <views:Nozzle Canvas.Left="11.26" Canvas.Top="47.8" ZIndex="9" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="25.98" Canvas.Top="69.5" ZIndex="8" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="25.98" Canvas.Top="78.5" ZIndex="7" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="25.98" Canvas.Top="87.5" ZIndex="6" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="25.98" Canvas.Top="96.5" ZIndex="5" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="10.39" Canvas.Top="63.2" ZIndex="4" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="10.39" Canvas.Top="72.2" ZIndex="3" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="10.39" Canvas.Top="81.2" ZIndex="2" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="10.39" Canvas.Top="90.2" ZIndex="1" />
+                      <views:Nozzle Canvas.Left="27.71" Canvas.Top="25.2" ZIndex="9" />
+                      <views:Nozzle Canvas.Left="27.71" Canvas.Top="48.2" ZIndex="7" />
+                      <views:Nozzle Canvas.Left="27.71" Canvas.Top="71.2" ZIndex="6" />
+                      <views:Nozzle Canvas.Left="27.71" Canvas.Top="94.2" ZIndex="4" />
+                      <views:Nozzle Canvas.Left="6.06" Canvas.Top="11.2" ZIndex="5" />
+                      <views:Nozzle Canvas.Left="6.06" Canvas.Top="34.2" ZIndex="3" />
+                      <views:Nozzle Canvas.Left="6.06" Canvas.Top="57.2" ZIndex="2" />
+                      <views:Nozzle Canvas.Left="6.06" Canvas.Top="80.2" ZIndex="1" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="45.03" Canvas.Top="13.2" ZIndex="12" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="58.89" Canvas.Top="14.8" ZIndex="14" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="72.74" Canvas.Top="16.4" ZIndex="15" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="86.6" Canvas.Top="18" ZIndex="16" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="45.03" Canvas.Top="97.2" ZIndex="8" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="58.89" Canvas.Top="98.8" ZIndex="10" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="72.74" Canvas.Top="100.4" ZIndex="11" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="86.6" Canvas.Top="102" ZIndex="13" />
                     </Canvas>
                     <Canvas x:Name="CanvasPipesInbound" />
                     <Canvas x:Name="CanvasFlashesInbound" />

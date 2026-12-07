@@ -33,19 +33,19 @@ public class Nozzle : Control
   const float RADIUS_NECK = 1.9f;
   const float DISTANCE_NECK = 3.9f;
   const float RADIUS_BODY = 4.75f;
-  const float DISTANCE_BODY = 11.6f;
-  const float DISTANCE_CONE = 17.6f;
+  const float DISTANCE_BODY = 8.52f;
+  const float DISTANCE_CONE = 12.12f;
   const float RADIUS_MOUTH = 3.75f;
-  const float DISTANCE_MOUTH = 23.6f;
-  const float DISTANCE_BOX = 10f;
-  const float HALF_HEIGHT_BOX = 4.5f;
+  const float DISTANCE_MOUTH = 15.72f;
+  const float DISTANCE_BOX = 13.02f;
+  const float HALF_HEIGHT_BOX = 3.5f;
   const float HALF_WIDTH_BOX = 3f;
   const float INSET_WINDOW = 1.4f;
   const int COUNT_SEGMENTS_NECK = 8;
   const float DISTANCE_STEM = 2f;
   const int COUNT_LAYERS_STEM = 16;
 
-  static readonly Vector2[] ProfileNeck = [new(DISTANCE_BODY, RADIUS_BODY), new(8.5f, 3.35f), new(5.2f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
+  static readonly Vector2[] ProfileNeck = [new(DISTANCE_BODY, RADIUS_BODY), new(6.66f, 3.35f), new(4.68f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
   static readonly Vector2[] CentersLug = [new(4.3f, 4.3f), new(-4.3f, 4.3f), new(-4.3f, -4.3f), new(4.3f, -4.3f)];
 
   static readonly Color[] ColorsHousing = [Color.Parse("#23282F"), Color.Parse("#2C323A"), Color.Parse("#3A414B"), Color.Parse("#2C323A")];
@@ -414,13 +414,13 @@ public class Nozzle : Control
 
   List<Vector2> SampleProfileNeck()
   {
-    if (IsBlock)
-      return [new Vector2(DISTANCE_NECK, RADIUS_NECK), new Vector2(DISTANCE_BOX, RADIUS_NECK)];
+    float radiusCollar = IsBlock ? HALF_WIDTH_BOX : RADIUS_BODY;
 
     return Enumerable.Range(0, COUNT_SEGMENTS_NECK + 1)
       .Select(i => 1 - (float)i / COUNT_SEGMENTS_NECK)
       .Select(t => (1 - t) * (1 - t) * (1 - t) * ProfileNeck[0] + 3 * (1 - t) * (1 - t) * t * ProfileNeck[1] + 3 * (1 - t) * t * t * ProfileNeck[2] + t * t * t * ProfileNeck[3])
-      .Append(new Vector2(DISTANCE_CONE, RADIUS_BODY))
+      .Select(point => new Vector2(point.X, RADIUS_NECK + (point.Y - RADIUS_NECK) * (radiusCollar - RADIUS_NECK) / (RADIUS_BODY - RADIUS_NECK)))
+      .Append(new Vector2(IsBlock ? DISTANCE_BOX : DISTANCE_CONE, radiusCollar))
       .ToList();
   }
 

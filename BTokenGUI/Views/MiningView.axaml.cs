@@ -54,6 +54,7 @@ public partial class MiningView : UserControl
   const double SPEED_PULSE = 512;
   const double SECONDS_GAP_PULSES = 0.3;
   const double TILT_OUTBOUND = 30;
+  const double DISTANCE_MIN_PEERS_INBOUND = 276;
   static readonly Point CenterConverter = new(87.5, 70);
 
   bool IsCyclingNeutrons;
@@ -173,7 +174,9 @@ public partial class MiningView : UserControl
     if (ItemsBlocksBitcoin.TranslatePoint(new Point(), CanvasInbound) is not Point pointBorder)
       return null;
 
-    return (new Point(pointBorder.X, 0), new Point(pointBorder.X, CanvasInbound.Height));
+    double xBorder = Math.Min(pointBorder.X, -DISTANCE_MIN_PEERS_INBOUND);
+
+    return (new Point(xBorder, 0), new Point(xBorder, CanvasInbound.Height));
   }
 
   async void ReleaseRing(object sender, ContainerPreparedEventArgs e)
@@ -214,14 +217,25 @@ public partial class MiningView : UserControl
 
     if (!connection.IsLeaving && TraceRouteRing(connection) is [.., Point pointPlace] routePlace && ring.Tag is List<Point> routeLast && pointPlace != routeLast[^1])
     {
-      Point pointRing = new(Canvas.GetLeft(ring) + OFFSET_CENTER_RING, Canvas.GetTop(ring) + OFFSET_CENTER_RING);
+      Point pointBase = new(Canvas.GetLeft(ring) + OFFSET_CENTER_RING, Canvas.GetTop(ring) + OFFSET_CENTER_RING);
+      TranslateTransform shiftLast = ring.RenderTransform as TranslateTransform ?? new TranslateTransform();
+      Point pointRing = pointBase + new Vector(shiftLast.X, shiftLast.Y);
       List<Point> route = [pointRing];
 
       foreach (Point point in routeLast.Take(routeLast.IndexOf(routeLast.MinBy(pointLast => Point.Distance(pointLast, pointRing))) + 1).Reverse().Concat(routePlace))
         ExtendRoute(route, point, SPACING_TRACK);
 
       ring.Tag = routePlace;
-      _ = AnimateRoute(ring, route, OFFSET_CENTER_RING, Math.Max(SECONDS_HOP, (route.Count - 1) * SPACING_TRACK / SPEED_RING), new CubicEaseInOut());
+      ring.RenderTransform = new TranslateTransform(shiftLast.X, shiftLast.Y);
+
+      if (route.Count > 1)
+        _ = Animate(
+          ring,
+          0,
+          Math.Max(SECONDS_HOP, (route.Count - 1) * SPACING_TRACK / SPEED_RING),
+          new CubicEaseInOut(),
+          (TranslateTransform.XProperty, route.Select(point => point.X - pointBase.X).ToArray()),
+          (TranslateTransform.YProperty, route.Select(point => point.Y - pointBase.Y).ToArray()));
     }
 
     HoneycombInbound.InvalidateVisual();
