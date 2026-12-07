@@ -42,6 +42,8 @@ public class Nozzle : Control
   const float HALF_WIDTH_BOX = 3f;
   const float INSET_WINDOW = 1.4f;
   const int COUNT_SEGMENTS_NECK = 8;
+  const float DISTANCE_STEM = 2f;
+  const int COUNT_LAYERS_STEM = 16;
 
   static readonly Vector2[] ProfileNeck = [new(DISTANCE_BODY, RADIUS_BODY), new(8.5f, 3.35f), new(5.2f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
   static readonly Vector2[] CentersLug = [new(4.3f, 4.3f), new(-4.3f, 4.3f), new(-4.3f, -4.3f), new(4.3f, -4.3f)];
@@ -189,18 +191,23 @@ public class Nozzle : Control
       .ToList();
   }
 
-  static Geometry CreatePolygon(IList<Point> points)
+  static Geometry CreatePolygon(params IList<Point>[] polygons)
   {
     StreamGeometry geometry = new();
 
     using (StreamGeometryContext context = geometry.Open())
     {
-      context.BeginFigure(points[0], true);
+      context.SetFillRule(FillRule.NonZero);
 
-      foreach (Point point in points.Skip(1))
-        context.LineTo(point);
+      foreach (IList<Point> points in polygons)
+      {
+        context.BeginFigure(points[0], true);
 
-      context.EndFigure(true);
+        foreach (Point point in points.Skip(1))
+          context.LineTo(point);
+
+        context.EndFigure(true);
+      }
     }
 
     return geometry;
@@ -309,16 +316,17 @@ public class Nozzle : Control
     context.DrawGeometry(IsShadow ? Brushes.Black : brush, IsShadow ? null : pen, CreatePolygon(ProjectCircle(center, axis, radius)));
   }
 
-  void DrawBall(DrawingContext context, Vector3 center, float radius)
+  IBrush CreateBrushBall(Vector3 center)
   {
     Point point = Project(center);
-    double radiusScreen = radius * (IsBlock ? SCALE_BLOCK : 1);
-    IBrush brush = IsShadow ? Brushes.Black : new RadialGradientBrush
+    double radius = RADIUS_BALL * (IsBlock ? SCALE_BLOCK : 1);
+
+    return IsShadow ? Brushes.Black : new RadialGradientBrush
     {
-      Center = new RelativePoint(0.6, 0.3, RelativeUnit.Relative),
-      GradientOrigin = new RelativePoint(0.68, 0.22, RelativeUnit.Relative),
-      RadiusX = new RelativeScalar(0.65, RelativeUnit.Relative),
-      RadiusY = new RelativeScalar(0.65, RelativeUnit.Relative),
+      Center = new RelativePoint(point.X + 0.2 * radius, point.Y - 0.4 * radius, RelativeUnit.Absolute),
+      GradientOrigin = new RelativePoint(point.X + 0.36 * radius, point.Y - 0.56 * radius, RelativeUnit.Absolute),
+      RadiusX = new RelativeScalar(1.3 * radius, RelativeUnit.Absolute),
+      RadiusY = new RelativeScalar(1.3 * radius, RelativeUnit.Absolute),
       GradientStops =
       {
         new GradientStop(Color.Parse("#F4F7FA"), 0),
@@ -327,8 +335,13 @@ public class Nozzle : Control
         new GradientStop(Color.Parse("#2A303A"), 1)
       }
     };
+  }
 
-    context.DrawEllipse(brush, IsShadow ? null : PenEdge, point, radiusScreen, radiusScreen);
+  void DrawBall(DrawingContext context, Vector3 center)
+  {
+    double radius = RADIUS_BALL * (IsBlock ? SCALE_BLOCK : 1);
+
+    context.DrawEllipse(CreateBrushBall(center), IsShadow ? null : PenEdge, Project(center), radius, radius);
   }
 
   void DrawBox(DrawingContext context, Vector3 center, Vector3 aim)
@@ -418,8 +431,18 @@ public class Nozzle : Control
     List<List<Point>> circles = profile.Select(point => ProjectCircle(center + point.X * aim, aim, point.Y)).ToList();
     IBrush brush = CreateBrushAcross(center + profile[0].X * aim, center + profile[^1].X * aim, radiusMax, ColorsZinc);
 
-    for (int i = 0; i < circles.Count - 1; i++)
-      context.DrawGeometry(brush, IsShadow ? null : new Pen(brush, 0.3), CreatePolygon(FindHull(circles[i].Concat(circles[i + 1]))));
+    List<Point> Stem(int layer)
+    {
+      return FindHull(ProjectCircle(center + (DISTANCE_STEM + (DISTANCE_NECK - DISTANCE_STEM) * layer / COUNT_LAYERS_STEM) * aim, aim, RADIUS_NECK).Concat(circles[0]));
+    }
+
+    context.DrawGeometry(CreateBrushBall(center), null, CreatePolygon(Stem(0)));
+
+    for (int i = 0; i < COUNT_LAYERS_STEM - 1; i++)
+      using (context.PushOpacity(1.0 / (COUNT_LAYERS_STEM - i)))
+        context.DrawGeometry(brush, null, CreatePolygon(Stem(i)));
+
+    context.DrawGeometry(brush, null, CreatePolygon([Stem(COUNT_LAYERS_STEM - 1), .. Enumerable.Range(0, circles.Count - 1).Select(i => FindHull(circles[i].Concat(circles[i + 1])))]));
   }
 
   public override void Render(DrawingContext context)
@@ -438,7 +461,7 @@ public class Nozzle : Control
 
     DrawHousingPart(context, [Vector2.Zero], RADIUS_RING_BASE, RADIUS_RING_TOP, HEIGHT_LUGS, HEIGHT_RING);
     DrawDisk(context, HEIGHT_RING * normal, normal, RADIUS_SEAM, BrushOpening, null);
-    DrawBall(context, center, RADIUS_BALL);
+    DrawBall(context, center);
     DrawNeck(context, center, aim);
 
     if (IsBlock)

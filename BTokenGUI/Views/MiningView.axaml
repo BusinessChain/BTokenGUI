@@ -1038,19 +1038,19 @@
                           <Path Data="M38,15.25 H48.6 L67.8,34.45" />
                           <Path Data="M38,27.75 H48.6 L59.9,39.05" />
                           <Path Data="M38,40.25 H48.6 L51.95,43.6" />
-                          <Path Data="M38,52.75 H50.2" />
-                          <Path Data="M13,9 H44.6 L69.25,33.65" />
-                          <Path Data="M13,21.5 H44.6 L61.35,38.25" />
-                          <Path Data="M13,34 H44.6 L53.4,42.8" />
-                          <Path Data="M13,46.5 H44.6 L49.9,51.8" />
+                          <Path Data="M38,52.75 H50.85" />
+                          <Path Data="M13,9 H31.75 L38,15.25 H48.6 L67.8,34.45" />
+                          <Path Data="M13,21.5 H31.75 L38,27.75 H48.6 L59.9,39.05" />
+                          <Path Data="M13,34 H31.75 L38,40.25 H48.6 L51.95,43.6" />
+                          <Path Data="M13,46.5 H31.75 L38,52.75 H50.85" />
                           <Path Data="M30,66.5 H50.2" />
                           <Path Data="M30,75.5 H50.2" />
                           <Path Data="M30,84.5 H65.75" />
                           <Path Data="M30,93.5 H62.41 L69.45,86.46" />
-                          <Path Data="M12,62 H34.8 L37.7,64.9 H50.2" />
-                          <Path Data="M12,71 H34.8 L37.7,73.9 H50.2" />
-                          <Path Data="M12,80 H34.8 L37.7,82.9 H62.95" />
-                          <Path Data="M12,89 H34.8 L37.7,91.9 H61.75 L68,85.65" />
+                          <Path Data="M12,62 H25.5 L30,66.5 H50.2" />
+                          <Path Data="M12,71 H25.5 L30,75.5 H50.2" />
+                          <Path Data="M12,80 H25.5 L30,84.5 H65.75" />
+                          <Path Data="M12,89 H25.5 L30,93.5 H62.41 L69.45,86.46" />
                         </Canvas>
                       </Canvas>
                       <Path Data="M106,43.08 V76.92 L76.7,93.83 L47.4,76.92 V43.08 L76.7,26.17 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
