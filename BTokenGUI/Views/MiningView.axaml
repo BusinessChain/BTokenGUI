@@ -900,8 +900,8 @@
                 </Canvas>
                 <Canvas Margin="-57.86,0,57.86,0" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).NetworkBToken}" x:DataType="models:Network">
                   <Canvas Margin="-10,10,10,-10" Opacity="0.35">
-                    <Canvas Canvas.Left="-105.3" Canvas.Top="-80.78">
-                      <Path Data="M0,0 L37.24,4.3 L53.69,19.2 L73.69,52.4 V99.4 L53.69,106.2 L0,100 Z" Fill="Black">
+                    <Canvas Canvas.Left="-118.72" Canvas.Top="-57.83">
+                      <Path Data="M0,49.85 V13.19 L24.83,2.87 L27.83,1.85 L37.06,2.91 L70.11,24.29 L87.11,42.31 V76.45 L67.11,83.25 L23.85,78.25 Z" Fill="Black">
                         <Path.Effect>
                           <BlurEffect Radius="8" />
                         </Path.Effect>
@@ -1102,24 +1102,26 @@
                     <Path Classes="aluminum" Data="M-94.87,53.11 L-63.7,56.71 L-63.7,58.21 L-94.87,54.61 Z M-94.87,20.33 L-63.7,23.93 L-63.7,22.43 L-94.87,18.83 Z" />
                     <Path Data="M-63.7,56.71 L-50.7,52.29 L-50.7,53.79 L-63.7,58.21 Z M-63.7,23.93 L-50.7,19.51 L-50.7,18.01 L-63.7,22.43 Z" Fill="#6E757D" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                   </Canvas>
-                  <Canvas x:Name="CanvasOutbound" Canvas.Left="-105.3" Canvas.Top="-80.78" Height="100">
-                    <Path Classes="aluminum" Data="M53.69,19.2 L73.69,52.4 V99.4 L53.69,106.2 Z" />
-                    <Path Classes="side" Data="M53.69,19.2 L73.69,52.4 V99.4 L53.69,106.2 Z" />
+                  <Canvas x:Name="CanvasOutbound" Canvas.Left="-118.72" Canvas.Top="-57.83" Height="75.5">
+                    <Path Classes="aluminum" Data="M67.11,25.31 L70.11,24.29 L87.11,42.31 V76.45 L67.11,83.25 Z" />
+                    <Path Classes="side" Data="M67.11,25.31 L70.11,24.29 L87.11,42.31 V76.45 L67.11,83.25 Z" />
                     <Canvas x:Name="CanvasFaceOutbound" RenderTransformOrigin="0,0">
-                      <Path Classes="aluminum" Data="M0,0 H43 L62,13 V100 H0 Z" />
-                      <Path Classes="shine" Data="M0,0 H43 L62,13 V100" />
-                      <Path Data="M2.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M41.02,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M57.6,14.85 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M57.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M2.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
-                      <Path Data="M3.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M42.02,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M58.6,14.5 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M58.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M3.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
+                      <Path Classes="aluminum" Data="M0,13.19 L28.67,0 H39.33 L77.5,17.56 V75.5 H27.54 L0,49.85 Z" />
+                      <Path Classes="aluminum" Data="M28.67,0 H39.33 L77.5,17.56 L80.96,16.19 L42.79,-1.37 H32.14 Z" />
+                      <Path Classes="top" Data="M28.67,0 H39.33 L77.5,17.56 L80.96,16.19 L42.79,-1.37 H32.14 Z" />
+                      <Path Classes="shine" Data="M28.67,0 H39.33 L77.5,17.56 V75.5" />
+                      <Path Data="M73.1,19.8 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M73.1,72 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M28.02,72 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
+                      <Path Data="M74.1,19.45 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M74.1,71.65 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M29.02,71.65 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
                     </Canvas>
                     <Canvas x:Name="CanvasNozzlesOutbound">
-                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="26.35" ZIndex="8" />
-                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="49.35" ZIndex="7" />
-                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="72.35" ZIndex="6" />
-                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="95.35" ZIndex="4" />
-                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="12.35" ZIndex="5" />
-                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="35.35" ZIndex="3" />
-                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="58.35" ZIndex="2" />
-                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="81.35" ZIndex="1" />
+                      <views:Nozzle Canvas.Left="51.09" Canvas.Top="26.4" ZIndex="8" />
+                      <views:Nozzle Canvas.Left="51.09" Canvas.Top="49.4" ZIndex="7" />
+                      <views:Nozzle Canvas.Left="51.09" Canvas.Top="72.4" ZIndex="6" />
+                      <views:Nozzle Canvas.Left="29.44" Canvas.Top="12.4" ZIndex="5" />
+                      <views:Nozzle Canvas.Left="29.44" Canvas.Top="35.4" ZIndex="4" />
+                      <views:Nozzle Canvas.Left="29.44" Canvas.Top="58.4" ZIndex="3" />
+                      <views:Nozzle Canvas.Left="7.79" Canvas.Top="21.4" ZIndex="2" />
+                      <views:Nozzle Canvas.Left="7.79" Canvas.Top="44.4" ZIndex="1" />
                     </Canvas>
                     <Canvas x:Name="CanvasPipesOutbound" />
                   </Canvas>
