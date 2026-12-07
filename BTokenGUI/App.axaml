@@ -33,6 +33,11 @@
         <ContentControl Content="{Binding TX}" ContentTemplate="{StaticResource TemplateTX}" />
       </StackPanel>
     </DataTemplate>
+    <DataTemplate x:Key="TemplateEntryAnchor" x:DataType="models:Blockchain+Anchor">
+      <Border Classes="Panel" Margin="0,0,0,6">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateFlyoutAnchor}" Margin="8" />
+      </Border>
+    </DataTemplate>
     <Flyout x:Key="FlyoutBlock" Opening="OpenFlyoutBlock">
       <ScrollViewer MaxHeight="600" x:DataType="models:Blockchain+Block">
         <StackPanel Spacing="12" MaxWidth="420">
@@ -49,15 +54,7 @@
           </ItemsControl>
           <StackPanel Spacing="12" IsVisible="{Binding Anchors.Count}">
             <SelectableTextBlock Text="Anchors" FontWeight="SemiBold" />
-            <ItemsControl ItemsSource="{Binding Anchors}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="models:Blockchain+Anchor">
-                  <Border Classes="Panel" Margin="0,0,0,6">
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateFlyoutAnchor}" Margin="8" />
-                  </Border>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateEntryAnchor}" />
           </StackPanel>
           <SelectableTextBlock Text="TXs" FontWeight="SemiBold" />
           <ItemsControl ItemsSource="{Binding TXs}">

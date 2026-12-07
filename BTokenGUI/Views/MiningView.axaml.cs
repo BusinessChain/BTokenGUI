@@ -463,6 +463,22 @@ public partial class MiningView : UserControl
       return;
     }
 
+    if (good.Origin == blockchain.Anchors)
+    {
+      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointTank)
+      {
+        Canvas.SetLeft(container, pointTank.X - OFFSET_CENTER_GEM);
+        Canvas.SetTop(container, pointTank.Y - OFFSET_CENTER_GEM);
+        container.Opacity = 1;
+
+        await AnimateCondensation((ContentPresenter)container, isDissolving: true);
+      }
+
+      blockchain.Land(good);
+
+      return;
+    }
+
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
     bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor || isAssembled || good.Origin is Network;
@@ -485,7 +501,7 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
-      : FindCenter(isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
+      : FindCenter(isOutflow ? good is Blockchain.Anchor ? ItemsCanister : PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
@@ -710,9 +726,6 @@ public partial class MiningView : UserControl
 
     if (good.Origin is string)
       return TraceRoutePath("poolGuard", blockchain, target);
-
-    if (good is Blockchain.Anchor && good.Origin == blockchain.Anchors)
-      return TraceRoutePath("busbarAnchor", blockchain, target);
 
     if (good is Blockchain.Chip && good.Origin is Blockchain.Block)
       return TraceRoutePath("busbarChip", blockchain, target).AsEnumerable().Reverse().ToList();

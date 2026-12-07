@@ -31,6 +31,8 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   public partial bool IsFormRailOpen { get; set; }
   [ObservableProperty]
+  public partial bool IsFormAnchorsOpen { get; set; }
+  [ObservableProperty]
   public partial bool IsBellOn { get; set; } = !File.Exists(PathBell) || bool.Parse(File.ReadAllText(PathBell));
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(ShiftBlockRailCommand))]
@@ -95,6 +97,18 @@ public partial class Blockchain : ObservableObject
   void CloseFormRail()
   {
     IsFormRailOpen = false;
+  }
+
+  [RelayCommand]
+  void OpenFormAnchors()
+  {
+    IsFormAnchorsOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormAnchors()
+  {
+    IsFormAnchorsOpen = false;
   }
 
   partial void OnIsBellOnChanged(bool value)

@@ -25,6 +25,7 @@
     <views:WithdrawalView />
     <views:ConverterView />
     <views:TXsPoolView />
+    <views:AnchorsView />
     <views:RailView DataContext="{Binding BlockchainBitcoin}" />
     <views:RailView DataContext="{Binding BlockchainBToken}" />
   </Grid>
