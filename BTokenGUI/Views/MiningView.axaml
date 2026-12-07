@@ -758,6 +758,12 @@
           <Panel>
             <TemplatedControl Classes="rail" Theme="{StaticResource ThemeRail}" />
             <Canvas Classes="pedestal" Width="0" Height="0" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="False" IsHitTestVisible="False">
+              <Path Data="M-26.55,82.1 H-17.1 V107 H-26.55 Z M-10.3,82.1 H-0.85 V107 H-10.3 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+              <Path Data="M-17.1,82.1 L-16.7,81.7 V106.6 L-17.1,107 Z M-0.85,82.1 L-0.45,81.7 V106.6 L-0.85,107 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+              <Path Classes="side" Data="M-17.1,82.1 L-16.7,81.7 V106.6 L-17.1,107 Z M-0.85,82.1 L-0.45,81.7 V106.6 L-0.85,107 Z" />
+              <Path Classes="shine" Data="M-17.1,82.1 V107 M-0.85,82.1 V107" />
+              <Path Data="M-22.975,104.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0 M-6.725,104.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
+              <Path Data="M-21.675,103.95 a0.3,0.3 0 1 0 0.6,0 a0.3,0.3 0 1 0 -0.6,0 M-5.425,103.95 a0.3,0.3 0 1 0 0.6,0 a0.3,0.3 0 1 0 -0.6,0" Fill="White" Opacity="0.6" />
               <Path Data="M-48.75,98.3 L-28.15,77.7 H0.75 V82.1 L-19.85,102.7 H-48.75 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
                 <Path.Effect>
                   <BlurEffect Radius="8" />
@@ -929,7 +935,7 @@
                   </Path>
                   <Canvas Margin="-10,10,10,-10" Opacity="0.35" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel">
                     <Canvas Canvas.Left="-105.3" Canvas.Top="55" IsVisible="{Binding !IsClient}">
-                      <Path Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L82.32,34.65 L82.32,88.87 L66.89,109.38 L59.82,110.76 L16.32,102.11 L-2.53,86.1 Z" Fill="Black">
+                      <Path Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L83.16,36.03 L83.16,87.74 L66.89,109.38 L59.82,110.76 L16.32,102.11 L-2.53,86.1 Z" Fill="Black">
                         <Path.Effect>
                           <BlurEffect Radius="8" />
                         </Path.Effect>
@@ -943,13 +949,13 @@
                     </Path>
                   </Canvas>
                   <Canvas x:Name="CanvasInbound" Canvas.Left="-105.3" Canvas.Top="55" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding !IsClient}">
-                    <Path Classes="aluminum" Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L82.32,34.65 L82.32,88.87 L66.89,109.38 L59.82,110.76 L75.25,90.25 L75.25,36.03 L59.73,10.74 Z" />
-                    <Path Classes="top" Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L37.06,3.45 L66.8,9.36 L82.32,34.65 L75.25,36.03 L59.73,10.74 Z" />
-                    <Path Classes="side" Data="M37.06,3.45 L58.28,-0.7 L58.28,7.67 Z M75.25,36.03 L82.32,34.65 L82.32,88.87 L75.25,90.25 Z" />
-                    <Path Data="M75.25,90.25 L82.32,88.87 L66.89,109.38 L59.82,110.76 Z" Fill="#33000000" />
+                    <Path Classes="aluminum" Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L83.16,36.03 L83.16,87.74 L66.89,109.38 L59.82,110.76 L76.09,89.12 L76.09,37.41 L59.73,10.74 Z" />
+                    <Path Classes="top" Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L37.06,3.45 L66.8,9.36 L83.16,36.03 L76.09,37.41 L59.73,10.74 Z" />
+                    <Path Classes="side" Data="M37.06,3.45 L58.28,-0.7 L58.28,7.67 Z M76.09,37.41 L83.16,36.03 L83.16,87.74 L76.09,89.12 Z" />
+                    <Path Data="M76.09,89.12 L83.16,87.74 L66.89,109.38 L59.82,110.76 Z" Fill="#33000000" />
                     <Canvas x:Name="CanvasFaceInbound" RenderTransformOrigin="0,0" RenderTransform="matrix(0.70708,0.14059,0,1,-2.53314,-1.63491)">
-                      <Path Classes="aluminum" Data="M0,0 H88.05 L110,22.2 V76.42 L88.18,100 H26.67 L0,87.73 Z" />
-                      <Path Classes="shine" Data="M0,0 H88.05 L110,22.2 V76.42" />
+                      <Path Classes="aluminum" Data="M0,0 H88.05 L111.2,23.41 V75.12 L88.18,100 H26.67 L0,87.73 Z" />
+                      <Path Classes="shine" Data="M0,0 H88.05 L111.2,23.41 V75.12" />
                       <Path Data="M2.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
                       <Path Data="M3.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
                       <Path Classes="aluminum" Data="M100,73.75 V27.75 L101.5,26.25 H109.5 V72.25 L108,73.75 Z" />
