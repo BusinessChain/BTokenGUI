@@ -46,6 +46,9 @@ public partial class MiningView : UserControl
   const double SECONDS_BEAM_FLASH = 0.8;
   const double SCALE_BEAM_RECEPTOR = 0.6;
   const double SCALE_BEAM_CELL = 0.35;
+  const double LENGTH_PULSE = 18;
+  const double SPEED_PULSE = 512;
+  const double SECONDS_GAP_PULSES = 0.3;
   const double TILT_OUTBOUND = 30;
 
   bool IsCyclingNeutrons;
@@ -288,6 +291,35 @@ public partial class MiningView : UserControl
     return [];
   }
 
+  Task PulseParts(List<string> iPsParts)
+  {
+    List<string> iPsOutbound = ((MainViewModel)DataContext).NetworkBToken.PeersOutbound.Select(peer => peer.IP).ToList();
+    List<Task> pulses = [];
+
+    if (FindBorderOutbound() is (Point pointTop, Point pointBottom))
+      for (int i = 0; i < iPsParts.Count; i++)
+        if (iPsOutbound.IndexOf(iPsParts[i]) is int indexNozzle and >= 0)
+          pulses.Add(PulseBeam(
+            (Canvas)CanvasPipesOutbound.Children[indexNozzle],
+            FindPointPeer(iPsParts[i], pointTop, pointBottom),
+            iPsParts.Take(i).Count(iP => iP == iPsParts[i]) * SECONDS_GAP_PULSES));
+
+    return Task.WhenAll(pulses);
+  }
+
+  async Task PulseBeam(Canvas pipe, Point pointPeer, double secondsDelay)
+  {
+    double distance = Point.Distance(new Point(Canvas.GetLeft(pipe), Canvas.GetTop(pipe)), pointPeer);
+    TemplatedControl pulse = new() { Theme = (ControlTheme)Resources["ThemePulse"], Width = LENGTH_PULSE, Opacity = 0 };
+    Canvas holder = new() { Clip = new RectangleGeometry(new Rect(-distance, -LENGTH_PULSE, distance, 2 * LENGTH_PULSE)), Children = { pulse } };
+
+    pipe.Children.Add(holder);
+
+    await Animate(pulse, secondsDelay, (distance + LENGTH_PULSE) / SPEED_PULSE, new LinearEasing(), (Canvas.LeftProperty, [-distance - LENGTH_PULSE, 0]), (Visual.OpacityProperty, [1, 1]));
+
+    Dispatcher.UIThread.Post(() => pipe.Children.Remove(holder));
+  }
+
   protected override void OnDataContextChanged(EventArgs e)
   {
     base.OnDataContextChanged(e);
@@ -334,10 +366,11 @@ public partial class MiningView : UserControl
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
     bool isOutflow = good.Origin == null;
-    bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor;
+    bool isAssembled = good.Origin is List<string>;
+    bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor || isAssembled;
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
-    bool isMiniature = isOutflow && good is Blockchain.Block;
+    bool isMiniature = isOutflow && good is Blockchain.Block || isAssembled;
     bool isMined = good.Origin == blockchain.TXsPool;
     bool isSubmitted = good.Origin == blockchain.Tank.Chips && blockchain.TXsPool.Contains(good);
 
@@ -349,22 +382,29 @@ public partial class MiningView : UserControl
 
     List<Point> route = good.Origin is string iPPeer
       ? ReceiveFromPeer(iPPeer, blockchain)
+      : isAssembled
+      ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : FindCenter(isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
       Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
       Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
-      container.Opacity = isInflow || isOutflow ? 0 : 1;
+      container.Opacity = isInflow || isOutflow || isAssembled ? 0 : 1;
 
       if (isInflow || isOutflow)
         await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (isMiniature ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
 
+      if (good.Origin is List<string> iPsParts)
+        await PulseParts(iPsParts);
+
       container.Opacity = 1;
 
-      if (isMined || isSubmitted)
+      if (isMined || isSubmitted || isAssembled)
       {
-        List<Point> routePipe = TraceRoutePath("neckTank", blockchain, ItemsFlights);
+        List<Point> routePipe = isAssembled
+          ? [.. new Control[] { PortHatch, ItemsCanister }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>()]
+          : TraceRoutePath("neckTank", blockchain, ItemsFlights);
 
         if (isSubmitted)
         {
@@ -372,7 +412,7 @@ public partial class MiningView : UserControl
 
           await AnimateCondensation((ContentPresenter)container, isDissolving: false);
         }
-        else if (FindCenter(ItemsLiquid, ItemsFlights) is Point pointTank)
+        else if (isMined && FindCenter(ItemsLiquid, ItemsFlights) is Point pointTank)
           routePipe.Add(pointTank);
 
         foreach (Point point in routePipe)
@@ -380,7 +420,7 @@ public partial class MiningView : UserControl
 
         await AnimateRoute(container, route, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
 
-        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources[isMined ? "TemplateChip" : "TemplateNeutron"];
+        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources[isMined ? "TemplateChip" : isSubmitted ? "TemplateNeutron" : "TemplateNeutronBitcoin"];
 
         if (isMined)
           await AnimateCondensation((ContentPresenter)container, isDissolving: false);
@@ -390,7 +430,7 @@ public partial class MiningView : UserControl
 
       if (FindCenter(isInflow ? PanelConverter : controlPlace, ItemsFlights) is Point pointEnd)
       {
-        List<Point> routeDuct = TraceRouteDuct(blockchain, good, isInflow, isOutflow, ItemsFlights);
+        List<Point> routeDuct = TraceRouteDuct(blockchain, good, isInflow, isOutflow, isPrinted, ItemsFlights);
 
         foreach (Point point in routeDuct)
           ExtendRoute(route, point);
@@ -537,7 +577,7 @@ public partial class MiningView : UserControl
       (Canvas.TopProperty, route.Select(point => point.Y - OFFSET_CENTER_GEM).ToArray()));
   }
 
-  List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, Visual target)
+  List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, bool isPrinted, Visual target)
   {
     if (isOutflow && good is Blockchain.Anchor)
       return TraceRoutePath("neckAnchor", blockchain, target);
@@ -545,7 +585,7 @@ public partial class MiningView : UserControl
     if (isOutflow && good is Blockchain.Block)
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
 
-    if (good.Origin == blockchain.BlocksAwaitingAnchor)
+    if (isPrinted)
       return FindCenter(CanvasNozzle, target) is Point pointNozzle ? [pointNozzle] : [];
 
     if (isInflow)

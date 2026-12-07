@@ -23,6 +23,7 @@ public partial class Blockchain : ObservableObject
   public ObservableCollection<Anchor> Anchors { get; } = [];
   public ObservableCollection<Chip> TXsPool { get; } = [];
   public Mining.Wallet Tank { get; }
+  public Network Network { get; set; }
   [ObservableProperty]
   public partial bool IsPlaced { get; set; }
   [ObservableProperty]
@@ -266,13 +267,15 @@ public partial class Blockchain : ObservableObject
   {
     Block miniature = BlocksAwaitingAnchor.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
 
-    if (miniature == null)
-      Blocks.Insert(index, block);
-    else
+    if (miniature != null)
     {
       BlocksAwaitingAnchor.Remove(miniature);
       Move(block, BlocksAwaitingAnchor, Blocks, index);
     }
+    else if (Network?.GetIPsParts(block.Hash) is List<string> iPsParts)
+      Move(block, iPsParts, Blocks, index);
+    else
+      Blocks.Insert(index, block);
   }
 
   void PlaceAnchors(JsonElement anchorsJSON, Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor)

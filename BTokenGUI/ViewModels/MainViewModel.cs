@@ -64,6 +64,7 @@ public partial class MainViewModel : ObservableObject
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
         JsonElement clientBTokenJSON = snapshotState.GetProperty("clientBToken");
         JsonElement inboundBTokenJSON = snapshotState.GetProperty("inboundBToken");
+        JsonElement blocksAssembledBTokenJSON = snapshotState.GetProperty("blocksAssembledBToken");
 
         Dispatcher.UIThread.Post(() =>
         {
@@ -80,13 +81,17 @@ public partial class MainViewModel : ObservableObject
               Networks.Add(network);
 
               if (network.Name == BlockchainBToken.Name)
+              {
                 NetworkBToken = network;
+                BlockchainBToken.Network = network;
+              }
             }
 
             network.Update(networkJSON.Value);
           }
 
           NetworkBToken?.UpdateInbound(inboundBTokenJSON);
+          NetworkBToken?.UpdateBlocksAssembled(blocksAssembledBTokenJSON);
 
           JsonElement snapshotBitcoin = blockchainsJSON.GetProperty("Bitcoin");
           JsonElement snapshotBToken = blockchainsJSON.GetProperty("BToken");

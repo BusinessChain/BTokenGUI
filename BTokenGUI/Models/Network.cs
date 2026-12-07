@@ -18,6 +18,8 @@ public partial class Network
   public const int COUNT_SLOTS = 8;
   const int SECONDS_TIMEOUT_HANDSHAKE = 60;
 
+  Dictionary<string, List<string>> IPsPartsBlocks = [];
+
   public Network(string name)
   {
     Name = name;
@@ -94,6 +96,19 @@ public partial class Network
 
     AssignSlots(peersInbound, slotsSegments, peer => peer.IndexSlotSegments, (peer, index) => peer.IndexSlotSegments = index);
     AssignSlots(peersInbound, slotsBlocks, peer => peer.IndexSlotBlocks, (peer, index) => peer.IndexSlotBlocks = index);
+  }
+
+  public void UpdateBlocksAssembled(JsonElement blocksAssembled)
+  {
+    IPsPartsBlocks.Clear();
+
+    foreach (JsonElement block in blocksAssembled.EnumerateArray())
+      IPsPartsBlocks[block.GetProperty("hash").GetString()] = block.GetProperty("parts").EnumerateArray().Select(part => part.GetProperty("ip").GetString()).ToList();
+  }
+
+  public List<string> GetIPsParts(string hashBlock)
+  {
+    return IPsPartsBlocks.GetValueOrDefault(hashBlock);
   }
 
   static List<string> ReadIPs(JsonElement inbound, string nameList)
