@@ -64,7 +64,7 @@ public class BoxOutbound : TemplatedControl
 
     foreach (Nozzle nozzle in CanvasNozzles.Children)
     {
-      Panel glow = new() { Width = 2 * MiningView.OFFSET_CENTER_RING, Height = 2 * MiningView.OFFSET_CENTER_RING, Children = { new Path { Theme = (ControlTheme)this.FindResource("ThemeGlowBase"), Classes = { "glow" } } } };
+      Path glow = new() { Theme = (ControlTheme)this.FindResource("ThemeGlowBase") };
       Point pointBase = new Point(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle)) * CanvasFace.RenderTransform.Value.Invert();
 
       Canvas.SetLeft(glow, pointBase.X - MiningView.OFFSET_CENTER_RING);
@@ -73,7 +73,7 @@ public class BoxOutbound : TemplatedControl
       nozzle.PropertyChanged += (_, args) =>
       {
         if (args.Property == Nozzle.IsLitProperty)
-          glow.Classes.Set("glowing", nozzle.IsLit);
+          glow.Opacity = nozzle.IsLit ? 1 : 0;
       };
     }
   }

@@ -85,7 +85,10 @@ public partial class MainViewModel : ObservableObject
               Networks.Add(network);
 
               if (network.Name == BlockchainBitcoin.Name)
+              {
                 NetworkBitcoin = network;
+                BlockchainBitcoin.Network = network;
+              }
               else if (network.Name == BlockchainBToken.Name)
               {
                 NetworkBToken = network;

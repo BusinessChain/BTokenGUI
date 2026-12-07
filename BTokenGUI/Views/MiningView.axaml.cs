@@ -60,8 +60,6 @@ public partial class MiningView : UserControl
   static readonly Point CenterConverter = new(87.5, 70);
 
   bool IsCyclingNeutrons;
-  Task TaskPrintLast = Task.CompletedTask;
-  int CountBlocksQueued;
 
 
   public MiningView()
@@ -467,7 +465,8 @@ public partial class MiningView : UserControl
 
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
-    bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor || isAssembled;
+    bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor || isAssembled || good.Origin is Network;
+    Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMiniature = isOutflow && good is Blockchain.Block || isAssembled;
@@ -484,6 +483,8 @@ public partial class MiningView : UserControl
       ? ReceiveFromPeer(iPPeer, blockchain)
       : isAssembled
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
+      : good.Origin is Network
+      ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
       : FindCenter(isOutflow ? PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
@@ -530,7 +531,9 @@ public partial class MiningView : UserControl
 
       if (FindCenter(isInflow ? PanelConverter : controlPlace, ItemsFlights) is Point pointEnd)
       {
-        List<Point> routeDuct = TraceRouteDuct(blockchain, good, isInflow, isOutflow, isPrinted, ItemsFlights);
+        List<Point> routeDuct = isPrinted
+          ? FindCenter(printer, ItemsFlights) is Point pointNozzle ? [pointNozzle] : []
+          : TraceRouteDuct(blockchain, good, isInflow, isOutflow, ItemsFlights);
 
         foreach (Point point in routeDuct)
           ExtendRoute(route, point);
@@ -557,7 +560,7 @@ public partial class MiningView : UserControl
         }
 
         if (isPrinted)
-          await Print((ContentPresenter)container, controlPlace);
+          await Print(printer, (ContentPresenter)container, controlPlace);
       }
     }
 
@@ -587,30 +590,31 @@ public partial class MiningView : UserControl
       (ScaleTransform.ScaleYProperty, scales));
   }
 
-  Task Print(ContentPresenter container, Control controlPlace)
+  Task Print(Printer printer, ContentPresenter container, Control controlPlace)
   {
-    CountBlocksQueued += 1;
-    TaskPrintLast = PrintAfter(TaskPrintLast, container, controlPlace);
+    printer.CountBlocksQueued += 1;
+    printer.TaskPrintLast = PrintAfter(printer.TaskPrintLast, printer, container, controlPlace);
 
-    return TaskPrintLast;
+    return printer.TaskPrintLast;
   }
 
-  async Task PrintAfter(Task printPrevious, ContentPresenter container, Control controlPlace)
+  async Task PrintAfter(Task printPrevious, Printer printer, ContentPresenter container, Control controlPlace)
   {
     await printPrevious;
 
-    double secondsPrint = SECONDS_PRINT / CountBlocksQueued;
-    double secondsCool = SECONDS_COOL / CountBlocksQueued;
+    double secondsPrint = SECONDS_PRINT / printer.CountBlocksQueued;
+    double secondsCool = SECONDS_COOL / printer.CountBlocksQueued;
 
-    CountBlocksQueued -= 1;
+    printer.CountBlocksQueued -= 1;
 
-    if (controlPlace.TranslatePoint(new Point(), container) is not Point pointPlace || FindCenter(CanvasNozzle, container) is not Point pointNozzle)
+    if (controlPlace.TranslatePoint(new Point(), container) is not Point pointPlace || FindCenter(printer, container) is not Point pointNozzle)
       return;
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
 
     Control block = container.Child;
     Panel layer = FindDescendant<Panel>(block, "layer");
+    Panel laser = FindDescendant<Panel>(printer, "laser");
     Vector aimTop = pointPlace + ((Path)layer.Children[0]).Data.Bounds.Center - pointNozzle;
 
     Vector[] aims = Enumerable.Range(0, COUNT_STEPS_SWIVEL + 1)
@@ -620,19 +624,19 @@ public partial class MiningView : UserControl
     double[] angles = aims.Select(aim => Math.Atan2(aim.Y, aim.X) * 180 / Math.PI).ToArray();
 
     block.RenderTransform = new TranslateTransform(pointPlace.X, pointPlace.Y);
-    PanelLaser.IsVisible = true;
+    laser.IsVisible = true;
 
     await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer }
       .Select(target => Animate(target, 0, secondsPrint, new LinearEasing(), (TranslateTransform.YProperty, [HEIGHT_PRINT, 0])))
       .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, secondsPrint, new LinearEasing(), (TranslateTransform.YProperty, [-HEIGHT_PRINT, 0])))
-      .Append(Animate(PanelLaser, 0, secondsPrint, new LinearEasing(), (Layoutable.WidthProperty, aims.Select(aim => aim.Length - Canvas.GetLeft(PanelLaser)).ToArray())))
-      .Append(AnimateSwivel(secondsPrint, new LinearEasing(), angles)));
+      .Append(Animate(laser, 0, secondsPrint, new LinearEasing(), (Layoutable.WidthProperty, aims.Select(aim => aim.Length - Canvas.GetLeft(laser)).ToArray())))
+      .Append(AnimateSwivel(printer, secondsPrint, new LinearEasing(), angles)));
 
-    PanelLaser.IsVisible = false;
+    laser.IsVisible = false;
 
     await Task.WhenAll(
       Animate(layer, 0, secondsCool, new LinearEasing(), (Visual.OpacityProperty, [1, 0])),
-      AnimateSwivel(secondsCool, new CubicEaseInOut(), [angles[^1], angles[0]]));
+      AnimateSwivel(printer, secondsCool, new CubicEaseInOut(), [angles[^1], angles[0]]));
   }
 
   async Task CycleNeutrons(Control container)
@@ -667,9 +671,9 @@ public partial class MiningView : UserControl
     return Task.WhenAll(new[] { PathRingPlasmaBack, PathRingPlasmaFront }.Select(path => Animate(path, 0, seconds, new LinearEasing(), (Visual.OpacityProperty, opacities))));
   }
 
-  Task AnimateSwivel(double seconds, Easing easing, double[] angles)
+  static Task AnimateSwivel(Printer printer, double seconds, Easing easing, double[] angles)
   {
-    return Task.WhenAll(new[] { CanvasSwivel, CanvasSwivelShadow }.Select(canvas => Animate(canvas, 0, seconds, easing, (RotateTransform.AngleProperty, angles))));
+    return Task.WhenAll(printer.GetVisualDescendants().OfType<Canvas>().Where(canvas => canvas.Classes.Contains("swivel")).Select(canvas => Animate(canvas, 0, seconds, easing, (RotateTransform.AngleProperty, angles))));
   }
 
   static Task AnimateGlow(Control container)
@@ -693,16 +697,13 @@ public partial class MiningView : UserControl
       (Canvas.TopProperty, route.Select(point => point.Y - offsetCenter).ToArray()));
   }
 
-  List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, bool isPrinted, Visual target)
+  List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, Visual target)
   {
     if (isOutflow && good is Blockchain.Anchor)
       return TraceRoutePath("neckAnchor", blockchain, target);
 
     if (isOutflow && good is Blockchain.Block)
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
-
-    if (isPrinted)
-      return FindCenter(CanvasNozzle, target) is Point pointNozzle ? [pointNozzle] : [];
 
     if (isInflow)
       return TraceRoutePath("neckChip", blockchain, target);

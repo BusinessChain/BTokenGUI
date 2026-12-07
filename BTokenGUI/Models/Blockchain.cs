@@ -113,7 +113,7 @@ public partial class Blockchain : ObservableObject
 
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
 
-    if (Network != null)
+    if (BlockchainParent != null)
       PurgeBlocks(snapshotState.GetProperty("blocksRejected"));
 
     if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
@@ -276,8 +276,10 @@ public partial class Blockchain : ObservableObject
       BlocksAwaitingAnchor.Remove(miniature);
       Move(block, BlocksAwaitingAnchor, Blocks, index);
     }
-    else if (Network?.GetIPsParts(block.Hash) is List<string> iPsParts)
+    else if (Network.GetIPsParts(block.Hash) is List<string> iPsParts)
       Move(block, iPsParts, Blocks, index);
+    else if (BlockchainParent == null)
+      Move(block, Network, Blocks, index);
     else
       Blocks.Insert(index, block);
   }
