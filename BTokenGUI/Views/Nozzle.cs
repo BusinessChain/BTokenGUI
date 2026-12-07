@@ -43,7 +43,7 @@ public class Nozzle : Control
   const float INSET_WINDOW = 1.4f;
   const int COUNT_SEGMENTS_NECK = 8;
 
-  static readonly Vector2[] ProfileNeck = [new(11.6f, RADIUS_BODY), new(8.5f, 3.35f), new(5.2f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
+  static readonly Vector2[] ProfileNeck = [new(DISTANCE_BODY, RADIUS_BODY), new(8.5f, 3.35f), new(5.2f, RADIUS_NECK), new(DISTANCE_NECK, RADIUS_NECK)];
   static readonly Vector2[] CentersLug = [new(4.3f, 4.3f), new(-4.3f, 4.3f), new(-4.3f, -4.3f), new(4.3f, -4.3f)];
 
   static readonly Color[] ColorsHousing = [Color.Parse("#23282F"), Color.Parse("#2C323A"), Color.Parse("#3A414B"), Color.Parse("#2C323A")];
@@ -143,6 +143,11 @@ public class Nozzle : Control
     AimX = aim.X;
     AimY = aim.Y;
     AimZ = aim.Z;
+  }
+
+  public double GetHalfWidthHousing()
+  {
+    return (CentersLug[0].X + RADIUS_CORNER_HOUSING) * (IsBlock ? SCALE_BLOCK : 1);
   }
 
   public (Point Center, Vector Direction) GetMouth()
@@ -402,43 +407,19 @@ public class Nozzle : Control
     return Enumerable.Range(0, COUNT_SEGMENTS_NECK + 1)
       .Select(i => 1 - (float)i / COUNT_SEGMENTS_NECK)
       .Select(t => (1 - t) * (1 - t) * (1 - t) * ProfileNeck[0] + 3 * (1 - t) * (1 - t) * t * ProfileNeck[1] + 3 * (1 - t) * t * t * ProfileNeck[2] + t * t * t * ProfileNeck[3])
+      .Append(new Vector2(DISTANCE_CONE, RADIUS_BODY))
       .ToList();
-  }
-
-  static Geometry CreatePolyline(IList<Point> points)
-  {
-    StreamGeometry geometry = new();
-
-    using (StreamGeometryContext context = geometry.Open())
-    {
-      context.BeginFigure(points[0], false);
-
-      foreach (Point point in points.Skip(1))
-        context.LineTo(point);
-
-      context.EndFigure(false);
-    }
-
-    return geometry;
   }
 
   void DrawNeck(DrawingContext context, Vector3 center, Vector3 aim)
   {
     List<Vector2> profile = SampleProfileNeck();
     float radiusMax = profile.Max(point => point.Y);
-    Vector along = Project(center + aim) - Project(center);
-    Vector across = along.Length < 1e-6 ? new Vector(1, 0) : new Vector(-along.Y, along.X) / along.Length;
     List<List<Point>> circles = profile.Select(point => ProjectCircle(center + point.X * aim, aim, point.Y)).ToList();
     IBrush brush = CreateBrushAcross(center + profile[0].X * aim, center + profile[^1].X * aim, radiusMax, ColorsZinc);
 
     for (int i = 0; i < circles.Count - 1; i++)
       context.DrawGeometry(brush, IsShadow ? null : new Pen(brush, 0.3), CreatePolygon(FindHull(circles[i].Concat(circles[i + 1]))));
-
-    if (IsShadow)
-      return;
-
-    foreach (int sign in new[] { 1, -1 })
-      context.DrawGeometry(null, PenEdge, CreatePolyline(circles.Select(circle => circle.MaxBy(point => sign * (point.X * across.X + point.Y * across.Y))).ToList()));
   }
 
   public override void Render(DrawingContext context)
@@ -465,11 +446,6 @@ public class Nozzle : Control
       DrawBox(context, center, aim);
       return;
     }
-
-    DrawFrustum(context, center + DISTANCE_BODY * aim, RADIUS_BODY, center + DISTANCE_CONE * aim, RADIUS_BODY, aim, ColorsZinc);
-
-    if (Vector3.Dot(aim, TowardViewer) > 0)
-      DrawDisk(context, center + DISTANCE_CONE * aim, aim, RADIUS_BODY, CreateBrushFace(aim), PenEdge);
 
     DrawMouth(context, center, aim);
   }

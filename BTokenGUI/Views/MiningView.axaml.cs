@@ -43,6 +43,10 @@ public partial class MiningView : UserControl
   const double SECONDS_DISSOLVE = 0.6;
   const double SCALE_DISSOLVED = 0.4;
   const double OFFSET_CENTER_RING = 3;
+  const double SPACING_TRACK = 0.5;
+  const double SPEED_RING = 50;
+  const double SECONDS_HOP = 1;
+  const double GAP_PARKING = 2;
   const double SECONDS_BEAM_FLASH = 0.8;
   const double SCALE_BEAM_RECEPTOR = 0.6;
   const double SCALE_BEAM_CELL = 0.35;
@@ -182,9 +186,12 @@ public partial class MiningView : UserControl
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
-    if ((isArriving ? FindCenter(PadReceptor, CanvasInbound) : FindPlaceRing(connection)) is not Point pointStart)
+    List<Point> routeStart = isArriving ? FindCenter(PadReceptor, CanvasInbound) is Point pointReceptor ? [pointReceptor] : null : TraceRouteRing(connection);
+
+    if (routeStart is not [.., Point pointStart])
       return;
 
+    ring.Tag = routeStart;
     Canvas.SetLeft(ring, pointStart.X - OFFSET_CENTER_RING);
     Canvas.SetTop(ring, pointStart.Y - OFFSET_CENTER_RING);
     ring.Transitions = (Transitions)Resources["TransitionsRing"];
@@ -205,31 +212,43 @@ public partial class MiningView : UserControl
   {
     Network.Peer connection = (Network.Peer)ring.DataContext;
 
-    if (!connection.IsLeaving && FindPlaceRing(connection) is Point point)
+    if (!connection.IsLeaving && TraceRouteRing(connection) is [.., Point pointPlace] routePlace && ring.Tag is List<Point> routeLast && pointPlace != routeLast[^1])
     {
-      Canvas.SetLeft(ring, point.X - OFFSET_CENTER_RING);
-      Canvas.SetTop(ring, point.Y - OFFSET_CENTER_RING);
+      Point pointRing = new(Canvas.GetLeft(ring) + OFFSET_CENTER_RING, Canvas.GetTop(ring) + OFFSET_CENTER_RING);
+      List<Point> route = [pointRing];
+
+      foreach (Point point in routeLast.Take(routeLast.IndexOf(routeLast.MinBy(pointLast => Point.Distance(pointLast, pointRing))) + 1).Reverse().Concat(routePlace))
+        ExtendRoute(route, point, SPACING_TRACK);
+
+      ring.Tag = routePlace;
+      _ = AnimateRoute(ring, route, OFFSET_CENTER_RING, Math.Max(SECONDS_HOP, (route.Count - 1) * SPACING_TRACK / SPEED_RING), new CubicEaseInOut());
     }
 
     HoneycombInbound.InvalidateVisual();
     AimNozzles();
   }
 
-  Point? FindPlaceRing(Network.Peer connection)
+  List<Point> TraceRouteRing(Network.Peer connection)
   {
-    if (connection.IndexSlotSegments >= 0)
-      return CanvasNozzlesInbound.Children[connection.IndexSlotSegments].TranslatePoint(new Point(), CanvasInbound);
+    if (connection.IndexCell >= 0 && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell)
+      return connection.IndexSlotSegments >= 0 ? TraceRouteNozzle(pointCell, connection.IndexSlotSegments)
+        : connection.IndexSlotBlocks >= 0 ? TraceRouteNozzle(pointCell, Network.COUNT_SLOTS + connection.IndexSlotBlocks)
+        : [pointCell];
 
-    if (connection.IndexSlotBlocks >= 0)
-      return CanvasNozzlesInbound.Children[Network.COUNT_SLOTS + connection.IndexSlotBlocks].TranslatePoint(new Point(), CanvasInbound);
-
-    if (connection.IndexCell >= 0)
-      return HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound);
-
-    if (connection.IndexQueue >= 0)
-      return FindCenter(CanvasQueueInbound.Children[Math.Min(connection.IndexQueue, CanvasQueueInbound.Children.Count - 1)], CanvasInbound);
+    if (connection.IndexQueue >= 0 && FindCenter(CanvasQueueInbound.Children[Math.Min(connection.IndexQueue, CanvasQueueInbound.Children.Count - 1)], CanvasInbound) is Point pointQueue)
+      return [pointQueue];
 
     return null;
+  }
+
+  List<Point> TraceRouteNozzle(Point pointCell, int indexNozzle)
+  {
+    Path track = (Path)CanvasTracksInbound.Children[indexNozzle];
+    double distanceParking = ((Nozzle)CanvasNozzlesInbound.Children[indexNozzle]).GetHalfWidthHousing() + GAP_PARKING;
+
+    track.Data.TryGetSegment(distanceParking, track.Data.ContourLength, true, out Geometry segment);
+
+    return [pointCell, .. SampleRoute(segment, SPACING_TRACK).Select(point => track.TranslatePoint(point, CanvasInbound)).OfType<Point>().Reverse()];
   }
 
   async Task FlashBeam(Point pointOrigin, Point pointTarget, double scaleThickness, double seconds)
@@ -348,7 +367,7 @@ public partial class MiningView : UserControl
     container.Opacity = 1;
 
     if (route.Count > 1)
-      await AnimateRoute(container, route, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
+      await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
 
     await Animate(FindDescendant<Path>(container, "flash"), 0, SECONDS_DISSOLVE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
     await AnimateCondensation(container, isDissolving: true);
@@ -461,7 +480,7 @@ public partial class MiningView : UserControl
         foreach (Point point in routePipe)
           ExtendRoute(route, point);
 
-        await AnimateRoute(container, route, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
+        await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
 
         ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources[isMined ? "TemplateChip" : isSubmitted ? "TemplateNeutron" : "TemplateNeutronBitcoin"];
 
@@ -488,6 +507,7 @@ public partial class MiningView : UserControl
         await AnimateRoute(
           container,
           route,
+          OFFSET_CENTER_GEM,
           isInflow ? SECONDS_INFLOW : isPiped ? (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW : SECONDS_FLIGHT,
           isPiped ? new LinearEasing() : new CubicEaseInOut());
 
@@ -624,15 +644,15 @@ public partial class MiningView : UserControl
     return visual.GetVisualDescendants().OfType<T>().First(element => element.Classes.Contains(nameClass));
   }
 
-  static Task AnimateRoute(Animatable target, List<Point> route, double seconds, Easing easing)
+  static Task AnimateRoute(Animatable target, List<Point> route, double offsetCenter, double seconds, Easing easing)
   {
     return Animate(
       target,
       0,
       seconds,
       easing,
-      (Canvas.LeftProperty, route.Select(point => point.X - OFFSET_CENTER_GEM).ToArray()),
-      (Canvas.TopProperty, route.Select(point => point.Y - OFFSET_CENTER_GEM).ToArray()));
+      (Canvas.LeftProperty, route.Select(point => point.X - offsetCenter).ToArray()),
+      (Canvas.TopProperty, route.Select(point => point.Y - offsetCenter).ToArray()));
   }
 
   List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, bool isPrinted, Visual target)
@@ -679,15 +699,15 @@ public partial class MiningView : UserControl
     return FindPath(classPath, blockchain) is Path path ? SampleRoute(path.Data).Select(point => path.TranslatePoint(point, target)).OfType<Point>().ToList() : [];
   }
 
-  static void ExtendRoute(List<Point> route, Point point)
+  static void ExtendRoute(List<Point> route, Point point, double spacing = SPACING_ROUTE)
   {
-    route.AddRange(SampleRoute(new LineGeometry(route[^1], point)).Skip(1));
+    route.AddRange(SampleRoute(new LineGeometry(route[^1], point), spacing).Skip(1));
   }
 
-  static List<Point> SampleRoute(Geometry geometry)
+  static List<Point> SampleRoute(Geometry geometry, double spacing = SPACING_ROUTE)
   {
     double length = geometry.ContourLength;
-    int countSteps = Math.Max(1, (int)Math.Ceiling(length / SPACING_ROUTE));
+    int countSteps = Math.Max(1, (int)Math.Ceiling(length / spacing));
     List<Point> points = [];
 
     for (int i = 0; i <= countSteps; i++)
