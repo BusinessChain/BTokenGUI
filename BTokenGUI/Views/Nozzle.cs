@@ -37,7 +37,9 @@ public class Nozzle : Control
   const float DISTANCE_CONE = 12.12f;
   const float RADIUS_MOUTH = 3.75f;
   const float DISTANCE_MOUTH = 15.72f;
-  const float DISTANCE_BOX = 13.02f;
+  const float DISTANCE_BOX = 10.28f;
+  const float DISTANCE_MOUTH_BOX = 12.98f;
+  const float SCALE_SHAFT_BLOCK = 0.7f;
   const float HALF_HEIGHT_BOX = 3.5f;
   const float HALF_WIDTH_BOX = 3f;
   const float INSET_WINDOW = 1.4f;
@@ -71,12 +73,12 @@ public class Nozzle : Control
   public static readonly StyledProperty<bool> IsLitProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsLit));
   public static readonly StyledProperty<bool> IsBlockProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsBlock));
   public static readonly StyledProperty<bool> IsShadowProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsShadow));
-  public static readonly StyledProperty<double> TiltProperty = AvaloniaProperty.Register<Nozzle, double>(nameof(Tilt));
+  public static readonly Matrix MatrixFace = new(AxisScreenX.X, AxisScreenY.X, AxisScreenX.Y, AxisScreenY.Y, 0, 0);
 
 
   static Nozzle()
   {
-    AffectsRender<Nozzle>(AimXProperty, AimYProperty, AimZProperty, IsLitProperty, IsBlockProperty, IsShadowProperty, TiltProperty);
+    AffectsRender<Nozzle>(AimXProperty, AimYProperty, AimZProperty, IsLitProperty, IsBlockProperty, IsShadowProperty);
   }
 
   public double AimX
@@ -115,28 +117,9 @@ public class Nozzle : Control
     set { SetValue(IsShadowProperty, value); }
   }
 
-  public double Tilt
-  {
-    get { return GetValue(TiltProperty); }
-    set { SetValue(TiltProperty, value); }
-  }
-
-  public static Matrix CreateMatrixFace(double tilt)
-  {
-    Vector3 axisFaceX = Orient(Vector3.UnitX, tilt);
-    Vector3 axisFaceY = Orient(Vector3.UnitY, tilt);
-
-    return new Matrix(Vector3.Dot(AxisScreenX, axisFaceX), Vector3.Dot(AxisScreenY, axisFaceX), Vector3.Dot(AxisScreenX, axisFaceY), Vector3.Dot(AxisScreenY, axisFaceY), 0, 0);
-  }
-
-  static Vector3 Orient(Vector3 vectorFace, double tilt)
-  {
-    return Vector3.Transform(vectorFace, System.Numerics.Matrix4x4.CreateRotationX((float)(tilt * Math.PI / 180)));
-  }
-
   public void Aim(Vector? aimScreen)
   {
-    Vector3 aim = Orient(Vector3.UnitZ, Tilt);
+    Vector3 aim = Vector3.UnitZ;
 
     if (aimScreen is Vector vector)
       aim = Vector3.Normalize((float)vector.X * AxisScreenX / AxisScreenX.LengthSquared() + (float)vector.Y * AxisScreenY / AxisScreenY.LengthSquared());
@@ -156,9 +139,9 @@ public class Nozzle : Control
   {
     Vector3 aim = GetAim();
 
-    Vector3 center = HEIGHT_BALL * Orient(Vector3.UnitZ, Tilt);
+    Vector3 center = HEIGHT_BALL * Vector3.UnitZ;
 
-    return (Project(center + DISTANCE_MOUTH * aim), Project(center + aim) - Project(center));
+    return (Project(center + (IsBlock ? DISTANCE_MOUTH_BOX : DISTANCE_MOUTH) * aim), Project(center + aim) - Project(center));
   }
 
   Vector3 GetAim()
@@ -294,15 +277,14 @@ public class Nozzle : Control
 
   void DrawHousingPart(DrawingContext context, Vector2[] centers, float radiusBottom, float radiusTop, float heightBottom, float heightTop)
   {
-    Vector3 normal = Orient(Vector3.UnitZ, Tilt);
     Vector2 middle = centers.Aggregate((sum, center) => sum + center) / centers.Length;
     float extent = centers.Max(center => Vector2.Distance(center, middle)) + radiusBottom;
-    Vector3 bottom = Orient(new Vector3(middle, heightBottom), Tilt);
-    Vector3 top = Orient(new Vector3(middle, heightTop), Tilt);
+    Vector3 bottom = new(middle, heightBottom);
+    Vector3 top = new(middle, heightTop);
 
     List<Point> Outline(float height, float radius)
     {
-      return centers.SelectMany(center => ProjectCircle(Orient(new Vector3(center, height), Tilt), normal, radius)).ToList();
+      return centers.SelectMany(center => ProjectCircle(new Vector3(center, height), Vector3.UnitZ, radius)).ToList();
     }
 
     List<Point> outlineTop = FindHull(Outline(heightTop, radiusTop));
@@ -362,8 +344,8 @@ public class Nozzle : Control
       if (Vector3.Dot(normal, TowardViewer) > 0)
       {
         List<Point> corners = signU != 0
-          ? [Project(Corner(DISTANCE_BOX, signU, 1, 0)), Project(Corner(DISTANCE_MOUTH, signU, 1, 0)), Project(Corner(DISTANCE_MOUTH, signU, -1, 0)), Project(Corner(DISTANCE_BOX, signU, -1, 0))]
-          : [Project(Corner(DISTANCE_BOX, 1, signV, 0)), Project(Corner(DISTANCE_MOUTH, 1, signV, 0)), Project(Corner(DISTANCE_MOUTH, -1, signV, 0)), Project(Corner(DISTANCE_BOX, -1, signV, 0))];
+          ? [Project(Corner(DISTANCE_BOX, signU, 1, 0)), Project(Corner(DISTANCE_MOUTH_BOX, signU, 1, 0)), Project(Corner(DISTANCE_MOUTH_BOX, signU, -1, 0)), Project(Corner(DISTANCE_BOX, signU, -1, 0))]
+          : [Project(Corner(DISTANCE_BOX, 1, signV, 0)), Project(Corner(DISTANCE_MOUTH_BOX, 1, signV, 0)), Project(Corner(DISTANCE_MOUTH_BOX, -1, signV, 0)), Project(Corner(DISTANCE_BOX, -1, signV, 0))];
 
         context.DrawGeometry(CreateBrushFace(normal), IsShadow ? null : PenEdge, CreatePolygon(corners));
       }
@@ -371,15 +353,15 @@ public class Nozzle : Control
     if (Vector3.Dot(aim, TowardViewer) <= 0)
       return;
 
-    context.DrawGeometry(IsShadow ? Brushes.Black : BrushSteel, IsShadow ? null : PenEdge, CreatePolygon(Quad(DISTANCE_MOUTH, 0)));
+    context.DrawGeometry(IsShadow ? Brushes.Black : BrushSteel, IsShadow ? null : PenEdge, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, 0)));
 
     if (IsShadow)
       return;
 
     if (IsLit)
-      context.DrawGeometry(BrushGlow, null, CreatePolygon(Quad(DISTANCE_MOUTH, INSET_WINDOW / 2)));
+      context.DrawGeometry(BrushGlow, null, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, INSET_WINDOW / 2)));
 
-    context.DrawGeometry(IsLit ? BrushLit : BrushWindow, IsLit ? PenLit : PenEdge, CreatePolygon(Quad(DISTANCE_MOUTH, INSET_WINDOW)));
+    context.DrawGeometry(IsLit ? BrushLit : BrushWindow, IsLit ? PenLit : PenEdge, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, INSET_WINDOW)));
   }
 
   void DrawMouth(DrawingContext context, Vector3 center, Vector3 aim)
@@ -415,11 +397,12 @@ public class Nozzle : Control
   List<Vector2> SampleProfileNeck()
   {
     float radiusCollar = IsBlock ? HALF_WIDTH_BOX : RADIUS_BODY;
+    float scaleLength = IsBlock ? SCALE_SHAFT_BLOCK : 1;
 
     return Enumerable.Range(0, COUNT_SEGMENTS_NECK + 1)
       .Select(i => 1 - (float)i / COUNT_SEGMENTS_NECK)
       .Select(t => (1 - t) * (1 - t) * (1 - t) * ProfileNeck[0] + 3 * (1 - t) * (1 - t) * t * ProfileNeck[1] + 3 * (1 - t) * t * t * ProfileNeck[2] + t * t * t * ProfileNeck[3])
-      .Select(point => new Vector2(point.X, RADIUS_NECK + (point.Y - RADIUS_NECK) * (radiusCollar - RADIUS_NECK) / (RADIUS_BODY - RADIUS_NECK)))
+      .Select(point => new Vector2(DISTANCE_NECK + (point.X - DISTANCE_NECK) * scaleLength, RADIUS_NECK + (point.Y - RADIUS_NECK) * (radiusCollar - RADIUS_NECK) / (RADIUS_BODY - RADIUS_NECK)))
       .Append(new Vector2(IsBlock ? DISTANCE_BOX : DISTANCE_CONE, radiusCollar))
       .ToList();
   }
@@ -448,8 +431,7 @@ public class Nozzle : Control
   public override void Render(DrawingContext context)
   {
     Vector3 aim = GetAim();
-    Vector3 normal = Orient(Vector3.UnitZ, Tilt);
-    Vector3 center = HEIGHT_BALL * normal;
+    Vector3 center = HEIGHT_BALL * Vector3.UnitZ;
 
     DrawHousingPart(context, CentersLug, RADIUS_CORNER_HOUSING, RADIUS_CORNER_HOUSING, 0, HEIGHT_PLATE);
 
@@ -457,10 +439,10 @@ public class Nozzle : Control
       DrawHousingPart(context, [CentersLug[i], CentersLug[i + 2]], RADIUS_LUG, RADIUS_LUG, HEIGHT_PLATE, HEIGHT_LUGS);
 
     foreach (Vector2 centerLug in CentersLug)
-      DrawDisk(context, Orient(new Vector3(centerLug, HEIGHT_LUGS), Tilt), normal, RADIUS_HOLE, BrushOpening, PenEdge);
+      DrawDisk(context, new Vector3(centerLug, HEIGHT_LUGS), Vector3.UnitZ, RADIUS_HOLE, BrushOpening, PenEdge);
 
     DrawHousingPart(context, [Vector2.Zero], RADIUS_RING_BASE, RADIUS_RING_TOP, HEIGHT_LUGS, HEIGHT_RING);
-    DrawDisk(context, HEIGHT_RING * normal, normal, RADIUS_SEAM, BrushOpening, null);
+    DrawDisk(context, HEIGHT_RING * Vector3.UnitZ, Vector3.UnitZ, RADIUS_SEAM, BrushOpening, null);
     DrawBall(context, center);
     DrawNeck(context, center, aim);
 

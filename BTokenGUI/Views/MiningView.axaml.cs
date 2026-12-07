@@ -53,8 +53,11 @@ public partial class MiningView : UserControl
   const double LENGTH_PULSE = 18;
   const double SPEED_PULSE = 512;
   const double SECONDS_GAP_PULSES = 0.3;
-  const double TILT_OUTBOUND = 30;
-  const double DISTANCE_MIN_PEERS_INBOUND = 276;
+  const double DISTANCE_MIN_PEERS = 276;
+  const int COUNT_PEERS_LED = 10;
+  const double TAU_RED_QUEUE = 25;
+  const double HUE_GREEN_QUEUE = 140;
+  const double RADIUS_GLOW_LED = 2;
   static readonly Point CenterConverter = new(87.5, 70);
 
   bool IsCyclingNeutrons;
@@ -71,21 +74,20 @@ public partial class MiningView : UserControl
 
     StyledProperty<double>[] propertiesAim = [Nozzle.AimXProperty, Nozzle.AimYProperty, Nozzle.AimZProperty];
 
-    foreach ((Canvas face, Canvas nozzles, Canvas shadows, Canvas pipes, double tilt) in new[]
+    foreach ((Canvas face, Canvas nozzles, Canvas shadows, Canvas pipes) in new[]
     {
-      (CanvasFaceOutbound, CanvasNozzlesOutbound, CanvasNozzlesOutboundShadow, CanvasPipesOutbound, TILT_OUTBOUND),
-      (CanvasFaceInbound, CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, 0.0)
+      (CanvasFaceOutbound, CanvasNozzlesOutbound, CanvasNozzlesOutboundShadow, CanvasPipesOutbound),
+      (CanvasFaceInbound, CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound)
     })
     {
-      face.RenderTransform = new MatrixTransform(Nozzle.CreateMatrixFace(tilt));
+      face.RenderTransform = new MatrixTransform(Nozzle.MatrixFace);
 
       foreach (Nozzle nozzle in nozzles.Children)
       {
-        Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Tilt = tilt, Effect = new BlurEffect { Radius = 8 } };
+        Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Effect = new BlurEffect { Radius = 8 } };
         TemplatedControl beam = new() { Theme = (ControlTheme)Resources["ThemeBeam"], Classes = { "beam" } };
         Canvas pipe = new() { RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new RotateTransform(), Children = { beam } };
 
-        nozzle.Tilt = tilt;
         nozzle.Aim(null);
         nozzle.Transitions = (Transitions)Resources["TransitionsAim"];
 
@@ -114,10 +116,10 @@ public partial class MiningView : UserControl
     if (DataContext is not MainViewModel { NetworkBToken: Network network })
       return;
 
-    if (CanvasOutbound.IsEffectivelyVisible && FindBorderOutbound() is (Point pointTop, Point pointBottom))
+    if (CanvasOutbound.IsEffectivelyVisible && FindBorder(CanvasOutbound) is (Point pointTop, Point pointBottom))
       AimNozzlesBox(CanvasNozzlesOutbound, CanvasPipesOutbound, i => network.PeersOutbound.ElementAtOrDefault(i)?.IP, pointTop, pointBottom);
 
-    if (CanvasInbound.IsEffectivelyVisible && FindBorderInbound() is (Point pointTopInbound, Point pointBottomInbound))
+    if (CanvasInbound.IsEffectivelyVisible && FindBorder(CanvasInbound) is (Point pointTopInbound, Point pointBottomInbound))
       AimNozzlesBox(
         CanvasNozzlesInbound,
         CanvasPipesInbound,
@@ -160,23 +162,14 @@ public partial class MiningView : UserControl
     return pointTop + (pointBottom - pointTop) * ((uint)iP.GetHashCode() / (double)uint.MaxValue);
   }
 
-  (Point Top, Point Bottom)? FindBorderOutbound()
+  (Point Top, Point Bottom)? FindBorder(Canvas panel)
   {
-    if (ItemsBlocksBitcoin.TranslatePoint(new Point(0, ItemsBlocksBitcoin.Bounds.Height), CanvasNozzlesOutbound) is not Point pointTop
-      || ItemsBlocksBToken.TranslatePoint(new Point(), CanvasNozzlesOutbound) is not Point pointBottom)
+    if (ItemsBlocksBitcoin.TranslatePoint(new Point(), panel) is not Point pointBorder)
       return null;
 
-    return (pointTop, pointBottom);
-  }
+    double xBorder = Math.Min(pointBorder.X, -DISTANCE_MIN_PEERS);
 
-  (Point Top, Point Bottom)? FindBorderInbound()
-  {
-    if (ItemsBlocksBitcoin.TranslatePoint(new Point(), CanvasInbound) is not Point pointBorder)
-      return null;
-
-    double xBorder = Math.Min(pointBorder.X, -DISTANCE_MIN_PEERS_INBOUND);
-
-    return (new Point(xBorder, 0), new Point(xBorder, CanvasInbound.Height));
+    return (new Point(xBorder, 0), new Point(xBorder, panel.Height));
   }
 
   async void ReleaseRing(object sender, ContainerPreparedEventArgs e)
@@ -189,7 +182,7 @@ public partial class MiningView : UserControl
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
-    List<Point> routeStart = isArriving ? FindCenter(PadReceptor, CanvasInbound) is Point pointReceptor ? [pointReceptor] : null : TraceRouteRing(connection);
+    List<Point> routeStart = TraceRouteRing(connection);
 
     if (routeStart is not [.., Point pointStart])
       return;
@@ -199,10 +192,9 @@ public partial class MiningView : UserControl
     Canvas.SetTop(ring, pointStart.Y - OFFSET_CENTER_RING);
     ring.Transitions = (Transitions)Resources["TransitionsRing"];
 
-    if (isArriving && FindBorderInbound() is (Point pointTop, Point pointBottom))
+    if (isArriving && FindBorder(CanvasInbound) is (Point pointTop, Point pointBottom))
       await FlashBeam(pointStart, FindPointPeer(connection.IP, pointTop, pointBottom), SCALE_BEAM_RECEPTOR, SECONDS_BEAM_FLASH);
 
-    ring.Opacity = 1;
     connection.PropertyChanged += (_, args) =>
     {
       if (args.PropertyName is nameof(Network.Peer.IndexQueue) or nameof(Network.Peer.IndexCell) or nameof(Network.Peer.IndexSlotSegments) or nameof(Network.Peer.IndexSlotBlocks) or nameof(Network.Peer.IsLeaving))
@@ -238,8 +230,27 @@ public partial class MiningView : UserControl
           (TranslateTransform.YProperty, route.Select(point => point.Y - pointBase.Y).ToArray()));
     }
 
+    ring.Opacity = connection.IndexQueue >= 0 ? 0 : 1;
+    ShowQueueInbound();
     HoneycombInbound.InvalidateVisual();
     AimNozzles();
+  }
+
+  void ShowQueueInbound()
+  {
+    int countQueue = ((MainViewModel)DataContext).NetworkBToken.ConnectionsInbound.Count(c => c.IndexQueue >= 0);
+    Color color = HsvColor.ToRgb(HUE_GREEN_QUEUE * (1 - Math.Exp((countQueue - Network.COUNT_CELLS) / TAU_RED_QUEUE)), 0.8, 1);
+    IBrush brush = new SolidColorBrush(color);
+
+    CanvasQueueInbound.Effect = new DropShadowEffect { Color = color, BlurRadius = RADIUS_GLOW_LED, OffsetX = 0, OffsetY = 0 };
+
+    for (int i = 0; i < CanvasQueueInbound.Children.Count; i++)
+    {
+      Shape led = (Shape)CanvasQueueInbound.Children[i];
+
+      led.Fill = brush;
+      led.Opacity = Math.Clamp((double)countQueue / COUNT_PEERS_LED - i, 0, 1);
+    }
   }
 
   List<Point> TraceRouteRing(Network.Peer connection)
@@ -249,8 +260,8 @@ public partial class MiningView : UserControl
         : connection.IndexSlotBlocks >= 0 ? TraceRouteNozzle(pointCell, Network.COUNT_SLOTS + connection.IndexSlotBlocks)
         : [pointCell];
 
-    if (connection.IndexQueue >= 0 && FindCenter(CanvasQueueInbound.Children[Math.Min(connection.IndexQueue, CanvasQueueInbound.Children.Count - 1)], CanvasInbound) is Point pointQueue)
-      return [pointQueue];
+    if (connection.IndexQueue >= 0 && FindCenter(PadReceptor, CanvasInbound) is Point pointReceptor)
+      return [pointReceptor];
 
     return null;
   }
@@ -294,7 +305,7 @@ public partial class MiningView : UserControl
     if (indexNozzle >= 0
       && CanvasPipesOutbound.Children[indexNozzle].TransformToVisual(ItemsFlights) is Matrix matrixPipe
       && CanvasNozzlesOutbound.TransformToVisual(ItemsFlights) is Matrix matrixNozzles
-      && FindBorderOutbound() is (Point pointTop, Point pointBottom))
+      && FindBorder(CanvasOutbound) is (Point pointTop, Point pointBottom))
     {
       Control nozzle = CanvasNozzlesOutbound.Children[indexNozzle];
       Point pointMouth = new Point() * matrixPipe;
@@ -310,7 +321,7 @@ public partial class MiningView : UserControl
     if (network.ConnectionsInbound.FirstOrDefault(c => c.IP == iP && c.IndexCell >= 0 && !c.IsLeaving) is Network.Peer connection
       && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell
       && CanvasInbound.TransformToVisual(ItemsFlights) is Matrix matrixInbound
-      && FindBorderInbound() is (Point pointTopInbound, Point pointBottomInbound))
+      && FindBorder(CanvasInbound) is (Point pointTopInbound, Point pointBottomInbound))
     {
       Point pointPeer = FindPointPeer(iP, pointTopInbound, pointBottomInbound);
       List<Point> route = [pointPeer * matrixInbound];
@@ -332,7 +343,7 @@ public partial class MiningView : UserControl
     List<string> iPsOutbound = ((MainViewModel)DataContext).NetworkBToken.PeersOutbound.Select(peer => peer.IP).ToList();
     List<Task> pulses = [];
 
-    if (FindBorderOutbound() is (Point pointTop, Point pointBottom))
+    if (FindBorder(CanvasOutbound) is (Point pointTop, Point pointBottom))
       for (int i = 0; i < iPsParts.Count; i++)
         if (iPsOutbound.IndexOf(iPsParts[i]) is int indexNozzle and >= 0)
           pulses.Add(PulseBeam(

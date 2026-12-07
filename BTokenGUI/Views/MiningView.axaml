@@ -900,8 +900,8 @@
                 </Canvas>
                 <Canvas Margin="-57.86,0,57.86,0" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).NetworkBToken}" x:DataType="models:Network">
                   <Canvas Margin="-10,10,10,-10" Opacity="0.35">
-                    <Canvas Canvas.Left="-85.13" Canvas.Top="-42.54">
-                      <Path Data="M0,0 L43.3,5 L60.62,19.11 L45.12,78.07 L1.82,73.07 L-15.5,58.96 Z" Fill="Black">
+                    <Canvas Canvas.Left="-105.3" Canvas.Top="-80.78">
+                      <Path Data="M0,0 L37.24,4.3 L53.69,19.2 L73.69,52.4 V99.4 L53.69,106.2 L0,100 Z" Fill="Black">
                         <Path.Effect>
                           <BlurEffect Radius="8" />
                         </Path.Effect>
@@ -928,60 +928,12 @@
                       </Path>
                       <Canvas x:Name="CanvasNozzlesInboundShadow" />
                     </Canvas>
-                    <Path Data="F1 M-93.51,53.04 L-64.06,56.44 L-52.06,52.36 L-52.06,34.01 L-64.06,24.24 L-93.51,20.84 Z M-94.87,53.11 L-63.7,56.71 L-50.7,52.29 L-81.87,48.69 Z M-94.87,53.11 L-63.7,56.71 L-63.7,58.21 L-94.87,54.61 Z M-63.7,56.71 L-50.7,52.29 L-50.7,53.79 L-63.7,58.21 Z M-94.87,20.33 L-63.7,23.93 L-50.7,34.52 L-81.87,30.92 Z M-94.87,20.33 L-63.7,23.93 L-63.32,22.5 L-94.5,18.9 Z M-63.7,23.93 L-50.7,34.52 L-50.32,33.09 L-63.32,22.5 Z" Fill="Black" IsVisible="{Binding !IsClient}">
+                    <Path Data="F1 M-93.51,53.04 L-64.06,56.44 L-52.06,52.36 L-52.06,23.38 L-53.12,21.05 L-89.56,22.3 Z M-94.87,53.11 L-63.7,56.71 L-50.7,52.29 L-81.87,48.69 Z M-94.87,53.11 L-63.7,56.71 L-63.7,58.21 L-94.87,54.61 Z M-63.7,56.71 L-50.7,52.29 L-50.7,53.79 L-63.7,58.21 Z M-94.87,20.33 L-63.7,23.93 L-63.7,22.43 L-94.87,18.83 Z M-63.7,23.93 L-50.7,19.51 L-50.7,18.01 L-63.7,22.43 Z" Fill="Black" IsVisible="{Binding !IsClient}">
                       <Path.Effect>
                         <BlurEffect Radius="8" />
                       </Path.Effect>
                     </Path>
                   </Canvas>
-                  <Canvas x:Name="CanvasOutbound" Canvas.Left="-85.13" Canvas.Top="-42.54">
-                    <Path Classes="aluminum" Data="M43.3,5 L60.62,19.11 L45.12,78.07 L1.82,73.07 L-15.5,58.96 L27.8,63.96 Z" />
-                    <Path Classes="side" Data="M43.3,5 L60.62,19.11 L45.12,78.07 L27.8,63.96 Z" />
-                    <Path Data="M-15.5,58.96 L27.8,63.96 L45.12,78.07 L1.82,73.07 Z" Fill="Black" Opacity="0.25" />
-                    <Canvas x:Name="CanvasFaceOutbound" RenderTransformOrigin="0,0">
-                      <Path Classes="aluminum" Data="M0,0 H50 V62 H0 Z" />
-                      <Path Classes="shine" Data="M0,0 H50 V62" />
-                      <Path Data="M2.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M45.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M2.6,58.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M45.6,58.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
-                      <Path Data="M3.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M46.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M3.6,58.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M46.6,58.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
-                    </Canvas>
-                    <Canvas x:Name="CanvasNozzlesOutbound">
-                      <views:Nozzle Canvas.Left="29.1" Canvas.Top="18.29" ZIndex="4" />
-                      <views:Nozzle Canvas.Left="25.97" Canvas.Top="30.18" ZIndex="6" />
-                      <views:Nozzle Canvas.Left="22.85" Canvas.Top="42.07" ZIndex="7" />
-                      <views:Nozzle Canvas.Left="19.72" Canvas.Top="53.96" ZIndex="8" />
-                      <views:Nozzle Canvas.Left="9.01" Canvas.Top="9.85" ZIndex="1" />
-                      <views:Nozzle Canvas.Left="5.89" Canvas.Top="21.74" ZIndex="2" />
-                      <views:Nozzle Canvas.Left="2.76" Canvas.Top="33.63" ZIndex="3" />
-                      <views:Nozzle Canvas.Left="-0.36" Canvas.Top="45.51" ZIndex="5" />
-                    </Canvas>
-                    <Canvas x:Name="CanvasPipesOutbound" />
-                  </Canvas>
-                  <Path Data="M-40.92,-20 H-42.5 A3.8,19 0 0 0 -42.5,18 H-40.92 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                  <Path Data="M-40.92,-20 A3.8,19 0 1 1 -40.92,18 A3.8,19 0 1 1 -40.92,-20 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M-41.22,-17 A0.3,1.1 0 1 1 -40.62,-17 A0.3,1.1 0 1 1 -41.22,-17 Z M-38.96,-12.31 A0.3,1.1 0 1 1 -38.36,-12.31 A0.3,1.1 0 1 1 -38.96,-12.31 Z M-38.02,-1 A0.3,1.1 0 1 1 -37.42,-1 A0.3,1.1 0 1 1 -38.02,-1 Z M-38.96,10.31 A0.3,1.1 0 1 1 -38.36,10.31 A0.3,1.1 0 1 1 -38.96,10.31 Z M-41.22,15 A0.3,1.1 0 1 1 -40.62,15 A0.3,1.1 0 1 1 -41.22,15 Z M-43.48,10.31 A0.3,1.1 0 1 1 -42.88,10.31 A0.3,1.1 0 1 1 -43.48,10.31 Z M-44.42,-1 A0.3,1.1 0 1 1 -43.82,-1 A0.3,1.1 0 1 1 -44.42,-1 Z M-43.48,-12.31 A0.3,1.1 0 1 1 -42.88,-12.31 A0.3,1.1 0 1 1 -43.48,-12.31 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
-                  <Path Data="M-40.32,-19.9 A3.8,19 0 0 1 -37.32,-8.3" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
-                  <Path Data="M-28.92,-16.6 H-40.92 A3.12,15.6 0 0 0 -40.92,14.6 H-28.92 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                  <Path Data="M-37.72,-8.8 H-33.32" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.4" />
-                  <Path Data="M78.86,54.4 H88.46 V85.6 H78.86 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M83.26,62.2 H87.86" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.4" />
-                  <Path Data="{StaticResource GeometryPoolGuard}" Fill="#8E959D" />
-                  <Canvas Clip="{StaticResource GeometryPoolGuard}">
-                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#3A3F46" StrokeThickness="30" Opacity="0.55" RenderTransform="translate(-9px,9px)" />
-                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#B8BEC5" StrokeThickness="23" RenderTransform="translate(2.3px,-2.3px)" />
-                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#D9DEE3" StrokeThickness="14" RenderTransform="translate(4.6px,-4.6px)" />
-                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#F4F6F8" StrokeThickness="4.6" Opacity="0.9" RenderTransform="translate(6.9px,-6.9px)" />
-                    <Path Data="M-32.04,-13.41 Q-38.47,-4.10 -31.00,5.21 M-28.01,-11.66 Q-33.84,-0.39 -29.16,10.88 M-25.85,-13.42 Q-31.26,-1.43 -27.77,10.56 M-25.75,-10.79 Q-31.05,1.99 -22.52,14.28 M-21.27,-6.94 Q-28.56,0.67 -23.47,7.43 M-18.35,-11.63 Q-22.00,0.12 -20.51,11.24 M-13.59,-7.99 Q-23.00,1.80 -20.69,9.61 M-10.60,-5.94 Q-18.76,3.92 -18.52,11.87 M-10.22,-12.59 Q-15.45,1.02 -13.76,12.81 M-7.45,-9.89 Q-14.73,2.36 -10.99,11.11 M-2.07,-10.24 Q-12.56,2.99 -12.26,12.33 M-0.31,-7.27 Q-11.71,5.51 -12.13,13.94 M2.29,-8.43 Q-10.92,5.08 -9.81,12.40 M1.09,-2.54 Q-8.39,8.07 -8.36,14.20 M5.32,-5.20 Q-3.80,6.72 -6.63,15.35 M5.00,-0.93 Q-0.72,8.19 -2.24,14.84 M8.46,-1.19 Q0.97,7.83 1.16,11.91 M10.93,1.67 Q-2.80,16.02 -5.33,22.56 M16.83,-1.60 Q3.70,12.88 -0.94,20.78 M12.84,8.57 Q4.29,17.83 0.97,22.54 M18.60,7.76 Q9.38,16.99 7.57,18.99 M21.93,7.17 Q9.22,19.79 5.51,23.06 M20.78,12.34 Q8.11,24.33 4.62,25.95 M20.91,14.35 Q11.04,24.17 9.10,24.43 M26.44,14.58 Q15.81,23.29 8.26,27.84 M26.50,16.99 Q14.88,28.49 9.89,30.15 M26.92,20.69 Q16.21,30.62 9.91,33.15 M33.32,21.79 Q20.53,29.95 11.19,31.84 M33.43,25.74 Q21.27,34.37 14.17,32.59 M35.97,25.16 Q22.59,36.21 13.84,36.77 M34.49,27.24 Q21.68,38.69 13.31,39.20 M37.08,28.47 Q23.84,41.37 16.05,39.66 M32.47,32.57 Q21.98,41.78 15.47,41.25 M37.25,32.83 Q25.28,41.53 16.28,43.79 M35.60,37.92 Q26.25,43.20 19.15,44.15 M37.93,38.03 Q28.84,45.24 24.29,44.52 M37.11,38.86 Q22.81,52.36 15.75,54.26 M43.79,37.76 Q29.14,50.51 20.64,54.44 M37.19,46.26 Q27.71,54.51 22.51,57.30 M42.18,45.26 Q32.94,54.44 30.56,55.85 M45.18,44.43 Q32.44,57.00 28.57,60.12 M47.71,44.70 Q33.14,59.46 29.25,63.86 M47.28,48.68 Q37.42,58.76 36.21,61.31 M48.25,49.17 Q39.15,59.53 34.04,66.59 M49.55,51.80 Q37.93,63.51 35.81,68.08 M50.87,54.72 Q40.74,65.48 37.77,71.45 M53.41,50.62 Q44.70,63.14 42.06,71.89 M54.22,53.10 Q45.16,65.17 46.22,71.65 M58.43,52.22 Q46.99,65.67 45.80,73.97 M59.26,54.97 Q47.48,67.93 46.40,75.92 M61.30,53.72 Q48.12,67.21 49.29,74.57 M59.78,59.45 Q50.67,69.90 51.35,76.53 M62.96,56.10 Q55.15,68.07 54.06,77.76 M61.96,59.03 Q58.56,69.03 59.85,77.70 M64.60,57.85 Q59.22,66.92 62.70,73.81 M68.49,61.35 Q57.56,74.23 60.02,84.38 M70.64,54.77 Q62.60,69.17 65.18,81.94 M70.58,64.17 Q66.95,74.31 70.21,83.78 M75.28,61.53 Q68.82,68.61 72.72,75.30 M76.41,58.53 Q69.11,69.28 74.77,79.92 M76.59,54.61 Q70.74,69.50 79.76,84.38 M81.37,59.64 Q75.39,67.80 80.90,75.97" Stroke="#4A5058" StrokeThickness="0.55" StrokeLineCap="Round" Opacity="0.55" />
-                    <Path Data="M-31.24,-13.41 Q-37.67,-4.10 -30.20,5.21 M-27.21,-11.66 Q-33.04,-0.39 -28.36,10.88 M-25.05,-13.42 Q-30.46,-1.43 -26.97,10.56 M-24.80,-10.72 Q-30.29,2.13 -21.94,14.28 M-20.39,-6.88 Q-27.78,0.82 -22.79,7.49 M-17.39,-11.50 Q-21.20,0.26 -19.90,11.31 M-12.70,-7.86 Q-22.21,2.02 -20.04,9.76 M-9.74,-5.76 Q-18.00,4.16 -17.89,12.05 M-9.24,-12.30 Q-14.65,1.28 -13.18,12.95 M-6.51,-9.56 Q-13.93,2.70 -10.39,11.29 M-1.15,-9.91 Q-11.77,3.35 -11.64,12.57 M0.56,-6.95 Q-10.94,5.88 -11.52,14.20 M3.17,-8.06 Q-10.12,5.52 -9.18,12.70 M1.90,-2.16 Q-7.66,8.47 -7.77,14.50 M6.16,-4.76 Q-3.06,7.15 -6.06,15.66 M5.83,-0.42 Q-0.02,8.63 -1.70,15.15 M9.28,-0.65 Q1.71,8.34 1.75,12.28 M11.65,2.17 Q-2.14,16.53 -4.84,22.91 M17.63,-0.98 Q4.39,13.44 -0.45,21.17 M13.51,9.16 Q4.88,18.36 1.41,22.92 M19.25,8.40 Q10.02,17.63 8.09,19.51 M22.59,7.87 Q9.85,20.44 5.97,23.54 M21.42,13.07 Q8.69,24.97 4.98,26.37 M21.46,15.03 Q11.61,24.83 9.54,24.96 M27.01,15.37 Q16.31,23.95 8.63,28.34 M26.98,17.73 Q15.38,29.19 10.28,30.71 M27.34,21.44 Q16.65,31.31 10.25,33.71 M33.82,22.69 Q20.96,30.69 11.46,32.37 M33.88,26.64 Q21.70,35.14 14.42,33.16 M36.35,26.05 Q22.99,37.00 14.11,37.37 M34.80,28.11 Q22.06,39.46 13.57,39.80 M37.33,29.06 Q24.01,42.06 16.36,40.52 M32.75,33.22 Q22.23,42.51 15.82,42.13 M37.53,33.41 Q25.57,42.23 16.68,44.66 M35.88,38.48 Q26.60,43.89 19.63,45.01 M38.23,38.57 Q29.16,45.87 24.75,45.30 M37.50,39.46 Q23.19,53.03 16.27,55.11 M44.14,38.24 Q29.53,51.10 21.20,55.24 M37.63,46.81 Q28.21,55.15 23.15,58.10 M42.64,45.77 Q33.40,54.97 31.13,56.49 M45.62,44.89 Q32.91,57.51 29.21,60.79 M48.11,45.08 Q33.64,59.93 30.00,64.58 M48.74,49.57 Q39.75,60.00 34.80,67.21 M50.12,52.24 Q38.53,63.92 36.54,68.61 M51.48,55.14 Q41.40,65.89 38.56,71.95 M53.90,50.91 Q45.34,63.50 42.92,72.43 M54.75,53.37 Q45.81,65.47 47.08,72.13 M58.98,52.50 Q47.65,65.94 46.65,74.37 M59.87,55.27 Q48.18,68.19 47.27,76.29 M61.89,53.99 Q48.79,67.40 50.14,74.90 M60.44,59.72 Q51.41,70.12 52.24,76.85 M63.56,56.32 Q55.89,68.28 54.97,78.05 M62.58,59.18 Q59.33,69.22 60.78,77.99 M65.21,57.98 Q59.94,67.03 63.57,74.03 M69.17,61.51 Q58.38,74.30 61.02,84.55 M71.22,54.86 Q63.37,69.20 66.15,82.07 M71.30,64.22 Q67.80,74.34 71.22,83.88 M75.95,61.56 Q69.60,68.56 73.60,75.31 M77.12,58.54 Q69.90,69.23 75.65,79.92 M77.39,54.61 Q71.54,69.50 80.56,84.38 M82.17,59.64 Q76.19,67.80 81.70,75.97" Stroke="White" StrokeThickness="0.45" StrokeLineCap="Round" Opacity="0.6" />
-                  </Canvas>
-                  <Path Data="{StaticResource GeometryPoolGuard}" Stroke="#3A3F46" StrokeThickness="0.35" StrokeJoin="Round" />
-                  <Path Data="M-30.12,-16.9 A3.18,15.9 0 0 0 -30.12,14.9 H-28.12 A3.18,15.9 0 0 1 -28.12,-16.9 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" />
-                  <Path Data="M78.06,54.1 A3.18,15.9 0 0 0 78.06,85.9 H80.06 A3.18,15.9 0 0 1 80.06,54.1 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" />
-                  <Path Data="M-28.12,-16.9 A3.18,15.9 0 0 0 -30.89,-8.8 M80.06,54.1 A3.18,15.9 0 0 0 77.29,62.2" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.5" />
-                  <Path Data="M90.86,49 H88.46 A4.2,21 0 0 0 88.46,91 H90.86 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                  <Path Data="M90.86,49 A4.2,21 0 1 1 90.86,91 A4.2,21 0 1 1 90.86,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M90.56,52.00 A0.3,1.1 0 1 1 91.16,52.00 A0.3,1.1 0 1 1 90.56,52.00 Z M93.11,57.27 A0.3,1.1 0 1 1 93.71,57.27 A0.3,1.1 0 1 1 93.11,57.27 Z M94.16,70.00 A0.3,1.1 0 1 1 94.76,70.00 A0.3,1.1 0 1 1 94.16,70.00 Z M93.11,82.73 A0.3,1.1 0 1 1 93.71,82.73 A0.3,1.1 0 1 1 93.11,82.73 Z M90.56,88.00 A0.3,1.1 0 1 1 91.16,88.00 A0.3,1.1 0 1 1 90.56,88.00 Z M88.01,82.73 A0.3,1.1 0 1 1 88.61,82.73 A0.3,1.1 0 1 1 88.01,82.73 Z M86.96,70.00 A0.3,1.1 0 1 1 87.56,70.00 A0.3,1.1 0 1 1 86.96,70.00 Z M88.01,57.27 A0.3,1.1 0 1 1 88.61,57.27 A0.3,1.1 0 1 1 88.01,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
-                  <Path Data="M88.06,70 A2.8,14 0 1 1 93.66,70 A2.8,14 0 1 1 88.06,70 Z" Fill="#05070A" />
-                  <Path Data="M91.46,49.1 A4.2,21 0 0 1 94.76,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
                   <Canvas x:Name="CanvasInbound" Canvas.Left="-105.3" Canvas.Top="55" Height="100" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding !IsClient}">
                     <Path Classes="aluminum" Data="M0,0 L20,-6.8 L59.84,-2.2 V4.63 L100.26,9.3 V109.3 L95.26,111 V11 Z" />
                     <Path Classes="top" Data="M0,0 L20,-6.8 L59.84,-2.2 L44.84,2.9 L100.26,9.3 L95.26,11 Z" />
@@ -999,25 +951,60 @@
                       <Path Data="M104,33.25 m-2.4,0 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0 Z" Fill="#05070A" Stroke="#7A4E0C" StrokeThickness="0.25" />
                       <Path Data="M104.9,31.65 a1.1,1.1 0 0 1 0.9,1" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
                       <Panel x:Name="PadReceptor" Canvas.Left="101.6" Canvas.Top="30.85" Width="4.8" Height="4.8" />
-                      <Path Data="M101.4,39.25 V69.25 A2.6,2.6 0 0 0 106.6,69.25 V39.25 A2.6,2.6 0 0 0 101.4,39.25 Z" Fill="#15191E" Stroke="#0A0C0F" StrokeThickness="0.2" />
-                      <Path Data="M101.7,39.25 V69.25" Stroke="White" StrokeThickness="0.25" Opacity="0.25" />
+                      <Path Data="M100.6,38.5 H103 V72.1 H100.6 Z" Fill="#0A0D12" Stroke="#0A0C0F" StrokeThickness="0.2" />
+                      <Path Data="M100.85,38.7 V71.9" Stroke="White" StrokeThickness="0.2" Opacity="0.25" />
+                      <Path Data="M101,70.67 H102.6 V71.61 H101 Z M101,69.35 H102.6 V70.29 H101 Z M101,68.03 H102.6 V68.97 H101 Z M101,66.71 H102.6 V67.65 H101 Z M101,65.39 H102.6 V66.33 H101 Z M101,64.07 H102.6 V65.01 H101 Z M101,62.75 H102.6 V63.69 H101 Z M101,61.43 H102.6 V62.37 H101 Z M101,60.11 H102.6 V61.05 H101 Z M101,58.79 H102.6 V59.73 H101 Z M101,57.47 H102.6 V58.41 H101 Z M101,56.15 H102.6 V57.09 H101 Z M101,54.83 H102.6 V55.77 H101 Z M101,53.51 H102.6 V54.45 H101 Z M101,52.19 H102.6 V53.13 H101 Z M101,50.87 H102.6 V51.81 H101 Z M101,49.55 H102.6 V50.49 H101 Z M101,48.23 H102.6 V49.17 H101 Z M101,46.91 H102.6 V47.85 H101 Z M101,45.59 H102.6 V46.53 H101 Z M101,44.27 H102.6 V45.21 H101 Z M101,42.95 H102.6 V43.89 H101 Z M101,41.63 H102.6 V42.57 H101 Z M101,40.31 H102.6 V41.25 H101 Z M101,38.99 H102.6 V39.93 H101 Z" Fill="#1A2027" />
                       <Canvas x:Name="CanvasQueueInbound">
                         <Canvas.Styles>
-                          <Style Selector="Ellipse">
-                            <Setter Property="Canvas.Left" Value="102.3" />
-                            <Setter Property="Width" Value="3.4" />
-                            <Setter Property="Height" Value="3.4" />
-                            <Setter Property="Fill" Value="#05070A" />
-                            <Setter Property="Stroke" Value="#4A525C" />
-                            <Setter Property="StrokeThickness" Value="0.25" />
+                          <Style Selector="Rectangle">
+                            <Setter Property="Canvas.Left" Value="101" />
+                            <Setter Property="Width" Value="1.6" />
+                            <Setter Property="Height" Value="0.94" />
                           </Style>
                         </Canvas.Styles>
-                        <Ellipse Canvas.Top="67.55" />
-                        <Ellipse Canvas.Top="61.55" />
-                        <Ellipse Canvas.Top="55.55" />
-                        <Ellipse Canvas.Top="49.55" />
-                        <Ellipse Canvas.Top="43.55" />
-                        <Ellipse Canvas.Top="37.55" />
+                        <Rectangle Canvas.Top="70.67" />
+                        <Rectangle Canvas.Top="69.35" />
+                        <Rectangle Canvas.Top="68.03" />
+                        <Rectangle Canvas.Top="66.71" />
+                        <Rectangle Canvas.Top="65.39" />
+                        <Rectangle Canvas.Top="64.07" />
+                        <Rectangle Canvas.Top="62.75" />
+                        <Rectangle Canvas.Top="61.43" />
+                        <Rectangle Canvas.Top="60.11" />
+                        <Rectangle Canvas.Top="58.79" />
+                        <Rectangle Canvas.Top="57.47" />
+                        <Rectangle Canvas.Top="56.15" />
+                        <Rectangle Canvas.Top="54.83" />
+                        <Rectangle Canvas.Top="53.51" />
+                        <Rectangle Canvas.Top="52.19" />
+                        <Rectangle Canvas.Top="50.87" />
+                        <Rectangle Canvas.Top="49.55" />
+                        <Rectangle Canvas.Top="48.23" />
+                        <Rectangle Canvas.Top="46.91" />
+                        <Rectangle Canvas.Top="45.59" />
+                        <Rectangle Canvas.Top="44.27" />
+                        <Rectangle Canvas.Top="42.95" />
+                        <Rectangle Canvas.Top="41.63" />
+                        <Rectangle Canvas.Top="40.31" />
+                        <Rectangle Canvas.Top="38.99" />
+                      </Canvas>
+                      <Path Data="M103.3,70.48 H104 M103.3,69.16 H104 M103.3,67.84 H104 M103.3,66.52 H104 M103.3,63.88 H104 M103.3,62.56 H104 M103.3,61.24 H104 M103.3,59.92 H104 M103.3,57.28 H104 M103.3,55.96 H104 M103.3,54.64 H104 M103.3,53.32 H104 M103.3,50.68 H104 M103.3,49.36 H104 M103.3,48.04 H104 M103.3,46.72 H104 M103.3,44.08 H104 M103.3,42.76 H104 M103.3,41.44 H104 M103.3,40.12 H104" Stroke="White" StrokeThickness="0.12" Opacity="0.5" />
+                      <Path Data="M103.3,71.8 H104.6 M103.3,65.2 H104.6 M103.3,58.6 H104.6 M103.3,52 H104.6 M103.3,45.4 H104.6 M103.3,38.8 H104.6" Stroke="White" StrokeThickness="0.2" Opacity="0.6" />
+                      <Canvas>
+                        <Canvas.Styles>
+                          <Style Selector="TextBlock">
+                            <Setter Property="Canvas.Left" Value="104.85" />
+                            <Setter Property="FontSize" Value="1.5" />
+                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="Opacity" Value="0.7" />
+                          </Style>
+                        </Canvas.Styles>
+                        <TextBlock Text="0" Canvas.Top="70.87" />
+                        <TextBlock Text="50" Canvas.Top="64.27" />
+                        <TextBlock Text="100" Canvas.Top="57.67" />
+                        <TextBlock Text="150" Canvas.Top="51.07" />
+                        <TextBlock Text="200" Canvas.Top="44.47" />
+                        <TextBlock Text="250" Canvas.Top="37.87" />
                       </Canvas>
                       <Canvas>
                         <Canvas.Effect>
@@ -1043,14 +1030,14 @@
                           <Path Data="M7,33.5 H20.5 L32,45 H41.03" />
                           <Path Data="M7,56.5 H20.5 L32,68 H44.24" />
                           <Path Data="M7,79.5 H20.5 L32,91 V83 L45.99,69.01" />
-                          <Path Data="M52,8 V27.52" />
+                          <Path Data="M52,15.28 V27.52" />
                           <Path Data="M68,8 V18.28" />
                           <Path Data="M84,8 V26.37" />
-                          <Path Data="M100,8 V13.5 L85.99,27.51" />
-                          <Path Data="M52,92 V72.48" />
+                          <Path Data="M93.35,19.53 V31.75" />
+                          <Path Data="M52,84.72 V72.48" />
                           <Path Data="M68,92 V81.72" />
                           <Path Data="M84,92 V73.63" />
-                          <Path Data="M100,92 V86.5 L85.99,72.49" />
+                          <Path Data="M93.35,80.47 V68.25" />
                         </Canvas>
                       </Canvas>
                       <Path Data="M98.3,33.08 V66.92 L69,83.83 L39.7,66.92 V33.08 L69,16.17 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
@@ -1087,33 +1074,79 @@
                       <views:Nozzle Canvas.Left="6.06" Canvas.Top="34.2" ZIndex="3" />
                       <views:Nozzle Canvas.Left="6.06" Canvas.Top="57.2" ZIndex="2" />
                       <views:Nozzle Canvas.Left="6.06" Canvas.Top="80.2" ZIndex="1" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="45.03" Canvas.Top="13.2" ZIndex="12" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="45.03" Canvas.Top="20.48" ZIndex="12" />
                       <views:Nozzle IsBlock="True" Canvas.Left="58.89" Canvas.Top="14.8" ZIndex="14" />
                       <views:Nozzle IsBlock="True" Canvas.Left="72.74" Canvas.Top="16.4" ZIndex="15" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="86.6" Canvas.Top="18" ZIndex="16" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="45.03" Canvas.Top="97.2" ZIndex="8" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="80.84" Canvas.Top="28.87" ZIndex="16" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="45.03" Canvas.Top="89.92" ZIndex="8" />
                       <views:Nozzle IsBlock="True" Canvas.Left="58.89" Canvas.Top="98.8" ZIndex="10" />
                       <views:Nozzle IsBlock="True" Canvas.Left="72.74" Canvas.Top="100.4" ZIndex="11" />
-                      <views:Nozzle IsBlock="True" Canvas.Left="86.6" Canvas.Top="102" ZIndex="13" />
+                      <views:Nozzle IsBlock="True" Canvas.Left="80.84" Canvas.Top="89.81" ZIndex="13" />
                     </Canvas>
                     <Canvas x:Name="CanvasPipesInbound" />
                     <Canvas x:Name="CanvasFlashesInbound" />
                   </Canvas>
                   <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding !IsClient}">
-                    <Path Data="M-94.87,20.33 L-63.7,23.93 L-50.7,34.52 L-81.87,30.92 Z" Fill="#373D45" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                     <Path Data="M-94.87,53.11 L-63.7,56.71 L-50.7,52.29 L-81.87,48.69 Z" Fill="#92979D" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                     <Path Data="M-89.41,51.22 L-65.16,54.02 L-64.06,53.22 L-93.51,49.82 Z M-89.41,48 L-65.16,50.8 L-64.06,50 L-93.51,46.6 Z M-89.41,44.78 L-65.16,47.58 L-64.06,46.78 L-93.51,43.38 Z M-89.41,41.56 L-65.16,44.36 L-64.06,43.56 L-93.51,40.16 Z M-89.41,38.34 L-65.16,41.14 L-64.06,40.34 L-93.51,36.94 Z M-89.41,35.12 L-65.16,37.92 L-64.06,37.12 L-93.51,33.72 Z M-89.41,31.9 L-65.16,34.7 L-64.06,33.9 L-93.51,30.5 Z M-89.41,28.68 L-65.16,31.48 L-64.06,30.68 L-93.51,27.28 Z M-89.41,25.46 L-65.16,28.26 L-64.06,27.46 L-93.51,24.06 Z" Fill="#3E444B" />
                     <Path Data="M-93.51,53.04 L-64.06,56.44 L-65.16,54.02 L-89.41,51.22 Z M-93.51,49.82 L-64.06,53.22 L-65.16,50.8 L-89.41,48 Z M-93.51,46.6 L-64.06,50 L-65.16,47.58 L-89.41,44.78 Z M-93.51,43.38 L-64.06,46.78 L-65.16,44.36 L-89.41,41.56 Z M-93.51,40.16 L-64.06,43.56 L-65.16,41.14 L-89.41,38.34 Z M-93.51,36.94 L-64.06,40.34 L-65.16,37.92 L-89.41,35.12 Z M-93.51,33.72 L-64.06,37.12 L-65.16,34.7 L-89.41,31.9 Z M-93.51,30.5 L-64.06,33.9 L-65.16,31.48 L-89.41,28.68 Z M-93.51,27.28 L-64.06,30.68 L-65.16,28.26 L-89.41,25.46 Z M-93.51,24.06 L-64.06,27.46 L-65.12,25.13 L-89.56,22.3 Z" Fill="#7A8188" />
-                    <Path Data="M-65.16,54.02 L-56.16,50.96 L-52.06,49.14 L-64.06,53.22 Z M-65.16,50.8 L-56.16,47.74 L-52.06,45.92 L-64.06,50 Z M-65.16,47.58 L-56.16,44.52 L-52.06,42.7 L-64.06,46.78 Z M-65.16,44.36 L-56.16,41.3 L-52.06,39.48 L-64.06,43.56 Z M-65.16,41.14 L-56.16,38.08 L-52.06,36.26 L-64.06,40.34 Z M-65.16,37.92 L-56.16,34.86 L-53.26,33.57 L-52.91,33.33 L-64.06,37.12 Z M-65.16,34.7 L-56.9,31.89 L-55.7,31.05 L-64.06,33.9 Z M-65.16,31.48 L-59.69,29.62 L-58.48,28.78 L-64.06,30.68 Z M-65.16,28.26 L-62.48,27.35 L-61.27,26.51 L-64.06,27.46 Z" Fill="#50565D" />
-                    <Path Data="M-64.06,56.44 L-52.06,52.36 L-56.16,50.96 L-65.16,54.02 Z M-64.06,53.22 L-52.06,49.14 L-56.16,47.74 L-65.16,50.8 Z M-64.06,50 L-52.06,45.92 L-56.16,44.52 L-65.16,47.58 Z M-64.06,46.78 L-52.06,42.7 L-56.16,41.3 L-65.16,44.36 Z M-64.06,43.56 L-52.06,39.48 L-56.16,38.08 L-65.16,41.14 Z M-64.06,40.34 L-52.06,36.26 L-56.16,34.86 L-65.16,37.92 Z M-64.06,37.12 L-52.91,33.33 L-56.9,31.89 L-65.16,34.7 Z M-64.06,33.9 L-55.7,31.05 L-59.69,29.62 L-65.16,31.48 Z M-64.06,30.68 L-58.48,28.78 L-62.48,27.35 L-65.16,28.26 Z M-64.06,27.46 L-61.27,26.51 L-65.12,25.13 Z" Fill="#9299A0" />
-                    <Path Data="M-89.41,51.22 L-65.16,54.02 M-65.16,54.02 L-56.16,50.96 M-89.41,48 L-65.16,50.8 M-65.16,50.8 L-56.16,47.74 M-89.41,44.78 L-65.16,47.58 M-65.16,47.58 L-56.16,44.52 M-89.41,41.56 L-65.16,44.36 M-65.16,44.36 L-56.16,41.3 M-89.41,38.34 L-65.16,41.14 M-65.16,41.14 L-56.16,38.08 M-89.41,35.12 L-65.16,37.92 M-65.16,37.92 L-56.16,34.86 M-89.41,31.9 L-65.16,34.7 M-65.16,34.7 L-56.9,31.89 M-89.41,28.68 L-65.16,31.48 M-65.16,31.48 L-59.69,29.62 M-89.41,25.46 L-65.16,28.26 M-65.16,28.26 L-62.48,27.35" Stroke="#0E1114" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
-                    <Path Data="M-93.51,53.04 L-64.06,56.44 M-64.06,56.44 L-52.06,52.36 M-93.51,49.82 L-64.06,53.22 M-64.06,53.22 L-52.06,49.14 M-93.51,46.6 L-64.06,50 M-64.06,50 L-52.06,45.92 M-93.51,43.38 L-64.06,46.78 M-64.06,46.78 L-52.06,42.7 M-93.51,40.16 L-64.06,43.56 M-64.06,43.56 L-52.06,39.48 M-93.51,36.94 L-64.06,40.34 M-64.06,40.34 L-52.06,36.26 M-93.51,33.72 L-64.06,37.12 M-64.06,37.12 L-52.91,33.33 M-93.51,30.5 L-64.06,33.9 M-64.06,33.9 L-55.7,31.05 M-93.51,27.28 L-64.06,30.68 M-64.06,30.68 L-58.48,28.78 M-93.51,24.06 L-64.06,27.46 M-64.06,27.46 L-61.27,26.51" Stroke="White" StrokeThickness="0.35" StrokeLineCap="Round" Opacity="0.75" />
-                    <Path Data="M-93.51,53.04 L-89.41,51.22 L-93.51,49.82 L-89.41,48 L-93.51,46.6 L-89.41,44.78 L-93.51,43.38 L-89.41,41.56 L-93.51,40.16 L-89.41,38.34 L-93.51,36.94 L-89.41,35.12 L-93.51,33.72 L-89.41,31.9 L-93.51,30.5 L-89.41,28.68 L-93.51,27.28 L-89.41,25.46 L-93.51,24.06 L-89.56,22.3 M-52.06,52.36 L-56.16,50.96 L-52.06,49.14 L-56.16,47.74 L-52.06,45.92 L-56.16,44.52 L-52.06,42.7 L-56.16,41.3 L-52.06,39.48 L-56.16,38.08 L-52.06,36.26 L-56.16,34.86 L-53.26,33.57" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Classes="aluminum" Data="M-94.87,53.11 L-63.7,56.71 L-63.7,58.21 L-94.87,54.61 Z M-94.87,20.33 L-63.7,23.93 L-63.32,22.5 L-94.5,18.9 Z" />
-                    <Path Data="M-63.7,56.71 L-50.7,52.29 L-50.7,53.79 L-63.7,58.21 Z M-63.7,23.93 L-50.7,34.52 L-50.32,33.09 L-63.32,22.5 Z" Fill="#6E757D" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                    <Path Data="M-65.16,54.02 L-56.16,50.96 L-52.06,49.14 L-64.06,53.22 Z M-65.16,50.8 L-56.16,47.74 L-52.06,45.92 L-64.06,50 Z M-65.16,47.58 L-56.16,44.52 L-52.06,42.7 L-64.06,46.78 Z M-65.16,44.36 L-56.16,41.3 L-52.06,39.48 L-64.06,43.56 Z M-65.16,41.14 L-56.16,38.08 L-52.06,36.26 L-64.06,40.34 Z M-65.16,37.92 L-56.16,34.86 L-52.06,33.04 L-64.06,37.12 Z M-65.16,34.7 L-56.16,31.64 L-52.06,29.82 L-64.06,33.9 Z M-65.16,31.48 L-56.16,28.42 L-52.06,26.6 L-64.06,30.68 Z M-65.16,28.26 L-56.16,25.2 L-52.06,23.38 L-64.06,27.46 Z" Fill="#50565D" />
+                    <Path Data="M-64.06,56.44 L-52.06,52.36 L-56.16,50.96 L-65.16,54.02 Z M-64.06,53.22 L-52.06,49.14 L-56.16,47.74 L-65.16,50.8 Z M-64.06,50 L-52.06,45.92 L-56.16,44.52 L-65.16,47.58 Z M-64.06,46.78 L-52.06,42.7 L-56.16,41.3 L-65.16,44.36 Z M-64.06,43.56 L-52.06,39.48 L-56.16,38.08 L-65.16,41.14 Z M-64.06,40.34 L-52.06,36.26 L-56.16,34.86 L-65.16,37.92 Z M-64.06,37.12 L-52.06,33.04 L-56.16,31.64 L-65.16,34.7 Z M-64.06,33.9 L-52.06,29.82 L-56.16,28.42 L-65.16,31.48 Z M-64.06,30.68 L-52.06,26.6 L-56.16,25.2 L-65.16,28.26 Z M-64.06,27.46 L-52.06,23.38 L-53.12,21.05 L-65.12,25.13 Z" Fill="#9299A0" />
+                    <Path Data="M-89.41,51.22 L-65.16,54.02 M-65.16,54.02 L-56.16,50.96 M-89.41,48 L-65.16,50.8 M-65.16,50.8 L-56.16,47.74 M-89.41,44.78 L-65.16,47.58 M-65.16,47.58 L-56.16,44.52 M-89.41,41.56 L-65.16,44.36 M-65.16,44.36 L-56.16,41.3 M-89.41,38.34 L-65.16,41.14 M-65.16,41.14 L-56.16,38.08 M-89.41,35.12 L-65.16,37.92 M-65.16,37.92 L-56.16,34.86 M-89.41,31.9 L-65.16,34.7 M-65.16,34.7 L-56.16,31.64 M-89.41,28.68 L-65.16,31.48 M-65.16,31.48 L-56.16,28.42 M-89.41,25.46 L-65.16,28.26 M-65.16,28.26 L-56.16,25.2" Stroke="#0E1114" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
+                    <Path Data="M-93.51,53.04 L-64.06,56.44 M-64.06,56.44 L-52.06,52.36 M-93.51,49.82 L-64.06,53.22 M-64.06,53.22 L-52.06,49.14 M-93.51,46.6 L-64.06,50 M-64.06,50 L-52.06,45.92 M-93.51,43.38 L-64.06,46.78 M-64.06,46.78 L-52.06,42.7 M-93.51,40.16 L-64.06,43.56 M-64.06,43.56 L-52.06,39.48 M-93.51,36.94 L-64.06,40.34 M-64.06,40.34 L-52.06,36.26 M-93.51,33.72 L-64.06,37.12 M-64.06,37.12 L-52.06,33.04 M-93.51,30.5 L-64.06,33.9 M-64.06,33.9 L-52.06,29.82 M-93.51,27.28 L-64.06,30.68 M-64.06,30.68 L-52.06,26.6 M-93.51,24.06 L-64.06,27.46 M-64.06,27.46 L-52.06,23.38" Stroke="White" StrokeThickness="0.35" StrokeLineCap="Round" Opacity="0.75" />
+                    <Path Data="M-93.51,53.04 L-89.41,51.22 L-93.51,49.82 L-89.41,48 L-93.51,46.6 L-89.41,44.78 L-93.51,43.38 L-89.41,41.56 L-93.51,40.16 L-89.41,38.34 L-93.51,36.94 L-89.41,35.12 L-93.51,33.72 L-89.41,31.9 L-93.51,30.5 L-89.41,28.68 L-93.51,27.28 L-89.41,25.46 L-93.51,24.06 L-89.56,22.3 M-52.06,52.36 L-56.16,50.96 L-52.06,49.14 L-56.16,47.74 L-52.06,45.92 L-56.16,44.52 L-52.06,42.7 L-56.16,41.3 L-52.06,39.48 L-56.16,38.08 L-52.06,36.26 L-56.16,34.86 L-52.06,33.04 L-56.16,31.64 L-52.06,29.82 L-56.16,28.42 L-52.06,26.6 L-56.16,25.2 L-52.06,23.38 L-53.12,21.05" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                    <Path Classes="aluminum" Data="M-94.87,53.11 L-63.7,56.71 L-63.7,58.21 L-94.87,54.61 Z M-94.87,20.33 L-63.7,23.93 L-63.7,22.43 L-94.87,18.83 Z" />
+                    <Path Data="M-63.7,56.71 L-50.7,52.29 L-50.7,53.79 L-63.7,58.21 Z M-63.7,23.93 L-50.7,19.51 L-50.7,18.01 L-63.7,22.43 Z" Fill="#6E757D" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                   </Canvas>
+                  <Canvas x:Name="CanvasOutbound" Canvas.Left="-105.3" Canvas.Top="-80.78" Height="100">
+                    <Path Classes="aluminum" Data="M53.69,19.2 L73.69,52.4 V99.4 L53.69,106.2 Z" />
+                    <Path Classes="side" Data="M53.69,19.2 L73.69,52.4 V99.4 L53.69,106.2 Z" />
+                    <Canvas x:Name="CanvasFaceOutbound" RenderTransformOrigin="0,0">
+                      <Path Classes="aluminum" Data="M0,0 H43 L62,13 V100 H0 Z" />
+                      <Path Classes="shine" Data="M0,0 H43 L62,13 V100" />
+                      <Path Data="M2.6,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M41.02,3.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M57.6,14.85 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M57.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0 M2.6,96.5 a0.9,0.9 0 1 0 1.8,0 a0.9,0.9 0 1 0 -1.8,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
+                      <Path Data="M3.6,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M42.02,3.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M58.6,14.5 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M58.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0 M3.6,96.15 a0.25,0.25 0 1 0 0.5,0 a0.25,0.25 0 1 0 -0.5,0" Fill="White" Opacity="0.6" />
+                    </Canvas>
+                    <Canvas x:Name="CanvasNozzlesOutbound">
+                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="26.35" ZIndex="8" />
+                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="49.35" ZIndex="7" />
+                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="72.35" ZIndex="6" />
+                      <views:Nozzle Canvas.Left="37.67" Canvas.Top="95.35" ZIndex="4" />
+                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="12.35" ZIndex="5" />
+                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="35.35" ZIndex="3" />
+                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="58.35" ZIndex="2" />
+                      <views:Nozzle Canvas.Left="16.02" Canvas.Top="81.35" ZIndex="1" />
+                    </Canvas>
+                    <Canvas x:Name="CanvasPipesOutbound" />
+                  </Canvas>
+                  <Path Data="M-40.92,-20 H-42.5 A3.8,19 0 0 0 -42.5,18 H-40.92 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M-40.92,-20 A3.8,19 0 1 1 -40.92,18 A3.8,19 0 1 1 -40.92,-20 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M-41.22,-17 A0.3,1.1 0 1 1 -40.62,-17 A0.3,1.1 0 1 1 -41.22,-17 Z M-38.96,-12.31 A0.3,1.1 0 1 1 -38.36,-12.31 A0.3,1.1 0 1 1 -38.96,-12.31 Z M-38.02,-1 A0.3,1.1 0 1 1 -37.42,-1 A0.3,1.1 0 1 1 -38.02,-1 Z M-38.96,10.31 A0.3,1.1 0 1 1 -38.36,10.31 A0.3,1.1 0 1 1 -38.96,10.31 Z M-41.22,15 A0.3,1.1 0 1 1 -40.62,15 A0.3,1.1 0 1 1 -41.22,15 Z M-43.48,10.31 A0.3,1.1 0 1 1 -42.88,10.31 A0.3,1.1 0 1 1 -43.48,10.31 Z M-44.42,-1 A0.3,1.1 0 1 1 -43.82,-1 A0.3,1.1 0 1 1 -44.42,-1 Z M-43.48,-12.31 A0.3,1.1 0 1 1 -42.88,-12.31 A0.3,1.1 0 1 1 -43.48,-12.31 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
+                  <Path Data="M-40.32,-19.9 A3.8,19 0 0 1 -37.32,-8.3" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+                  <Path Data="M-28.92,-16.6 H-40.92 A3.12,15.6 0 0 0 -40.92,14.6 H-28.92 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M-37.72,-8.8 H-33.32" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.4" />
+                  <Path Data="M78.86,54.4 H88.46 V85.6 H78.86 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M83.26,62.2 H87.86" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.4" />
+                  <Path Data="{StaticResource GeometryPoolGuard}" Fill="#8E959D" />
+                  <Canvas Clip="{StaticResource GeometryPoolGuard}">
+                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#3A3F46" StrokeThickness="30" Opacity="0.55" RenderTransform="translate(-9px,9px)" />
+                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#B8BEC5" StrokeThickness="23" RenderTransform="translate(2.3px,-2.3px)" />
+                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#D9DEE3" StrokeThickness="14" RenderTransform="translate(4.6px,-4.6px)" />
+                    <Path Data="{StaticResource GeometryPoolGuardAxis}" Stroke="#F4F6F8" StrokeThickness="4.6" Opacity="0.9" RenderTransform="translate(6.9px,-6.9px)" />
+                    <Path Data="M-32.04,-13.41 Q-38.47,-4.10 -31.00,5.21 M-28.01,-11.66 Q-33.84,-0.39 -29.16,10.88 M-25.85,-13.42 Q-31.26,-1.43 -27.77,10.56 M-25.75,-10.79 Q-31.05,1.99 -22.52,14.28 M-21.27,-6.94 Q-28.56,0.67 -23.47,7.43 M-18.35,-11.63 Q-22.00,0.12 -20.51,11.24 M-13.59,-7.99 Q-23.00,1.80 -20.69,9.61 M-10.60,-5.94 Q-18.76,3.92 -18.52,11.87 M-10.22,-12.59 Q-15.45,1.02 -13.76,12.81 M-7.45,-9.89 Q-14.73,2.36 -10.99,11.11 M-2.07,-10.24 Q-12.56,2.99 -12.26,12.33 M-0.31,-7.27 Q-11.71,5.51 -12.13,13.94 M2.29,-8.43 Q-10.92,5.08 -9.81,12.40 M1.09,-2.54 Q-8.39,8.07 -8.36,14.20 M5.32,-5.20 Q-3.80,6.72 -6.63,15.35 M5.00,-0.93 Q-0.72,8.19 -2.24,14.84 M8.46,-1.19 Q0.97,7.83 1.16,11.91 M10.93,1.67 Q-2.80,16.02 -5.33,22.56 M16.83,-1.60 Q3.70,12.88 -0.94,20.78 M12.84,8.57 Q4.29,17.83 0.97,22.54 M18.60,7.76 Q9.38,16.99 7.57,18.99 M21.93,7.17 Q9.22,19.79 5.51,23.06 M20.78,12.34 Q8.11,24.33 4.62,25.95 M20.91,14.35 Q11.04,24.17 9.10,24.43 M26.44,14.58 Q15.81,23.29 8.26,27.84 M26.50,16.99 Q14.88,28.49 9.89,30.15 M26.92,20.69 Q16.21,30.62 9.91,33.15 M33.32,21.79 Q20.53,29.95 11.19,31.84 M33.43,25.74 Q21.27,34.37 14.17,32.59 M35.97,25.16 Q22.59,36.21 13.84,36.77 M34.49,27.24 Q21.68,38.69 13.31,39.20 M37.08,28.47 Q23.84,41.37 16.05,39.66 M32.47,32.57 Q21.98,41.78 15.47,41.25 M37.25,32.83 Q25.28,41.53 16.28,43.79 M35.60,37.92 Q26.25,43.20 19.15,44.15 M37.93,38.03 Q28.84,45.24 24.29,44.52 M37.11,38.86 Q22.81,52.36 15.75,54.26 M43.79,37.76 Q29.14,50.51 20.64,54.44 M37.19,46.26 Q27.71,54.51 22.51,57.30 M42.18,45.26 Q32.94,54.44 30.56,55.85 M45.18,44.43 Q32.44,57.00 28.57,60.12 M47.71,44.70 Q33.14,59.46 29.25,63.86 M47.28,48.68 Q37.42,58.76 36.21,61.31 M48.25,49.17 Q39.15,59.53 34.04,66.59 M49.55,51.80 Q37.93,63.51 35.81,68.08 M50.87,54.72 Q40.74,65.48 37.77,71.45 M53.41,50.62 Q44.70,63.14 42.06,71.89 M54.22,53.10 Q45.16,65.17 46.22,71.65 M58.43,52.22 Q46.99,65.67 45.80,73.97 M59.26,54.97 Q47.48,67.93 46.40,75.92 M61.30,53.72 Q48.12,67.21 49.29,74.57 M59.78,59.45 Q50.67,69.90 51.35,76.53 M62.96,56.10 Q55.15,68.07 54.06,77.76 M61.96,59.03 Q58.56,69.03 59.85,77.70 M64.60,57.85 Q59.22,66.92 62.70,73.81 M68.49,61.35 Q57.56,74.23 60.02,84.38 M70.64,54.77 Q62.60,69.17 65.18,81.94 M70.58,64.17 Q66.95,74.31 70.21,83.78 M75.28,61.53 Q68.82,68.61 72.72,75.30 M76.41,58.53 Q69.11,69.28 74.77,79.92 M76.59,54.61 Q70.74,69.50 79.76,84.38 M81.37,59.64 Q75.39,67.80 80.90,75.97" Stroke="#4A5058" StrokeThickness="0.55" StrokeLineCap="Round" Opacity="0.55" />
+                    <Path Data="M-31.24,-13.41 Q-37.67,-4.10 -30.20,5.21 M-27.21,-11.66 Q-33.04,-0.39 -28.36,10.88 M-25.05,-13.42 Q-30.46,-1.43 -26.97,10.56 M-24.80,-10.72 Q-30.29,2.13 -21.94,14.28 M-20.39,-6.88 Q-27.78,0.82 -22.79,7.49 M-17.39,-11.50 Q-21.20,0.26 -19.90,11.31 M-12.70,-7.86 Q-22.21,2.02 -20.04,9.76 M-9.74,-5.76 Q-18.00,4.16 -17.89,12.05 M-9.24,-12.30 Q-14.65,1.28 -13.18,12.95 M-6.51,-9.56 Q-13.93,2.70 -10.39,11.29 M-1.15,-9.91 Q-11.77,3.35 -11.64,12.57 M0.56,-6.95 Q-10.94,5.88 -11.52,14.20 M3.17,-8.06 Q-10.12,5.52 -9.18,12.70 M1.90,-2.16 Q-7.66,8.47 -7.77,14.50 M6.16,-4.76 Q-3.06,7.15 -6.06,15.66 M5.83,-0.42 Q-0.02,8.63 -1.70,15.15 M9.28,-0.65 Q1.71,8.34 1.75,12.28 M11.65,2.17 Q-2.14,16.53 -4.84,22.91 M17.63,-0.98 Q4.39,13.44 -0.45,21.17 M13.51,9.16 Q4.88,18.36 1.41,22.92 M19.25,8.40 Q10.02,17.63 8.09,19.51 M22.59,7.87 Q9.85,20.44 5.97,23.54 M21.42,13.07 Q8.69,24.97 4.98,26.37 M21.46,15.03 Q11.61,24.83 9.54,24.96 M27.01,15.37 Q16.31,23.95 8.63,28.34 M26.98,17.73 Q15.38,29.19 10.28,30.71 M27.34,21.44 Q16.65,31.31 10.25,33.71 M33.82,22.69 Q20.96,30.69 11.46,32.37 M33.88,26.64 Q21.70,35.14 14.42,33.16 M36.35,26.05 Q22.99,37.00 14.11,37.37 M34.80,28.11 Q22.06,39.46 13.57,39.80 M37.33,29.06 Q24.01,42.06 16.36,40.52 M32.75,33.22 Q22.23,42.51 15.82,42.13 M37.53,33.41 Q25.57,42.23 16.68,44.66 M35.88,38.48 Q26.60,43.89 19.63,45.01 M38.23,38.57 Q29.16,45.87 24.75,45.30 M37.50,39.46 Q23.19,53.03 16.27,55.11 M44.14,38.24 Q29.53,51.10 21.20,55.24 M37.63,46.81 Q28.21,55.15 23.15,58.10 M42.64,45.77 Q33.40,54.97 31.13,56.49 M45.62,44.89 Q32.91,57.51 29.21,60.79 M48.11,45.08 Q33.64,59.93 30.00,64.58 M48.74,49.57 Q39.75,60.00 34.80,67.21 M50.12,52.24 Q38.53,63.92 36.54,68.61 M51.48,55.14 Q41.40,65.89 38.56,71.95 M53.90,50.91 Q45.34,63.50 42.92,72.43 M54.75,53.37 Q45.81,65.47 47.08,72.13 M58.98,52.50 Q47.65,65.94 46.65,74.37 M59.87,55.27 Q48.18,68.19 47.27,76.29 M61.89,53.99 Q48.79,67.40 50.14,74.90 M60.44,59.72 Q51.41,70.12 52.24,76.85 M63.56,56.32 Q55.89,68.28 54.97,78.05 M62.58,59.18 Q59.33,69.22 60.78,77.99 M65.21,57.98 Q59.94,67.03 63.57,74.03 M69.17,61.51 Q58.38,74.30 61.02,84.55 M71.22,54.86 Q63.37,69.20 66.15,82.07 M71.30,64.22 Q67.80,74.34 71.22,83.88 M75.95,61.56 Q69.60,68.56 73.60,75.31 M77.12,58.54 Q69.90,69.23 75.65,79.92 M77.39,54.61 Q71.54,69.50 80.56,84.38 M82.17,59.64 Q76.19,67.80 81.70,75.97" Stroke="White" StrokeThickness="0.45" StrokeLineCap="Round" Opacity="0.6" />
+                  </Canvas>
+                  <Path Data="{StaticResource GeometryPoolGuard}" Stroke="#3A3F46" StrokeThickness="0.35" StrokeJoin="Round" />
+                  <Path Data="M-30.12,-16.9 A3.18,15.9 0 0 0 -30.12,14.9 H-28.12 A3.18,15.9 0 0 1 -28.12,-16.9 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" />
+                  <Path Data="M78.06,54.1 A3.18,15.9 0 0 0 78.06,85.9 H80.06 A3.18,15.9 0 0 1 80.06,54.1 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" />
+                  <Path Data="M-28.12,-16.9 A3.18,15.9 0 0 0 -30.89,-8.8 M80.06,54.1 A3.18,15.9 0 0 0 77.29,62.2" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.5" />
+                  <Path Data="M90.86,49 H88.46 A4.2,21 0 0 0 88.46,91 H90.86 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M90.86,49 A4.2,21 0 1 1 90.86,91 A4.2,21 0 1 1 90.86,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M90.56,52.00 A0.3,1.1 0 1 1 91.16,52.00 A0.3,1.1 0 1 1 90.56,52.00 Z M93.11,57.27 A0.3,1.1 0 1 1 93.71,57.27 A0.3,1.1 0 1 1 93.11,57.27 Z M94.16,70.00 A0.3,1.1 0 1 1 94.76,70.00 A0.3,1.1 0 1 1 94.16,70.00 Z M93.11,82.73 A0.3,1.1 0 1 1 93.71,82.73 A0.3,1.1 0 1 1 93.11,82.73 Z M90.56,88.00 A0.3,1.1 0 1 1 91.16,88.00 A0.3,1.1 0 1 1 90.56,88.00 Z M88.01,82.73 A0.3,1.1 0 1 1 88.61,82.73 A0.3,1.1 0 1 1 88.01,82.73 Z M86.96,70.00 A0.3,1.1 0 1 1 87.56,70.00 A0.3,1.1 0 1 1 86.96,70.00 Z M88.01,57.27 A0.3,1.1 0 1 1 88.61,57.27 A0.3,1.1 0 1 1 88.01,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
+                  <Path Data="M88.06,70 A2.8,14 0 1 1 93.66,70 A2.8,14 0 1 1 88.06,70 Z" Fill="#05070A" />
+                  <Path Data="M91.46,49.1 A4.2,21 0 0 1 94.76,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
                   <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}">
-                    <Path Classes="bellows" Data="M-72.79,52.7 V27.43" />
+                    <Path Classes="bellows" Data="M-72.79,52.7 V22.4" />
                     <Path Classes="poolGuard" Data="{StaticResource GeometryPoolGuardAxis}" />
                   </Canvas>
                 </Canvas>
@@ -1304,7 +1337,7 @@
                 </ContentControl>
               </Canvas>
             </Grid>
-            <ItemsControl x:Name="ItemsBlocksBToken" Classes="pedestal" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,110.5946,0,10">
+            <ItemsControl Classes="pedestal" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,110.5946,0,10">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
                   <views:BlockBToken BorderBrush="{Binding BrushPair}" />
