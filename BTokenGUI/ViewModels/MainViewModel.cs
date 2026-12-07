@@ -21,6 +21,9 @@ public partial class MainViewModel : ObservableObject
   public ObservableCollection<Network> Networks { get; } = [];
 
   [ObservableProperty]
+  public partial Network NetworkBitcoin { get; set; }
+
+  [ObservableProperty]
   public partial Network NetworkBToken { get; set; }
 
   [ObservableProperty]
@@ -81,7 +84,9 @@ public partial class MainViewModel : ObservableObject
               network = new Network(networkJSON.Name);
               Networks.Add(network);
 
-              if (network.Name == BlockchainBToken.Name)
+              if (network.Name == BlockchainBitcoin.Name)
+                NetworkBitcoin = network;
+              else if (network.Name == BlockchainBToken.Name)
               {
                 NetworkBToken = network;
                 BlockchainBToken.Network = network;

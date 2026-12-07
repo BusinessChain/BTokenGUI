@@ -13,6 +13,7 @@ public class BoxOutbound : TemplatedControl
 {
   public static readonly StyledProperty<Network> NetworkProperty = AvaloniaProperty.Register<BoxOutbound, Network>(nameof(Network));
   public static readonly StyledProperty<Canvas> ShadowProperty = AvaloniaProperty.Register<BoxOutbound, Canvas>(nameof(Shadow));
+  public static readonly StyledProperty<ControlTheme> ThemeBeamProperty = AvaloniaProperty.Register<BoxOutbound, ControlTheme>(nameof(ThemeBeam));
 
   Canvas CanvasFace;
   Canvas CanvasNozzles;
@@ -30,6 +31,12 @@ public class BoxOutbound : TemplatedControl
   {
     get { return GetValue(ShadowProperty); }
     set { SetValue(ShadowProperty, value); }
+  }
+
+  public ControlTheme ThemeBeam
+  {
+    get { return GetValue(ThemeBeamProperty); }
+    set { SetValue(ThemeBeamProperty, value); }
   }
 
   protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -53,7 +60,7 @@ public class BoxOutbound : TemplatedControl
     Canvas.SetLeft(shadows, Canvas.GetLeft(this));
     Canvas.SetTop(shadows, Canvas.GetTop(this));
     Shadow.Children.Add(shadows);
-    MiningView.MountNozzles(CanvasNozzles, shadows, CanvasPipes);
+    MiningView.MountNozzles(CanvasNozzles, shadows, CanvasPipes, ThemeBeam);
 
     foreach (Nozzle nozzle in CanvasNozzles.Children)
     {
@@ -79,7 +86,7 @@ public class BoxOutbound : TemplatedControl
 
   void AimNozzles()
   {
-    if (BorderPeers is (Point pointTop, Point pointBottom))
+    if (BorderPeers is (Point pointTop, Point pointBottom) && Network != null)
       MiningView.AimNozzlesBox(CanvasNozzles, CanvasPipes, i => Network.PeersOutbound.ElementAtOrDefault(i)?.IP, pointTop, pointBottom);
   }
 

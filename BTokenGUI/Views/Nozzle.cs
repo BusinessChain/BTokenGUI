@@ -61,11 +61,8 @@ public class Nozzle : Control
   static readonly IPen PenFin = new Pen(new SolidColorBrush(Color.Parse("#0E1116"), 0.7), 0.25);
   static readonly IPen PenRim = new Pen(new SolidColorBrush(Color.Parse("#0A0C0F")), 0.35);
   static readonly IPen PenRimInner = new Pen(new SolidColorBrush(Color.Parse("#C9D1DC"), 0.5), 0.2);
-  static readonly IPen PenLit = new Pen(new SolidColorBrush(Color.Parse("#2A8BE6")), 0.15);
   static readonly IBrush BrushOpening = new SolidColorBrush(Color.Parse("#05070A"));
   static readonly IBrush BrushWindow = new SolidColorBrush(Color.Parse("#15191E"));
-  static readonly IBrush BrushLit = new SolidColorBrush(Color.Parse("#8AD6FF"));
-  static readonly IBrush BrushGlow = new SolidColorBrush(Color.Parse("#3AA6FF"), 0.55);
   static readonly IBrush BrushSteel = new SolidColorBrush(Color.Parse("#AEB7C2"));
 
   public static readonly StyledProperty<double> AimXProperty = AvaloniaProperty.Register<Nozzle, double>(nameof(AimX));
@@ -75,16 +72,20 @@ public class Nozzle : Control
   public static readonly StyledProperty<bool> IsBlockProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsBlock));
   public static readonly StyledProperty<bool> IsShadowProperty = AvaloniaProperty.Register<Nozzle, bool>(nameof(IsShadow));
   public static readonly StyledProperty<double> TurnProperty = AvaloniaProperty.Register<Nozzle, double>(nameof(Turn));
+  public static readonly StyledProperty<IBrush> BrushLitProperty = AvaloniaProperty.Register<Nozzle, IBrush>(nameof(BrushLit));
 
   Vector3 axisX = AxisScreenX;
   Vector3 axisY = AxisScreenY;
   Vector3 towardViewer = TowardViewer;
   Vector3 towardLight = TowardLight;
+  IBrush brushGlow;
+  IBrush brushShine;
+  IPen penLit;
 
 
   static Nozzle()
   {
-    AffectsRender<Nozzle>(AimXProperty, AimYProperty, AimZProperty, IsLitProperty, IsBlockProperty, IsShadowProperty);
+    AffectsRender<Nozzle>(AimXProperty, AimYProperty, AimZProperty, IsLitProperty, IsBlockProperty, IsShadowProperty, BrushLitProperty);
   }
 
   public double AimX
@@ -129,9 +130,25 @@ public class Nozzle : Control
     set { SetValue(TurnProperty, value); }
   }
 
+  public IBrush BrushLit
+  {
+    get { return GetValue(BrushLitProperty); }
+    set { SetValue(BrushLitProperty, value); }
+  }
+
   protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
   {
     base.OnPropertyChanged(change);
+
+    if (change.Property == BrushLitProperty)
+    {
+      Color color = ((ISolidColorBrush)BrushLit).Color;
+      HsvColor hsv = color.ToHsv();
+
+      brushGlow = new SolidColorBrush(color, 0.55);
+      brushShine = new SolidColorBrush(HsvColor.ToRgb(hsv.H, hsv.S * 0.6, hsv.V));
+      penLit = new Pen(BrushLit, 0.15);
+    }
 
     if (change.Property != TurnProperty)
       return;
@@ -388,9 +405,9 @@ public class Nozzle : Control
       return;
 
     if (IsLit)
-      context.DrawGeometry(BrushGlow, null, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, INSET_WINDOW / 2)));
+      context.DrawGeometry(brushGlow, null, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, INSET_WINDOW / 2)));
 
-    context.DrawGeometry(IsLit ? BrushLit : BrushWindow, IsLit ? PenLit : PenEdge, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, INSET_WINDOW)));
+    context.DrawGeometry(IsLit ? brushShine : BrushWindow, IsLit ? penLit : PenEdge, CreatePolygon(Quad(DISTANCE_MOUTH_BOX, INSET_WINDOW)));
   }
 
   void DrawMouth(DrawingContext context, Vector3 center, Vector3 aim)
@@ -417,9 +434,9 @@ public class Nozzle : Control
       return;
 
     if (IsLit)
-      DrawDisk(context, end, aim, RADIUS_MOUTH * 1.25f, BrushGlow, null);
+      DrawDisk(context, end, aim, RADIUS_MOUTH * 1.25f, brushGlow, null);
 
-    DrawDisk(context, end, aim, RADIUS_MOUTH, IsLit ? BrushLit : BrushOpening, IsLit ? PenLit : PenRim);
+    DrawDisk(context, end, aim, RADIUS_MOUTH, IsLit ? brushShine : BrushOpening, IsLit ? penLit : PenRim);
     DrawDisk(context, end, aim, RADIUS_MOUTH * 0.9f, null, IsLit ? null : PenRimInner);
   }
 

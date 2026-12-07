@@ -70,22 +70,23 @@ public partial class MiningView : UserControl
 
     ItemsFlights.ContainerPrepared += StartFlight;
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
-    MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound);
+    MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, (ControlTheme)Resources["ThemeBeam"]);
     BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
   }
 
-  internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes)
+  internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes, ControlTheme themeBeam)
   {
     StyledProperty<double>[] propertiesAim = [Nozzle.AimXProperty, Nozzle.AimYProperty, Nozzle.AimZProperty];
 
     foreach (Nozzle nozzle in nozzles.Children)
     {
       Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Turn = nozzle.Turn, Effect = new BlurEffect { Radius = 8 } };
-      TemplatedControl beam = new() { Theme = (ControlTheme)nozzles.FindResource("ThemeBeam"), Classes = { "beam" } };
+      TemplatedControl beam = new() { Theme = themeBeam, Classes = { "beam" } };
       Canvas pipe = new() { RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new RotateTransform(), Children = { beam } };
 
       nozzle.Aim(null);
       nozzle.Transitions = (Transitions)nozzles.FindResource("TransitionsAim");
+      nozzle.Bind(Nozzle.BrushLitProperty, beam.GetObservable(TemplatedControl.BackgroundProperty));
 
       foreach (StyledProperty<double> property in propertiesAim)
         shadow.Bind(property, nozzle.GetObservable(property));
@@ -106,11 +107,12 @@ public partial class MiningView : UserControl
 
   void AimNozzles()
   {
+    foreach (BoxOutbound box in new[] { BoxOutboundBitcoin, BoxOutboundBToken })
+      if (box.IsEffectivelyVisible && FindBorder(box) is (Point pointTop, Point pointBottom))
+        box.AimNozzles(pointTop, pointBottom);
+
     if (DataContext is not MainViewModel { NetworkBToken: Network network })
       return;
-
-    if (BoxOutboundBToken.IsEffectivelyVisible && FindBorder(BoxOutboundBToken) is (Point pointTop, Point pointBottom))
-      BoxOutboundBToken.AimNozzles(pointTop, pointBottom);
 
     if (CanvasInbound.IsEffectivelyVisible && FindBorder(CanvasInbound) is (Point pointTopInbound, Point pointBottomInbound))
       AimNozzlesBox(
@@ -153,13 +155,15 @@ public partial class MiningView : UserControl
   {
     Control railTop = FindDescendant<Control>(ItemsBlocksBitcoin, "rail");
 
-    if (railTop.TranslatePoint(new Point(0, railTop.Bounds.Height), panel) is not Point pointTop
-      || FindDescendant<Control>(ItemsBlocksBToken, "rail").TranslatePoint(new Point(), panel) is not Point pointBottom)
+    if (railTop.TranslatePoint(new Point(), panel) is not Point pointRailTop
+      || FindDescendant<Control>(ItemsBlocksBToken, "rail").TranslatePoint(new Point(), panel) is not Point pointRailBottom
+      || PanelMachine.TranslatePoint(new Point(), panel) is not Point pointPanel)
       return null;
 
-    double xBorder = Math.Min(pointTop.X, -DISTANCE_MIN_PEERS);
+    double xBorder = Math.Min(pointRailTop.X, -DISTANCE_MIN_PEERS);
+    (double yTop, double yBottom) = pointRailTop.Y > 0 ? (pointPanel.Y, pointRailTop.Y) : (pointRailTop.Y + railTop.Bounds.Height, pointRailBottom.Y);
 
-    return (new Point(xBorder, pointTop.Y), new Point(xBorder, pointBottom.Y));
+    return (new Point(xBorder, yTop), new Point(xBorder, yBottom));
   }
 
   async void ReleaseRing(object sender, ContainerPreparedEventArgs e)
