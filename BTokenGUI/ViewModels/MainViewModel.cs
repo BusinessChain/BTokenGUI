@@ -65,6 +65,7 @@ public partial class MainViewModel : ObservableObject
         JsonElement clientBTokenJSON = snapshotState.GetProperty("clientBToken");
         JsonElement inboundBTokenJSON = snapshotState.GetProperty("inboundBToken");
         JsonElement blocksAssembledBTokenJSON = snapshotState.GetProperty("blocksAssembledBToken");
+        JsonElement blocksRejectedBTokenJSON = snapshotState.GetProperty("blocksRejectedNetworkBToken");
 
         Dispatcher.UIThread.Post(() =>
         {
@@ -91,7 +92,7 @@ public partial class MainViewModel : ObservableObject
           }
 
           NetworkBToken?.UpdateInbound(inboundBTokenJSON);
-          NetworkBToken?.UpdateBlocksAssembled(blocksAssembledBTokenJSON);
+          NetworkBToken?.UpdateBlocks(blocksAssembledBTokenJSON, blocksRejectedBTokenJSON);
 
           JsonElement snapshotBitcoin = blockchainsJSON.GetProperty("Bitcoin");
           JsonElement snapshotBToken = blockchainsJSON.GetProperty("BToken");

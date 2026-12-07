@@ -50,6 +50,7 @@ public partial class MiningView : UserControl
   const double SPEED_PULSE = 512;
   const double SECONDS_GAP_PULSES = 0.3;
   const double TILT_OUTBOUND = 30;
+  static readonly Point CenterConverter = new(87.5, 70);
 
   bool IsCyclingNeutrons;
   Task TaskPrintLast = Task.CompletedTask;
@@ -322,6 +323,37 @@ public partial class MiningView : UserControl
     Dispatcher.UIThread.Post(() => pipe.Children.Remove(holder));
   }
 
+  async Task Purge(ContentPresenter container, Blockchain.Good good)
+  {
+    if (good.Origin is List<string> iPsParts)
+      await PulseParts(iPsParts);
+
+    bool isRejectedByNetwork = good.Destination is Network;
+
+    if ((isRejectedByNetwork
+      ? CanvasFaceOutbound.TranslatePoint(((Path)CanvasFaceOutbound.Children[0]).Data.Bounds.Center, ItemsFlights)
+      : PanelConverter.TranslatePoint(CenterConverter, ItemsFlights)) is not Point pointPurge)
+      return;
+
+    List<Point> route = [pointPurge];
+
+    if (!isRejectedByNetwork && good.Origin != null)
+    {
+      route = TraceRoutePath("poolGuard", good.Chain, ItemsFlights);
+      ExtendRoute(route, pointPurge);
+    }
+
+    Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
+    Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
+    container.Opacity = 1;
+
+    if (route.Count > 1)
+      await AnimateRoute(container, route, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
+
+    await Animate(FindDescendant<Path>(container, "flash"), 0, SECONDS_DISSOLVE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
+    await AnimateCondensation(container, isDissolving: true);
+  }
+
   protected override void OnDataContextChanged(EventArgs e)
   {
     base.OnDataContextChanged(e);
@@ -366,6 +398,15 @@ public partial class MiningView : UserControl
     container.Opacity = 0;
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+
+    if (good.Destination is Network or Blockchain)
+    {
+      await Purge((ContentPresenter)container, good);
+
+      blockchain.Land(good);
+
+      return;
+    }
 
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
@@ -545,7 +586,7 @@ public partial class MiningView : UserControl
 
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
 
-    if (PanelConverter.TranslatePoint(new Point(87.5, 70), CanvasFront) is Point pointConverter)
+    if (PanelConverter.TranslatePoint(CenterConverter, CanvasFront) is Point pointConverter)
     {
       Canvas.SetLeft(PanelFlash, pointConverter.X - PanelFlash.Width / 2);
       Canvas.SetTop(PanelFlash, pointConverter.Y - PanelFlash.Height / 2);

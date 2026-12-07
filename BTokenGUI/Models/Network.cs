@@ -19,6 +19,7 @@ public partial class Network
   const int SECONDS_TIMEOUT_HANDSHAKE = 60;
 
   Dictionary<string, List<string>> IPsPartsBlocks = [];
+  Dictionary<string, List<string>> IPsPartsBlocksRejected = [];
 
   public Network(string name)
   {
@@ -98,17 +99,30 @@ public partial class Network
     AssignSlots(peersInbound, slotsBlocks, peer => peer.IndexSlotBlocks, (peer, index) => peer.IndexSlotBlocks = index);
   }
 
-  public void UpdateBlocksAssembled(JsonElement blocksAssembled)
+  public void UpdateBlocks(JsonElement blocksAssembled, JsonElement blocksRejected)
   {
-    IPsPartsBlocks.Clear();
+    IPsPartsBlocks = ReadIPsPartsBlocks(blocksAssembled);
+    IPsPartsBlocksRejected = ReadIPsPartsBlocks(blocksRejected);
+  }
 
-    foreach (JsonElement block in blocksAssembled.EnumerateArray())
-      IPsPartsBlocks[block.GetProperty("hash").GetString()] = block.GetProperty("parts").EnumerateArray().Select(part => part.GetProperty("ip").GetString()).ToList();
+  static Dictionary<string, List<string>> ReadIPsPartsBlocks(JsonElement blocks)
+  {
+    Dictionary<string, List<string>> iPsPartsBlocks = [];
+
+    foreach (JsonElement block in blocks.EnumerateArray())
+      iPsPartsBlocks[block.GetProperty("hash").GetString()] = block.GetProperty("parts").EnumerateArray().Select(part => part.GetProperty("ip").GetString()).ToList();
+
+    return iPsPartsBlocks;
   }
 
   public List<string> GetIPsParts(string hashBlock)
   {
     return IPsPartsBlocks.GetValueOrDefault(hashBlock);
+  }
+
+  public IEnumerable<(string Hash, List<string> IPsParts)> GetBlocksRejected()
+  {
+    return IPsPartsBlocksRejected.Select(block => (block.Key, block.Value));
   }
 
   static List<string> ReadIPs(JsonElement inbound, string nameList)

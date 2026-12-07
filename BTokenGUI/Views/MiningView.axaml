@@ -690,6 +690,11 @@
         <LayoutTransformControl LayoutTransform="scale(0.25)" HorizontalAlignment="Center" VerticalAlignment="Center">
           <views:BlockBToken BorderBrush="{Binding BrushPair}" Inside="{x:Null}" />
         </LayoutTransformControl>
+        <Path Classes="flash" Data="M10.25,8.5 L14.75,4 H21.75 V23.5 L17.25,28 H10.25 Z" Fill="#FF3B30" Opacity="0">
+          <Path.Effect>
+            <BlurEffect Radius="3" />
+          </Path.Effect>
+        </Path>
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplatePrint" x:DataType="models:Blockchain+Block">

@@ -39,6 +39,12 @@ public partial class Blockchain
       Update(block);
     }
 
+    public Block(string hash)
+    {
+      Hash = hash;
+      BrushPair = CreateBrushPair(hash);
+    }
+
     public void Update(JsonElement block)
     {
       Height = block.GetProperty("height").GetInt32();

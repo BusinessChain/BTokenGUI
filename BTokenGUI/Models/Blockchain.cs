@@ -45,6 +45,7 @@ public partial class Blockchain : ObservableObject
   ObservableCollection<Good> Flights;
   List<Block> BlocksTakingTXs = [];
   bool IsDepartingTXs;
+  HashSet<string> HashesBlockPurged = [];
   static readonly string PathBell = Path.Combine(Wallet.DirectoryWallet, "bell");
 
 
@@ -111,6 +112,9 @@ public partial class Blockchain : ObservableObject
     HashSet<string> hashesBlockPlaced = Blocks.Select(block => block.Hash).ToHashSet();
 
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
+
+    if (Network != null)
+      PurgeBlocks(snapshotState.GetProperty("blocksRejected"));
 
     if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
       PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));
@@ -276,6 +280,23 @@ public partial class Blockchain : ObservableObject
       Move(block, iPsParts, Blocks, index);
     else
       Blocks.Insert(index, block);
+  }
+
+  void PurgeBlocks(JsonElement hashesRejected)
+  {
+    foreach ((string hash, List<string> iPsParts) in Network.GetBlocksRejected())
+      Purge(hash, iPsParts, Network);
+
+    foreach (string hash in hashesRejected.EnumerateArray().Select(hashJSON => hashJSON.GetString()))
+      Purge(hash, Network.GetIPsParts(hash), this);
+  }
+
+  void Purge(string hash, List<string> iPsParts, object rejecter)
+  {
+    if (!HashesBlockPurged.Add(hash) || !IsPlaced)
+      return;
+
+    Flights.Add(new Block(hash) { Origin = iPsParts, Destination = rejecter, Chain = this, IsFlying = true });
   }
 
   void PlaceAnchors(JsonElement anchorsJSON, Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor)
