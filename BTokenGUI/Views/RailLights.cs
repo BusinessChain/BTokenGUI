@@ -76,7 +76,7 @@ public class RailLights : Control
     DateTime timeNow = DateTime.UtcNow;
     int countSegments = (int)Math.Ceiling(Bounds.Width / SPACING_SEGMENTS);
     double secondsChorus = (timeNow - Chain.TimeStartChorus).TotalSeconds;
-    bool isChorus = secondsChorus < SECONDS_BLINK_CHORUS * COUNT_BLINKS_CHORUS;
+    bool isChorus = secondsChorus < SECONDS_BLINK_CHORUS * COUNT_BLINKS_CHORUS || Chain.Blocks.Count > 0 && Chain.Blocks[^1].IsFlying;
     double secondsChase = (timeNow - Chain.TimeStartChase).TotalSeconds;
 
     for (int i = 0; i < countSegments; i++)

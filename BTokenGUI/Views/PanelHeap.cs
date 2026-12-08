@@ -5,7 +5,7 @@ namespace BTokenGUI.Views;
 
 public class PanelHeap : Panel
 {
-  const int COUNT_ROWS_HEAP = 5;
+  const int COUNT_ROWS_HEAP = 4;
 
   protected override Size MeasureOverride(Size availableSize)
   {
