@@ -112,9 +112,9 @@
     <StreamGeometry x:Key="GeometryConverter">M33,30 H142 A8,40 0 0 1 142,110 H33 A8,40 0 0 1 33,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverterGlow">M29,26 H146 A8.8,44 0 0 1 146,114 H29 A8.8,44 0 0 1 29,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubeAnchor">M220.46,20.557 H239 A8,8 0 0 0 247,12.557 V-320.43 A9,9 0 0 0 238,-329.43 H214.85</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubeFunds">M139.26,3.624 H225.648 A9,9 0 0 0 232.012,0.988 L247,-14</StreamGeometry>
-    <StreamGeometry x:Key="GeometryHoses">M142.06,0.124 H225.648 A5.5,5.5 0 0 0 229.537,-1.487 L231.904,-3.854 A5.5,1.1 45 0 0 236.854,1.096 L234.487,3.463 A12.5,12.5 0 0 1 225.648,7.124 H142.06 A0.7,3.5 0 0 1 142.06,0.124 Z M223.26,17.057 H239 A4.5,4.5 0 0 0 243.5,12.557 V4.712 A5.5,1.571 0 0 0 250.5,4.712 V12.557 A11.5,11.5 0 0 1 239,24.057 H223.26 A0.7,3.5 0 0 1 223.26,17.057 Z M243.5,-23.6 V-320.43 A5.5,5.5 0 0 0 238,-325.93 H217.65 A0.7,3.5 0 0 1 217.65,-332.93 H238 A12.5,12.5 0 0 1 250.5,-320.43 V-23.6 A3.5,1 0 0 1 243.5,-23.6 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubeAnchor">M216.905,6.057 L222.238,0.724 C232.845,-9.883 271,-49.288 271,-77.288 V-105.6 C271,-181.6 276,-167 276,-225 C276,-285 231.65,-329.43 217.65,-329.43 H214.85</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubeFunds">M135.705,-10.876 L141.038,-16.209 C179.929,-55.1 244.236,-69.236 258.378,-83.378 L271,-96</StreamGeometry>
+    <StreamGeometry x:Key="GeometryHoses">M143.513,-13.734 C156.123,-26.342 171.616,-36.393 187.241,-44.673 C202.865,-52.953 218.598,-59.46 231.699,-65.107 C244.8,-70.753 255.162,-75.214 260.853,-80.903 A5.5,1.1 45 0 1 255.903,-85.853 C252.163,-82.114 241.952,-77.148 228.928,-71.535 C215.904,-65.922 199.963,-59.337 183.963,-50.858 C167.962,-42.379 151.882,-32.001 138.563,-18.684 A1.167,3.5 -45 0 0 143.513,-13.734 Z M224.713,3.199 C228.282,-0.37 234.943,-7.171 242.254,-15.718 C249.565,-24.266 257.53,-34.554 263.739,-45.214 C269.948,-55.873 274.499,-66.895 274.5,-77.288 A5.5,1.571 0 0 1 267.5,-77.288 C267.499,-69.014 263.573,-58.835 257.691,-48.737 C251.809,-38.639 244.072,-28.613 236.934,-20.268 C229.797,-11.923 223.267,-5.255 219.763,-1.751 A1.167,3.5 -45 0 0 224.713,3.199 Z M217.65,-325.93 C218.97,-325.93 222.721,-324.595 227.054,-321.486 C231.386,-318.376 236.463,-313.684 241.572,-307.682 C246.682,-301.68 251.836,-294.367 256.424,-285.997 C261.011,-277.627 265.034,-268.199 267.906,-257.956 C270.777,-247.713 272.499,-236.655 272.5,-225 C272.5,-196.104 271.269,-185.52 270.016,-172.382 C268.762,-159.245 267.5,-143.672 267.5,-105.6 A3.5,1 0 0 0 274.5,-105.6 C274.5,-143.519 275.738,-158.655 276.984,-171.718 C278.231,-184.78 279.5,-195.903 279.5,-225 C279.499,-237.345 277.675,-249.042 274.646,-259.846 C271.617,-270.649 267.385,-280.561 262.562,-289.362 C257.739,-298.162 252.324,-305.851 246.902,-312.219 C241.481,-318.588 236.064,-323.635 231.135,-327.173 C226.207,-330.71 221.931,-332.929 217.65,-332.93 A0.7,3.5 0 0 0 217.65,-325.93 Z</StreamGeometry>
     <GeometryGroup x:Key="GeometryTubes">
       <StaticResource ResourceKey="GeometryTubeFunds" />
       <StaticResource ResourceKey="GeometryTubeAnchor" />
@@ -284,6 +284,26 @@
             <Path Data="M2.8,-5.5 A1.1,5.5 0 1 1 2.8,5.5 A1.1,5.5 0 1 1 2.8,-5.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
             <Path Data="M2.6,-4.75 A0.2,0.35 0 1 1 3,-4.75 A0.2,0.35 0 1 1 2.6,-4.75 Z M2.6,4.75 A0.2,0.35 0 1 1 3,4.75 A0.2,0.35 0 1 1 2.6,4.75 Z" Fill="#1A1E25" />
             <Path Data="M3.03,-5.38 A1.1,5.5 0 0 1 3.84,-1.83" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+          </Canvas>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="ThemeTubeFlangeAngled" TargetType="TemplatedControl">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Canvas>
+            <Path Data="M1.131,-6.8 H0 A4.808,6.8 0 0 0 0,6.8 H1.131 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+            <Path Data="M1.131,-6.8 A4.808,6.8 0 1 1 1.131,6.8 A4.808,6.8 0 1 1 1.131,-6.8 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+            <Path Data="M-0.604,5.797 A0.283,0.4 0 1 1 -0.038,5.797 A0.283,0.4 0 1 1 -0.604,5.797 Z M-1.976,-4.677 A0.283,0.4 0 1 1 -1.41,-4.677 A0.283,0.4 0 1 1 -1.976,-4.677 Z" Fill="#1A1E25" />
+            <Canvas Canvas.Left="1.131" RenderTransform="rotate(-45deg)">
+              <Path Data="M-2.667,4 H7.542 A1.333,4 0 0 0 7.542,-4 H2.667 A5.55,2.883 -35.78 0 0 -2.667,4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+              <Path Data="M1,-2.2 H6.2" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.4" />
+              <Path Data="M7.542,-4 A1.333,4 0 1 1 7.542,4 A1.333,4 0 1 1 7.542,-4 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+            </Canvas>
           </Canvas>
         </ControlTemplate>
       </Setter>
@@ -1247,40 +1267,8 @@
                         <BlurEffect Radius="8" />
                       </Path.Effect>
                     </Path>
-                    <TemplatedControl Theme="{StaticResource ThemeTubeFlange}" Canvas.Left="139.26" Canvas.Top="3.624" />
-                    <TemplatedControl Theme="{StaticResource ThemeTubeFlange}" Canvas.Left="220.46" Canvas.Top="20.557" />
-                    <TemplatedControl Theme="{StaticResource ThemeTubeFlange}" Canvas.Left="214.85" Canvas.Top="-329.43" />
-                    <Path Data="M241.5,1.9 V3.5 A5.5,1.571 0 0 0 252.5,3.5 V1.9 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M241.5,1.9 A5.5,1.571 0 1 1 252.5,1.9 A5.5,1.571 0 1 1 241.5,1.9 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M242.5,-1.6 V1.9 A4.5,1.286 0 0 0 251.5,1.9 V-1.6 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M242.5,-1.6 A4.5,1.286 0 1 1 251.5,-1.6 A4.5,1.286 0 1 1 242.5,-1.6 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M243.1,-18.5 V-1.6 A3.9,1.114 0 0 0 250.9,-1.6 V-18.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M242.5,-22 V-18.5 A4.5,1.286 0 0 0 251.5,-18.5 V-22 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M241.5,-23.6 V-22 A5.5,1.571 0 0 0 252.5,-22 V-23.6 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M241.5,-23.6 A5.5,1.571 0 1 1 252.5,-23.6 A5.5,1.571 0 1 1 241.5,-23.6 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M241.7,1.9 A0.3,0.12 0 1 1 242.3,1.9 A0.3,0.12 0 1 1 241.7,1.9 Z M251.7,1.9 A0.3,0.12 0 1 1 252.3,1.9 A0.3,0.12 0 1 1 251.7,1.9 Z M242.1,-23.6 A0.3,0.12 0 1 1 242.7,-23.6 A0.3,0.12 0 1 1 242.1,-23.6 Z M251.3,-23.6 A0.3,0.12 0 1 1 251.9,-23.6 A0.3,0.12 0 1 1 251.3,-23.6 Z" Fill="#1A1E25" />
-                    <Canvas Canvas.Left="247" Canvas.Top="-14" RenderTransform="rotate(-45deg)">
-                      <Path Data="M-15.4,-5.5 H-17 A1.1,5.5 0 0 0 -17,5.5 H-15.4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                      <Path Data="M-15.4,-5.5 A1.1,5.5 0 1 1 -15.4,5.5 A1.1,5.5 0 1 1 -15.4,-5.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                      <Path Data="M-15.52,-5 A0.12,0.3 0 1 1 -15.28,-5 A0.12,0.3 0 1 1 -15.52,-5 Z M-15.52,5 A0.12,0.3 0 1 1 -15.28,5 A0.12,0.3 0 1 1 -15.52,5 Z" Fill="#1A1E25" />
-                      <Path Data="M-11.9,-4.5 H-15.4 A0.9,4.5 0 0 0 -15.4,4.5 H-11.9 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                      <Path Data="M-11.9,-4.5 A0.9,4.5 0 1 1 -11.9,4.5 A0.9,4.5 0 1 1 -11.9,-4.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                      <Path Data="M-11.9,-3.9 H-1.615 Q-2.97,2.546 -9.415,3.9 H-11.9 A0.78,3.9 0 0 1 -11.9,-3.9 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    </Canvas>
-                    <Path Data="{StaticResource GeometryHoses}" Fill="#8E959D" />
-                    <Canvas Clip="{StaticResource GeometryHoses}">
-                      <Path Data="{StaticResource GeometryTubes}" Stroke="#3A3F46" StrokeThickness="6.73" Opacity="0.55" RenderTransform="translate(-2.02px,2.02px)" />
-                      <Path Data="{StaticResource GeometryTubes}" Stroke="#B8BEC5" StrokeThickness="5.16" RenderTransform="translate(0.52px,-0.52px)" />
-                      <Path Data="{StaticResource GeometryTubes}" Stroke="#D9DEE3" StrokeThickness="3.14" RenderTransform="translate(1.03px,-1.03px)" />
-                      <Path Data="{StaticResource GeometryTubes}" Stroke="#F4F6F8" StrokeThickness="1.03" Opacity="0.9" RenderTransform="translate(1.55px,-1.55px)" />
-                      <Path Data="{StaticResource GeometryTubes}" Stroke="#4A5058" StrokeThickness="7" StrokeDashArray="0.043,0.157" Opacity="0.55" />
-                      <Path Data="{StaticResource GeometryTubes}" Stroke="White" StrokeThickness="7" StrokeDashArray="0.036,0.164" StrokeDashOffset="-0.05" Opacity="0.6" />
-                    </Canvas>
-                    <Path Data="{StaticResource GeometryHoses}" Stroke="#3A3F46" StrokeThickness="0.3" StrokeJoin="Round" />
                     <views:Printer Canvas.Left="206.85" Canvas.Top="-308.72" />
                     <Path Classes="pipeBox" Data="{StaticResource GeometryPipeBoxAxis}" />
-                    <Path Classes="tubeAnchor" Data="{StaticResource GeometryTubeAnchor}" />
-                    <Path Classes="tubeFunds" Data="{StaticResource GeometryTubeFunds}" />
                   </Canvas>
                   <views:BoxOutbound x:Name="BoxOutboundBToken" Network="{Binding}" Shadow="{Binding #CanvasShadowOutbound}" Canvas.Left="-118.72" Canvas.Top="-44.95" />
                   <Path Data="M-28.92,-3.72 H-40.92 A3.12,15.6 0 0 0 -40.92,27.48 H-28.92 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
@@ -1426,6 +1414,42 @@
                   </Canvas>
                 </Panel>
               </Panel>
+              <Canvas Width="0" Height="0" Margin="0,114,184.95,0" HorizontalAlignment="Right" VerticalAlignment="Top" ZIndex="1" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
+                <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="134.574" Canvas.Top="-10.876" />
+                <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="215.774" Canvas.Top="6.057" />
+                <TemplatedControl Theme="{StaticResource ThemeTubeFlange}" Canvas.Left="214.85" Canvas.Top="-329.43" />
+                <Canvas Canvas.Left="271" Canvas.Top="-96">
+                  <Path Data="M-5.5,15.9 V17.5 A5.5,1.571 0 0 0 5.5,17.5 V15.9 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M-5.5,15.9 A5.5,1.571 0 1 1 5.5,15.9 A5.5,1.571 0 1 1 -5.5,15.9 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M-4.5,12.4 V15.9 A4.5,1.286 0 0 0 4.5,15.9 V12.4 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M-4.5,12.4 A4.5,1.286 0 1 1 4.5,12.4 A4.5,1.286 0 1 1 -4.5,12.4 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M-3.9,-4.5 V12.4 A3.9,1.114 0 0 0 3.9,12.4 V-4.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M-4.5,-8 V-4.5 A4.5,1.286 0 0 0 4.5,-4.5 V-8 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M-5.5,-9.6 V-8 A5.5,1.571 0 0 0 5.5,-8 V-9.6 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M-5.5,-9.6 A5.5,1.571 0 1 1 5.5,-9.6 A5.5,1.571 0 1 1 -5.5,-9.6 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M-5.3,15.9 A0.3,0.12 0 1 1 -4.7,15.9 A0.3,0.12 0 1 1 -5.3,15.9 Z M4.7,15.9 A0.3,0.12 0 1 1 5.3,15.9 A0.3,0.12 0 1 1 4.7,15.9 Z M-4.9,-9.6 A0.3,0.12 0 1 1 -4.3,-9.6 A0.3,0.12 0 1 1 -4.9,-9.6 Z M4.3,-9.6 A0.3,0.12 0 1 1 4.9,-9.6 A0.3,0.12 0 1 1 4.3,-9.6 Z" Fill="#1A1E25" />
+                  <Canvas RenderTransform="rotate(-45deg)">
+                    <Path Data="M-15.4,-5.5 H-17 A1.1,5.5 0 0 0 -17,5.5 H-15.4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                    <Path Data="M-15.4,-5.5 A1.1,5.5 0 1 1 -15.4,5.5 A1.1,5.5 0 1 1 -15.4,-5.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+                    <Path Data="M-15.52,-5 A0.12,0.3 0 1 1 -15.28,-5 A0.12,0.3 0 1 1 -15.52,-5 Z M-15.52,5 A0.12,0.3 0 1 1 -15.28,5 A0.12,0.3 0 1 1 -15.52,5 Z" Fill="#1A1E25" />
+                    <Path Data="M-11.9,-4.5 H-15.4 A0.9,4.5 0 0 0 -15.4,4.5 H-11.9 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                    <Path Data="M-11.9,-4.5 A0.9,4.5 0 1 1 -11.9,4.5 A0.9,4.5 0 1 1 -11.9,-4.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+                    <Path Data="M-11.9,-3.9 H-1.615 Q-2.97,2.546 -9.415,3.9 H-11.9 A0.78,3.9 0 0 1 -11.9,-3.9 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  </Canvas>
+                </Canvas>
+                <Path Data="{StaticResource GeometryHoses}" Fill="#8E959D" />
+                <Canvas Clip="{StaticResource GeometryHoses}">
+                  <Path Data="{StaticResource GeometryTubes}" Stroke="#3A3F46" StrokeThickness="6.73" Opacity="0.55" RenderTransform="translate(-2.02px,2.02px)" />
+                  <Path Data="{StaticResource GeometryTubes}" Stroke="#B8BEC5" StrokeThickness="5.16" RenderTransform="translate(0.52px,-0.52px)" />
+                  <Path Data="{StaticResource GeometryTubes}" Stroke="#D9DEE3" StrokeThickness="3.14" RenderTransform="translate(1.03px,-1.03px)" />
+                  <Path Data="{StaticResource GeometryTubes}" Stroke="#F4F6F8" StrokeThickness="1.03" Opacity="0.9" RenderTransform="translate(1.55px,-1.55px)" />
+                  <Path Data="{StaticResource GeometryTubes}" Stroke="#4A5058" StrokeThickness="7" StrokeDashArray="0.043,0.157" Opacity="0.55" />
+                  <Path Data="{StaticResource GeometryTubes}" Stroke="White" StrokeThickness="7" StrokeDashArray="0.036,0.164" StrokeDashOffset="-0.05" Opacity="0.6" />
+                </Canvas>
+                <Path Data="{StaticResource GeometryHoses}" Stroke="#3A3F46" StrokeThickness="0.3" StrokeJoin="Round" />
+                <Path Classes="tubeAnchor" Data="{StaticResource GeometryTubeAnchor}" />
+                <Path Classes="tubeFunds" Data="{StaticResource GeometryTubeFunds}" />
+              </Canvas>
               <Canvas Width="0" Height="0" Margin="0,0,101.69,0" HorizontalAlignment="Right" VerticalAlignment="Top" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                 <ContentControl Theme="{StaticResource ThemeTankBToken}" Canvas.Top="234.634">
                   <Panel Classes.glowing="{Binding Tank.IsAutoActive}">
