@@ -58,7 +58,8 @@ public partial class MiningView : UserControl
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
   const double RADIUS_GLOW_LED = 3;
-  static readonly Point CenterConverter = new(87.5, 70);
+  static readonly Point CenterChamberPool = new(51.5, 70);
+  static readonly Point CenterChamberFusion = new(120, 70);
 
   bool IsCyclingNeutrons;
 
@@ -400,7 +401,7 @@ public partial class MiningView : UserControl
 
     if ((isRejectedByNetwork
       ? BoxOutboundBToken.FindCenterFace(ItemsFlights)
-      : PanelConverter.TranslatePoint(CenterConverter, ItemsFlights)) is not Point pointPurge)
+      : PanelConverter.TranslatePoint(CenterChamberPool, ItemsFlights)) is not Point pointPurge)
       return;
 
     List<Point> route = [pointPurge];
@@ -535,7 +536,7 @@ public partial class MiningView : UserControl
     bool isMined = good.Origin == blockchain.TXsPool;
     bool isSubmitted = good.Origin == blockchain.Tank.Chips && blockchain.TXsPool.Contains(good);
 
-    if ((isInflow || isOutflow || isPrinted) && !isMiniature)
+    if ((isInflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
     if (isMined || good.Origin is string)
@@ -547,7 +548,7 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
-      : FindCenter(isOutflow ? good is Blockchain.Anchor ? CanisterBlocksMinedAwaitingAnchor : PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
+      : (isOutflow ? PanelConverter.TranslatePoint(CenterChamberFusion, ItemsFlights) : FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
@@ -594,7 +595,7 @@ public partial class MiningView : UserControl
         route = [route[^1]];
       }
 
-      if (FindCenter(isInflow ? PanelConverter : controlPlace, ItemsFlights) is Point pointEnd)
+      if ((isInflow ? PanelConverter.TranslatePoint(CenterChamberFusion, ItemsFlights) : FindCenter(controlPlace, ItemsFlights)) is Point pointEnd)
       {
         List<Point> routeDuct = isPrinted
           ? FindCenter(printer, ItemsFlights) is Point pointNozzle ? [pointNozzle] : []
@@ -713,7 +714,7 @@ public partial class MiningView : UserControl
 
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
 
-    if (PanelConverter.TranslatePoint(CenterConverter, CanvasFront) is Point pointConverter)
+    if (PanelConverter.TranslatePoint(CenterChamberFusion, CanvasFront) is Point pointConverter)
     {
       Canvas.SetLeft(PanelFlash, pointConverter.X - PanelFlash.Width / 2);
       Canvas.SetTop(PanelFlash, pointConverter.Y - PanelFlash.Height / 2);
@@ -764,10 +765,7 @@ public partial class MiningView : UserControl
 
   List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, Visual target)
   {
-    if (isOutflow && good is Blockchain.Anchor)
-      return TraceRoutePath("neckAnchor", blockchain, target);
-
-    if (isOutflow && good is Blockchain.Block)
+    if (isOutflow)
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
 
     if (isInflow)
