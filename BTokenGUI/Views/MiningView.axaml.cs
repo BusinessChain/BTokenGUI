@@ -358,30 +358,34 @@ public partial class MiningView : UserControl
     return [];
   }
 
-  Task PulseParts(List<string> iPsParts)
+  Task PulsePeers(Network network, List<string> iPsPeers, bool isOutward, IBrush brush)
   {
+    BoxOutbound box = network == BoxOutboundBitcoin.Network ? BoxOutboundBitcoin : BoxOutboundBToken;
     List<Task> pulses = [];
 
-    if (FindBorder(BoxOutboundBToken) is (Point pointTop, Point pointBottom))
-      for (int i = 0; i < iPsParts.Count; i++)
-        if (BoxOutboundBToken.FindNozzle(iPsParts[i]) is (_, Canvas pipe))
+    if (FindBorder(box) is (Point pointTop, Point pointBottom))
+      for (int i = 0; i < iPsPeers.Count; i++)
+        if (box.FindNozzle(iPsPeers[i]) is (Nozzle nozzle, Canvas pipe))
           pulses.Add(PulseBeam(
             pipe,
-            FindPointPeer(iPsParts[i], pointTop, pointBottom),
-            iPsParts.Take(i).Count(iP => iP == iPsParts[i]) * SECONDS_GAP_PULSES));
+            FindPointPeer(iPsPeers[i], pointTop, pointBottom),
+            iPsPeers.Take(i).Count(iP => iP == iPsPeers[i]) * SECONDS_GAP_PULSES,
+            isOutward,
+            brush ?? nozzle.BrushLit));
 
     return Task.WhenAll(pulses);
   }
 
-  async Task PulseBeam(Canvas pipe, Point pointPeer, double secondsDelay)
+  async Task PulseBeam(Canvas pipe, Point pointPeer, double secondsDelay, bool isOutward, IBrush brush)
   {
     double distance = Point.Distance(new Point(Canvas.GetLeft(pipe), Canvas.GetTop(pipe)), pointPeer);
-    TemplatedControl pulse = new() { Theme = (ControlTheme)Resources["ThemePulse"], Width = LENGTH_PULSE, Opacity = 0 };
+    TemplatedControl pulse = new() { Theme = (ControlTheme)Resources["ThemePulse"], Width = LENGTH_PULSE, Opacity = 0, Background = brush };
     Canvas holder = new() { Clip = new RectangleGeometry(new Rect(-distance, -LENGTH_PULSE, distance, 2 * LENGTH_PULSE)), Children = { pulse } };
+    double[] lefts = isOutward ? [0, -distance - LENGTH_PULSE] : [-distance - LENGTH_PULSE, 0];
 
     pipe.Children.Add(holder);
 
-    await Animate(pulse, secondsDelay, (distance + LENGTH_PULSE) / SPEED_PULSE, new LinearEasing(), (Canvas.LeftProperty, [-distance - LENGTH_PULSE, 0]), (Visual.OpacityProperty, [1, 1]));
+    await Animate(pulse, secondsDelay, (distance + LENGTH_PULSE) / SPEED_PULSE, new LinearEasing(), (Canvas.LeftProperty, lefts), (Visual.OpacityProperty, [1, 1]));
 
     Dispatcher.UIThread.Post(() => pipe.Children.Remove(holder));
   }
@@ -389,7 +393,7 @@ public partial class MiningView : UserControl
   async Task Purge(ContentPresenter container, Blockchain.Good good)
   {
     if (good.Origin is List<string> iPsParts)
-      await PulseParts(iPsParts);
+      await PulsePeers(good.Chain.Network, iPsParts, isOutward: false, brush: null);
 
     bool isRejectedByNetwork = good.Destination is Network;
 
@@ -481,11 +485,15 @@ public partial class MiningView : UserControl
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
-    if (good.Origin is Blockchain.Anchor or Mining.Wallet)
+    if (good.Origin is Blockchain.Anchor or Mining.Wallet || good.Destination is List<string>)
     {
-      await SendCopy((ContentPresenter)container, good);
+      if (good.Origin != null)
+        await SendCopy((ContentPresenter)container, good);
 
       blockchain.Land(good);
+
+      if (good.Destination is List<string> iPsPeers)
+        await PulsePeers(blockchain.Network, iPsPeers, isOutward: true, good.BrushPair);
 
       return;
     }
@@ -517,6 +525,7 @@ public partial class MiningView : UserControl
 
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
+    List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
     bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor || isAssembled || good.Origin is Network;
     Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
     Control controlPlace = FindControl(good.Destination ?? good);
@@ -543,13 +552,13 @@ public partial class MiningView : UserControl
     {
       Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
       Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
-      container.Opacity = isInflow || isOutflow || isAssembled ? 0 : 1;
+      container.Opacity = isInflow || isOutflow || iPsParts != null ? 0 : 1;
 
       if (isInflow || isOutflow)
         await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (isMiniature ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
 
-      if (good.Origin is List<string> iPsParts)
-        await PulseParts(iPsParts);
+      if (iPsParts != null)
+        await PulsePeers(blockchain.Network, iPsParts, isOutward: false, brush: null);
 
       container.Opacity = 1;
 

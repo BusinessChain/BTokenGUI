@@ -20,6 +20,8 @@ public partial class Network
 
   Dictionary<string, List<string>> IPsPartsBlocks = [];
   Dictionary<string, List<string>> IPsPartsBlocksRejected = [];
+  Dictionary<string, List<string>> IPsTXsSent = [];
+  HashSet<string> HashesTXSentShown = [];
 
   public Network(string name)
   {
@@ -99,7 +101,7 @@ public partial class Network
     AssignSlots(peersInbound, slotsBlocks, peer => peer.IndexSlotBlocks, (peer, index) => peer.IndexSlotBlocks = index);
   }
 
-  public void UpdateBlocks(JsonElement blocksAssembled, JsonElement blocksRejected)
+  public void UpdateBlocks(JsonElement blocksAssembled, JsonElement blocksRejected = default)
   {
     IPsPartsBlocks = ReadIPsPartsBlocks(blocksAssembled);
     IPsPartsBlocksRejected = ReadIPsPartsBlocks(blocksRejected);
@@ -109,10 +111,33 @@ public partial class Network
   {
     Dictionary<string, List<string>> iPsPartsBlocks = [];
 
-    foreach (JsonElement block in blocks.EnumerateArray())
-      iPsPartsBlocks[block.GetProperty("hash").GetString()] = block.GetProperty("parts").EnumerateArray().Select(part => part.GetProperty("ip").GetString()).ToList();
+    if (blocks.ValueKind == JsonValueKind.Array)
+      foreach (JsonElement block in blocks.EnumerateArray())
+        iPsPartsBlocks[block.GetProperty("hash").GetString()] = block.GetProperty("parts").EnumerateArray().Select(part => part.GetProperty("ip").GetString()).ToList();
 
     return iPsPartsBlocks;
+  }
+
+  public void UpdateTXsSent(JsonElement tXsSent)
+  {
+    IPsTXsSent = [];
+
+    foreach (JsonElement tXSent in tXsSent.EnumerateArray())
+      IPsTXsSent[tXSent.GetProperty("hash").GetString()] = tXSent.GetProperty("ips").EnumerateArray().Select(iP => iP.GetString()).ToList();
+
+    HashesTXSentShown.IntersectWith(IPsTXsSent.Keys);
+  }
+
+  public List<(string Hash, List<string> IPs)> TakeTXsSentNew(Func<string, bool> isReady)
+  {
+    List<(string Hash, List<string> IPs)> tXsSentNew = IPsTXsSent
+      .Where(tXSent => !HashesTXSentShown.Contains(tXSent.Key) && isReady(tXSent.Key))
+      .Select(tXSent => (tXSent.Key, tXSent.Value))
+      .ToList();
+
+    HashesTXSentShown.UnionWith(tXsSentNew.Select(tXSent => tXSent.Hash));
+
+    return tXsSentNew;
   }
 
   public List<string> GetIPsParts(string hashBlock)
