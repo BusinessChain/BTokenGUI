@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -40,8 +41,12 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial string StateBackupLast { get; set; }
 
+  [ObservableProperty]
+  public partial string KeyPublicExtended { get; set; }
+
   string PathKey;
   string KeyPrivate;
+  byte[] ChainCode;
   byte[] KeyPublic;
   ILiteCollection<BsonDocument> TXsStored;
   ILiteCollection<BsonDocument> StateStored;
@@ -74,14 +79,32 @@ public partial class Wallet : ObservableObject
 
   List<string> LoadKeysPrivate()
   {
-    return File.ReadAllLines(PathKey).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+    List<string> keysPrivate = File.ReadAllLines(PathKey).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+
+    if (keysPrivate.Any(k => !k.Contains(' ')))
+    {
+      keysPrivate = keysPrivate.Select(k => k.Contains(' ') ? k : $"{k} {Convert.ToHexString(RandomNumberGenerator.GetBytes(32))}").ToList();
+      File.WriteAllLines(PathKey, keysPrivate);
+    }
+
+    return keysPrivate;
   }
 
-  void SetKeyPrivate(string keyPrivate)
+  void SetKeyPrivate(string lineKey)
   {
-    KeyPrivate = keyPrivate;
-    KeyPublic = Crypto.GetKeyPublic(KeyPrivate);
+    string[] parts = lineKey.Split(' ');
+    byte[] chainCode = Convert.FromHexString(parts[1]);
+
+    if (chainCode.Length != Crypto.LENGTH_HASH256)
+      throw new FormatException($"The chain code {parts[1]} does not have {Crypto.LENGTH_HASH256} bytes.");
+
+    byte[] keyPublic = Crypto.GetKeyPublic(parts[0]);
+
+    KeyPrivate = parts[0];
+    ChainCode = chainCode;
+    KeyPublic = keyPublic;
     Address = Crypto.ComputeHash160(KeyPublic).BinaryToBase58Check();
+    KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, KeyPublic);
   }
 
   [RelayCommand]
@@ -131,6 +154,7 @@ public partial class Wallet : ObservableObject
       await JsonSerializer.SerializeAsync(stream, new Dictionary<string, object>
       {
         ["wallet"] = KeyPrivate,
+        ["chainCode"] = Convert.ToHexString(ChainCode),
         ["minerBitcoin"] = keysMiner.GetProperty("bitcoin")
       }, new JsonSerializerOptions { WriteIndented = true });
 
@@ -162,19 +186,21 @@ public partial class Wallet : ObservableObject
         return;
       }
 
+      string lineKey = $"{keyWallet} {root.GetProperty("chainCode").GetString()}";
+      SetKeyPrivate(lineKey);
+
       List<string> keysPrivate = LoadKeysPrivate();
-      keysPrivate.Remove(keyWallet);
-      keysPrivate.Add(keyWallet);
+      keysPrivate.RemoveAll(k => k.Split(' ')[0] == keyWallet);
+      keysPrivate.Add(lineKey);
 
       File.WriteAllLines(PathKey, keysPrivate);
-      SetKeyPrivate(keyWallet);
 
       StateStored.Upsert(new BsonDocument { ["_id"] = ID_HEIGHT_SCANNED_LAST, [NAME_FIELD_VALUE] = 0 });
       HashTipLast = null;
 
       StateBackupLast = $"Imported all keys from {nameFile}.";
     }
-    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or JsonException or KeyNotFoundException or IOException)
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or JsonException or KeyNotFoundException or IOException or FormatException)
     {
       StateBackupLast = exception.Message;
     }

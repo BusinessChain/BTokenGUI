@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using BTokenGUI.ViewModels;
@@ -12,6 +13,11 @@ public partial class WalletView : UserControl
   public WalletView()
   {
     InitializeComponent();
+  }
+
+  async void CopyKeyPublicExtended(object sender, RoutedEventArgs e)
+  {
+    await TopLevel.GetTopLevel(this).Clipboard.SetTextAsync(((MainViewModel)DataContext).Wallet.KeyPublicExtended);
   }
 
   async void BackupKeys(object sender, RoutedEventArgs e)
