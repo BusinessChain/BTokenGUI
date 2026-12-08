@@ -144,7 +144,7 @@ public partial class Blockchain : ObservableObject
     }
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
-      PlaceTXPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)), miner.GetProperty("accountsRevenue"));
+      PlaceTXPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)));
 
     JsonElement tip = snapshotState.GetProperty("tip");
 
@@ -181,7 +181,7 @@ public partial class Blockchain : ObservableObject
     }
   }
 
-  void PlaceTXPool(JsonElement tXPool, IEnumerable<Block> blocksNew, JsonElement accountsRevenue)
+  void PlaceTXPool(JsonElement tXPool, IEnumerable<Block> blocksNew)
   {
     if (IsPlaced)
       BlocksTakingTXs.AddRange(blocksNew);
@@ -199,17 +199,11 @@ public partial class Blockchain : ObservableObject
       else
         chipsLeaving.Add(chip);
 
-    HashSet<string> addressesMiner = accountsRevenue.ValueKind == JsonValueKind.Array
-      ? accountsRevenue.EnumerateArray().Select(accountJSON => accountJSON.GetProperty("address").GetString()).ToHashSet()
-      : [];
-
     foreach (JsonElement tXJSON in tXsWithoutChip.Values)
     {
       Chip chip = new(tXJSON);
 
-      if (tXJSON.TryGetProperty("addressSource", out JsonElement addressSource) && addressesMiner.Contains(addressSource.GetString()))
-        Move(chip, Tank.Chips, TXPool, TXPool.Count);
-      else if (chip.IPPeerRelaying != null)
+      if (chip.IPPeerRelaying != null)
         Move(chip, chip.IPPeerRelaying, TXPool, TXPool.Count);
       else
         TXPool.Add(chip);

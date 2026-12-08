@@ -20,8 +20,6 @@ public partial class Mining
 
     public string TitleWithdrawal { get; }
 
-    public bool IsAutoOffered { get; }
-
     public Blockchain Chain { get; set; }
 
     public ObservableCollection<Blockchain.Chip> Chips { get; } = [];
@@ -52,16 +50,12 @@ public partial class Mining
     [ObservableProperty]
     public partial List<string> LabelsScale { get; set; }
 
-    [ObservableProperty]
-    public partial bool IsAutoActive { get; set; }
 
-
-    public Wallet(Mining mining, string methodWithdrawal, string titleWithdrawal, bool isAutoOffered)
+    public Wallet(Mining mining, string methodWithdrawal, string titleWithdrawal)
     {
       Mining = mining;
       MethodWithdrawal = methodWithdrawal;
       TitleWithdrawal = titleWithdrawal;
-      IsAutoOffered = isAutoOffered;
     }
 
     partial void OnBlockRewardChanged(long value)

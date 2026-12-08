@@ -534,12 +534,11 @@ public partial class MiningView : UserControl
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMiniature = isOutflow && good is Blockchain.Block || isAssembled;
     bool isMined = good.Origin == blockchain.TXPool;
-    bool isSubmitted = good.Origin == blockchain.Tank.Chips && blockchain.TXPool.Contains(good);
 
     if ((isInflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
-    if (isMined || isSubmitted || good.Origin is string)
+    if (isMined || good.Origin is string)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
 
     List<Point> route = good.Origin is string iPPeer
@@ -567,28 +566,14 @@ public partial class MiningView : UserControl
 
       container.Opacity = 1;
 
-      if (isMined || isSubmitted || isAssembled)
+      if (isAssembled)
       {
-        List<Point> routePipe = isAssembled
-          ? [.. new Control[] { PortHatch, CanisterBlocksMinedAwaitingAnchor }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>()]
-          : TraceRoutePath("neckTank", blockchain, ItemsFlights);
-
-        if (isSubmitted)
-        {
-          routePipe.Reverse();
-
-          await AnimateCondensation((ContentPresenter)container, isDissolving: false);
-        }
-        else if (isMined && FindCenter(ItemsLiquid, ItemsFlights) is Point pointTank)
-          routePipe.Add(pointTank);
-
-        foreach (Point point in routePipe)
+        foreach (Point point in new Control[] { PortHatch, CanisterBlocksMinedAwaitingAnchor }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
           ExtendRoute(route, point);
 
         await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
 
-        if (isAssembled)
-          ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
+        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
         route = [route[^1]];
       }
@@ -597,12 +582,14 @@ public partial class MiningView : UserControl
       {
         List<Point> routeDuct = isPrinted
           ? FindCenter(printer, ItemsFlights) is Point pointNozzle ? [pointNozzle] : []
+          : isMined
+          ? []
           : TraceRouteDuct(blockchain, good, isInflow, isOutflow, ItemsFlights);
 
         foreach (Point point in routeDuct)
           ExtendRoute(route, point);
 
-        bool isPiped = isOutflow || isSubmitted || routeDuct.Count > 0;
+        bool isPiped = isOutflow || routeDuct.Count > 0;
 
         if (!isPiped)
           route.Add(pointEnd);

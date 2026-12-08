@@ -12,9 +12,11 @@
           <SelectableTextBlock Grid.Column="0" Text="Miner budget" FontWeight="Bold" VerticalAlignment="Center" />
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormMinerCommand}" />
         </Grid>
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-          <SelectableTextBlock Grid.Column="1" Text="sats / day" VerticalAlignment="Center" />
-          <NumericUpDown Grid.Column="0" Value="{Binding Budget}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="0" />
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+          <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="sats / day" VerticalAlignment="Center" />
+          <NumericUpDown Grid.Row="0" Grid.Column="0" Value="{Binding Budget}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="0" />
+          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="extended public key" VerticalAlignment="Center" />
+          <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding KeyPublicExtended}" />
         </Grid>
         <Button Command="{Binding ToggleMiningCommand}" HorizontalAlignment="Right">
           <Panel>

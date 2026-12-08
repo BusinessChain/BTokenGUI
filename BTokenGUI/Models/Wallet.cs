@@ -131,8 +131,7 @@ public partial class Wallet : ObservableObject
       await JsonSerializer.SerializeAsync(stream, new Dictionary<string, object>
       {
         ["wallet"] = KeyPrivate,
-        ["minerBitcoin"] = keysMiner.GetProperty("bitcoin"),
-        ["minerBToken"] = keysMiner.GetProperty("bToken")
+        ["minerBitcoin"] = keysMiner.GetProperty("bitcoin")
       }, new JsonSerializerOptions { WriteIndented = true });
 
       StateBackupLast = $"Wrote the backup of all keys to {nameFile}.";
@@ -152,8 +151,7 @@ public partial class Wallet : ObservableObject
 
       await Node.SendRequest("importKeysMiner", new Dictionary<string, object>
       {
-        ["bitcoin"] = root.GetProperty("minerBitcoin"),
-        ["bToken"] = root.GetProperty("minerBToken")
+        ["bitcoin"] = root.GetProperty("minerBitcoin")
       });
 
       string keyWallet = root.GetProperty("wallet").GetString();

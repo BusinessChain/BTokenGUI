@@ -19,14 +19,12 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     ["address"] = nameof(AddressWithdrawal),
     ["fee"] = nameof(FeeWithdrawal),
     ["budget"] = nameof(Budget),
-    ["level"] = nameof(LevelWithdrawalAuto)
+    ["keyPublicExtended"] = nameof(KeyPublicExtended)
   };
 
   const int COUNT_PERIODS_BUDGET_DAY = 144;
 
   Dictionary<string, string> ErrorsProperty = [];
-
-  long? LevelWithdrawalAutoNode;
 
   long BudgetNode;
 
@@ -40,6 +38,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   [ObservableProperty]
   public partial decimal? Budget { get; set; }
+
+  [ObservableProperty]
+  public partial string KeyPublicExtended { get; set; }
 
   [ObservableProperty]
   public partial bool IsMining { get; set; }
@@ -59,17 +60,11 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   [ObservableProperty]
   public partial Wallet WalletWithdrawal { get; set; }
 
-  [ObservableProperty]
-  public partial bool IsWithdrawalAutoChosen { get; set; }
-
-  [ObservableProperty]
-  public partial decimal? LevelWithdrawalAuto { get; set; }
-
 
   public Mining()
   {
-    WalletBitcoin = new(this, "withdrawBitcoin", "Bitcoin Wallet", isAutoOffered: false);
-    WalletBToken = new(this, "withdrawRevenueMiner", "BToken Wallet", isAutoOffered: true);
+    WalletBitcoin = new(this, "withdrawBitcoin", "Bitcoin Wallet");
+    WalletBToken = new(this, null, "BToken Wallet");
   }
 
   public bool HasErrors
@@ -123,10 +118,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     WalletBToken.Level = WalletBToken.Funds is long funds ? (double)funds / (funds + 10 * WalletBToken.BlockReward) : null;
 
     BudgetNode = snapshotMiner.GetProperty("budget").GetInt64();
-
-    JsonElement levelWithdrawalAuto = snapshotMiner.GetProperty("levelWithdrawalAuto");
-    LevelWithdrawalAutoNode = levelWithdrawalAuto.ValueKind == JsonValueKind.Null ? null : levelWithdrawalAuto.GetInt64();
-    WalletBToken.IsAutoActive = LevelWithdrawalAutoNode != null;
   }
 
   [RelayCommand]
@@ -137,7 +128,8 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     else
       await SendRequestMiner("startMining", new Dictionary<string, object>
       {
-        ["budget"] = Budget is decimal budget ? Math.Round(budget / COUNT_PERIODS_BUDGET_DAY) : null
+        ["budget"] = Budget is decimal budget ? Math.Round(budget / COUNT_PERIODS_BUDGET_DAY) : null,
+        ["keyPublicExtended"] = KeyPublicExtended
       });
   }
 
@@ -175,8 +167,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   void OpenFormWithdrawal(Wallet wallet)
   {
     ClearErrors();
-    IsWithdrawalAutoChosen = wallet.IsAutoActive;
-    LevelWithdrawalAuto = LevelWithdrawalAutoNode;
     WalletWithdrawal = wallet;
   }
 
@@ -189,18 +179,11 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   [RelayCommand]
   async Task Withdraw()
   {
-    bool isAccepted = IsWithdrawalAutoChosen
-      ? await SendRequestWithdrawal("setWithdrawalAutoMiner", new Dictionary<string, object>
-      {
-        ["address"] = AddressWithdrawal,
-        ["fee"] = FeeWithdrawal,
-        ["level"] = LevelWithdrawalAuto
-      })
-      : await SendRequestWithdrawal(WalletWithdrawal.MethodWithdrawal, new Dictionary<string, object>
-      {
-        ["address"] = AddressWithdrawal,
-        ["fee"] = FeeWithdrawal
-      });
+    bool isAccepted = await SendRequestWithdrawal(WalletWithdrawal.MethodWithdrawal, new Dictionary<string, object>
+    {
+      ["address"] = AddressWithdrawal,
+      ["fee"] = FeeWithdrawal
+    });
 
     if (isAccepted)
     {
@@ -209,13 +192,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
       WalletWithdrawal = null;
     }
-  }
-
-  [RelayCommand]
-  async Task StopWithdrawalAuto()
-  {
-    if (!IsWithdrawalAutoChosen && WalletWithdrawal.IsAutoActive)
-      await SendRequestWithdrawal("stopWithdrawalAutoMiner", null);
   }
 
   async Task<bool> SendRequestWithdrawal(string method, object parameters)
