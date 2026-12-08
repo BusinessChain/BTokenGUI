@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -17,6 +18,8 @@ public partial class Blockchain
     public object Destination { get; set; }
 
     public Blockchain Chain { get; set; }
+
+    public TaskCompletionSource Arrival { get; } = new();
 
     [ObservableProperty]
     public partial bool IsFlying { get; set; }

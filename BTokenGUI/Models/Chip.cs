@@ -69,6 +69,12 @@ public partial class Blockchain
         IPPeerRelaying = iPPeerRelaying.GetString();
     }
 
+    public Chip(Chip chip)
+    {
+      BrushPair = chip.BrushPair;
+      FeeRelative = chip.FeeRelative;
+    }
+
     [RelayCommand]
     async Task LoadTX()
     {

@@ -132,7 +132,11 @@ public partial class Blockchain : ObservableObject
       PurgeBlocks(snapshotState.GetProperty("blocksRejected"));
 
     if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("canisterBlocksMinedAwaitingAnchor", out JsonElement canisterBlocksMinedAwaitingAnchor))
-      PlaceBlocks(canisterBlocksMinedAwaitingAnchor, CanisterBlocksMinedAwaitingAnchor, (block, index) => Move(block, null, CanisterBlocksMinedAwaitingAnchor, index));
+      PlaceBlocks(canisterBlocksMinedAwaitingAnchor, CanisterBlocksMinedAwaitingAnchor, (block, index) =>
+      {
+        Move(block, null, CanisterBlocksMinedAwaitingAnchor, index);
+        _ = VisitMiner(block);
+      });
 
     PlaceChips(snapshotState);
 
@@ -192,7 +196,7 @@ public partial class Blockchain : ObservableObject
     List<Chip> chipsLeaving = [];
 
     foreach (Chip chip in TXPool.ToList())
-      if (tXsWithoutChip.Remove(chip.Hash))
+      if (tXsWithoutChip.Remove(chip.Hash) || chip.IsFlying)
         continue;
       else if (chip.IsExploding)
         TXPool.Remove(chip);
@@ -240,6 +244,35 @@ public partial class Blockchain : ObservableObject
         chip.IsExploding = true;
 
     IsDepartingTXs = false;
+  }
+
+  async Task VisitMiner(Block candidate)
+  {
+    if (!IsPlaced)
+      return;
+
+    foreach (Chip chip in (await LoadChipsBlock(candidate)).Where(chip => !chip.IsFlying))
+    {
+      chip.IsFlying = true;
+      Flights.Add(new Chip(chip) { Origin = chip, Chain = this, IsFlying = true });
+    }
+  }
+
+  async Task FeedPrinter(Block block)
+  {
+    List<Chip> chips = await LoadChipsBlock(block);
+
+    foreach (Chip chip in chips)
+      Send(chip, TXPool, block);
+
+    await Task.WhenAll(chips.Select(chip => chip.Arrival.Task).Append(block.Arrival.Task));
+  }
+
+  async Task<List<Chip>> LoadChipsBlock(Block block)
+  {
+    HashSet<string> hashesTX = [.. (await LoadTXsBlock(Name, block.Hash) ?? []).Select(tXJSON => tXJSON.GetProperty("hash").GetString())];
+
+    return [.. TXPool.Where(chip => hashesTX.Contains(chip.Hash) && !chip.IsExploding)];
   }
 
   void Send(Chip chip, ObservableCollection<Chip> origin, Block destination)
@@ -292,6 +325,9 @@ public partial class Blockchain : ObservableObject
       Move(block, iPsParts, Blocks, index);
     else
       Blocks.Insert(index, block);
+
+    if (BlockchainParent != null && block.IsFlying)
+      block.Departure = FeedPrinter(block);
   }
 
   void PurgeBlocks(JsonElement hashesRejected)
@@ -517,7 +553,11 @@ public partial class Blockchain : ObservableObject
     if (good is Anchor { IsSent: true, Origin: null } && CanisterAnchorTXs.Contains(good))
       SendCopy(good);
 
+    if (good.Origin is Chip chip && TXPool.Contains(chip))
+      chip.IsFlying = false;
+
     good.IsFlying = false;
     good.Origin = null;
+    good.Arrival.TrySetResult();
   }
 }

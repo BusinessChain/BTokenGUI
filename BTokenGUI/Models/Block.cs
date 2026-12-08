@@ -16,6 +16,7 @@ public partial class Blockchain
     public long UnixTimeSeconds { get; private set; }
     public ObservableCollection<Anchor> Anchors { get; } = [];
     public HashSet<string> HashesAnchorWinner { get; private set; }
+    public Task Departure { get; set; } = Task.CompletedTask;
 
     [ObservableProperty]
     public partial List<Field> Fields { get; set; }

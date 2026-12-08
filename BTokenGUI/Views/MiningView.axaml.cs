@@ -59,6 +59,7 @@ public partial class MiningView : UserControl
   const double HUE_GREEN_QUEUE = 140;
   const double RADIUS_GLOW_LED = 3;
   static readonly Point CenterTXPool = new(51.5, 70);
+  static readonly Point CenterNeck = new(84, 70);
   static readonly Point CenterMiner = new(120, 70);
 
   bool IsCyclingNeutrons;
@@ -440,6 +441,23 @@ public partial class MiningView : UserControl
     await AnimateCondensation(container, isDissolving: true);
   }
 
+  async Task VisitMiner(ContentPresenter container, Blockchain.Chip chip)
+  {
+    if (FindCenter(FindControl(chip), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
+      return;
+
+    List<Point> route = TraceRoute(pointPool * matrix, CenterNeck * matrix, (pointPool + (CenterMiner - CenterTXPool)) * matrix);
+
+    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
+
+    await FlowRoute(container, [route[0]]);
+    await AnimateRoute(container, route, OFFSET_CENTER_GEM, SECONDS_CREATION + SECONDS_INFLOW, new CubicEaseInOut());
+    await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
+
+    if (FindCenter(FindControl(chip), ItemsFlights) is Point pointPlace)
+      await AnimateRoute(container, TraceRoute(route[^1], CenterNeck * matrix, pointPlace), OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
+  }
+
   static async Task FlowRoute(Control container, List<Point> route)
   {
     Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
@@ -525,10 +543,20 @@ public partial class MiningView : UserControl
       return;
     }
 
+    if (good.Origin is Blockchain.Chip chip)
+    {
+      await VisitMiner((ContentPresenter)container, chip);
+
+      blockchain.Land(good);
+
+      return;
+    }
+
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
+    bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
-    bool isPrinted = good.Origin == blockchain.CanisterBlocksMinedAwaitingAnchor || isAssembled || good.Origin is Network;
+    bool isPrinted = good.Origin == blockchain.CanisterBlocksMinedAwaitingAnchor || isAssembled || good.Origin is Network || isFed;
     Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
@@ -566,16 +594,24 @@ public partial class MiningView : UserControl
 
       container.Opacity = 1;
 
-      if (isAssembled)
+      if (isAssembled || isFed)
       {
         foreach (Point point in new Control[] { PortHatch, CanisterBlocksMinedAwaitingAnchor }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
           ExtendRoute(route, point);
 
         await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
 
-        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
+        if (isAssembled)
+          ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
         route = [route[^1]];
+      }
+
+      if (isPrinted && (good.Destination ?? good) is Blockchain.Block blockPrinted)
+      {
+        good.Arrival.TrySetResult();
+
+        await blockPrinted.Departure;
       }
 
       if ((isInflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(controlPlace, ItemsFlights)) is Point pointEnd)
@@ -610,7 +646,9 @@ public partial class MiningView : UserControl
           await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
         }
 
-        if (isPrinted)
+        if (isFed)
+          await AnimateCondensation((ContentPresenter)container, isDissolving: true);
+        else if (isPrinted)
           await Print(printer, (ContentPresenter)container, controlPlace);
       }
     }
@@ -786,6 +824,16 @@ public partial class MiningView : UserControl
   static void ExtendRoute(List<Point> route, Point point, double spacing = SPACING_ROUTE)
   {
     route.AddRange(SampleRoute(new LineGeometry(route[^1], point), spacing).Skip(1));
+  }
+
+  static List<Point> TraceRoute(params Point[] points)
+  {
+    List<Point> route = [points[0]];
+
+    foreach (Point point in points.Skip(1))
+      ExtendRoute(route, point);
+
+    return route;
   }
 
   static List<Point> SampleRoute(Geometry geometry, double spacing = SPACING_ROUTE)
