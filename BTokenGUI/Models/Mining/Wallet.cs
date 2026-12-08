@@ -22,6 +22,8 @@ public partial class Mining
 
     public bool IsAutoOffered { get; }
 
+    public Blockchain Chain { get; set; }
+
     public ObservableCollection<Blockchain.Chip> Chips { get; } = [];
 
     public ObservableCollection<Blockchain.Chip> OutputsAnchored { get; } = [];

@@ -101,6 +101,12 @@
     <StreamGeometry x:Key="GeometryConverter">M33,30 H142 A8,40 0 0 1 142,110 H33 A8,40 0 0 1 33,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryConverterGlow">M29,26 H146 A8.8,44 0 0 1 146,114 H29 A8.8,44 0 0 1 29,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubeAnchor">M220.46,7.057 H240 A7,7 0 0 0 247,0.057 V-322.43 A7,7 0 0 0 240,-329.43 H214.85</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubeFunds">M118.26,-9.876 H247</StreamGeometry>
+    <GeometryGroup x:Key="GeometryTubes">
+      <StaticResource ResourceKey="GeometryTubeFunds" />
+      <StaticResource ResourceKey="GeometryTubeAnchor" />
+    </GeometryGroup>
     <StreamGeometry x:Key="GeometryBoxOutbound">M2.02,47.64 L2.02,10.98 L22.29,1.82 L26.53,0.99 L34.07,2.49 L61.06,25.42 L76.22,37.46 L76.22,36.97 L76.22,76.89 L76.22,80.39 L56.81,84.19 L21.49,77.17 Z M76.22,37.83 H77.8 V75.83 H76.22 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBellMouth">M11.8,41 A12.2,4.6 0 1 1 36.2,41 A12.2,4.6 0 1 1 11.8,41 Z</StreamGeometry>
@@ -251,6 +257,22 @@
       <Style Selector="^.down /template/ Path.top, ^.down /template/ Path.holes, ^.down /template/ Path.hubTop, ^.down /template/ Path.ring, ^.down /template/ Path.slot, ^.down /template/ Path.highlight">
         <Setter Property="IsVisible" Value="False" />
       </Style>
+    </ControlTheme>
+    <ControlTheme x:Key="ThemeTubeCollar" TargetType="TemplatedControl">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Canvas>
+            <Path Data="M4,-4.5 H0 A0.9,4.5 0 0 0 0,4.5 H4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+            <Path Data="M0.6,-1.8 H3.4" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.4" />
+            <Path Data="M4,-4.5 A0.9,4.5 0 1 1 4,4.5 A0.9,4.5 0 1 1 4,-4.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+            <Path Data="M4.19,-4.4 A0.9,4.5 0 0 1 4.85,-1.5" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+          </Canvas>
+        </ControlTemplate>
+      </Setter>
     </ControlTheme>
     <ControlTheme x:Key="ThemeBeam" TargetType="TemplatedControl">
       <Setter Property="ClipToBounds" Value="False" />
@@ -665,6 +687,7 @@
               <Path Data="M28.3,65 V69.941 A7.7,2.2 0 0 0 43.7,69.941 V65 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
               <TemplatedControl Classes="pipe down" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,52.994,0,0" />
             </Panel>
+            <TemplatedControl Theme="{StaticResource ThemeTubeCollar}" Margin="52,30,0,0" />
           </Panel>
         </ControlTemplate>
       </Setter>
@@ -1217,8 +1240,22 @@
                     </Path>
                     <Path Data="M214.85,-345.03 A3.12,15.6 0 1 1 214.85,-313.83 A3.12,15.6 0 1 1 214.85,-345.03 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
                     <Path Data="M215.34,-344.95 A3.12,15.6 0 0 1 217.81,-335.42" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+                    <Path Data="{StaticResource GeometryTubes}" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="7" Opacity="0.35">
+                      <Path.Effect>
+                        <BlurEffect Radius="8" />
+                      </Path.Effect>
+                    </Path>
+                    <Path Data="{StaticResource GeometryTubes}" Stroke="#1E232B" StrokeThickness="7" />
+                    <Path Data="{StaticResource GeometryTubes}" Stroke="#3E4652" StrokeThickness="5.8" RenderTransform="translate(0.2px,-0.2px)" />
+                    <Path Data="{StaticResource GeometryTubes}" Stroke="#6B7686" StrokeThickness="4.4" RenderTransform="translate(0.6px,-0.6px)" />
+                    <Path Data="{StaticResource GeometryTubes}" Stroke="#9AA4B2" StrokeThickness="2.8" RenderTransform="translate(1px,-1px)" />
+                    <Path Data="{StaticResource GeometryTubes}" Stroke="#C9D1DC" StrokeThickness="1.4" RenderTransform="translate(1.4px,-1.4px)" />
+                    <Path Data="{StaticResource GeometryTubes}" Stroke="White" StrokeThickness="0.5" Opacity="0.5" RenderTransform="translate(1.5px,-1.5px)" />
+                    <TemplatedControl Theme="{StaticResource ThemeTubeCollar}" Canvas.Left="214.85" Canvas.Top="-329.43" />
                     <views:Printer Canvas.Left="206.85" Canvas.Top="-308.72" />
                     <Path Classes="pipeBox" Data="M-40.92,-329.43 H206.85" />
+                    <Path Classes="tubeAnchor" Data="{StaticResource GeometryTubeAnchor}" />
+                    <Path Classes="tubeFunds" Data="{StaticResource GeometryTubeFunds}" />
                   </Canvas>
                   <views:BoxOutbound x:Name="BoxOutboundBToken" Network="{Binding}" Shadow="{Binding #CanvasShadowOutbound}" Canvas.Left="-118.72" Canvas.Top="-44.95" />
                   <Path Data="M-28.92,-3.72 H-40.92 A3.12,15.6 0 0 0 -40.92,27.48 H-28.92 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />

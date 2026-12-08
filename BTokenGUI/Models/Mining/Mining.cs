@@ -203,7 +203,12 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
       });
 
     if (isAccepted)
+    {
+      if (WalletWithdrawal == WalletBitcoin)
+        WalletBitcoin.Chain.SendCopy(WalletBitcoin);
+
       WalletWithdrawal = null;
+    }
   }
 
   [RelayCommand]

@@ -406,15 +406,42 @@ public partial class MiningView : UserControl
       ExtendRoute(route, pointPurge);
     }
 
+    await FlowRoute(container, route);
+    await Animate(FindDescendant<Path>(container, "flash"), 0, SECONDS_DISSOLVE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
+    await AnimateCondensation(container, isDissolving: true);
+  }
+
+  async Task SendCopy(ContentPresenter container, Blockchain.Good good)
+  {
+    Blockchain blockchain = good.Chain;
+
+    if (FindCenter(FindControl(good.Origin is Mining.Wallet tank ? tank.Chips : good.Origin), ItemsFlights) is not Point pointTank)
+      return;
+
+    List<Point> routeTube = TraceRoutePath("tubeAnchor", blockchain, ItemsFlights);
+
+    if (good.Origin is Mining.Wallet && TraceRoutePath("tubeFunds", blockchain, ItemsFlights) is [.., Point pointMerge] routeFunds)
+      routeTube = [.. routeFunds, .. routeTube.Skip(routeTube.IndexOf(routeTube.MinBy(point => Point.Distance(point, pointMerge))))];
+
+    List<Point> route = [pointTank];
+
+    foreach (Point point in routeTube.Concat(TraceRoutePath("pipeBox", blockchain, ItemsFlights).AsEnumerable().Reverse()))
+      ExtendRoute(route, point);
+
+    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
+
+    await FlowRoute(container, route);
+    await AnimateCondensation(container, isDissolving: true);
+  }
+
+  static async Task FlowRoute(Control container, List<Point> route)
+  {
     Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
     Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
     container.Opacity = 1;
 
     if (route.Count > 1)
       await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
-
-    await Animate(FindDescendant<Path>(container, "flash"), 0, SECONDS_DISSOLVE, new LinearEasing(), (Visual.OpacityProperty, [0, 1]));
-    await AnimateCondensation(container, isDissolving: true);
   }
 
   protected override void OnDataContextChanged(EventArgs e)
@@ -453,6 +480,15 @@ public partial class MiningView : UserControl
     container.Opacity = 0;
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+
+    if (good.Origin is Blockchain.Anchor or Mining.Wallet)
+    {
+      await SendCopy((ContentPresenter)container, good);
+
+      blockchain.Land(good);
+
+      return;
+    }
 
     if (good.Destination is Network or Blockchain)
     {

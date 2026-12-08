@@ -20,6 +20,8 @@ public partial class Blockchain
 
     public bool IsMissed { get; private set; }
 
+    public bool IsSent { get; private set; }
+
     [ObservableProperty]
     public partial string ReasonForNotGlowing { get; set; }
 
@@ -38,6 +40,7 @@ public partial class Blockchain
     public void Update(JsonElement anchor)
     {
       IsMissed = anchor.GetProperty("isMissed").GetBoolean();
+      IsSent = anchor.GetProperty("isSent").GetBoolean();
       HeightConfirmed = anchor.GetProperty("heightConfirmed").GetInt32();
     }
   }

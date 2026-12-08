@@ -56,6 +56,7 @@ public partial class Blockchain : ObservableObject
     Name = name;
     BlockchainParent = blockchainParent;
     Tank = tank;
+    Tank.Chain = this;
     Flights = flights;
 
     Blocks.CollectionChanged += (_, _) => ShiftBlockRailCommand.NotifyCanExecuteChanged();
@@ -332,7 +333,12 @@ public partial class Blockchain : ObservableObject
       if (anchor.IsFlying)
         continue;
 
+      bool isSentBefore = anchor.IsSent;
+
       anchor.Update(anchorJSON);
+
+      if (anchor.IsSent && !isSentBefore && place == Anchors)
+        SendCopy(anchor);
 
       Block blockConfirmed = anchor.HeightConfirmed == 0 ? null : Blocks.FirstOrDefault(block => block.Height == anchor.HeightConfirmed);
 
@@ -490,9 +496,17 @@ public partial class Blockchain : ObservableObject
   [DllImport("user32.dll")]
   static extern bool MessageBeep(uint type);
 
+  public void SendCopy(object origin)
+  {
+    Flights.Add(new Good { Origin = origin, BrushPair = (origin as Good)?.BrushPair, Chain = this });
+  }
+
   public void Land(Good good)
   {
     Flights.Remove(good);
+
+    if (good is Anchor { IsSent: true, Origin: null } && Anchors.Contains(good))
+      SendCopy(good);
 
     good.IsFlying = false;
     good.Origin = null;

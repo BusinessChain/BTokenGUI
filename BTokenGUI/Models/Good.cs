@@ -10,7 +10,7 @@ public partial class Blockchain
   {
     public string Hash { get; protected set; }
 
-    public IBrush BrushPair { get; protected set; }
+    public IBrush BrushPair { get; init; }
 
     public object Origin { get; set; }
 
