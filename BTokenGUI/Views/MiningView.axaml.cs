@@ -526,7 +526,7 @@ public partial class MiningView : UserControl
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
-    bool isPrinted = good.Origin == blockchain.BlocksAwaitingAnchor || isAssembled || good.Origin is Network;
+    bool isPrinted = good.Origin == blockchain.CanisterBlocksMinedAwaitingAnchor || isAssembled || good.Origin is Network;
     Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
@@ -546,7 +546,7 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
-      : FindCenter(isOutflow ? good is Blockchain.Anchor ? ItemsCanister : PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
+      : FindCenter(isOutflow ? good is Blockchain.Anchor ? CanisterBlocksMinedAwaitingAnchor : PanelConverter : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
@@ -565,7 +565,7 @@ public partial class MiningView : UserControl
       if (isMined || isSubmitted || isAssembled)
       {
         List<Point> routePipe = isAssembled
-          ? [.. new Control[] { PortHatch, ItemsCanister }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>()]
+          ? [.. new Control[] { PortHatch, CanisterBlocksMinedAwaitingAnchor }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>()]
           : TraceRoutePath("neckTank", blockchain, ItemsFlights);
 
         if (isSubmitted)

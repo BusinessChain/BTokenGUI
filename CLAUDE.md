@@ -3,6 +3,7 @@
 - A virtual method returning Task whose base implementation does nothing is declared async with an empty body, as ServeInventoryToken in GetDataMessage: `protected virtual async Task ServeInventoryToken(Peer peer, Inventory inventory) { }`, never with `return Task.CompletedTask;`.
 - In forms and panels, a field's label generally stands to the right of its field, so that the fields stay vertically aligned with each other.
 - A form closes with an X button in its top right corner, never with a "Close" button.
+- The GUI and BTokenCore share one vocabulary: a name in either for something the MiningView draws begins with the picture word, such as CanisterBlocksMinedAwaitingAnchor for the canister's blocks, in the core's collection, the GUI's model and the GUI's control alike. Until BToken settles on a stable representation, a change to the picture renames the code, and a change to the code renames the picture, in the same change.
 
 # Graphics work
 

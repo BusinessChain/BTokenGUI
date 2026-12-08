@@ -19,7 +19,7 @@ public partial class Blockchain : ObservableObject
 
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
-  public ObservableCollection<Block> BlocksAwaitingAnchor { get; } = [];
+  public ObservableCollection<Block> CanisterBlocksMinedAwaitingAnchor { get; } = [];
   public ObservableCollection<Anchor> Anchors { get; } = [];
   public ObservableCollection<Chip> TXsPool { get; } = [];
   public Mining.Wallet Tank { get; }
@@ -131,8 +131,8 @@ public partial class Blockchain : ObservableObject
     if (BlockchainParent != null)
       PurgeBlocks(snapshotState.GetProperty("blocksRejected"));
 
-    if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("blocksAwaitingAnchor", out JsonElement blocksAwaitingAnchor))
-      PlaceBlocks(blocksAwaitingAnchor, BlocksAwaitingAnchor, (block, index) => Move(block, null, BlocksAwaitingAnchor, index));
+    if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("canisterBlocksMinedAwaitingAnchor", out JsonElement canisterBlocksMinedAwaitingAnchor))
+      PlaceBlocks(canisterBlocksMinedAwaitingAnchor, CanisterBlocksMinedAwaitingAnchor, (block, index) => Move(block, null, CanisterBlocksMinedAwaitingAnchor, index));
 
     PlaceChips(snapshotState);
 
@@ -285,12 +285,12 @@ public partial class Blockchain : ObservableObject
 
   void ReleaseMiniature(Block block, int index)
   {
-    Block miniature = BlocksAwaitingAnchor.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
+    Block miniature = CanisterBlocksMinedAwaitingAnchor.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
 
     if (miniature != null)
     {
-      BlocksAwaitingAnchor.Remove(miniature);
-      Move(block, BlocksAwaitingAnchor, Blocks, index);
+      CanisterBlocksMinedAwaitingAnchor.Remove(miniature);
+      Move(block, CanisterBlocksMinedAwaitingAnchor, Blocks, index);
     }
     else if (BlockchainParent == null)
       Move(block, Network, Blocks, index);

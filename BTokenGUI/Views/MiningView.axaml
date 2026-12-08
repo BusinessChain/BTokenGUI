@@ -1379,7 +1379,7 @@
                     <views:Printer DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" Canvas.Left="160.09" Canvas.Top="91.35" />
                   </Canvas>
                   <Panel Clip="{StaticResource GeometryCanister}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                    <ItemsControl x:Name="ItemsCanister" ItemsSource="{Binding BlocksAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
+                    <ItemsControl x:Name="CanisterBlocksMinedAwaitingAnchor" ItemsSource="{Binding CanisterBlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
                       <ItemsControl.ItemContainerTheme>
                         <ControlTheme TargetType="ContentPresenter">
                           <Setter Property="Margin" Value="-11.5,-6.25" />
