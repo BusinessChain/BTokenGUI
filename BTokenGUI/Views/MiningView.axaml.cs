@@ -809,7 +809,7 @@ public partial class MiningView : UserControl
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
 
     if (isInflow)
-      return TraceRoutePath("neckChip", blockchain, target);
+      return [.. new Control[] { CanisterBlocksMinedAwaitingAnchor, PortHatch }.Select(control => FindCenter(control, target)).OfType<Point>()];
 
     if (good.Origin is string)
       return TraceRoutePath("poolGuard", blockchain, target);
