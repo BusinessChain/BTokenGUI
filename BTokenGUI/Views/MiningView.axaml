@@ -1355,7 +1355,8 @@
                     </Path.Effect>
                   </Path>
                 </Panel>
-                <Button Command="{Binding OpenFormMinerCommand}" Width="109" Height="80" Margin="33,30,0,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                <Button Command="{Binding OpenFormMinerCommand}" Clip="{StaticResource GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain" Command="{Binding OpenFormTXPoolCommand}" Clip="{StaticResource GeometryTXPool}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                 <Panel IsHitTestVisible="False">
                   <Path Data="M33,30 H70 A8,40 0 0 0 70,110 H33 A8,40 0 0 1 33,30 Z M98,30 H142 A8,40 0 0 0 142,110 H98 A8,40 0 0 1 98,30 Z" Fill="{StaticResource BrushGlassLying}" />
                   <Path Data="M40,36 H66 M104,36 H136" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0.35">
