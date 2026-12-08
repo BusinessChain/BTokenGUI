@@ -2,15 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BTokenGUI.ViewModels"
              xmlns:models="using:BTokenGUI.Models"
-             x:Class="BTokenGUI.Views.ConverterView"
+             x:Class="BTokenGUI.Views.MinerView"
              x:DataType="vm:MainViewModel">
-  <Grid DataContext="{Binding Mining}" x:DataType="models:Mining" IsVisible="{Binding IsFormConverterOpen}">
+  <Grid DataContext="{Binding Mining}" x:DataType="models:Mining" IsVisible="{Binding IsFormMinerOpen}">
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
       <StackPanel Spacing="12" Margin="16">
         <Grid ColumnDefinitions="*,Auto">
-          <SelectableTextBlock Grid.Column="0" Text="Converter budget" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormConverterCommand}" />
+          <SelectableTextBlock Grid.Column="0" Text="Miner budget" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormMinerCommand}" />
         </Grid>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
           <SelectableTextBlock Grid.Column="1" Text="sats / day" VerticalAlignment="Center" />

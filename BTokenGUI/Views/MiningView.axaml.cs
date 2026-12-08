@@ -58,8 +58,8 @@ public partial class MiningView : UserControl
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
   const double RADIUS_GLOW_LED = 3;
-  static readonly Point CenterChamberPool = new(51.5, 70);
-  static readonly Point CenterChamberFusion = new(120, 70);
+  static readonly Point CenterTXPool = new(51.5, 70);
+  static readonly Point CenterMiner = new(120, 70);
 
   bool IsCyclingNeutrons;
 
@@ -401,7 +401,7 @@ public partial class MiningView : UserControl
 
     if ((isRejectedByNetwork
       ? BoxOutboundBToken.FindCenterFace(ItemsFlights)
-      : PanelConverter.TranslatePoint(CenterChamberPool, ItemsFlights)) is not Point pointPurge)
+      : PanelTXPoolMiner.TranslatePoint(CenterTXPool, ItemsFlights)) is not Point pointPurge)
       return;
 
     List<Point> route = [pointPurge];
@@ -533,8 +533,8 @@ public partial class MiningView : UserControl
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMiniature = isOutflow && good is Blockchain.Block || isAssembled;
-    bool isMined = good.Origin == blockchain.TXsPool;
-    bool isSubmitted = good.Origin == blockchain.Tank.Chips && blockchain.TXsPool.Contains(good);
+    bool isMined = good.Origin == blockchain.TXPool;
+    bool isSubmitted = good.Origin == blockchain.Tank.Chips && blockchain.TXPool.Contains(good);
 
     if ((isInflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
@@ -548,7 +548,7 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
-      : (isOutflow ? PanelConverter.TranslatePoint(CenterChamberFusion, ItemsFlights) : FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
+      : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
@@ -595,7 +595,7 @@ public partial class MiningView : UserControl
         route = [route[^1]];
       }
 
-      if ((isInflow ? PanelConverter.TranslatePoint(CenterChamberFusion, ItemsFlights) : FindCenter(controlPlace, ItemsFlights)) is Point pointEnd)
+      if ((isInflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(controlPlace, ItemsFlights)) is Point pointEnd)
       {
         List<Point> routeDuct = isPrinted
           ? FindCenter(printer, ItemsFlights) is Point pointNozzle ? [pointNozzle] : []
@@ -714,10 +714,10 @@ public partial class MiningView : UserControl
 
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
 
-    if (PanelConverter.TranslatePoint(CenterChamberFusion, CanvasFront) is Point pointConverter)
+    if (PanelTXPoolMiner.TranslatePoint(CenterMiner, CanvasFront) is Point pointMiner)
     {
-      Canvas.SetLeft(PanelFlash, pointConverter.X - PanelFlash.Width / 2);
-      Canvas.SetTop(PanelFlash, pointConverter.Y - PanelFlash.Height / 2);
+      Canvas.SetLeft(PanelFlash, pointMiner.X - PanelFlash.Width / 2);
+      Canvas.SetTop(PanelFlash, pointMiner.Y - PanelFlash.Height / 2);
 
       double[] scalesFlash = [0.15, 0.45, 0.55, 0.65];
 

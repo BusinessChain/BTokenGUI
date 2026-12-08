@@ -21,13 +21,13 @@ public partial class Blockchain : ObservableObject
   public ObservableCollection<Block> Blocks { get; } = [];
   public ObservableCollection<Block> CanisterBlocksMinedAwaitingAnchor { get; } = [];
   public ObservableCollection<Anchor> CanisterAnchorTXs { get; } = [];
-  public ObservableCollection<Chip> TXsPool { get; } = [];
+  public ObservableCollection<Chip> TXPool { get; } = [];
   public Mining.Wallet Tank { get; }
   public Network Network { get; set; }
   [ObservableProperty]
   public partial bool IsPlaced { get; set; }
   [ObservableProperty]
-  public partial bool IsFormTXsPoolOpen { get; set; }
+  public partial bool IsFormTXPoolOpen { get; set; }
   [ObservableProperty]
   public partial bool IsFormRailOpen { get; set; }
   [ObservableProperty]
@@ -63,15 +63,15 @@ public partial class Blockchain : ObservableObject
   }
 
   [RelayCommand]
-  void OpenFormTXsPool()
+  void OpenFormTXPool()
   {
-    IsFormTXsPoolOpen = true;
+    IsFormTXPoolOpen = true;
   }
 
   [RelayCommand]
-  void CloseFormTXsPool()
+  void CloseFormTXPool()
   {
-    IsFormTXsPoolOpen = false;
+    IsFormTXPoolOpen = false;
   }
 
   [RelayCommand]
@@ -144,7 +144,7 @@ public partial class Blockchain : ObservableObject
     }
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
-      PlaceTXsPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)), miner.GetProperty("accountsRevenue"));
+      PlaceTXPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)), miner.GetProperty("accountsRevenue"));
 
     JsonElement tip = snapshotState.GetProperty("tip");
 
@@ -181,7 +181,7 @@ public partial class Blockchain : ObservableObject
     }
   }
 
-  void PlaceTXsPool(JsonElement tXPool, IEnumerable<Block> blocksNew, JsonElement accountsRevenue)
+  void PlaceTXPool(JsonElement tXPool, IEnumerable<Block> blocksNew, JsonElement accountsRevenue)
   {
     if (IsPlaced)
       BlocksTakingTXs.AddRange(blocksNew);
@@ -191,11 +191,11 @@ public partial class Blockchain : ObservableObject
 
     List<Chip> chipsLeaving = [];
 
-    foreach (Chip chip in TXsPool.ToList())
+    foreach (Chip chip in TXPool.ToList())
       if (tXsWithoutChip.Remove(chip.Hash))
         continue;
       else if (chip.IsExploding)
-        TXsPool.Remove(chip);
+        TXPool.Remove(chip);
       else
         chipsLeaving.Add(chip);
 
@@ -208,16 +208,16 @@ public partial class Blockchain : ObservableObject
       Chip chip = new(tXJSON);
 
       if (tXJSON.TryGetProperty("addressSource", out JsonElement addressSource) && addressesMiner.Contains(addressSource.GetString()))
-        Move(chip, Tank.Chips, TXsPool, TXsPool.Count);
+        Move(chip, Tank.Chips, TXPool, TXPool.Count);
       else if (chip.IPPeerRelaying != null)
-        Move(chip, chip.IPPeerRelaying, TXsPool, TXsPool.Count);
+        Move(chip, chip.IPPeerRelaying, TXPool, TXPool.Count);
       else
-        TXsPool.Add(chip);
+        TXPool.Add(chip);
     }
 
-    long feeMax = TXsPool.Select(chip => chip.Fee).DefaultIfEmpty().Max();
+    long feeMax = TXPool.Select(chip => chip.Fee).DefaultIfEmpty().Max();
 
-    foreach (Chip chip in TXsPool)
+    foreach (Chip chip in TXPool)
       chip.FeeRelative = feeMax == 0 ? 1 : (double)chip.Fee / feeMax;
 
     if (IsDepartingTXs || BlocksTakingTXs.Any(block => block.IsFlying))
@@ -241,7 +241,7 @@ public partial class Blockchain : ObservableObject
 
     foreach (Chip chip in chipsLeaving)
       if (blocksTX.TryGetValue(chip.Hash, out Block block))
-        Send(chip, TXsPool, block);
+        Send(chip, TXPool, block);
       else
         chip.IsExploding = true;
 

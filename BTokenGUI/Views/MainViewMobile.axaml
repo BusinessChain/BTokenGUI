@@ -23,8 +23,8 @@
       </TabItem>
     </TabControl>
     <views:WithdrawalView />
-    <views:ConverterView />
-    <views:TXsPoolView />
+    <views:MinerView />
+    <views:TXPoolView />
     <views:AnchorsView />
     <views:RailView DataContext="{Binding BlockchainBitcoin}" />
     <views:RailView DataContext="{Binding BlockchainBToken}" />

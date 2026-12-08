@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace BTokenGUI.Views;
 
-public partial class TXsPoolView : UserControl
+public partial class MinerView : UserControl
 {
-  public TXsPoolView()
+  public MinerView()
   {
     InitializeComponent();
   }

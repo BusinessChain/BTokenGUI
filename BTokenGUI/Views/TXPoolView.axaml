@@ -2,18 +2,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BTokenGUI.ViewModels"
              xmlns:models="using:BTokenGUI.Models"
-             x:Class="BTokenGUI.Views.TXsPoolView"
+             x:Class="BTokenGUI.Views.TXPoolView"
              x:DataType="vm:MainViewModel">
-  <Grid DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain" IsVisible="{Binding IsFormTXsPoolOpen}">
+  <Grid DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain" IsVisible="{Binding IsFormTXPoolOpen}">
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
       <StackPanel Spacing="12" Margin="16">
         <Grid ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="TX pool" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormTXsPoolCommand}" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormTXPoolCommand}" />
         </Grid>
         <ScrollViewer MaxHeight="240">
-          <ItemsControl ItemsSource="{Binding TXsPool}">
+          <ItemsControl ItemsSource="{Binding TXPool}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="models:Blockchain+Chip">
                 <Button Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">

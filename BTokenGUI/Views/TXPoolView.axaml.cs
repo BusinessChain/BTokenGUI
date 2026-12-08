@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace BTokenGUI.Views;
 
-public partial class ConverterView : UserControl
+public partial class TXPoolView : UserControl
 {
-  public ConverterView()
+  public TXPoolView()
   {
     InitializeComponent();
   }

@@ -45,7 +45,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   public partial bool IsMining { get; set; }
 
   [ObservableProperty]
-  public partial bool IsFormConverterOpen { get; set; }
+  public partial bool IsFormMinerOpen { get; set; }
 
   [ObservableProperty]
   public partial string AddressWithdrawal { get; set; }
@@ -142,20 +142,20 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   }
 
   [RelayCommand]
-  void OpenFormConverter()
+  void OpenFormMiner()
   {
     ClearErrors();
 
     if (BudgetNode > 0)
       Budget = COUNT_PERIODS_BUDGET_DAY * BudgetNode;
 
-    IsFormConverterOpen = true;
+    IsFormMinerOpen = true;
   }
 
   [RelayCommand]
-  void CloseFormConverter()
+  void CloseFormMiner()
   {
-    IsFormConverterOpen = false;
+    IsFormMinerOpen = false;
   }
 
   async Task SendRequestMiner(string method, object parameters)
