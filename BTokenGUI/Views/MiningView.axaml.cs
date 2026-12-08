@@ -422,17 +422,13 @@ public partial class MiningView : UserControl
   {
     Blockchain blockchain = good.Chain;
 
-    if (FindCenter(FindControl(good.Origin is Mining.Wallet tank ? tank.Chips : good.Origin), ItemsFlights) is not Point pointTank)
+    if (FindCenter(FindControl(good.Origin is Mining.Wallet tank ? tank.Chips : good.Origin), ItemsFlights) is not Point pointOrigin)
       return;
 
-    List<Point> routeTube = TraceRoutePath("tubeAnchor", blockchain, ItemsFlights);
+    List<Point> routeNeck = good.Origin is Mining.Wallet ? [] : TraceRoutePath("neckTank", blockchain, ItemsFlights);
+    List<Point> route = [pointOrigin];
 
-    if (good.Origin is Mining.Wallet && TraceRoutePath("tubeFunds", blockchain, ItemsFlights) is [.., Point pointMerge] routeFunds)
-      routeTube = [.. routeFunds, .. routeTube.Skip(routeTube.IndexOf(routeTube.MinBy(point => Point.Distance(point, pointMerge))))];
-
-    List<Point> route = [pointTank];
-
-    foreach (Point point in routeTube.Concat(TraceRoutePath("pipeBox", blockchain, ItemsFlights).AsEnumerable().Reverse()))
+    foreach (Point point in routeNeck.Concat(TraceRoutePath("tubeFunds", blockchain, ItemsFlights)).Concat(TraceRoutePath("pipeBox", blockchain, ItemsFlights).AsEnumerable().Reverse()))
       ExtendRoute(route, point);
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
