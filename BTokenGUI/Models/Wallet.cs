@@ -217,11 +217,13 @@ public partial class Wallet : ObservableObject
     if (accountsRevenue.ValueKind != JsonValueKind.Array)
       return;
 
+    uint countSegments = miner.GetProperty("countSegments").GetUInt32();
+
     foreach (JsonElement account in accountsRevenue.EnumerateArray())
     {
       string address = account.GetProperty("address").GetString();
 
-      while (!KeysPrivateChild.ContainsKey(address))
+      while (!KeysPrivateChild.ContainsKey(address) && IndexDerivationNext < countSegments)
         if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, IndexDerivationNext++) is string keyPrivateChild)
           KeysPrivateChild[Crypto.ComputeHash160(Crypto.GetKeyPublic(keyPrivateChild)).BinaryToBase58Check()] = keyPrivateChild;
     }

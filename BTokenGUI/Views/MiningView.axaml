@@ -37,12 +37,6 @@
     <Style Selector="ItemsControl.flights :is(Control).flying">
       <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="ContentPresenter.enclosed :is(Control).body">
-      <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="ContentPresenter.enclosed :is(Control).halo">
-      <Setter Property="Opacity" Value="0.5" />
-    </Style>
     <Style Selector="Panel.fading">
       <Style.Animations>
         <Animation Duration="0:0:1" FillMode="Forward">
@@ -867,29 +861,23 @@
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutron" x:DataType="models:Blockchain+Chip">
       <Panel Width="32" Height="32" Classes.flying="{Binding IsFlying}" Classes.fading="{Binding IsExploding}">
-        <Panel Classes="halo">
-          <Ellipse Width="7" Height="7" Fill="{Binding BrushPair}" Opacity="{Binding FeeRelative}">
-            <Ellipse.Effect>
-              <BlurEffect Radius="3" />
-            </Ellipse.Effect>
-          </Ellipse>
-        </Panel>
-        <Panel Classes="body">
-          <Ellipse Width="3" Height="3" Fill="{Binding BrushPair}" />
-          <Ellipse Width="1.4" Height="1.4" Fill="White" />
-        </Panel>
+        <Ellipse Width="7" Height="7" Fill="{Binding BrushPair}" Opacity="{Binding FeeRelative}">
+          <Ellipse.Effect>
+            <BlurEffect Radius="3" />
+          </Ellipse.Effect>
+        </Ellipse>
+        <Ellipse Width="3" Height="3" Fill="{Binding BrushPair}" />
+        <Ellipse Width="1.4" Height="1.4" Fill="White" />
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplateMiniature" x:DataType="models:Blockchain+Block">
       <Panel Width="32" Height="32" Classes.flying="{Binding IsFlying}">
-        <Panel Classes="halo">
-          <Ellipse Width="16" Height="28" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Opacity="0.6">
-            <Ellipse.Effect>
-              <BlurEffect Radius="6" />
-            </Ellipse.Effect>
-          </Ellipse>
-        </Panel>
-        <LayoutTransformControl Classes="body" LayoutTransform="scale(0.25)" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Ellipse Width="16" Height="28" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Opacity="0.6">
+          <Ellipse.Effect>
+            <BlurEffect Radius="6" />
+          </Ellipse.Effect>
+        </Ellipse>
+        <LayoutTransformControl LayoutTransform="scale(0.25)" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Panel>
             <views:BlockBToken BorderBrush="{Binding BrushPair}" Inside="{x:Null}" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <views:BlockBitcoin Inside="{x:Null}" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNull}}" />
@@ -936,17 +924,13 @@
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutronBitcoin" x:DataType="models:Blockchain+Good">
       <Panel Width="32" Height="32">
-        <Panel Classes="halo">
-          <Ellipse Width="22.136" Height="22.136" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Opacity="0.8">
-            <Ellipse.Effect>
-              <BlurEffect Radius="9.487" />
-            </Ellipse.Effect>
-          </Ellipse>
-        </Panel>
-        <Panel Classes="body">
-          <Ellipse Width="9.487" Height="9.487" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" />
-          <Ellipse Width="4.427" Height="4.427" Fill="White" />
-        </Panel>
+        <Ellipse Width="22.136" Height="22.136" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Opacity="0.8">
+          <Ellipse.Effect>
+            <BlurEffect Radius="9.487" />
+          </Ellipse.Effect>
+        </Ellipse>
+        <Ellipse Width="9.487" Height="9.487" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" />
+        <Ellipse Width="4.427" Height="4.427" Fill="White" />
         <Path Classes="flash" Data="M4.932,16 A11.068,11.068 0 1 1 27.068,16 A11.068,11.068 0 1 1 4.932,16 Z" Fill="White" Opacity="0">
           <Path.Effect>
             <BlurEffect Radius="6" />
@@ -1075,7 +1059,7 @@
                   <Path Classes="shine" Data="M178.86,-82.9522 H189.66 V-79.4522 M194.035,-80.8272 V50.6924" />
                   <Path Data="M179.66,-82.0772 H188.86 V-80.3272 H179.66 Z" Fill="#05070A" />
                   <Path Classes="busbarChip" Data="M189.51,50.1914 V-86.4522 L184.26,-81.2022" />
-                  <Path Classes="neckTank bore" Data="M189.51,112.9424 V98.1994" StrokeThickness="12" />
+                  <Path Classes="neckTank" Data="M189.51,112.9424 V98.1994" />
                 </Panel>
               </Panel>
               <Panel x:Name="PanelTXPoolMiner" Width="164" Height="140" Margin="0,114,-10.81,0" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}">
@@ -1306,8 +1290,7 @@
                       </Path.Effect>
                     </Path>
                     <views:Printer Canvas.Left="206.85" Canvas.Top="-250.6" />
-                    <Path Classes="pipeBox bore" Data="{StaticResource GeometryPipeBoxAxis}" StrokeThickness="31.2" />
-                    <Path Classes="bore" Data="M195.75,-271.31 H214.85" StrokeThickness="31.2" />
+                    <Path Classes="pipeBox" Data="{StaticResource GeometryPipeBoxAxis}" />
                   </Canvas>
                   <views:BoxOutbound x:Name="BoxOutboundBToken" Network="{Binding}" Shadow="{Binding #CanvasShadowOutbound}" Canvas.Left="-105.3" Canvas.Top="-66.31" />
                   <Path Data="M52.76,54.4 H62.36 V85.6 H52.76 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" />
@@ -1332,8 +1315,8 @@
                   <Path Data="M61.96,70 A2.8,14 0 1 1 67.56,70 A2.8,14 0 1 1 61.96,70 Z" Fill="#05070A" />
                   <Path Data="M65.36,49.1 A4.2,21 0 0 1 68.66,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
                   <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}">
-                    <Path Classes="bellows bore" Data="M-75.31,52.76 L-75.31,35.33" StrokeThickness="41" />
-                    <Path Classes="poolGuard bore" Data="{StaticResource GeometryPoolGuardAxis}" StrokeThickness="31.2" />
+                    <Path Classes="bellows" Data="M-75.31,52.76 L-75.31,35.33" />
+                    <Path Classes="poolGuard" Data="{StaticResource GeometryPoolGuardAxis}" />
                   </Canvas>
                 </Canvas>
                 <Panel IsHitTestVisible="False">
@@ -1346,7 +1329,6 @@
                   <Path Data="M98,50 A4,20 0 1 1 98,90 A4,20 0 1 1 98,50 Z" Fill="#05070A" />
                   <Path Data="M97.6,33.75 A0.4,1.4 0 1 1 98.4,33.75 A0.4,1.4 0 1 1 97.6,33.75 Z M102.7265,44.3674 A0.4,1.4 0 1 1 103.5265,44.3674 A0.4,1.4 0 1 1 102.7265,44.3674 Z M104.85,70 A0.4,1.4 0 1 1 105.65,70 A0.4,1.4 0 1 1 104.85,70 Z M102.7265,95.6326 A0.4,1.4 0 1 1 103.5265,95.6326 A0.4,1.4 0 1 1 102.7265,95.6326 Z M97.6,106.25 A0.4,1.4 0 1 1 98.4,106.25 A0.4,1.4 0 1 1 97.6,106.25 Z M92.4735,95.6326 A0.4,1.4 0 1 1 93.2735,95.6326 A0.4,1.4 0 1 1 92.4735,95.6326 Z M90.35,70 A0.4,1.4 0 1 1 91.15,70 A0.4,1.4 0 1 1 90.35,70 Z M92.4735,44.3674 A0.4,1.4 0 1 1 93.2735,44.3674 A0.4,1.4 0 1 1 92.4735,44.3674 Z" Fill="#1A1E25" />
                   <Path Data="M98.6,27.7 A8.5,42.5 0 0 1 105.015,46" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.4" />
-                  <Path Classes="bore" Data="M70,70 H98" StrokeThickness="40" />
                 </Panel>
                 <Panel IsHitTestVisible="False" Clip="{StaticResource GeometryTXPool}">
                   <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
@@ -1496,7 +1478,7 @@
                   <Path Data="{StaticResource GeometryTubeFunds}" Stroke="White" StrokeThickness="7" StrokeDashArray="0.036,0.164" StrokeDashOffset="-0.05" Opacity="0.6" />
                 </Canvas>
                 <Path Data="{StaticResource GeometryHoseFunds}" Stroke="#3A3F46" StrokeThickness="0.3" StrokeJoin="Round" />
-                <Path Classes="tubeFunds bore" Data="{StaticResource GeometryTubeFunds}" StrokeThickness="7" />
+                <Path Classes="tubeFunds" Data="{StaticResource GeometryTubeFunds}" />
               </Canvas>
             </Grid>
             <ItemsControl x:Name="ItemsBlocksBToken" Classes="pedestal" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,110.5946,59.6,10">

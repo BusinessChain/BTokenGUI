@@ -464,25 +464,6 @@ public partial class MiningView : UserControl
       await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
   }
 
-  void EncloseInBores(Control container)
-  {
-    List<(Geometry Bore, Matrix Matrix)> bores = [];
-
-    foreach (Path path in this.GetVisualDescendants().OfType<Path>().Where(path => path.Classes.Contains("bore")))
-      if (ItemsFlights.TransformToVisual(path) is Matrix matrix && path.Data.GetWidenedGeometry(new Pen { Thickness = path.StrokeThickness }) is Geometry bore)
-        bores.Add((bore, matrix));
-
-    container.PropertyChanged += (_, args) =>
-    {
-      if (args.Property != Canvas.LeftProperty && args.Property != Canvas.TopProperty)
-        return;
-
-      Point pointCenter = new(Canvas.GetLeft(container) + OFFSET_CENTER_GEM, Canvas.GetTop(container) + OFFSET_CENTER_GEM);
-
-      container.Classes.Set("enclosed", bores.Any(bore => bore.Bore.FillContains(pointCenter * bore.Matrix)));
-    };
-  }
-
   protected override void OnDataContextChanged(EventArgs e)
   {
     base.OnDataContextChanged(e);
@@ -519,8 +500,6 @@ public partial class MiningView : UserControl
     container.Opacity = 0;
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
-
-    EncloseInBores(container);
 
     if (good.Origin is Blockchain.Anchor or Mining.Wallet || good.Destination is List<string>)
     {
