@@ -468,6 +468,25 @@ public partial class MiningView : UserControl
       await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
   }
 
+  void EncloseInBores(Control container)
+  {
+    List<(Geometry Bore, Matrix Matrix)> bores = [];
+
+    foreach (Path path in this.GetVisualDescendants().OfType<Path>().Where(path => path.Classes.Contains("bore")))
+      if (ItemsFlights.TransformToVisual(path) is Matrix matrix && path.Data.GetWidenedGeometry(new Pen { Thickness = path.StrokeThickness }) is Geometry bore)
+        bores.Add((bore, matrix));
+
+    container.PropertyChanged += (_, args) =>
+    {
+      if (args.Property != Canvas.LeftProperty && args.Property != Canvas.TopProperty)
+        return;
+
+      Point pointCenter = new(Canvas.GetLeft(container) + OFFSET_CENTER_GEM, Canvas.GetTop(container) + OFFSET_CENTER_GEM);
+
+      container.Classes.Set("enclosed", bores.Any(bore => bore.Bore.FillContains(pointCenter * bore.Matrix)));
+    };
+  }
+
   protected override void OnDataContextChanged(EventArgs e)
   {
     base.OnDataContextChanged(e);
@@ -504,6 +523,8 @@ public partial class MiningView : UserControl
     container.Opacity = 0;
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+
+    EncloseInBores(container);
 
     if (good.Origin is Blockchain.Anchor or Mining.Wallet || good.Destination is List<string>)
     {
@@ -560,10 +581,9 @@ public partial class MiningView : UserControl
     Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
-    bool isMiniature = isOutflow && good is Blockchain.Block || isAssembled;
     bool isMined = good.Origin == blockchain.TXPool;
 
-    if ((isInflow || isPrinted) && !isMiniature)
+    if (isInflow || isFed)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
     if (isMined || good.Origin is string)
@@ -584,7 +604,7 @@ public partial class MiningView : UserControl
       container.Opacity = isInflow || isOutflow || iPsParts != null ? 0 : 1;
 
       if (isInflow || isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (isMiniature ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
+        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (good is Blockchain.Block ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
 
       if (iPsParts != null)
       {
@@ -600,9 +620,6 @@ public partial class MiningView : UserControl
           ExtendRoute(route, point);
 
         await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
-
-        if (isAssembled)
-          ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
         route = [route[^1]];
       }
