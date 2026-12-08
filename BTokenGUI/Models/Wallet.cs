@@ -48,6 +48,8 @@ public partial class Wallet : ObservableObject
   string KeyPrivate;
   byte[] ChainCode;
   byte[] KeyPublic;
+  Dictionary<string, string> KeysPrivateChild;
+  uint IndexDerivationNext;
   ILiteCollection<BsonDocument> TXsStored;
   ILiteCollection<BsonDocument> StateStored;
   ILiteCollection<BsonDocument> HashesBlockScanned;
@@ -103,6 +105,8 @@ public partial class Wallet : ObservableObject
     KeyPrivate = parts[0];
     ChainCode = chainCode;
     KeyPublic = keyPublic;
+    KeysPrivateChild = [];
+    IndexDerivationNext = 0;
     Address = Crypto.ComputeHash160(KeyPublic).BinaryToBase58Check();
     KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, KeyPublic);
   }
@@ -203,6 +207,23 @@ public partial class Wallet : ObservableObject
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or JsonException or KeyNotFoundException or IOException or FormatException)
     {
       StateBackupLast = exception.Message;
+    }
+  }
+
+  internal void DeriveKeysPrivateChild(JsonElement miner)
+  {
+    JsonElement accountsRevenue = miner.GetProperty("accountsRevenue");
+
+    if (accountsRevenue.ValueKind != JsonValueKind.Array)
+      return;
+
+    foreach (JsonElement account in accountsRevenue.EnumerateArray())
+    {
+      string address = account.GetProperty("address").GetString();
+
+      while (!KeysPrivateChild.ContainsKey(address))
+        if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, IndexDerivationNext++) is string keyPrivateChild)
+          KeysPrivateChild[Crypto.ComputeHash160(Crypto.GetKeyPublic(keyPrivateChild)).BinaryToBase58Check()] = keyPrivateChild;
     }
   }
 

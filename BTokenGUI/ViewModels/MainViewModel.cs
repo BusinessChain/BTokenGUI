@@ -114,6 +114,8 @@ public partial class MainViewModel : ObservableObject
           StatusConnection = "Connected to node";
         });
 
+        Wallet.DeriveKeysPrivateChild(blockchainsJSON.GetProperty("BToken").GetProperty("miner"));
+
         await Wallet.UpdateBalance().ConfigureAwait(false);
 
         JsonElement tipBToken = blockchainsJSON.GetProperty("BToken").GetProperty("tip");
