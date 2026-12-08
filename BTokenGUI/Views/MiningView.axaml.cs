@@ -52,6 +52,7 @@ public partial class MiningView : UserControl
   const double LENGTH_PULSE = 18;
   const double SPEED_PULSE = 512;
   const double SECONDS_GAP_PULSES = 0.3;
+  const double SECONDS_LAG_PULSE = 2;
   const double DISTANCE_MIN_PEERS = 54;
   const int COUNT_PEERS_LED = 10;
   const double TAU_RED_QUEUE = 25;
@@ -507,7 +508,7 @@ public partial class MiningView : UserControl
       return;
     }
 
-    if (good.Origin == blockchain.Anchors)
+    if (good.Origin == blockchain.CanisterAnchorTXs)
     {
       if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointTank)
       {
@@ -558,7 +559,10 @@ public partial class MiningView : UserControl
         await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (isMiniature ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
 
       if (iPsParts != null)
+      {
+        await Task.Delay(TimeSpan.FromSeconds(SECONDS_LAG_PULSE));
         await PulsePeers(blockchain.Network, iPsParts, isOutward: false, brush: null);
+      }
 
       container.Opacity = 1;
 

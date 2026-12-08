@@ -1407,7 +1407,7 @@
                   <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
                     <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Canvas.Left="139.7" Canvas.Top="40.141" RenderTransformOrigin="18,8.459" RenderTransform="scale(0.7)" />
                     <ContentControl Theme="{StaticResource ThemeTank}" Canvas.Left="121.7" Canvas.Top="-22.943">
-                      <ItemsControl Classes="heap" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateAnchor}" />
+                      <ItemsControl Classes="heap" ItemsSource="{Binding CanisterAnchorTXs}" ItemTemplate="{StaticResource TemplateAnchor}" />
                     </ContentControl>
                     <Button Command="{Binding OpenFormAnchorsCommand}" Canvas.Left="141.7" Canvas.Top="-10.593" Width="32" Height="52.221" Padding="0" Background="Transparent" BorderThickness="0" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />
                     <Path Classes="neckAnchor" Data="M157.7,48.6 V37.057" />

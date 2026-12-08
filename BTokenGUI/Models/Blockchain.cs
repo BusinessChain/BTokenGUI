@@ -20,7 +20,7 @@ public partial class Blockchain : ObservableObject
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
   public ObservableCollection<Block> CanisterBlocksMinedAwaitingAnchor { get; } = [];
-  public ObservableCollection<Anchor> Anchors { get; } = [];
+  public ObservableCollection<Anchor> CanisterAnchorTXs { get; } = [];
   public ObservableCollection<Chip> TXsPool { get; } = [];
   public Mining.Wallet Tank { get; }
   public Network Network { get; set; }
@@ -119,8 +119,8 @@ public partial class Blockchain : ObservableObject
 
   public void Update(JsonElement snapshotState)
   {
-    Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor = Anchors
-      .Select(anchor => (anchor, Anchors))
+    Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor = CanisterAnchorTXs
+      .Select(anchor => (anchor, CanisterAnchorTXs))
       .Concat(Blocks.SelectMany(block => block.Anchors.Select(anchor => (anchor, block.Anchors))))
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
 
@@ -338,7 +338,7 @@ public partial class Blockchain : ObservableObject
 
       anchor.Update(anchorJSON);
 
-      if (anchor.IsSent && !isSentBefore && place == Anchors)
+      if (anchor.IsSent && !isSentBefore && place == CanisterAnchorTXs)
         SendCopy(anchor);
 
       Block blockConfirmed = anchor.HeightConfirmed == 0 ? null : Blocks.FirstOrDefault(block => block.Height == anchor.HeightConfirmed);
@@ -354,7 +354,7 @@ public partial class Blockchain : ObservableObject
       else
         anchor.ReasonForNotGlowing = null;
 
-      ObservableCollection<Anchor> destination = anchor.HeightConfirmed == 0 ? Anchors : blockConfirmed?.Anchors;
+      ObservableCollection<Anchor> destination = anchor.HeightConfirmed == 0 ? CanisterAnchorTXs : blockConfirmed?.Anchors;
 
       if (destination == place)
         continue;
@@ -374,9 +374,9 @@ public partial class Blockchain : ObservableObject
 
   void ShowTXsSent()
   {
-    foreach ((string hash, List<string> iPsPeers) in Network.TakeTXsSentNew(hashTX => !Anchors.Any(anchorPlaced => anchorPlaced.Hash == hashTX && anchorPlaced.IsFlying)))
+    foreach ((string hash, List<string> iPsPeers) in Network.TakeTXsSentNew(hashTX => !CanisterAnchorTXs.Any(anchorPlaced => anchorPlaced.Hash == hashTX && anchorPlaced.IsFlying)))
     {
-      Anchor anchor = Anchors.FirstOrDefault(anchorPlaced => anchorPlaced.Hash == hash);
+      Anchor anchor = CanisterAnchorTXs.FirstOrDefault(anchorPlaced => anchorPlaced.Hash == hash);
       Good copy = Flights.FirstOrDefault(good => good.Origin == (anchor ?? (object)Tank) && good.Destination == null);
 
       if (copy != null)
@@ -399,7 +399,7 @@ public partial class Blockchain : ObservableObject
     foreach (JsonElement anchorJSON in anchorer.GetProperty("anchors").EnumerateArray().Where(anchorJSON => anchorJSON.GetProperty("heightConfirmed").GetInt32() == 0))
     {
       string hash = anchorJSON.GetProperty("hash").GetString();
-      Anchor anchor = Anchors.Concat(Blocks.SelectMany(block => block.Anchors)).First(anchorPlaced => anchorPlaced.Hash == hash);
+      Anchor anchor = CanisterAnchorTXs.Concat(Blocks.SelectMany(block => block.Anchors)).First(anchorPlaced => anchorPlaced.Hash == hash);
       string prefixCategory = anchorJSON.GetProperty("isMissed").GetBoolean() ? "missed " : "";
       List<JsonElement> outputsJSON = anchorJSON.GetProperty("outputs").EnumerateArray().ToList();
 
@@ -520,7 +520,7 @@ public partial class Blockchain : ObservableObject
   {
     Flights.Remove(good);
 
-    if (good is Anchor { IsSent: true, Origin: null } && Anchors.Contains(good))
+    if (good is Anchor { IsSent: true, Origin: null } && CanisterAnchorTXs.Contains(good))
       SendCopy(good);
 
     good.IsFlying = false;

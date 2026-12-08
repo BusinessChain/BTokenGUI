@@ -13,7 +13,7 @@
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormAnchorsCommand}" />
         </Grid>
         <ScrollViewer MaxHeight="600">
-          <ItemsControl ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateEntryAnchor}" />
+          <ItemsControl ItemsSource="{Binding CanisterAnchorTXs}" ItemTemplate="{StaticResource TemplateEntryAnchor}" />
         </ScrollViewer>
       </StackPanel>
     </Border>
