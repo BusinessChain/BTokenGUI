@@ -539,7 +539,7 @@ public partial class MiningView : UserControl
     if ((isInflow || isPrinted) && !isMiniature)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
-    if (isMined || good.Origin is string)
+    if (isMined || isSubmitted || good.Origin is string)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
 
     List<Point> route = good.Origin is string iPPeer
@@ -587,10 +587,8 @@ public partial class MiningView : UserControl
 
         await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
 
-        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources[isMined ? "TemplateChip" : isSubmitted ? "TemplateNeutron" : "TemplateNeutronBitcoin"];
-
-        if (isMined)
-          await AnimateCondensation((ContentPresenter)container, isDissolving: false);
+        if (isAssembled)
+          ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
         route = [route[^1]];
       }
