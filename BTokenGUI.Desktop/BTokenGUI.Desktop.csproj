@@ -5,6 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\BTokenGUI\Assets\BToken.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

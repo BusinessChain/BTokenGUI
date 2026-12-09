@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="Assets\BToken.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\BTokenCore\BTokenSigner\BTokenSigner.csproj" />
   </ItemGroup>
 
