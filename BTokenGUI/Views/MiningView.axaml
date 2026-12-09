@@ -224,7 +224,7 @@
           <Panel>
             <Path Classes="body" Data="M2,8.459 A16,4.571 0 0 0 34,8.459 L34,7.006 A16,4.571 0 0 0 2,7.006 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
             <Path Classes="top" Data="M2,7.006 A16,4.571 0 1 1 34,7.006 A16,4.571 0 1 1 2,7.006 Z" Fill="{StaticResource BrushMetalTop}" />
-            <Path Classes="bore" Data="M14,7.006 A4,1.143 0 1 1 22,7.006 A4,1.143 0 1 1 14,7.006 Z" Fill="#05070A" IsVisible="False" />
+            <Path Classes="bore" Data="M14.25,6.363 H21.75 A2.25,0.643 0 0 1 21.75,7.649 H14.25 A2.25,0.643 0 0 1 14.25,6.363 Z" Fill="#05070A" IsVisible="False" />
             <Path Classes="holes" Data="M29.603,8.509 A1.1,0.314 0 1 1 31.803,8.509 A1.1,0.314 0 1 1 29.603,8.509 Z M29.603,5.503 A1.1,0.314 0 1 1 31.803,5.503 A1.1,0.314 0 1 1 29.603,5.503 Z M4.197,8.509 A1.1,0.314 0 1 1 6.397,8.509 A1.1,0.314 0 1 1 4.197,8.509 Z M4.197,5.503 A1.1,0.314 0 1 1 6.397,5.503 A1.1,0.314 0 1 1 4.197,5.503 Z M22.162,10.635 A1.1,0.314 0 1 1 24.362,10.635 A1.1,0.314 0 1 1 22.162,10.635 Z M22.162,3.377 A1.1,0.314 0 1 1 24.362,3.377 A1.1,0.314 0 1 1 22.162,3.377 Z M11.638,10.635 A1.1,0.314 0 1 1 13.838,10.635 A1.1,0.314 0 1 1 11.638,10.635 Z M11.638,3.377 A1.1,0.314 0 1 1 13.838,3.377 A1.1,0.314 0 1 1 11.638,3.377 Z" Fill="#1A1E25" />
             <Path Classes="hubSide" Data="M7,6.171 A11,3.143 0 0 0 29,6.171 L29,3.531 A11,3.143 0 0 0 7,3.531 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
             <Path Classes="hubTop" Data="M7,3.531 A11,3.143 0 1 1 29,3.531 A11,3.143 0 1 1 7,3.531 Z" Fill="{StaticResource BrushMetalTop}" />
@@ -933,11 +933,6 @@
         </Ellipse>
         <Ellipse Width="9.487" Height="9.487" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" />
         <Ellipse Width="4.427" Height="4.427" Fill="White" />
-        <Path Classes="flash" Data="M4.932,16 A11.068,11.068 0 1 1 27.068,16 A11.068,11.068 0 1 1 4.932,16 Z" Fill="White" Opacity="0">
-          <Path.Effect>
-            <BlurEffect Radius="6" />
-          </Path.Effect>
-        </Path>
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutronAnchor" x:DataType="models:Blockchain+Anchor">
@@ -954,6 +949,11 @@
         </Ellipse>
         <Ellipse Width="4.7" Height="4.7" Fill="{Binding BrushPair}" />
         <Ellipse Width="2.2" Height="2.2" Fill="White" />
+        <Path Classes="flash" Data="M8,16 A8,8 0 1 1 24,16 A8,8 0 1 1 8,16 Z" Fill="White" Opacity="0">
+          <Path.Effect>
+            <BlurEffect Radius="4" />
+          </Path.Effect>
+        </Path>
       </Panel>
     </DataTemplate>
     <ControlTheme x:Key="ThemeBlockchain" TargetType="ItemsControl">

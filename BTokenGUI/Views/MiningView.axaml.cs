@@ -26,13 +26,13 @@ public partial class MiningView : UserControl
   const double SECONDS_FLIGHT = 2.4;
   const double SECONDS_INFLOW = 3;
   const double SECONDS_REACTION = 3;
-  const double SECONDS_DRAW = 1.25;
-  const double SECONDS_CREATION = 2 * SECONDS_DRAW;
   const double SPACING_ROUTE = 6;
   const double SPEED_OUTFLOW = 128;
   const double SECONDS_HEAT = 1.25;
   const double SECONDS_COOL = 1.25;
   const double SECONDS_SWIRL = SECONDS_HEAT + SECONDS_REACTION + SECONDS_COOL;
+  const double SECONDS_CONVERSION = SECONDS_HEAT + SECONDS_REACTION / 2;
+  const double SECONDS_SPARK = 0.4;
   const double OPACITY_PLASMA = 0.85;
   const double SECONDS_PRINT = 4;
   const double HEIGHT_PRINT = 78;
@@ -422,7 +422,9 @@ public partial class MiningView : UserControl
   {
     Blockchain blockchain = good.Chain;
 
-    if (FindCenter(FindControl(good.Origin is Mining.Wallet tank ? tank.Chips : good.Origin), ItemsFlights) is not Point pointOrigin)
+    Control controlOrigin = FindControl(good.Origin is Mining.Wallet tank ? tank.Chips : good.Origin);
+
+    if (FindCenter(controlOrigin, ItemsFlights) is not Point pointOrigin)
       return;
 
     List<Point> route = [pointOrigin];
@@ -431,6 +433,9 @@ public partial class MiningView : UserControl
       ExtendRoute(route, point);
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
+
+    if (good.Origin is Blockchain.Anchor)
+      _ = AnimateGlow(controlOrigin, SECONDS_SPARK);
 
     await FlowRoute(container, route);
     await AnimateCondensation(container, isDissolving: true);
@@ -446,7 +451,7 @@ public partial class MiningView : UserControl
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
 
     await FlowRoute(container, [route[0]]);
-    await AnimateRoute(container, route, OFFSET_CENTER_GEM, SECONDS_CREATION + SECONDS_INFLOW, new CubicEaseInOut());
+    await AnimateRoute(container, route, OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
     await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
 
     if (FindCenter(FindControl(chip), ItemsFlights) is Point pointPlace)
@@ -557,7 +562,7 @@ public partial class MiningView : UserControl
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
     bool isMined = good.Origin == blockchain.TXPool;
 
-    if (isInflow || isFed)
+    if (isFed)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
     if (isMined || good.Origin is string)
@@ -577,8 +582,8 @@ public partial class MiningView : UserControl
       Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
       container.Opacity = isInflow || isOutflow || iPsParts != null ? 0 : 1;
 
-      if (isInflow || isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (good is Blockchain.Block ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
+      if (isOutflow)
+        await Convert(container, SECONDS_INFLOW, good is Blockchain.Anchor);
 
       if (iPsParts != null)
       {
@@ -608,7 +613,7 @@ public partial class MiningView : UserControl
       if ((isInflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(controlPlace, ItemsFlights)) is Point pointEnd)
       {
         List<Point> routeDuct = isPrinted
-          ? FindCenter(printer, ItemsFlights) is Point pointNozzle ? [pointNozzle] : []
+          ? FindCenter(printer, ItemsFlights) is Point pointParser ? [pointParser] : []
           : isMined
           ? []
           : TraceRouteDuct(blockchain, good, isInflow, isOutflow, ItemsFlights);
@@ -634,7 +639,7 @@ public partial class MiningView : UserControl
         {
           _ = CycleNeutrons(container);
 
-          await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
+          await Convert(container, 0, isProduct: false);
         }
 
         if (isFed)
@@ -687,7 +692,7 @@ public partial class MiningView : UserControl
 
     printer.CountBlocksQueued -= 1;
 
-    if (controlPlace.TranslatePoint(new Point(), container) is not Point pointPlace || FindCenter(printer, container) is not Point pointNozzle)
+    if (controlPlace.TranslatePoint(new Point(), container) is not Point pointPlace || FindCenter(printer, container) is not Point pointParser)
       return;
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
@@ -695,7 +700,7 @@ public partial class MiningView : UserControl
     Control block = container.Child;
     Panel layer = FindDescendant<Panel>(block, "layer");
     Panel laser = FindDescendant<Panel>(printer, "laser");
-    Vector aimTop = pointPlace + ((Path)layer.Children[0]).Data.Bounds.Center - pointNozzle;
+    Vector aimTop = pointPlace + ((Path)layer.Children[0]).Data.Bounds.Center - pointParser;
 
     Vector[] aims = Enumerable.Range(0, COUNT_STEPS_SWIVEL + 1)
       .Select(i => aimTop + new Vector(0, HEIGHT_PRINT * (COUNT_STEPS_SWIVEL - i) / COUNT_STEPS_SWIVEL))
@@ -736,7 +741,7 @@ public partial class MiningView : UserControl
       double[] scalesFlash = [0.15, 0.45, 0.55, 0.65];
 
       await Task.WhenAll(
-        AnimateGlow(container),
+        AnimateGlow(container, SECONDS_REACTION),
         Animate(PanelFlash, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 0.85, 0.85, 0])),
         Animate(PanelFlash, 0, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scalesFlash), (ScaleTransform.ScaleYProperty, scalesFlash)));
     }
@@ -744,6 +749,15 @@ public partial class MiningView : UserControl
     await AnimatePlasma(SECONDS_COOL, [OPACITY_PLASMA, 0]);
 
     IsCyclingNeutrons = false;
+  }
+
+  static async Task Convert(Control container, double secondsDelay, bool isProduct)
+  {
+    await Task.Delay(TimeSpan.FromSeconds(secondsDelay + SECONDS_CONVERSION));
+
+    container.Opacity = isProduct ? 1 : 0;
+
+    await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL - SECONDS_CONVERSION));
   }
 
   Task AnimatePlasma(double seconds, double[] opacities)
@@ -756,9 +770,9 @@ public partial class MiningView : UserControl
     return Task.WhenAll(printer.GetVisualDescendants().OfType<Canvas>().Where(canvas => canvas.Classes.Contains("swivel")).Select(canvas => Animate(canvas, 0, seconds, easing, (RotateTransform.AngleProperty, angles))));
   }
 
-  static Task AnimateGlow(Control container)
+  static Task AnimateGlow(Control container, double seconds)
   {
-    return Animate(FindDescendant<Path>(container, "flash"), 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
+    return Animate(FindDescendant<Path>(container, "flash"), 0, seconds, new LinearEasing(), (Visual.OpacityProperty, [0, 1, 1, 0]));
   }
 
   static T FindDescendant<T>(Visual visual, string nameClass) where T : StyledElement
