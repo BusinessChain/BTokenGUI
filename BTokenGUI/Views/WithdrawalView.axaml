@@ -70,10 +70,10 @@
             </SelectableTextBlock.Text>
           </SelectableTextBlock>
         </StackPanel>
-        <StackPanel Spacing="6" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal).Chain.AnchorTXsUnconfirmed.Count, FallbackValue=False}">
+        <StackPanel Spacing="6" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal).AnchorTXsUnconfirmed.Count, FallbackValue=False}">
           <SelectableTextBlock Text="Unconfirmed anchor TXs" FontWeight="SemiBold" />
           <ScrollViewer MaxHeight="240">
-            <ItemsControl ItemsSource="{Binding ((models:AnchorerBitcoin)TankWithdrawal).Chain.AnchorTXsUnconfirmed}" ItemTemplate="{StaticResource TemplateEntryAnchor}" />
+            <ItemsControl ItemsSource="{Binding ((models:AnchorerBitcoin)TankWithdrawal).AnchorTXsUnconfirmed}" ItemTemplate="{StaticResource TemplateEntryAnchor}" />
           </ScrollViewer>
         </StackPanel>
         <Border Classes="Panel" Margin="0" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal), Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">

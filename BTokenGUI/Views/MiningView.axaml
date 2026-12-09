@@ -1082,7 +1082,7 @@
                 <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,91.057,-67.9,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <ItemsControl Classes="heap" ItemsSource="{Binding Tank.Chips}" ItemTemplate="{StaticResource TemplateChip}" />
-                    <ItemsControl Classes="heap" ItemsSource="{Binding AnchorTXsUnconfirmed}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" Padding="13,0,0,0" />
+                    <ItemsControl Classes="heap" ItemsSource="{Binding ((models:AnchorerBitcoin)Tank).AnchorTXsUnconfirmed}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" Padding="13,0,0,0" />
                   </Panel>
                 </ContentControl>
                 <Button Command="{Binding Tank.OpenPanelCommand}" Width="32" Height="52.221" Margin="0,103.407,-47.9,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />

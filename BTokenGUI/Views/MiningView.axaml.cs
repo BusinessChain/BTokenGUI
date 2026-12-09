@@ -624,7 +624,7 @@ public partial class MiningView : UserControl
       return;
     }
 
-    if (good.Origin == blockchain.AnchorTXsUnconfirmed)
+    if (blockchain.Tank is AnchorerBitcoin anchorerBitcoin && good.Origin == anchorerBitcoin.AnchorTXsUnconfirmed)
     {
       if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointTank)
       {
