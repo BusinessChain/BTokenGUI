@@ -646,10 +646,11 @@
       <Setter Property="Width" Value="26.59" />
       <Setter Property="Height" Value="35.2" />
       <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Foreground" Value="White" />
       <Setter Property="Template">
         <ControlTemplate>
           <Panel>
-            <Path Data="{StaticResource GeometryLogoBitcoin}" Stretch="Uniform" Fill="White" />
+            <Path Data="{StaticResource GeometryLogoBitcoin}" Stretch="Uniform" Fill="{TemplateBinding Foreground}" />
             <Path Data="M13.732,-2.434 L22.264,-0.307 L21.657,2.129 L18.607,1.369 L17.391,6.247 L14.948,5.672 L16.173,0.762 L13.125,0.002 Z" Fill="Black" />
           </Panel>
         </ControlTemplate>
@@ -673,7 +674,7 @@
               <Panel.RenderTransform>
                 <MatrixTransform Matrix="0.5,-0.5,0,1,10.5,18.5" />
               </Panel.RenderTransform>
-              <TemplatedControl Theme="{StaticResource ThemeLogoBToken}" Margin="41.7,40.4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              <TemplatedControl Theme="{StaticResource ThemeLogoBToken}" Foreground="{StaticResource BrushBitcoin}" Margin="41.7,40.4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
             </Panel>
             <TemplatedControl Theme="{StaticResource ThemePatchSide}" Margin="0,-38,0,0" />
             <Canvas Clip="M45.5,34 V26.5 L47,25 V34 Z">
