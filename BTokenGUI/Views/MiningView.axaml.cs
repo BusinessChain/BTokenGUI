@@ -522,17 +522,15 @@ public partial class MiningView : UserControl
       return;
     }
 
-    bool isCondensing = good is Blockchain.Anchor && good.Origin == null;
-
-    if (isCondensing || good.Origin == blockchain.AnchorTXsUnconfirmed)
+    if (good.Origin == blockchain.AnchorTXsUnconfirmed)
     {
-      if (FindCenter(FindControl(good.Origin ?? good), ItemsFlights) is Point pointTank)
+      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointTank)
       {
         Canvas.SetLeft(container, pointTank.X - OFFSET_CENTER_GEM);
         Canvas.SetTop(container, pointTank.Y - OFFSET_CENTER_GEM);
         container.Opacity = 1;
 
-        await AnimateCondensation((ContentPresenter)container, isDissolving: !isCondensing);
+        await AnimateCondensation((ContentPresenter)container, isDissolving: true);
       }
 
       blockchain.Land(good);
@@ -580,7 +578,7 @@ public partial class MiningView : UserControl
       container.Opacity = isInflow || isOutflow || iPsParts != null ? 0 : 1;
 
       if (isInflow || isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + SECONDS_HEAT : 0)));
+        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (good is Blockchain.Block ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
 
       if (iPsParts != null)
       {
@@ -781,11 +779,12 @@ public partial class MiningView : UserControl
 
   List<Point> TraceRouteDuct(Blockchain blockchain, Blockchain.Good good, bool isInflow, bool isOutflow, Visual target)
   {
-    if (isOutflow)
-      return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
+    if (isInflow || isOutflow)
+    {
+      IEnumerable<Control> controlsDuct = good is Blockchain.Block ? [PortHatch] : [PortHatch, BlocksMinedAwaitingAnchor];
 
-    if (isInflow)
-      return [.. new Control[] { BlocksMinedAwaitingAnchor, PortHatch }.Select(control => FindCenter(control, target)).OfType<Point>()];
+      return [.. (isInflow ? controlsDuct.Reverse() : controlsDuct).Select(control => FindCenter(control, target)).OfType<Point>()];
+    }
 
     if (good.Origin is string)
       return TraceRoutePath("poolGuard", blockchain, target);
