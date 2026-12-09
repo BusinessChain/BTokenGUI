@@ -626,10 +626,10 @@ public partial class MiningView : UserControl
 
     if (blockchain.Tank is AnchorerBitcoin anchorerBitcoin && good.Origin == anchorerBitcoin.AnchorTXsUnconfirmed)
     {
-      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointTank)
+      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer)
       {
-        Canvas.SetLeft(container, pointTank.X - OFFSET_CENTER_GEM);
-        Canvas.SetTop(container, pointTank.Y - OFFSET_CENTER_GEM);
+        Canvas.SetLeft(container, pointAnchorer.X - OFFSET_CENTER_GEM);
+        Canvas.SetTop(container, pointAnchorer.Y - OFFSET_CENTER_GEM);
         container.Opacity = 1;
 
         await AnimateCondensation(container, isDissolving: true);
