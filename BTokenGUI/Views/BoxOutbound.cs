@@ -1,4 +1,7 @@
+using System;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -15,10 +18,20 @@ public class BoxOutbound : TemplatedControl
   public static readonly StyledProperty<Canvas> ShadowProperty = AvaloniaProperty.Register<BoxOutbound, Canvas>(nameof(Shadow));
   public static readonly StyledProperty<ControlTheme> ThemeBeamProperty = AvaloniaProperty.Register<BoxOutbound, ControlTheme>(nameof(ThemeBeam));
 
+  const double SECONDS_CHARGE = 0.9;
+  const double SECONDS_DISCHARGE = 0.12;
+  const double START_HUM = 0.6;
+  const double DEPTH_HUM = 0.3;
+  const double OPACITY_HALO = 0.75;
+
+  Path PathHalo;
   Canvas CanvasFace;
   Canvas CanvasNozzles;
+  Canvas CanvasCharge;
   Canvas CanvasPipes;
   (Point Top, Point Bottom)? BorderPeers;
+  Stopwatch WatchCharge;
+  double SecondsRelease;
 
 
   public Network Network
@@ -51,8 +64,10 @@ public class BoxOutbound : TemplatedControl
   {
     base.OnApplyTemplate(e);
 
+    PathHalo = e.NameScope.Find<Path>("PathHalo");
     CanvasFace = e.NameScope.Find<Canvas>("CanvasFace");
     CanvasNozzles = e.NameScope.Find<Canvas>("CanvasNozzles");
+    CanvasCharge = e.NameScope.Find<Canvas>("CanvasCharge");
     CanvasPipes = e.NameScope.Find<Canvas>("CanvasPipes");
 
     Canvas shadows = new() { Children = { new Path { Data = (Geometry)this.FindResource("GeometryBoxOutbound"), Fill = Brushes.Black, Effect = new BlurEffect { Radius = 8 } } } };
@@ -62,14 +77,24 @@ public class BoxOutbound : TemplatedControl
     Shadow.Children.Add(shadows);
     MiningView.MountNozzles(CanvasNozzles, shadows, CanvasPipes, ThemeBeam);
 
-    foreach (Nozzle nozzle in CanvasNozzles.Children)
+    foreach ((Nozzle nozzle, Canvas pipe) in CanvasNozzles.Children.Cast<Nozzle>().Zip(CanvasPipes.Children.Cast<Canvas>()))
     {
       Path glow = new() { Theme = (ControlTheme)this.FindResource("ThemeGlowBase") };
-      Point pointBase = new Point(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle)) * CanvasFace.RenderTransform.Value.Invert();
+      Path socket = new() { Theme = (ControlTheme)this.FindResource("ThemeChargeSocket") };
+      TemplatedControl mouth = new() { Theme = (ControlTheme)this.FindResource("ThemeChargeMouth") };
+      Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));
+      Point pointBase = pointSocket * CanvasFace.RenderTransform.Value.Invert();
 
       Canvas.SetLeft(glow, pointBase.X - MiningView.OFFSET_CENTER_RING);
       Canvas.SetTop(glow, pointBase.Y - MiningView.OFFSET_CENTER_RING);
       CanvasFace.Children.Add(glow);
+      Canvas.SetLeft(socket, pointSocket.X);
+      Canvas.SetTop(socket, pointSocket.Y);
+      socket.Bind(Shape.FillProperty, this.GetObservable(BackgroundProperty));
+      CanvasCharge.Children.Add(socket);
+      mouth.Bind(BackgroundProperty, this.GetObservable(BackgroundProperty));
+      mouth.Bind(OpacityProperty, CanvasCharge.GetObservable(OpacityProperty));
+      pipe.Children.Insert(0, mouth);
       nozzle.PropertyChanged += (_, args) =>
       {
         if (args.Property == Nozzle.IsLitProperty)
@@ -100,5 +125,44 @@ public class BoxOutbound : TemplatedControl
   public Point? FindCenterFace(Visual target)
   {
     return CanvasFace.TranslatePoint(((Path)CanvasFace.Children[0]).Data.Bounds.Center, target);
+  }
+
+  public async Task Charge(IBrush brush)
+  {
+    Stopwatch watch = Stopwatch.StartNew();
+
+    WatchCharge = watch;
+    SecondsRelease = double.PositiveInfinity;
+    Background = brush;
+
+    while (WatchCharge == watch)
+    {
+      double seconds = watch.Elapsed.TotalSeconds;
+      double progress = Math.Min(seconds / SECONDS_CHARGE, 1);
+      double hum = Math.Max(0, (progress - START_HUM) / (1 - START_HUM));
+      double charge = seconds < SecondsRelease
+        ? progress * (1 - DEPTH_HUM * hum * MiningView.Noise((int)(seconds / MiningView.SECONDS_FLICKER)))
+        : Math.Pow(Math.Max(0, 1 - (seconds - SecondsRelease) / SECONDS_DISCHARGE), 3);
+
+      PathHalo.Opacity = OPACITY_HALO * charge;
+      CanvasCharge.Opacity = charge;
+
+      if (seconds >= SecondsRelease + SECONDS_DISCHARGE)
+        WatchCharge = null;
+
+      await MiningView.WaitFrame(this);
+    }
+  }
+
+  public Task Discharge()
+  {
+    if (WatchCharge is not Stopwatch watch)
+      return Task.CompletedTask;
+
+    double seconds = watch.Elapsed.TotalSeconds;
+
+    SecondsRelease = Math.Max(SECONDS_CHARGE, seconds);
+
+    return Task.Delay(TimeSpan.FromSeconds(SecondsRelease - seconds));
   }
 }

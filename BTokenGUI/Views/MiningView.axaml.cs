@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -28,10 +29,15 @@ public partial class MiningView : UserControl
   const double SECONDS_REACTION = 3;
   const double SPACING_ROUTE = 6;
   const double SPEED_OUTFLOW = 128;
+  const double SPEED_COPY = 2.25 * SPEED_OUTFLOW;
   const double SECONDS_HEAT = 1.25;
   const double SECONDS_COOL = 1.25;
   const double SECONDS_SWIRL = SECONDS_HEAT + SECONDS_REACTION + SECONDS_COOL;
-  const double SECONDS_SPARK = 0.4;
+  const double SECONDS_LEAD = 0.16;
+  const double SECONDS_LAUNCH = 0.06;
+  internal const double SECONDS_FLICKER = 0.025;
+  const int COUNT_KINKS_ARC = 12;
+  const int COUNT_SPARKS = 6;
   const double OPACITY_PLASMA = 0.85;
   const double OPACITY_OUTSHONE = 0.35;
   const double SECONDS_PRINT = 4;
@@ -61,6 +67,7 @@ public partial class MiningView : UserControl
   static readonly Point CenterTXPool = new(33.5, 70);
   static readonly Point CenterNeck = new(75, 70);
   static readonly Point CenterMiner = new(120, 70);
+  static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
 
   bool IsCyclingNeutrons;
 
@@ -435,10 +442,97 @@ public partial class MiningView : UserControl
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
     if (good.Origin is Blockchain.Anchor)
-      _ = AnimateGlow(controlOrigin, SECONDS_SPARK);
+    {
+      await SplitCopy(container, controlOrigin, route);
+      _ = BoxOutboundBitcoin.Charge(good.BrushPair);
+    }
+    else
+      await FlowRoute(container, route);
 
-    await FlowRoute(container, route);
     await AnimateCondensation(container, isDissolving: true);
+  }
+
+  async Task SplitCopy(Control container, Control controlOrigin, List<Point> route)
+  {
+    double secondsCopy = (route.Count - 1) * SPACING_ROUTE / SPEED_COPY;
+    double secondsArc = SECONDS_FLICKER * FlickersArc.Length;
+    EasingKick kick = new(secondsCopy);
+    Path sparks = FindDescendant<Path>(controlOrigin, "sparks");
+    Control spot = CanvasArc.Children[0];
+    Point centerSparks = new(OFFSET_CENTER_GEM, OFFSET_CENTER_GEM);
+    int frame = 0;
+
+    Point Jag(Point point, int seed, double scale)
+    {
+      return point + new Vector(Noise(frame * 97 + seed) - 0.5, Noise(frame * 97 + seed + 50) - 0.5) * scale;
+    }
+
+    Point Spray(int indexSpark, double seconds)
+    {
+      double angle = 2 * Math.PI * Noise(indexSpark + 300);
+      double speed = 40 + 70 * Noise(indexSpark + 400);
+
+      return centerSparks + new Vector(Math.Cos(angle) * speed * seconds, Math.Sin(angle) * speed * seconds + 150 * seconds * seconds);
+    }
+
+    await FlowRoute(container, [route[0]]);
+
+    Task flight = AnimateRoute(container, route, OFFSET_CENTER_GEM, secondsCopy, kick);
+    Stopwatch watch = Stopwatch.StartNew();
+
+    Canvas.SetLeft(spot, route[0].X);
+    Canvas.SetTop(spot, route[0].Y);
+
+    for (double seconds = 0; seconds < secondsArc; seconds = watch.Elapsed.TotalSeconds)
+    {
+      double progress = kick.Ease(seconds / secondsCopy);
+      double amplitude = 2 + 0.18 * SPEED_OUTFLOW * secondsCopy * progress;
+
+      frame = (int)(seconds / SECONDS_FLICKER);
+
+      List<Point> kinks = [.. Enumerable.Range(0, COUNT_KINKS_ARC + 1).Select(i => Jag(PointOnRoute(route, progress * i / COUNT_KINKS_ARC), i, i % COUNT_KINKS_ARC == 0 ? 0 : amplitude))];
+      Point fork = kinks[1 + (int)(Noise(frame * 97 + 90) * (COUNT_KINKS_ARC - 1))];
+      Point forkMid = Jag(fork, 20, 1.5 * amplitude);
+      GeometryGroup arc = new() { Children = new GeometryCollection([new PolylineGeometry(kinks, false), new PolylineGeometry([fork, forkMid, Jag(forkMid, 30, 1.5 * amplitude)], false)]) };
+
+      foreach (Path path in CanvasArc.Children.OfType<Path>())
+        path.Data = arc;
+
+      CanvasArc.Opacity = FlickersArc[frame];
+      sparks.Data = new GeometryGroup { Children = new GeometryCollection(Enumerable.Range(0, COUNT_SPARKS).Select(i => new LineGeometry(Spray(i, Math.Max(0, seconds - 0.02)), Spray(i, seconds)))) };
+      sparks.Opacity = 1 - seconds / secondsArc;
+
+      await WaitFrame(this);
+    }
+
+    CanvasArc.Opacity = 0;
+    sparks.Data = null;
+
+    await flight;
+  }
+
+  internal static Task WaitFrame(Visual visual)
+  {
+    TaskCompletionSource tick = new();
+
+    TopLevel.GetTopLevel(visual).RequestAnimationFrame(_ => tick.SetResult());
+
+    return tick.Task;
+  }
+
+  internal static double Noise(double seed)
+  {
+    double value = Math.Sin(seed * 12.9898 + 78.233) * 43758.5453;
+
+    return value - Math.Floor(value);
+  }
+
+  static Point PointOnRoute(List<Point> route, double progress)
+  {
+    double position = Math.Clamp(progress, 0, 1) * (route.Count - 1);
+    int index = Math.Min((int)position, route.Count - 2);
+
+    return route[index] + (route[index + 1] - route[index]) * (position - index);
   }
 
   async Task VisitMiner(ContentPresenter container, Blockchain.Chip chip)
@@ -513,7 +607,10 @@ public partial class MiningView : UserControl
       blockchain.Land(good);
 
       if (good.Destination is List<string> iPsPeers)
+      {
+        await BoxOutboundBitcoin.Discharge();
         await PulsePeers(blockchain.Network, iPsPeers, isOutward: true, good.BrushPair);
+      }
 
       return;
     }
@@ -889,5 +986,13 @@ public partial class MiningView : UserControl
       .FirstOrDefault(control => control is ItemsControl itemsControl
         ? itemsControl.ItemsSource == shown
         : control.DataContext == shown && ItemsControl.ItemsControlFromItemContainer(control) is ItemsControl itemsOwner && itemsOwner != ItemsFlights);
+  }
+
+  class EasingKick(double secondsFlight) : Easing
+  {
+    public override double Ease(double progress)
+    {
+      return progress + SECONDS_LEAD / secondsFlight * (1 - Math.Exp(-progress * secondsFlight / SECONDS_LAUNCH)) * (1 - progress);
+    }
   }
 }
