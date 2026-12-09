@@ -63,7 +63,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   public Mining()
   {
-    AnchorerBitcoin = new(this, "Bitcoin Wallet");
+    AnchorerBitcoin = new(this, "Bitcoin Anchorer");
     TankBToken = new(this, "BToken Wallet");
   }
 
