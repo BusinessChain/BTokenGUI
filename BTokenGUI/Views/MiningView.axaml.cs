@@ -58,8 +58,8 @@ public partial class MiningView : UserControl
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
   const double RADIUS_GLOW_LED = 3;
-  static readonly Point CenterTXPool = new(51.5, 70);
-  static readonly Point CenterNeck = new(84, 70);
+  static readonly Point CenterTXPool = new(33.5, 70);
+  static readonly Point CenterNeck = new(75, 70);
   static readonly Point CenterMiner = new(120, 70);
 
   bool IsCyclingNeutrons;
