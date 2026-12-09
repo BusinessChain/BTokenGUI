@@ -30,9 +30,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   public event EventHandler<DataErrorsChangedEventArgs> ErrorsChanged;
 
-  public Wallet WalletBitcoin { get; }
+  public AnchorerBitcoin AnchorerBitcoin { get; }
 
-  public Wallet WalletBToken { get; }
+  public TankBToken TankBToken { get; }
 
   public ObservableCollection<Blockchain.Good> Flights { get; } = [];
 
@@ -58,13 +58,13 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   public partial string ErrorWithdrawal { get; set; }
 
   [ObservableProperty]
-  public partial Wallet WalletWithdrawal { get; set; }
+  public partial Tank TankWithdrawal { get; set; }
 
 
   public Mining()
   {
-    WalletBitcoin = new(this, "withdrawBitcoin", "Bitcoin Wallet");
-    WalletBToken = new(this, null, "BToken Wallet");
+    AnchorerBitcoin = new(this, "Bitcoin Wallet");
+    TankBToken = new(this, "BToken Wallet");
   }
 
   public bool HasErrors
@@ -107,15 +107,15 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   public void Update(JsonElement snapshotAnchorer, JsonElement snapshotMiner)
   {
-    WalletBitcoin.Funds = snapshotAnchorer.GetProperty("chipsOutputSpendable").EnumerateArray().Sum(outputJSON => outputJSON.GetProperty("value").GetInt64());
-    WalletBitcoin.Address = snapshotAnchorer.GetProperty("addressFunding").GetString();
+    AnchorerBitcoin.Funds = snapshotAnchorer.GetProperty("chipsOutputSpendable").EnumerateArray().Sum(outputJSON => outputJSON.GetProperty("value").GetInt64());
+    AnchorerBitcoin.Address = snapshotAnchorer.GetProperty("addressFunding").GetString();
 
     IsMining = snapshotMiner.GetProperty("isMining").GetBoolean();
 
     JsonElement revenue = snapshotMiner.GetProperty("revenue");
-    WalletBToken.Funds = revenue.ValueKind == JsonValueKind.Null ? null : revenue.GetInt64();
-    WalletBToken.BlockReward = snapshotMiner.GetProperty("blockReward").GetInt64();
-    WalletBToken.Level = WalletBToken.Funds is long funds ? (double)funds / (funds + 10 * WalletBToken.BlockReward) : null;
+    TankBToken.Funds = revenue.ValueKind == JsonValueKind.Null ? null : revenue.GetInt64();
+    TankBToken.BlockReward = snapshotMiner.GetProperty("blockReward").GetInt64();
+    TankBToken.Level = TankBToken.Funds is long funds ? (double)funds / (funds + 10 * TankBToken.BlockReward) : null;
 
     BudgetNode = snapshotMiner.GetProperty("budget").GetInt64();
   }
@@ -164,22 +164,22 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     }
   }
 
-  void OpenFormWithdrawal(Wallet wallet)
+  internal void OpenFormWithdrawal(Tank tank)
   {
     ClearErrors();
-    WalletWithdrawal = wallet;
+    TankWithdrawal = tank;
   }
 
   [RelayCommand]
   void CancelWithdrawal()
   {
-    WalletWithdrawal = null;
+    TankWithdrawal = null;
   }
 
   [RelayCommand]
   async Task Withdraw()
   {
-    bool isAccepted = await SendRequestWithdrawal(WalletWithdrawal.MethodWithdrawal, new Dictionary<string, object>
+    bool isAccepted = await SendRequestWithdrawal("withdrawBitcoin", new Dictionary<string, object>
     {
       ["address"] = AddressWithdrawal,
       ["fee"] = FeeWithdrawal
@@ -187,10 +187,8 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
     if (isAccepted)
     {
-      if (WalletWithdrawal == WalletBitcoin)
-        WalletBitcoin.Chain.SendCopy(WalletBitcoin);
-
-      WalletWithdrawal = null;
+      AnchorerBitcoin.Chain.SendCopy(AnchorerBitcoin);
+      TankWithdrawal = null;
     }
   }
 

@@ -809,12 +809,12 @@
                     <Setter Property="Opacity" Value="0.7" />
                   </Style>
                 </Canvas.Styles>
-                <TextBlock Text="{Binding Tank.LabelsScale[0], StringFormat='{}{0} BTK'}" Canvas.Top="55.743" />
-                <TextBlock Text="{Binding Tank.LabelsScale[1]}" Canvas.Top="40.824" />
-                <TextBlock Text="{Binding Tank.LabelsScale[2]}" Canvas.Top="30.567" />
-                <TextBlock Text="{Binding Tank.LabelsScale[3]}" Canvas.Top="20.31" />
-                <TextBlock Text="{Binding Tank.LabelsScale[4]}" Canvas.Top="10.053" />
-                <TextBlock Text="{Binding Tank.LabelsScale[5]}" Canvas.Top="2.727" />
+                <TextBlock Text="{Binding ((models:TankBToken)Tank).LabelsScale[0], StringFormat='{}{0} BTK'}" Canvas.Top="55.743" />
+                <TextBlock Text="{Binding ((models:TankBToken)Tank).LabelsScale[1]}" Canvas.Top="40.824" />
+                <TextBlock Text="{Binding ((models:TankBToken)Tank).LabelsScale[2]}" Canvas.Top="30.567" />
+                <TextBlock Text="{Binding ((models:TankBToken)Tank).LabelsScale[3]}" Canvas.Top="20.31" />
+                <TextBlock Text="{Binding ((models:TankBToken)Tank).LabelsScale[4]}" Canvas.Top="10.053" />
+                <TextBlock Text="{Binding ((models:TankBToken)Tank).LabelsScale[5]}" Canvas.Top="2.727" />
               </Canvas>
               <Path Data="M20,-1.541 V60 A16,4.571 0 0 0 52,60 V-1.541 M20,-1.541 A16,4.571 0 0 0 52,-1.541" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
             </Panel>
@@ -1520,7 +1520,7 @@
               <ContentControl Theme="{StaticResource ThemeTankBToken}" Margin="0,19,-67.9,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Panel>
                   <Button Command="{Binding Tank.OpenPanelCommand}" Height="68" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
-                  <Panel Clip="{StaticResource GeometryTankInterior}" IsVisible="{Binding Tank.Level, Converter={x:Static ObjectConverters.IsNotNull}}" IsHitTestVisible="False">
+                  <Panel Clip="{StaticResource GeometryTankInterior}" IsVisible="{Binding ((models:TankBToken)Tank).Level, Converter={x:Static ObjectConverters.IsNotNull}}" IsHitTestVisible="False">
                     <Canvas x:Name="CanvasLiquid">
                       <Canvas.RenderTransform>
                         <TranslateTransform Y="60" />

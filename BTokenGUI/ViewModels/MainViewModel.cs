@@ -48,8 +48,8 @@ public partial class MainViewModel : ObservableObject
   public MainViewModel()
   {
     Mining = new();
-    BlockchainBitcoin = new("Bitcoin", blockchainParent: null, tank: Mining.WalletBitcoin, flights: Mining.Flights);
-    BlockchainBToken = new("BToken", blockchainParent: BlockchainBitcoin, tank: Mining.WalletBToken, flights: Mining.Flights);
+    BlockchainBitcoin = new("Bitcoin", blockchainParent: null, tank: Mining.AnchorerBitcoin, flights: Mining.Flights);
+    BlockchainBToken = new("BToken", blockchainParent: BlockchainBitcoin, tank: Mining.TankBToken, flights: Mining.Flights);
 
     _ = PollNode();
   }

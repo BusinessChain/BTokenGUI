@@ -22,7 +22,7 @@ public partial class Blockchain : ObservableObject
   public ObservableCollection<Block> BlocksMinedAwaitingAnchor { get; } = [];
   public ObservableCollection<Anchor> AnchorTXsUnconfirmed { get; } = [];
   public ObservableCollection<Chip> TXPool { get; } = [];
-  public Mining.Wallet Tank { get; }
+  public Tank Tank { get; }
   public Network Network { get; set; }
   [ObservableProperty]
   public partial bool IsPlaced { get; set; }
@@ -51,7 +51,7 @@ public partial class Blockchain : ObservableObject
   static readonly string PathBell = Path.Combine(Wallet.DirectoryWallet, "bell");
 
 
-  public Blockchain(string name, Blockchain blockchainParent, Mining.Wallet tank, ObservableCollection<Good> flights)
+  public Blockchain(string name, Blockchain blockchainParent, Tank tank, ObservableCollection<Good> flights)
   {
     Name = name;
     BlockchainParent = blockchainParent;
@@ -454,14 +454,16 @@ public partial class Blockchain : ObservableObject
         }
     }
 
-    Tank.FundsUnconfirmed = fundsUnconfirmed;
-    Tank.ValueAnchored = valueAnchored;
-    Tank.FeesAnchors = feesAnchors;
+    AnchorerBitcoin anchorerBitcoin = (AnchorerBitcoin)Tank;
 
-    if (!outputsAnchored.Select(chip => (chip.Hash, chip.Index, chip.Category)).SequenceEqual(Tank.OutputsAnchored.Select(chip => (chip.Hash, chip.Index, chip.Category))))
+    anchorerBitcoin.FundsUnconfirmed = fundsUnconfirmed;
+    anchorerBitcoin.ValueAnchored = valueAnchored;
+    anchorerBitcoin.FeesAnchors = feesAnchors;
+
+    if (!outputsAnchored.Select(chip => (chip.Hash, chip.Index, chip.Category)).SequenceEqual(anchorerBitcoin.OutputsAnchored.Select(chip => (chip.Hash, chip.Index, chip.Category))))
     {
-      Tank.OutputsAnchored.Clear();
-      outputsAnchored.ForEach(Tank.OutputsAnchored.Add);
+      anchorerBitcoin.OutputsAnchored.Clear();
+      outputsAnchored.ForEach(anchorerBitcoin.OutputsAnchored.Add);
     }
   }
 

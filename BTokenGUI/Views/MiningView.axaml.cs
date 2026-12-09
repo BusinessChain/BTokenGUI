@@ -429,7 +429,7 @@ public partial class MiningView : UserControl
   {
     Blockchain blockchain = good.Chain;
 
-    Control controlOrigin = FindControl(good.Origin is Mining.Wallet tank ? tank.Chips : good.Origin);
+    Control controlOrigin = FindControl(good.Origin is Tank tank ? tank.Chips : good.Origin);
 
     if (FindCenter(controlOrigin, ItemsFlights) is not Point pointOrigin)
       return;
@@ -567,16 +567,16 @@ public partial class MiningView : UserControl
     base.OnDataContextChanged(e);
 
     if (DataContext is MainViewModel viewModel)
-      viewModel.Mining.WalletBToken.PropertyChanged += (_, args) =>
+      viewModel.Mining.TankBToken.PropertyChanged += (_, args) =>
       {
-        if (args.PropertyName == nameof(Mining.Wallet.Level))
+        if (args.PropertyName == nameof(TankBToken.Level))
           _ = AnimateLevel();
       };
   }
 
   Task AnimateLevel()
   {
-    Mining.Wallet tank = ((MainViewModel)DataContext).Mining.WalletBToken;
+    TankBToken tank = ((MainViewModel)DataContext).Mining.TankBToken;
 
     if (tank.Level is not double level || tank.Chips.Any(chip => chip.IsFlying))
       return Task.CompletedTask;
@@ -599,7 +599,7 @@ public partial class MiningView : UserControl
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
-    if (good.Origin is Blockchain.Anchor or Mining.Wallet || good.Destination is List<string>)
+    if (good.Origin is Blockchain.Anchor or Tank || good.Destination is List<string>)
     {
       if (good.Origin != null)
         await SendCopy((ContentPresenter)container, good);
