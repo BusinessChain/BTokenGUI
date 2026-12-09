@@ -141,7 +141,7 @@ public partial class Blockchain : ObservableObject
     {
       anchorerBitcoin.PlaceAnchors(anchorer.GetProperty("anchors"), placesAnchor);
       anchorerBitcoin.PlaceOutputsAnchored(anchorer);
-      ShowTXsSent(anchorerBitcoin);
+      anchorerBitcoin.ShowTXsSent();
     }
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
@@ -342,20 +342,6 @@ public partial class Blockchain : ObservableObject
       return;
 
     Flights.Add(new Block(hash) { Origin = iPsParts, Destination = rejecter, Chain = this, IsFlying = true });
-  }
-
-  void ShowTXsSent(AnchorerBitcoin anchorerBitcoin)
-  {
-    foreach ((string hash, List<string> iPsPeers) in Network.TakeTXsSentNew(hashTX => !anchorerBitcoin.AnchorTXsUnconfirmed.Any(anchorPlaced => anchorPlaced.Hash == hashTX && anchorPlaced.IsFlying)))
-    {
-      Anchor anchor = anchorerBitcoin.AnchorTXsUnconfirmed.FirstOrDefault(anchorPlaced => anchorPlaced.Hash == hash);
-      Good copy = Flights.FirstOrDefault(good => good.Origin == (anchor ?? (object)anchorerBitcoin) && good.Destination == null);
-
-      if (copy != null)
-        copy.Destination = iPsPeers;
-      else if (IsPlaced)
-        Flights.Add(new Good { BrushPair = anchor?.BrushPair, Destination = iPsPeers, Chain = this });
-    }
   }
 
   void PlaceChips(JsonElement snapshotState)

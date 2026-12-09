@@ -10,7 +10,7 @@ namespace BTokenGUI.Models;
 
 public partial class Tank : ObservableObject
 {
-  Mining Mining;
+  protected Mining Mining;
 
   public string TitleWithdrawal { get; }
 
@@ -120,6 +120,20 @@ public partial class AnchorerBitcoin : Tank
 
     foreach ((Anchor anchor, ObservableCollection<Anchor> place) in placesAnchor.Values)
       place.Remove(anchor);
+  }
+
+  internal void ShowTXsSent()
+  {
+    foreach ((string hash, List<string> iPsPeers) in Chain.Network.TakeTXsSentNew(hashTX => !AnchorTXsUnconfirmed.Any(anchorPlaced => anchorPlaced.Hash == hashTX && anchorPlaced.IsFlying)))
+    {
+      Anchor anchor = AnchorTXsUnconfirmed.FirstOrDefault(anchorPlaced => anchorPlaced.Hash == hash);
+      Good copy = Mining.Flights.FirstOrDefault(good => good.Origin == (anchor ?? (object)this) && good.Destination == null);
+
+      if (copy != null)
+        copy.Destination = iPsPeers;
+      else if (Chain.IsPlaced)
+        Mining.Flights.Add(new Good { BrushPair = anchor?.BrushPair, Destination = iPsPeers, Chain = Chain });
+    }
   }
 
   internal void PlaceOutputsAnchored(JsonElement anchorer)
