@@ -1452,7 +1452,7 @@
                       </ItemsControl.ItemsPanel>
                     </ItemsControl>
                   </Panel>
-                  <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" Command="{Binding OpenFormAnchorsCommand}" Clip="{StaticResource GeometryCanister}" Width="180.4" Height="90.3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                  <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain" Command="{Binding OpenFormCanisterCommand}" Clip="{StaticResource GeometryCanister}" Width="180.4" Height="90.3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                   <Panel IsHitTestVisible="False">
                     <Path Data="M135,53.9 L145.6,43.3 H180.4 L169.8,53.9 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.268" />
                     <Path Data="M169.8,53.9 L180.4,43.3 V79.7 L169.8,90.3 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.165" />

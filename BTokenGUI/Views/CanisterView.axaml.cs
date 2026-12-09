@@ -2,9 +2,9 @@ using Avalonia.Controls;
 
 namespace BTokenGUI.Views;
 
-public partial class AnchorsView : UserControl
+public partial class CanisterView : UserControl
 {
-  public AnchorsView()
+  public CanisterView()
   {
     InitializeComponent();
   }

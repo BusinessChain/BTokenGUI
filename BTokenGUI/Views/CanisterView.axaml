@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BTokenGUI.ViewModels"
+             xmlns:models="using:BTokenGUI.Models"
+             x:Class="BTokenGUI.Views.CanisterView"
+             x:DataType="vm:MainViewModel">
+  <Grid DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain" IsVisible="{Binding IsFormCanisterOpen}">
+    <Border Background="#99000000" />
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+      <StackPanel Spacing="12" Margin="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <SelectableTextBlock Grid.Column="0" Text="Blocks mined awaiting anchor" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormCanisterCommand}" />
+        </Grid>
+        <ScrollViewer MaxHeight="600">
+          <ItemsControl ItemsSource="{Binding BlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateEntryBlock}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

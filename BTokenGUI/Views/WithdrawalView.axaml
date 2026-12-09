@@ -70,6 +70,12 @@
             </SelectableTextBlock.Text>
           </SelectableTextBlock>
         </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding WalletWithdrawal.Chain.AnchorTXsUnconfirmed.Count, FallbackValue=False}">
+          <SelectableTextBlock Text="Unconfirmed anchor TXs" FontWeight="SemiBold" />
+          <ScrollViewer MaxHeight="240">
+            <ItemsControl ItemsSource="{Binding WalletWithdrawal.Chain.AnchorTXsUnconfirmed}" ItemTemplate="{StaticResource TemplateEntryAnchor}" />
+          </ScrollViewer>
+        </StackPanel>
         <Border Classes="Panel" Margin="0" IsVisible="{Binding WalletWithdrawal.MethodWithdrawal, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
           <StackPanel Spacing="12" Margin="12">
             <SelectableTextBlock Text="Withdrawal" FontWeight="SemiBold" />

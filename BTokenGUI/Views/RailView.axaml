@@ -12,13 +12,7 @@
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormRailCommand}" />
         </Grid>
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-          <Button Grid.Column="0" DataContext="{Binding BlockRail}" x:DataType="models:Blockchain+Block" Flyout="{StaticResource FlyoutBlock}" IsEnabled="{Binding Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-            <Grid ColumnDefinitions="Auto,Auto,*">
-              <Border Grid.Column="0" Width="10" Height="10" Margin="0,0,12,0" CornerRadius="2" Background="{Binding BrushPair}" VerticalAlignment="Center" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <TextBlock Grid.Column="1" Margin="0,0,12,0" Text="{Binding Height}" />
-              <TextBlock Grid.Column="2" Text="{Binding Hash}" TextTrimming="CharacterEllipsis" />
-            </Grid>
-          </Button>
+          <ContentControl Grid.Column="0" Content="{Binding BlockRail}" ContentTemplate="{StaticResource TemplateEntryBlock}" />
           <Button Grid.Column="1" Content="▲" Command="{Binding ShiftBlockRailCommand}" VerticalAlignment="Stretch">
             <Button.CommandParameter>
               <x:Int32>1</x:Int32>
