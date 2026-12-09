@@ -743,10 +743,7 @@
               <Path Data="M20,60 A16,4.571 0 0 1 52,60" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
             </Panel>
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
-            <Panel IsHitTestVisible="False">
-              <Path Data="M20,16.921 A16,4.571 0 1 1 52,16.921 A16,4.571 0 1 1 20,16.921 Z" Fill="{StaticResource BrushMetalTop}" />
-              <TemplatedControl Classes="pipe" Theme="{StaticResource ThemeReceptacleFlange}" Margin="18,8.462,0,0" />
-            </Panel>
+            <Path Data="M20,16.921 A16,4.571 0 1 1 52,16.921 A16,4.571 0 1 1 20,16.921 Z" Fill="{StaticResource BrushMetalTop}" IsHitTestVisible="False" />
             <Panel IsHitTestVisible="False">
               <Path Data="M20,16.921 A16,4.571 0 0 0 52,16.921 V60 A16,4.571 0 0 1 20,60 Z" Fill="{StaticResource BrushGlass}" />
               <Path Data="M47,23.6 V50.2" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
@@ -1120,14 +1117,57 @@
                   </Panel>
                 </ContentControl>
                 <Button Command="{Binding Tank.OpenPanelCommand}" Width="32" Height="52.221" Margin="0,103.407,-47.9,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />
-                <Panel Width="170" Margin="0,52.8576,-12.39,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
-                  <Path Classes="aluminum" Data="M183.235,50.6924 V-79.4522 H178.86 V-82.9522 L181.735,-85.8272 H192.535 A7.437,2.84 -76.72 0 1 195.785,-82.5772 V49.6924 L194.035,50.6924 Z" />
-                  <Path Classes="top" Data="M178.86,-82.9522 L181.735,-85.8272 H192.535 L189.66,-82.9522 Z" />
-                  <Path Classes="side" Data="M189.66,-82.9522 L192.535,-85.8272 A7.437,2.84 -76.72 0 1 195.785,-82.5772 V49.6924 L194.035,50.6924 V-80.8272 A3.432,1.311 -76.72 0 0 192.535,-82.3272 L189.66,-79.4522 Z" />
-                  <Path Classes="shine" Data="M178.86,-82.9522 H189.66 V-79.4522 M194.035,-80.8272 V50.6924" />
-                  <Path Data="M179.66,-82.0772 H188.86 V-80.3272 H179.66 Z" Fill="#05070A" />
-                  <Path Classes="busbarChip" Data="M189.51,50.1914 V-86.4522 L184.26,-81.2022" />
-                </Panel>
+                <Canvas Width="0" Height="0" Margin="0,91.057,4.1,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
+                  <Path Data="F1 M20,-21 V-25 L25,-30 H57 V-26 L52,-21 Z M22,-21 H25 V18.3 H22 Z M47,-21 H50 V18.3 H47 Z M26,-7 A10,10 0 1 1 46,-7 A10,10 0 1 1 26,-7 Z M29.5,-10.5 A10,10 0 1 1 49.5,-10.5 A10,10 0 1 1 29.5,-10.5 Z M28.929,-14.071 L32.429,-17.571 L46.571,-3.429 L43.071,0.071 Z M31.5,-123 H40.5 V-107 H31.5 Z M34.5,-107 H37.5 V-27.5 H34.5 Z M34.5,-0.5 H37.5 V16.9 H34.5 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                    <Path.Effect>
+                      <BlurEffect Radius="8" />
+                    </Path.Effect>
+                  </Path>
+                  <Path Data="M28.929,-14.071 L32.429,-17.571 A10,10 0 0 1 46.571,-3.429 L43.071,0.071 A10,10 0 0 0 28.929,-14.071 Z" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round">
+                    <Path.Fill>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#6B7686" />
+                        <GradientStop Offset="0.6" Color="#E2E8EF" />
+                        <GradientStop Offset="1" Color="#2A303A" />
+                      </LinearGradientBrush>
+                    </Path.Fill>
+                  </Path>
+                  <Path Data="M47.16,-16.93 A10,10 0 0 1 49.35,-8.76" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+                  <Path Data="M32,-21 H40 V-15 H32 Z" Fill="#2B313A" Stroke="#1E232B" StrokeThickness="0.25" />
+                  <Path Data="M26,-7 A10,10 0 1 1 46,-7 A10,10 0 1 1 26,-7 Z" Stroke="#1E232B" StrokeThickness="0.3">
+                    <Path.Fill>
+                      <LinearGradientBrush StartPoint="100%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#B4BDC8" />
+                        <GradientStop Offset="1" Color="#5F6876" />
+                      </LinearGradientBrush>
+                    </Path.Fill>
+                  </Path>
+                  <Path Data="M42.17,-14.35 A9.6,9.6 0 0 1 45.02,-3.72" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.5" />
+                  <Path Data="M30.5,-11.5 H41.5 A1.5,1.5 0 0 1 43,-10 V-5 A1.5,1.5 0 0 1 41.5,-3.5 H30.5 A1.5,1.5 0 0 1 29,-5 V-10 A1.5,1.5 0 0 1 30.5,-11.5 Z" Fill="#2B313A" Stroke="#1E232B" StrokeThickness="0.25" />
+                  <Path Data="M30.5,-11.25 H41.5" Stroke="#8F99A6" StrokeThickness="0.3" Opacity="0.6" />
+                  <Path Data="M41.2,-10.1 a0.4,0.4 0 1 0 0.8,0 a0.4,0.4 0 1 0 -0.8,0 M41.2,-4.9 a0.4,0.4 0 1 0 0.8,0 a0.4,0.4 0 1 0 -0.8,0" Fill="#9AA4B2" />
+                  <Path Data="M34,-0.6 A2,2 0 1 1 38,-0.6 A2,2 0 1 1 34,-0.6 Z" Fill="#1A1E25" Stroke="#6E7888" StrokeThickness="0.3" />
+                  <Path Data="M33.4,15.2 V16.921 A2.6,0.743 0 0 0 38.6,16.921 V15.2 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M33.4,15.2 A2.6,0.743 0 1 1 38.6,15.2 A2.6,0.743 0 1 1 33.4,15.2 Z" Fill="{StaticResource BrushMetalTop}" />
+                  <Path Data="M22,-21 H25 V18.3 H22 Z M47,-21 H50 V18.3 H47 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M25,-21 L25.5,-21.5 V17.8 L25,18.3 Z M50,-21 L50.5,-21.5 V17.8 L50,18.3 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Classes="side" Data="M25,-21 L25.5,-21.5 V17.8 L25,18.3 Z M50,-21 L50.5,-21.5 V17.8 L50,18.3 Z" />
+                  <Path Classes="shine" Data="M25,-21 V18.3 M50,-21 V18.3" />
+                  <Path Data="M20,-25 L25,-30 H57 L52,-25 Z" Fill="#6E7888" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M20,-25 H52 V-21 H20 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M52,-25 L57,-30 V-26 L52,-21 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Classes="side" Data="M52,-25 L57,-30 V-26 L52,-21 Z" />
+                  <Path Classes="shine" Data="M20,-25 H52 V-21" />
+                  <Path Data="M33.6,-27.5 A2.4,0.9 0 1 1 38.4,-27.5 A2.4,0.9 0 1 1 33.6,-27.5 Z" Fill="#05070A" Stroke="#8F99A6" StrokeThickness="0.3" />
+                  <Path Data="M36,-107 V-27.5 M36,-0.6 V15.2" Stroke="#1E232B" StrokeThickness="3" />
+                  <Path Data="M36.3,-107 V-27.5 M36.3,-0.6 V15.2" Stroke="#3A414B" StrokeThickness="1.8" />
+                  <Path Data="M36.95,-107 V-27.5 M36.95,-0.6 V15.2" Stroke="White" StrokeThickness="0.35" Opacity="0.35" />
+                  <Path Data="M31.5,-123 V-119.5 A4.5,1.286 0 0 0 40.5,-119.5 V-123 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M33.2,-119.5 V-112.5 A2.8,0.8 0 0 0 38.8,-112.5 V-119.5 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M38,-119 V-113" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.4" />
+                  <Path Data="M33.6,-112.2 L34.5,-107 H37.5 L38.4,-112.2 Z" Fill="#2A303A" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Classes="routeChip" Data="M36,16.921 V-122.5" />
+                </Canvas>
               </Panel>
               <Panel x:Name="PanelTXPoolMiner" Width="164" Height="140" Margin="0,114,-10.81,0" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}">
                 <Path Classes="glow" Data="{StaticResource GeometryMinerGlow}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Opacity="0" IsHitTestVisible="False">
@@ -1577,7 +1617,7 @@
                 <Path Classes="side" Data="M136.96,-82.9522 L139.835,-85.8272 A7.437,2.84 -76.72 0 1 143.085,-82.5772 V-40.8266 L141.335,-39.8266 V-80.8272 A3.432,1.311 -76.72 0 0 139.835,-82.3272 L136.96,-79.4522 Z" />
                 <Path Classes="shine" Data="M126.16,-82.9522 H136.96 V-79.4522 M141.335,-80.8272 V-39.8266" />
                 <Path Data="M126.96,-82.0772 H136.16 V-80.3272 H126.96 Z" Fill="#05070A" />
-                <Path Classes="busbarChip" Data="M136.81,-40.3276 V-86.4522 L131.56,-81.2022" />
+                <Path Classes="routeChip" Data="M136.81,-40.3276 V-86.4522 L131.56,-81.2022" />
               </Panel>
             </Panel>
           </StackPanel>
