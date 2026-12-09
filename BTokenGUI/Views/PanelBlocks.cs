@@ -86,7 +86,7 @@ public class PanelBlocks : Panel
   double GetPositionCenter(double age, double widthRail)
   {
     double widthHalf = Children[^1].DesiredSize.Width / 2;
-    double distanceStart = widthRail - widthHalf;
+    double distanceStart = widthRail - WIDTH_FACE_FRONT + widthHalf;
 
     return distanceStart - (distanceStart - widthHalf) * age / MainViewModel.SECONDS_AGE_MAX_BLOCKS;
   }
