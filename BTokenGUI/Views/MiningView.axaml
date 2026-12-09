@@ -115,8 +115,8 @@
     <StreamGeometry x:Key="GeometryMinerGlow">M94,26 H146 A8.8,44 0 0 1 146,114 H94 A8.8,44 0 0 1 94,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPickaxe">F1 M117.46,86.56 L119.26,88.02 L117.85,90.51 L116.49,92.9 L115.15,95.17 L113.85,97.32 L112.58,99.33 L111.33,101.18 L110.11,102.89 A1.34,1.34 0 0 1 107.73,101.7 L109.03,99.92 L110.36,98 L111.72,95.94 L113.1,93.76 L114.52,91.46 L115.97,89.05 Z M107.07,82.79 L109.24,82.46 L111.19,82.5 L113.03,82.76 L114.75,83.22 L116.35,83.85 L117.87,84.68 L119.27,85.69 L120.56,86.9 L121.73,88.29 L122.83,89.83 L123.83,91.49 L124.75,93.28 L125.58,95.18 L126.24,97.26 L124.99,96.12 L123.78,94.87 L122.56,93.63 L121.31,92.41 L120.02,91.24 L118.7,90.12 L117.34,89.03 L115.97,87.98 L114.57,86.97 L113.13,86.04 L111.64,85.17 L110.11,84.38 L108.57,83.62 Z M117.99,84.62 L120.55,86.74 Q120.99,87.1 120.73,87.55 L119.84,89.09 L118.96,90.6 Q118.7,91.03 118.27,90.7 L115.66,88.69 Q115.23,88.34 115.48,87.89 L116.38,86.32 L117.3,84.73 Q117.57,84.25 117.99,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubeFunds">M216.905,6.057 L222.238,0.724 C239.916,-16.954 271,-58.988 271,-93.988 V-176.88 C271,-236.88 231.65,-281.31 217.65,-281.31 H214.85</StreamGeometry>
-    <StreamGeometry x:Key="GeometryHoseFunds">M224.713,3.199 C229.26,-1.349 234.598,-7.386 240.082,-14.468 C245.566,-21.55 251.191,-29.672 256.271,-38.371 C261.35,-47.071 265.886,-56.345 269.171,-65.756 C272.457,-75.167 274.499,-84.72 274.5,-93.988 V-176.88 C274.498,-201.491 268.052,-223.513 259.393,-241.105 C252.899,-254.299 245.174,-265.005 237.857,-272.533 C233.467,-277.049 229.246,-280.428 225.325,-282.527 C222.71,-283.925 220.219,-284.809 217.65,-284.81 A0.7,3.5 0 0 0 217.65,-277.81 C218.442,-277.81 220.04,-277.415 222.022,-276.354 C224.995,-274.764 228.809,-271.799 232.838,-267.654 C239.553,-260.745 246.93,-250.576 253.113,-238.014 C261.356,-221.264 267.498,-200.267 267.5,-176.88 V-93.988 C267.499,-85.756 265.658,-76.93 262.562,-68.063 C259.467,-59.196 255.127,-50.295 250.226,-41.901 C245.325,-33.507 239.864,-25.619 234.548,-18.754 C229.232,-11.889 224.055,-6.043 219.763,-1.751 A1.167,3.5 -45 0 0 224.713,3.199 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubeFunds">M219.295,6.057 L224.628,0.724 C242.306,-16.954 271,-58.988 271,-93.988 V-176.88 C271,-236.88 231.65,-281.31 217.65,-281.31 H214.85</StreamGeometry>
+    <StreamGeometry x:Key="GeometryHoseFunds">M227.103,3.199 C231.676,-1.374 236.875,-7.429 242.142,-14.525 C247.408,-21.619 252.734,-29.749 257.511,-38.452 C262.289,-47.155 266.518,-56.43 269.569,-65.829 C272.62,-75.226 274.5,-84.76 274.5,-93.988 V-176.88 C274.498,-201.491 268.052,-223.513 259.393,-241.105 C252.899,-254.299 245.174,-265.005 237.857,-272.533 C233.467,-277.049 229.246,-280.428 225.325,-282.527 C222.71,-283.925 220.219,-284.809 217.65,-284.81 A0.7,3.5 0 0 0 217.65,-277.81 C218.442,-277.81 220.04,-277.415 222.022,-276.354 C224.995,-274.764 228.809,-271.799 232.838,-267.654 C239.553,-260.745 246.93,-250.576 253.113,-238.014 C261.356,-221.264 267.498,-200.267 267.5,-176.88 V-93.988 C267.5,-85.716 265.794,-76.87 262.911,-67.99 C260.03,-59.112 255.981,-50.211 251.375,-41.82 C246.769,-33.43 241.608,-25.55 236.521,-18.697 C231.436,-11.845 226.419,-6.017 222.153,-1.751 A1.167,3.5 -45 0 0 227.103,3.199 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M56.22,65.77 L75.17,84.72 L53.11,106.78 L34.16,87.83 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBellMouth">M11.8,41 A12.2,4.6 0 1 1 36.2,41 A12.2,4.6 0 1 1 11.8,41 Z</StreamGeometry>
@@ -1046,13 +1046,13 @@
             </ItemsControl>
             <Grid x:Name="GridMining" Margin="0,-13.4054,105.5,0" DataContext="{Binding Mining}" x:DataType="models:Mining">
               <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" ZIndex="1">
-                <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,91.057,-55.51,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,91.057,-57.9,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <ItemsControl Classes="heap" ItemsSource="{Binding Tank.Chips}" ItemTemplate="{StaticResource TemplateChip}" />
                   </Panel>
                 </ContentControl>
-                <Button Command="{Binding Tank.OpenPanelCommand}" Width="32" Height="52.221" Margin="0,103.407,-35.51,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />
-                <Panel Width="170" Margin="0,52.8576,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
+                <Button Command="{Binding Tank.OpenPanelCommand}" Width="32" Height="52.221" Margin="0,103.407,-37.9,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />
+                <Panel Width="170" Margin="0,52.8576,-2.39,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
                   <Path Classes="aluminum" Data="M183.235,50.6924 V-79.4522 H178.86 V-82.9522 L181.735,-85.8272 H192.535 A7.437,2.84 -76.72 0 1 195.785,-82.5772 V49.6924 L194.035,50.6924 Z" />
                   <Path Classes="top" Data="M178.86,-82.9522 L181.735,-85.8272 H192.535 L189.66,-82.9522 Z" />
                   <Path Classes="side" Data="M189.66,-82.9522 L192.535,-85.8272 A7.437,2.84 -76.72 0 1 195.785,-82.5772 V49.6924 L194.035,50.6924 V-80.8272 A3.432,1.311 -76.72 0 0 192.535,-82.3272 L189.66,-79.4522 Z" />
@@ -1073,7 +1073,7 @@
                     <BlurEffect Radius="8" />
                   </Path.Effect>
                 </Path>
-                <Path Data="{StaticResource GeometryCanister}" Margin="5,10,-5,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
+                <Path Data="{StaticResource GeometryCanister}" Margin="7.39,10,-7.39,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
                   <Path.Effect>
                     <BlurEffect Radius="8" />
                   </Path.Effect>
@@ -1388,11 +1388,11 @@
                   <Path Classes="top" Data="M139.01,56.84 H140.01 L146.59,50.26 H145.59 Z" />
                   <Path Data="M140.01,56.84 L146.59,50.26 V83.16 L140.01,89.74 Z" Fill="{StaticResource BrushMetalTop}" />
                   <Path Data="M141.123,58.135 A0.217,1.078 0 1 1 141.557,58.135 A0.217,1.078 0 1 1 141.123,58.135 Z M145.043,54.215 A0.217,1.078 0 1 1 145.477,54.215 A0.217,1.078 0 1 1 145.043,54.215 Z M141.123,85.785 A0.217,1.078 0 1 1 141.557,85.785 A0.217,1.078 0 1 1 141.123,85.785 Z M145.043,81.865 A0.217,1.078 0 1 1 145.477,81.865 A0.217,1.078 0 1 1 145.043,81.865 Z M141.123,71.96 A0.217,1.078 0 1 1 141.557,71.96 A0.217,1.078 0 1 1 141.123,71.96 Z" Fill="#1A1E25" />
-                  <Panel x:Name="PortHatch" Width="12" Height="22.4" Margin="141.06,61.04,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-                    <Path Data="M0,0 H12 V22.4 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                    <Path Data="M0,0 L4.48,-4.48 H16.48 L12,0 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                    <Path Data="M12,0 L16.48,-4.48 V17.92 L12,22.4 Z" Fill="#05070A" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                    <Path Data="M1,1.26 H11.02" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
+                  <Panel x:Name="PortHatch" Width="14.39" Height="22.4" Margin="141.06,61.04,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <Path Data="M0,0 H14.39 V22.4 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                    <Path Data="M0,0 L4.48,-4.48 H18.87 L14.39,0 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                    <Path Data="M14.39,0 L18.87,-4.48 V17.92 L14.39,22.4 Z" Fill="#05070A" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                    <Path Data="M1,1.26 H13.41" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
                   </Panel>
                 </Panel>
                 <Path Classes="glow" Data="M106,30 A8,40 0 0 0 106,110 M134,30 A8,40 0 0 0 134,110" Stroke="White" StrokeThickness="4" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False">
@@ -1407,7 +1407,7 @@
                   </Path.Effect>
                 </Path>
                 <Path Classes="glow" Data="{StaticResource GeometryPickaxe}" Fill="White" Opacity="0" IsHitTestVisible="False" />
-                <Panel Margin="15,0,-15,0">
+                <Panel Margin="17.39,0,-17.39,0">
                   <Panel IsHitTestVisible="False">
                     <Path Data="M137.5,59.5 L143.1,53.9 V80.5 L137.5,86.1 Z" Fill="{StaticResource BrushMetalTop}" />
                     <Path Data="M138.06,61.04 L142.54,56.56 V78.96 L138.06,83.44 Z" Fill="#05070A" />
@@ -1466,7 +1466,7 @@
                 </Panel>
               </Panel>
               <Canvas Width="0" Height="0" Margin="0,114,184.95,0" HorizontalAlignment="Right" VerticalAlignment="Top" ZIndex="1" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
-                <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="215.774" Canvas.Top="6.057" />
+                <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="218.164" Canvas.Top="6.057" />
                 <TemplatedControl Theme="{StaticResource ThemeTubeFlange}" Canvas.Left="214.85" Canvas.Top="-281.31" />
                 <Path Data="{StaticResource GeometryHoseFunds}" Fill="#8E959D" />
                 <Canvas Clip="{StaticResource GeometryHoseFunds}">
