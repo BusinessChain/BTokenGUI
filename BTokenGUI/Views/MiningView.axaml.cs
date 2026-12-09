@@ -31,7 +31,6 @@ public partial class MiningView : UserControl
   const double SECONDS_HEAT = 1.25;
   const double SECONDS_COOL = 1.25;
   const double SECONDS_SWIRL = SECONDS_HEAT + SECONDS_REACTION + SECONDS_COOL;
-  const double SECONDS_CONVERSION = SECONDS_HEAT + SECONDS_REACTION / 2;
   const double SECONDS_SPARK = 0.4;
   const double OPACITY_PLASMA = 0.85;
   const double OPACITY_OUTSHONE = 0.35;
@@ -663,7 +662,7 @@ public partial class MiningView : UserControl
       _ = AnimateLevel();
   }
 
-  static Task AnimateCondensation(Control container, bool isDissolving)
+  static Task AnimateCondensation(Control container, bool isDissolving, double seconds = SECONDS_DISSOLVE)
   {
     double[] opacities = isDissolving ? [1, 0] : [0, 1];
     double[] scales = isDissolving ? [1, SCALE_DISSOLVED] : [SCALE_DISSOLVED, 1];
@@ -671,7 +670,7 @@ public partial class MiningView : UserControl
     return Animate(
       container,
       0,
-      SECONDS_DISSOLVE,
+      seconds,
       new CubicEaseInOut(),
       (Visual.OpacityProperty, opacities),
       (ScaleTransform.ScaleXProperty, scales),
@@ -756,13 +755,11 @@ public partial class MiningView : UserControl
 
   static async Task Convert(ContentPresenter container, double secondsDelay, bool isProduct)
   {
-    Task swirl = Task.Delay(TimeSpan.FromSeconds(secondsDelay + SECONDS_SWIRL));
+    await Task.Delay(TimeSpan.FromSeconds(secondsDelay));
 
-    _ = Animate(container.Child, secondsDelay + SECONDS_HEAT, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [1, OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
+    _ = Animate(container.Child, SECONDS_HEAT, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [1, OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
 
-    await Task.Delay(TimeSpan.FromSeconds(secondsDelay + SECONDS_CONVERSION - SECONDS_DISSOLVE / 2));
-    await AnimateCondensation(container, isDissolving: !isProduct);
-    await swirl;
+    await AnimateCondensation(container, isDissolving: !isProduct, SECONDS_SWIRL);
   }
 
   Task AnimatePlasma(double seconds, double[] opacities)
