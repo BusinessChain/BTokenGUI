@@ -11,6 +11,7 @@ namespace BTokenGUI.Views;
 public class PanelBlocks : Panel
 {
   const double WIDTH_FACE_FRONT = 28;
+  const double X_END_FACE_BACK = 47;
   const double GAP_MIN_BLOCKS = 0;
   const int MILLISECONDS_COMPRESSION = 250;
 
@@ -86,7 +87,7 @@ public class PanelBlocks : Panel
   double GetPositionCenter(double age, double widthRail)
   {
     double widthHalf = Children[^1].DesiredSize.Width / 2;
-    double distanceStart = widthRail - WIDTH_FACE_FRONT + widthHalf;
+    double distanceStart = widthRail - X_END_FACE_BACK + widthHalf;
 
     return distanceStart - (distanceStart - widthHalf) * age / MainViewModel.SECONDS_AGE_MAX_BLOCKS;
   }
