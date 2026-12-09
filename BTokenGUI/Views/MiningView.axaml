@@ -962,22 +962,25 @@
           <Panel>
             <TemplatedControl Classes="rail" Theme="{StaticResource ThemeRail}" />
             <Canvas Classes="pedestal" Width="0" Height="0" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="False" IsHitTestVisible="False">
-              <Path Data="M-26.55,82.1 H-17.1 V107 H-26.55 Z M-10.3,82.1 H-0.85 V107 H-10.3 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-              <Path Data="M-17.1,82.1 L-16.7,81.7 V106.6 L-17.1,107 Z M-0.85,82.1 L-0.45,81.7 V106.6 L-0.85,107 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-              <Path Classes="side" Data="M-17.1,82.1 L-16.7,81.7 V106.6 L-17.1,107 Z M-0.85,82.1 L-0.45,81.7 V106.6 L-0.85,107 Z" />
-              <Path Classes="shine" Data="M-17.1,82.1 V107 M-0.85,82.1 V107" />
-              <Path Data="M-22.975,104.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0 M-6.725,104.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
-              <Path Data="M-21.675,103.95 a0.3,0.3 0 1 0 0.6,0 a0.3,0.3 0 1 0 -0.6,0 M-5.425,103.95 a0.3,0.3 0 1 0 0.6,0 a0.3,0.3 0 1 0 -0.6,0" Fill="White" Opacity="0.6" />
-              <Path Data="M-48.75,98.3 L-28.15,77.7 H0.75 V82.1 L-19.85,102.7 H-48.75 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                <Path.Effect>
-                  <BlurEffect Radius="8" />
-                </Path.Effect>
-              </Path>
+              <Canvas Clip="F0 M-80,50 H20 V130 H-80 Z M-30.275,50 V88.5 H-19.475 L-17.725,87.5 V50 Z M-30.275,98.3 V107.6306 H-19.475 L-17.725,106.6306 V98.3 Z">
+                <Path Data="M-26.55,82.1 H-17.1 V107 H-26.55 Z M-10.3,82.1 H-0.85 V107 H-10.3 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                <Path Data="M-17.1,82.1 L-16.7,81.7 V106.6 L-17.1,107 Z M-0.85,82.1 L-0.45,81.7 V106.6 L-0.85,107 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                <Path Classes="side" Data="M-17.1,82.1 L-16.7,81.7 V106.6 L-17.1,107 Z M-0.85,82.1 L-0.45,81.7 V106.6 L-0.85,107 Z" />
+                <Path Classes="shine" Data="M-17.1,82.1 V107 M-0.85,82.1 V107" />
+                <Path Data="M-22.975,104.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0 M-6.725,104.4 a1.15,1.15 0 1 0 2.3,0 a1.15,1.15 0 1 0 -2.3,0" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
+                <Path Data="M-21.675,103.95 a0.3,0.3 0 1 0 0.6,0 a0.3,0.3 0 1 0 -0.6,0 M-5.425,103.95 a0.3,0.3 0 1 0 0.6,0 a0.3,0.3 0 1 0 -0.6,0" Fill="White" Opacity="0.6" />
+                <Path Data="M-48.75,98.3 L-28.15,77.7 H0.75 V82.1 L-19.85,102.7 H-48.75 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                  <Path.Effect>
+                    <BlurEffect Radius="8" />
+                  </Path.Effect>
+                </Path>
+                <Path Data="M-48.75,98.3 L-28.15,77.7 H0.75 L-19.85,98.3 Z" Fill="#6E7888" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                <Path Data="M-45.45,97 L-27.45,79 H-2.55 L-20.55,97 Z" Fill="#2B313A" Opacity="0.85" />
+                <Path Data="M-31.85,89 H-19.65 L-16.15,87 H-28.35 Z" Fill="#05070A" />
+              </Canvas>
               <Path Data="M-48.75,98.3 H-19.85 V102.7 H-48.75 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
               <Path Data="M-19.85,98.3 L0.75,77.7 V82.1 L-19.85,102.7 Z" Fill="{StaticResource BrushRailLip}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
               <Path Classes="side" Data="M-19.85,98.3 L0.75,77.7 V82.1 L-19.85,102.7 Z" />
-              <Path Data="M-48.75,98.3 L-28.15,77.7 H0.75 L-19.85,98.3 Z" Fill="#6E7888" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-              <Path Data="M-45.45,97 L-27.45,79 H-2.55 L-20.55,97 Z" Fill="#2B313A" Opacity="0.85" />
               <Path Classes="shine" Data="M-48.75,98.3 H-19.85 V102.7" />
             </Canvas>
             <views:RailLights />
@@ -1489,7 +1492,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <Panel Margin="0,-13.4054,105.5,0" DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain">
-              <ContentControl Theme="{StaticResource ThemeTankBToken}" Margin="0,19,-2.81,0" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <ContentControl Theme="{StaticResource ThemeTankBToken}" Margin="0,19,-57.9,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Panel>
                   <Button Command="{Binding Tank.OpenPanelCommand}" Height="68" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
                   <Panel Clip="{StaticResource GeometryTankInterior}" IsVisible="{Binding Tank.Level, Converter={x:Static ObjectConverters.IsNotNull}}" IsHitTestVisible="False">
@@ -1512,7 +1515,7 @@
                   </ItemsControl>
                 </Panel>
               </ContentControl>
-              <Panel Width="170" Margin="0,52.8576,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
+              <Panel Width="170" Margin="0,52.8576,-55.09,0" HorizontalAlignment="Right" VerticalAlignment="Top" ClipToBounds="False" IsHitTestVisible="False">
                 <Path Classes="aluminum" Data="M130.535,-39.8266 V-79.4522 H126.16 V-82.9522 L129.035,-85.8272 H139.835 A7.437,2.84 -76.72 0 1 143.085,-82.5772 V-40.8266 L141.335,-39.8266 Z" />
                 <Path Classes="top" Data="M126.16,-82.9522 L129.035,-85.8272 H139.835 L136.96,-82.9522 Z" />
                 <Path Classes="side" Data="M136.96,-82.9522 L139.835,-85.8272 A7.437,2.84 -76.72 0 1 143.085,-82.5772 V-40.8266 L141.335,-39.8266 V-80.8272 A3.432,1.311 -76.72 0 0 139.835,-82.3272 L136.96,-79.4522 Z" />
