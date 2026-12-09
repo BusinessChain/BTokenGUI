@@ -115,7 +115,7 @@
     <StreamGeometry x:Key="GeometryMinerGlow">M94,26 H146 A8.8,44 0 0 1 146,114 H94 A8.8,44 0 0 1 94,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPickaxe">F1 M117.46,86.56 L119.26,88.02 L117.85,90.51 L116.49,92.9 L115.15,95.17 L113.85,97.32 L112.58,99.33 L111.33,101.18 L110.11,102.89 A1.34,1.34 0 0 1 107.73,101.7 L109.03,99.92 L110.36,98 L111.72,95.94 L113.1,93.76 L114.52,91.46 L115.97,89.05 Z M107.07,82.79 L109.24,82.46 L111.19,82.5 L113.03,82.76 L114.75,83.22 L116.35,83.85 L117.87,84.68 L119.27,85.69 L120.56,86.9 L121.73,88.29 L122.83,89.83 L123.83,91.49 L124.75,93.28 L125.58,95.18 L126.24,97.26 L124.99,96.12 L123.78,94.87 L122.56,93.63 L121.31,92.41 L120.02,91.24 L118.7,90.12 L117.34,89.03 L115.97,87.98 L114.57,86.97 L113.13,86.04 L111.64,85.17 L110.11,84.38 L108.57,83.62 Z M117.99,84.62 L120.55,86.74 Q120.99,87.1 120.73,87.55 L119.84,89.09 L118.96,90.6 Q118.7,91.03 118.27,90.7 L115.66,88.69 Q115.23,88.34 115.48,87.89 L116.38,86.32 L117.3,84.73 Q117.57,84.25 117.99,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryDisplayInbound">M28.4,5.5 L30.8,7.9 M30.8,5.5 L28.4,7.9 M35.18,3.9 H35.18 M35.09,4.6 H35.09 M34.99,5.3 H34.99 M34.89,6 H34.89 M34.79,6.7 H34.79 M34.69,7.4 H34.69 M34.6,8.1 H34.6 M34.5,8.8 H34.5 M34.4,9.5 H34.4</StreamGeometry>
-    <StreamGeometry x:Key="GeometryCanister">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryCanisterBlocksAwaitingInsertion">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeNetwork">M219.295,6.057 L224.628,0.724 C242.306,-16.954 271,-58.988 271,-93.988 V-176.88 C271,-236.88 231.65,-281.31 217.65,-281.31 H214.85</StreamGeometry>
     <StreamGeometry x:Key="GeometryHoseNetwork">M227.103,3.199 C231.676,-1.374 236.875,-7.429 242.142,-14.525 C247.408,-21.619 252.734,-29.749 257.511,-38.452 C262.289,-47.155 266.518,-56.43 269.569,-65.829 C272.62,-75.226 274.5,-84.76 274.5,-93.988 V-176.88 C274.498,-201.491 268.052,-223.513 259.393,-241.105 C252.899,-254.299 245.174,-265.005 237.857,-272.533 C233.467,-277.049 229.246,-280.428 225.325,-282.527 C222.71,-283.925 220.219,-284.809 217.65,-284.81 A0.7,3.5 0 0 0 217.65,-277.81 C218.442,-277.81 220.04,-277.415 222.022,-276.354 C224.995,-274.764 228.809,-271.799 232.838,-267.654 C239.553,-260.745 246.93,-250.576 253.113,-238.014 C261.356,-221.264 267.498,-200.267 267.5,-176.88 V-93.988 C267.5,-85.716 265.794,-76.87 262.911,-67.99 C260.03,-59.112 255.981,-50.211 251.375,-41.82 C246.769,-33.43 241.608,-25.55 236.521,-18.697 C231.436,-11.845 226.419,-6.017 222.153,-1.751 A1.167,3.5 -45 0 0 227.103,3.199 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M56.22,65.77 L75.17,84.72 L53.11,106.78 L34.16,87.83 Z</StreamGeometry>
@@ -1106,7 +1106,7 @@
                     <BlurEffect Radius="8" />
                   </Path.Effect>
                 </Path>
-                <Path Data="{StaticResource GeometryCanister}" Margin="17.39,10,-17.39,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
+                <Path Data="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Margin="17.39,10,-17.39,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
                   <Path.Effect>
                     <BlurEffect Radius="8" />
                   </Path.Effect>
@@ -1456,14 +1456,14 @@
                   <Panel IsHitTestVisible="False">
                     <Path Data="M137.5,59.5 L143.1,53.9 V80.5 L137.5,86.1 Z" Fill="{StaticResource BrushMetalTop}" />
                     <Path Data="M138.06,61.04 L142.54,56.56 V78.96 L138.06,83.44 Z" Fill="#05070A" />
-                    <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.3" />
-                    <Path Data="{StaticResource GeometryCanister}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
+                    <Path Data="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.3" />
+                    <Path Data="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
                     <Path Data="M145.6,43.3 V79.7 H180.4 M135,90.3 L145.6,79.7" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
                   </Panel>
                   <Canvas>
                     <views:Printer DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" Canvas.Left="160.09" Canvas.Top="91.35" />
                   </Canvas>
-                  <Panel Clip="{StaticResource GeometryCanister}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
+                  <Panel Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                     <ItemsControl x:Name="BlocksMinedAwaitingAnchor" ItemsSource="{Binding BlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
                       <ItemsControl.ItemContainerTheme>
                         <ControlTheme TargetType="ContentPresenter">
@@ -1481,7 +1481,7 @@
                       </ItemsControl.ItemsPanel>
                     </ItemsControl>
                   </Panel>
-                  <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain" Command="{Binding OpenFormCanisterCommand}" Clip="{StaticResource GeometryCanister}" Width="180.4" Height="90.3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                  <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain" Command="{Binding OpenFormCanisterBlocksAwaitingInsertionCommand}" Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Width="180.4" Height="90.3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                   <Panel IsHitTestVisible="False">
                     <Path Data="M135,53.9 L145.6,43.3 H180.4 L169.8,53.9 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.268" />
                     <Path Data="M169.8,53.9 L180.4,43.3 V79.7 L169.8,90.3 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.165" />

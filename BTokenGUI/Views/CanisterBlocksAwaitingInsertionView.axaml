@@ -2,15 +2,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BTokenGUI.ViewModels"
              xmlns:models="using:BTokenGUI.Models"
-             x:Class="BTokenGUI.Views.CanisterView"
+             x:Class="BTokenGUI.Views.CanisterBlocksAwaitingInsertionView"
              x:DataType="vm:MainViewModel">
-  <Grid DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain" IsVisible="{Binding IsFormCanisterOpen}">
+  <Grid DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain" IsVisible="{Binding IsFormCanisterBlocksAwaitingInsertionOpen}">
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
       <StackPanel Spacing="12" Margin="16">
         <Grid ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="Blocks mined awaiting anchor" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormCanisterCommand}" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormCanisterBlocksAwaitingInsertionCommand}" />
         </Grid>
         <ScrollViewer MaxHeight="600">
           <ItemsControl ItemsSource="{Binding BlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateEntryBlock}">

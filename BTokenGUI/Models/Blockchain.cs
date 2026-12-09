@@ -30,7 +30,7 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   public partial bool IsFormRailOpen { get; set; }
   [ObservableProperty]
-  public partial bool IsFormCanisterOpen { get; set; }
+  public partial bool IsFormCanisterBlocksAwaitingInsertionOpen { get; set; }
   [ObservableProperty]
   public partial bool IsBellOn { get; set; } = !File.Exists(PathBell) || bool.Parse(File.ReadAllText(PathBell));
   [ObservableProperty]
@@ -100,15 +100,15 @@ public partial class Blockchain : ObservableObject
   }
 
   [RelayCommand]
-  void OpenFormCanister()
+  void OpenFormCanisterBlocksAwaitingInsertion()
   {
-    IsFormCanisterOpen = true;
+    IsFormCanisterBlocksAwaitingInsertionOpen = true;
   }
 
   [RelayCommand]
-  void CloseFormCanister()
+  void CloseFormCanisterBlocksAwaitingInsertion()
   {
-    IsFormCanisterOpen = false;
+    IsFormCanisterBlocksAwaitingInsertionOpen = false;
   }
 
   partial void OnIsBellOnChanged(bool value)
