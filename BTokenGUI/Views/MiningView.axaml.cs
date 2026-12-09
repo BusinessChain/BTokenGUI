@@ -425,10 +425,9 @@ public partial class MiningView : UserControl
     if (FindCenter(FindControl(good.Origin is Mining.Wallet tank ? tank.Chips : good.Origin), ItemsFlights) is not Point pointOrigin)
       return;
 
-    List<Point> routeNeck = good.Origin is Mining.Wallet ? [] : TraceRoutePath("neckTank", blockchain, ItemsFlights);
     List<Point> route = [pointOrigin];
 
-    foreach (Point point in routeNeck.Concat(TraceRoutePath("tubeFunds", blockchain, ItemsFlights)).Concat(TraceRoutePath("pipeBox", blockchain, ItemsFlights).AsEnumerable().Reverse()))
+    foreach (Point point in TraceRoutePath("tubeFunds", blockchain, ItemsFlights).Concat(TraceRoutePath("pipeBox", blockchain, ItemsFlights).AsEnumerable().Reverse()))
       ExtendRoute(route, point);
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
@@ -523,15 +522,17 @@ public partial class MiningView : UserControl
       return;
     }
 
-    if (good.Origin == blockchain.CanisterAnchorTXs)
+    bool isCondensing = good is Blockchain.Anchor && good.Origin == null;
+
+    if (isCondensing || good.Origin == blockchain.AnchorTXsUnconfirmed)
     {
-      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointTank)
+      if (FindCenter(FindControl(good.Origin ?? good), ItemsFlights) is Point pointTank)
       {
         Canvas.SetLeft(container, pointTank.X - OFFSET_CENTER_GEM);
         Canvas.SetTop(container, pointTank.Y - OFFSET_CENTER_GEM);
         container.Opacity = 1;
 
-        await AnimateCondensation((ContentPresenter)container, isDissolving: true);
+        await AnimateCondensation((ContentPresenter)container, isDissolving: !isCondensing);
       }
 
       blockchain.Land(good);
@@ -552,7 +553,7 @@ public partial class MiningView : UserControl
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
-    bool isPrinted = good.Origin == blockchain.CanisterBlocksMinedAwaitingAnchor || isAssembled || good.Origin is Network || isFed;
+    bool isPrinted = good.Origin == blockchain.BlocksMinedAwaitingAnchor || isAssembled || good.Origin is Network || isFed;
     Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isInflow = controlPlace == null && good is Blockchain.Chip;
@@ -579,7 +580,7 @@ public partial class MiningView : UserControl
       container.Opacity = isInflow || isOutflow || iPsParts != null ? 0 : 1;
 
       if (isInflow || isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + (good is Blockchain.Block ? SECONDS_HEAT : SECONDS_SWIRL) : 0)));
+        await Task.Delay(TimeSpan.FromSeconds(SECONDS_CREATION + (isOutflow ? SECONDS_INFLOW + SECONDS_HEAT : 0)));
 
       if (iPsParts != null)
       {
@@ -591,7 +592,7 @@ public partial class MiningView : UserControl
 
       if (isAssembled || isFed)
       {
-        foreach (Point point in new Control[] { PortHatch, CanisterBlocksMinedAwaitingAnchor }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
+        foreach (Point point in new Control[] { PortHatch, BlocksMinedAwaitingAnchor }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
           ExtendRoute(route, point);
 
         await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
@@ -784,7 +785,7 @@ public partial class MiningView : UserControl
       return FindCenter(PortHatch, target) is Point pointHatch ? [pointHatch] : [];
 
     if (isInflow)
-      return [.. new Control[] { CanisterBlocksMinedAwaitingAnchor, PortHatch }.Select(control => FindCenter(control, target)).OfType<Point>()];
+      return [.. new Control[] { BlocksMinedAwaitingAnchor, PortHatch }.Select(control => FindCenter(control, target)).OfType<Point>()];
 
     if (good.Origin is string)
       return TraceRoutePath("poolGuard", blockchain, target);

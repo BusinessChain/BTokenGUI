@@ -107,7 +107,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   public void Update(JsonElement snapshotAnchorer, JsonElement snapshotMiner)
   {
-    WalletBitcoin.Funds = snapshotAnchorer.GetProperty("outputsSpendable").EnumerateArray().Sum(outputJSON => outputJSON.GetProperty("value").GetInt64());
+    WalletBitcoin.Funds = snapshotAnchorer.GetProperty("chipsOutputSpendable").EnumerateArray().Sum(outputJSON => outputJSON.GetProperty("value").GetInt64());
     WalletBitcoin.Address = snapshotAnchorer.GetProperty("addressFunding").GetString();
 
     IsMining = snapshotMiner.GetProperty("isMining").GetBoolean();

@@ -1053,6 +1053,7 @@
                 <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,91.057,-67.9,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                   <Panel>
                     <ItemsControl Classes="heap" ItemsSource="{Binding Tank.Chips}" ItemTemplate="{StaticResource TemplateChip}" />
+                    <ItemsControl Classes="heap" ItemsSource="{Binding AnchorTXsUnconfirmed}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" Padding="13,0,0,0" />
                   </Panel>
                 </ContentControl>
                 <Button Command="{Binding Tank.OpenPanelCommand}" Width="32" Height="52.221" Margin="0,103.407,-47.9,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />
@@ -1063,7 +1064,6 @@
                   <Path Classes="shine" Data="M178.86,-82.9522 H189.66 V-79.4522 M194.035,-80.8272 V50.6924" />
                   <Path Data="M179.66,-82.0772 H188.86 V-80.3272 H179.66 Z" Fill="#05070A" />
                   <Path Classes="busbarChip" Data="M189.51,50.1914 V-86.4522 L184.26,-81.2022" />
-                  <Path Classes="neckTank" Data="M189.51,112.9424 V98.1994" />
                 </Panel>
               </Panel>
               <Panel x:Name="PanelTXPoolMiner" Width="164" Height="140" Margin="0,114,-10.81,0" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}">
@@ -1435,29 +1435,12 @@
                     <views:Printer DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" Canvas.Left="160.09" Canvas.Top="91.35" />
                   </Canvas>
                   <Panel Clip="{StaticResource GeometryCanister}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                    <ItemsControl x:Name="CanisterBlocksMinedAwaitingAnchor" ItemsSource="{Binding CanisterBlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
+                    <ItemsControl x:Name="BlocksMinedAwaitingAnchor" ItemsSource="{Binding BlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
                       <ItemsControl.ItemContainerTheme>
                         <ControlTheme TargetType="ContentPresenter">
                           <Setter Property="Margin" Value="-11.5,-6.25" />
                           <Style Selector="^:nth-child(n+4)">
                             <Setter Property="RenderTransform" Value="translate(-21.7px,-5.3px)" />
-                            <Setter Property="ZIndex" Value="-1" />
-                          </Style>
-                        </ControlTheme>
-                      </ItemsControl.ItemContainerTheme>
-                      <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                          <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
-                        </ItemsPanelTemplate>
-                      </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                    <ItemsControl ItemsSource="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin.CanisterAnchorTXs}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
-                      <ItemsControl.ItemContainerTheme>
-                        <ControlTheme TargetType="ContentPresenter">
-                          <Setter Property="Margin" Value="-11.5,-6.25" />
-                          <Setter Property="RenderTransform" Value="translate(1px,-15px)" />
-                          <Style Selector="^:nth-child(n+4)">
-                            <Setter Property="RenderTransform" Value="translate(-20.7px,-20.3px)" />
                             <Setter Property="ZIndex" Value="-1" />
                           </Style>
                         </ControlTheme>
