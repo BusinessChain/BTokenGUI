@@ -34,6 +34,7 @@ public partial class MiningView : UserControl
   const double SECONDS_CONVERSION = SECONDS_HEAT + SECONDS_REACTION / 2;
   const double SECONDS_SPARK = 0.4;
   const double OPACITY_PLASMA = 0.85;
+  const double OPACITY_OUTSHONE = 0.35;
   const double SECONDS_PRINT = 4;
   const double HEIGHT_PRINT = 78;
   const int COUNT_STEPS_SWIVEL = 16;
@@ -429,7 +430,7 @@ public partial class MiningView : UserControl
 
     List<Point> route = [pointOrigin];
 
-    foreach (Point point in TraceRoutePath("tubeFunds", blockchain, ItemsFlights).Concat(TraceRoutePath("pipeBox", blockchain, ItemsFlights).AsEnumerable().Reverse()))
+    foreach (Point point in TraceRoutePath("tubeNetwork", blockchain, ItemsFlights).Concat(TraceRoutePath("pipeBox", blockchain, ItemsFlights).AsEnumerable().Reverse()))
       ExtendRoute(route, point);
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
@@ -535,7 +536,7 @@ public partial class MiningView : UserControl
         Canvas.SetTop(container, pointTank.Y - OFFSET_CENTER_GEM);
         container.Opacity = 1;
 
-        await AnimateCondensation((ContentPresenter)container, isDissolving: true);
+        await AnimateCondensation(container, isDissolving: true);
       }
 
       blockchain.Land(good);
@@ -583,7 +584,9 @@ public partial class MiningView : UserControl
       container.Opacity = isInflow || isOutflow || iPsParts != null ? 0 : 1;
 
       if (isOutflow)
-        await Convert(container, SECONDS_INFLOW, good is Blockchain.Anchor);
+        await (good is Blockchain.Anchor
+          ? Convert((ContentPresenter)container, SECONDS_INFLOW, isProduct: true)
+          : Task.Delay(TimeSpan.FromSeconds(SECONDS_INFLOW + SECONDS_SWIRL)));
 
       if (iPsParts != null)
       {
@@ -639,11 +642,11 @@ public partial class MiningView : UserControl
         {
           _ = CycleNeutrons(container);
 
-          await Convert(container, 0, isProduct: false);
+          await Convert((ContentPresenter)container, 0, isProduct: false);
         }
 
         if (isFed)
-          await AnimateCondensation((ContentPresenter)container, isDissolving: true);
+          await AnimateCondensation(container, isDissolving: true);
         else if (isPrinted)
           await Print(printer, (ContentPresenter)container, controlPlace);
       }
@@ -652,7 +655,7 @@ public partial class MiningView : UserControl
     bool isDissolved = controlPlace?.FindAncestorOfType<ItemsControl>() == ItemsLiquid;
 
     if (isDissolved)
-      await AnimateCondensation((ContentPresenter)container, isDissolving: true);
+      await AnimateCondensation(container, isDissolving: true);
 
     blockchain.Land(good);
 
@@ -660,13 +663,13 @@ public partial class MiningView : UserControl
       _ = AnimateLevel();
   }
 
-  static Task AnimateCondensation(ContentPresenter container, bool isDissolving)
+  static Task AnimateCondensation(Control container, bool isDissolving)
   {
     double[] opacities = isDissolving ? [1, 0] : [0, 1];
     double[] scales = isDissolving ? [1, SCALE_DISSOLVED] : [SCALE_DISSOLVED, 1];
 
     return Animate(
-      container.Child,
+      container,
       0,
       SECONDS_DISSOLVE,
       new CubicEaseInOut(),
@@ -751,13 +754,15 @@ public partial class MiningView : UserControl
     IsCyclingNeutrons = false;
   }
 
-  static async Task Convert(Control container, double secondsDelay, bool isProduct)
+  static async Task Convert(ContentPresenter container, double secondsDelay, bool isProduct)
   {
-    await Task.Delay(TimeSpan.FromSeconds(secondsDelay + SECONDS_CONVERSION));
+    Task swirl = Task.Delay(TimeSpan.FromSeconds(secondsDelay + SECONDS_SWIRL));
 
-    container.Opacity = isProduct ? 1 : 0;
+    _ = Animate(container.Child, secondsDelay + SECONDS_HEAT, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [1, OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
 
-    await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL - SECONDS_CONVERSION));
+    await Task.Delay(TimeSpan.FromSeconds(secondsDelay + SECONDS_CONVERSION - SECONDS_DISSOLVE / 2));
+    await AnimateCondensation(container, isDissolving: !isProduct);
+    await swirl;
   }
 
   Task AnimatePlasma(double seconds, double[] opacities)
