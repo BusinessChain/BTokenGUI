@@ -263,6 +263,11 @@ public partial class Blockchain : ObservableObject
       Send(chip, TXPool, block);
 
     await Task.WhenAll(chips.Select(chip => chip.Arrival.Task).Append(block.Arrival.Task));
+
+    Block blockAnchoring = BlockchainParent.Blocks.FirstOrDefault(blockParent => blockParent.HashesAnchorWinner.Contains(block.Hash));
+
+    if (blockAnchoring != null && blockAnchoring.IsFlying)
+      await blockAnchoring.Landing.Task;
   }
 
   async Task<List<Chip>> LoadChipsBlock(Block block)
@@ -438,5 +443,6 @@ public partial class Blockchain : ObservableObject
     good.IsFlying = false;
     good.Origin = null;
     good.Arrival.TrySetResult();
+    good.Landing.TrySetResult();
   }
 }

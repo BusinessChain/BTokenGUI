@@ -21,6 +21,8 @@ public partial class Blockchain
 
     public TaskCompletionSource Arrival { get; } = new();
 
+    public TaskCompletionSource Landing { get; } = new();
+
     [ObservableProperty]
     public partial bool IsFlying { get; set; }
 
