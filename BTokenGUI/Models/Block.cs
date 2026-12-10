@@ -17,6 +17,7 @@ public partial class Blockchain
     public ObservableCollection<Anchor> Anchors { get; } = [];
     public HashSet<string> HashesAnchorWinner { get; private set; }
     public Task Departure { get; set; } = Task.CompletedTask;
+    public int IndexForging { get; set; }
 
     [ObservableProperty]
     public partial List<Field> Fields { get; set; }

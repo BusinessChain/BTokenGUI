@@ -53,6 +53,7 @@ public partial class MiningView : UserControl
   const double SPACING_TRACK = 0.5;
   const double SPEED_RING = 50;
   const double SECONDS_HOP = 1;
+  const double SECONDS_STAGGER_PAIR = 0.4;
   const double SECONDS_BEAM_FLASH = 0.8;
   const double SCALE_BEAM_RECEPTOR = 0.6;
   const double SCALE_BEAM_CELL = 0.35;
@@ -71,7 +72,7 @@ public partial class MiningView : UserControl
   static readonly Point CenterMiner = new(120, 70);
   static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
 
-  bool IsCyclingNeutrons;
+  bool IsCyclingPlasmaMiner;
 
 
   public MiningView()
@@ -733,16 +734,20 @@ public partial class MiningView : UserControl
       Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
       container.Opacity = isOutflow || iPsParts != null ? 0 : 1;
 
-      if (isOutflow && good is Blockchain.Anchor)
+      if (isOutflow)
       {
         await Task.Delay(TimeSpan.FromSeconds(SECONDS_INFLOW));
 
-        _ = CycleNeutrons();
+        _ = CyclePlasmaMiner();
 
         await Convert((ContentPresenter)container, 0, isProduct: true);
+
+        int indexForging = good is Blockchain.Block blockForged
+          ? blockForged.IndexForging
+          : ((MainViewModel)DataContext).BlockchainBToken.BlocksMinedAwaitingAnchor.FirstOrDefault(block => block.Hash == ((Blockchain.Anchor)good).HashBlockReferenced && block.IsFlying)?.IndexForging ?? 0;
+
+        await Task.Delay(TimeSpan.FromSeconds(indexForging * SECONDS_STAGGER_PAIR));
       }
-      else if (isOutflow)
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_INFLOW + SECONDS_SWIRL));
 
       if (iPsParts != null)
       {
@@ -907,12 +912,12 @@ public partial class MiningView : UserControl
       await Animate(block, 0, secondsSlide, new CubicEaseInOut(), (TranslateTransform.XProperty, [pointPedestal.X, pointPlace.X]));
   }
 
-  async Task CycleNeutrons()
+  async Task CyclePlasmaMiner()
   {
-    if (IsCyclingNeutrons)
+    if (IsCyclingPlasmaMiner)
       return;
 
-    IsCyclingNeutrons = true;
+    IsCyclingPlasmaMiner = true;
 
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
 
@@ -930,7 +935,7 @@ public partial class MiningView : UserControl
 
     await AnimatePlasma(SECONDS_COOL, [OPACITY_PLASMA, 0]);
 
-    IsCyclingNeutrons = false;
+    IsCyclingPlasmaMiner = false;
   }
 
   static async Task Convert(ContentPresenter container, double secondsDelay, bool isProduct)

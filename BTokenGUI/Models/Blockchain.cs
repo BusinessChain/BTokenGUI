@@ -133,9 +133,12 @@ public partial class Blockchain : ObservableObject
     if (BlockchainParent != null)
       PurgeBlocks(snapshotState.GetProperty("blocksRejected"));
 
+    int indexForging = 0;
+
     if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("blocksMinedAwaitingAnchor", out JsonElement blocksMinedAwaitingAnchor))
       PlaceBlocks(blocksMinedAwaitingAnchor, BlocksMinedAwaitingAnchor, (block, index) =>
       {
+        block.IndexForging = indexForging++;
         Move(block, null, BlocksMinedAwaitingAnchor, index);
         _ = VisitMiner(block);
       });
