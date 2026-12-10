@@ -66,7 +66,8 @@ public partial class MiningView : UserControl
   const double HUE_GREEN_QUEUE = 140;
   const double RADIUS_GLOW_LED = 3;
   static readonly Point CenterTXPool = new(33.5, 70);
-  static readonly Point CenterNeck = new(75, 70);
+  static readonly Point FaceTXPool = new(52, 70);
+  static readonly Point FaceMiner = new(98, 70);
   static readonly Point CenterMiner = new(120, 70);
   static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
 
@@ -541,7 +542,8 @@ public partial class MiningView : UserControl
     if (FindCenter(FindControl(chip), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
       return;
 
-    List<Point> route = TraceRoute(pointPool * matrix, CenterNeck * matrix, (pointPool + (CenterMiner - CenterTXPool)) * matrix);
+    Point pointMiner = pointPool + (CenterMiner - CenterTXPool);
+    List<Point> route = TracePipe(pointPool, pointMiner, matrix);
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
 
@@ -549,8 +551,31 @@ public partial class MiningView : UserControl
     await AnimateRoute(container, route, OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
     await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
 
-    if (FindCenter(FindControl(chip), ItemsFlights) is Point pointPlace)
-      await AnimateRoute(container, TraceRoute(route[^1], CenterNeck * matrix, pointPlace), OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
+    if (FindCenter(FindControl(chip), PanelTXPoolMiner) is Point pointPlace)
+      await AnimateRoute(container, TracePipe(pointPlace, pointMiner, matrix).AsEnumerable().Reverse().ToList(), OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
+  }
+
+  static List<Point> TracePipe(Point pointPool, Point pointMiner, Matrix matrix)
+  {
+    PathGeometry geometry = new()
+    {
+      Figures = new PathFigures
+      {
+        new PathFigure
+        {
+          StartPoint = pointPool,
+          IsClosed = false,
+          Segments = new PathSegments
+          {
+            new QuadraticBezierSegment { Point1 = new Point((pointPool.X + FaceTXPool.X) / 2, FaceTXPool.Y), Point2 = FaceTXPool },
+            new LineSegment { Point = FaceMiner },
+            new QuadraticBezierSegment { Point1 = new Point((FaceMiner.X + pointMiner.X) / 2, FaceMiner.Y), Point2 = pointMiner }
+          }
+        }
+      }
+    };
+
+    return SampleRoute(geometry).Select(point => point * matrix).ToList();
   }
 
   static async Task FlowRoute(Control container, List<Point> route)
@@ -933,16 +958,6 @@ public partial class MiningView : UserControl
   static void ExtendRoute(List<Point> route, Point point, double spacing = SPACING_ROUTE)
   {
     route.AddRange(SampleRoute(new LineGeometry(route[^1], point), spacing).Skip(1));
-  }
-
-  static List<Point> TraceRoute(params Point[] points)
-  {
-    List<Point> route = [points[0]];
-
-    foreach (Point point in points.Skip(1))
-      ExtendRoute(route, point);
-
-    return route;
   }
 
   static List<Point> SampleRoute(Geometry geometry, double spacing = SPACING_ROUTE)

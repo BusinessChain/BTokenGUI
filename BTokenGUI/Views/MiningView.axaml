@@ -111,7 +111,7 @@
     </GeometryGroup>
     <StreamGeometry x:Key="GeometryTXPool">M15,30 H52 A8,40 0 0 1 52,110 H15 A8,40 0 0 1 15,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryMiner">M98,30 H142 A8,40 0 0 1 142,110 H98 A8,40 0 0 1 98,30 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTXPoolMiner">F1 M15,30 H52 A8,40 0 0 1 52,110 H15 A8,40 0 0 1 15,30 Z M52,27.5 H56 A8.5,42.5 0 0 1 56,112.5 H52 A8.5,42.5 0 0 1 52,27.5 Z M56,50 H94 V90 H56 Z M94,27.5 H98 A8.5,42.5 0 0 1 98,112.5 H94 A8.5,42.5 0 0 1 94,27.5 Z M98,30 H142 A8,40 0 0 1 142,110 H98 A8,40 0 0 1 98,30 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTXPoolMiner">F1 M15,30 H52 A8,40 0 0 1 52,110 H15 A8,40 0 0 1 15,30 Z M52,49 H54.4 A4.2,21 0 0 1 54.4,91 H52 A4.2,21 0 0 1 52,49 Z M54.4,55 H95.6 V85 H54.4 Z M95.6,49 H98 A4.2,21 0 0 1 98,91 H95.6 A4.2,21 0 0 1 95.6,49 Z M98,30 H142 A8,40 0 0 1 142,110 H98 A8,40 0 0 1 98,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryMinerGlow">M94,26 H146 A8.8,44 0 0 1 146,114 H94 A8.8,44 0 0 1 94,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPickaxe">F1 M117.46,86.56 L119.26,88.02 L117.85,90.51 L116.49,92.9 L115.15,95.17 L113.85,97.32 L112.58,99.33 L111.33,101.18 L110.11,102.89 A1.34,1.34 0 0 1 107.73,101.7 L109.03,99.92 L110.36,98 L111.72,95.94 L113.1,93.76 L114.52,91.46 L115.97,89.05 Z M107.07,82.79 L109.24,82.46 L111.19,82.5 L113.03,82.76 L114.75,83.22 L116.35,83.85 L117.87,84.68 L119.27,85.69 L120.56,86.9 L121.73,88.29 L122.83,89.83 L123.83,91.49 L124.75,93.28 L125.58,95.18 L126.24,97.26 L124.99,96.12 L123.78,94.87 L122.56,93.63 L121.31,92.41 L120.02,91.24 L118.7,90.12 L117.34,89.03 L115.97,87.98 L114.57,86.97 L113.13,86.04 L111.64,85.17 L110.11,84.38 L108.57,83.62 Z M117.99,84.62 L120.55,86.74 Q120.99,87.1 120.73,87.55 L119.84,89.09 L118.96,90.6 Q118.7,91.03 118.27,90.7 L115.66,88.69 Q115.23,88.34 115.48,87.89 L116.38,86.32 L117.3,84.73 Q117.57,84.25 117.99,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryDisplayInbound">M28.4,5.5 L30.8,7.9 M30.8,5.5 L28.4,7.9 M35.18,3.9 H35.18 M35.09,4.6 H35.09 M34.99,5.3 H34.99 M34.89,6 H34.89 M34.79,6.7 H34.79 M34.69,7.4 H34.69 M34.6,8.1 H34.6 M34.5,8.8 H34.5 M34.4,9.5 H34.4</StreamGeometry>
@@ -1429,10 +1429,10 @@
                   <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
                   <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
                   <Path Data="M15,30 A8,40 0 0 1 15,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
-                  <Path Data="M98,27.5 A8.5,42.5 0 1 1 98,112.5 A8.5,42.5 0 1 1 98,27.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M98,50 A4,20 0 1 1 98,90 A4,20 0 1 1 98,50 Z" Fill="#05070A" />
-                  <Path Data="M97.6,33.75 A0.4,1.4 0 1 1 98.4,33.75 A0.4,1.4 0 1 1 97.6,33.75 Z M102.7265,44.3674 A0.4,1.4 0 1 1 103.5265,44.3674 A0.4,1.4 0 1 1 102.7265,44.3674 Z M104.85,70 A0.4,1.4 0 1 1 105.65,70 A0.4,1.4 0 1 1 104.85,70 Z M102.7265,95.6326 A0.4,1.4 0 1 1 103.5265,95.6326 A0.4,1.4 0 1 1 102.7265,95.6326 Z M97.6,106.25 A0.4,1.4 0 1 1 98.4,106.25 A0.4,1.4 0 1 1 97.6,106.25 Z M92.4735,95.6326 A0.4,1.4 0 1 1 93.2735,95.6326 A0.4,1.4 0 1 1 92.4735,95.6326 Z M90.35,70 A0.4,1.4 0 1 1 91.15,70 A0.4,1.4 0 1 1 90.35,70 Z M92.4735,44.3674 A0.4,1.4 0 1 1 93.2735,44.3674 A0.4,1.4 0 1 1 92.4735,44.3674 Z" Fill="#1A1E25" />
-                  <Path Data="M98.6,27.7 A8.5,42.5 0 0 1 105.015,46" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.4" />
+                  <Path Data="M98,49 A4.2,21 0 1 1 98,91 A4.2,21 0 1 1 98,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M95.2,70 A2.8,14 0 1 1 100.8,70 A2.8,14 0 1 1 95.2,70 Z" Fill="#05070A" />
+                  <Path Data="M97.7,52 A0.3,1.1 0 1 1 98.3,52 A0.3,1.1 0 1 1 97.7,52 Z M100.25,57.27 A0.3,1.1 0 1 1 100.85,57.27 A0.3,1.1 0 1 1 100.25,57.27 Z M101.3,70 A0.3,1.1 0 1 1 101.9,70 A0.3,1.1 0 1 1 101.3,70 Z M100.25,82.73 A0.3,1.1 0 1 1 100.85,82.73 A0.3,1.1 0 1 1 100.25,82.73 Z M97.7,88 A0.3,1.1 0 1 1 98.3,88 A0.3,1.1 0 1 1 97.7,88 Z M95.15,82.73 A0.3,1.1 0 1 1 95.75,82.73 A0.3,1.1 0 1 1 95.15,82.73 Z M94.1,70 A0.3,1.1 0 1 1 94.7,70 A0.3,1.1 0 1 1 94.1,70 Z M95.15,57.27 A0.3,1.1 0 1 1 95.75,57.27 A0.3,1.1 0 1 1 95.15,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
+                  <Path Data="M98.6,49.1 A4.2,21 0 0 1 101.9,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.4" />
                 </Panel>
                 <Panel IsHitTestVisible="False" Clip="{StaticResource GeometryTXPool}">
                   <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
@@ -1477,14 +1477,14 @@
                   <Path Data="{StaticResource GeometryTXPool}" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
                   <Path Data="{StaticResource GeometryMiner}" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
                   <Path Data="{StaticResource GeometryPickaxe}" Fill="{StaticResource BrushSteel}" Opacity="0.7" />
-                  <Path Data="M52,27.5 H56 A8.5,42.5 0 0 0 56,112.5 H52 A8.5,42.5 0 0 1 52,27.5 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                  <Path Data="M56,27.5 A8.5,42.5 0 1 1 56,112.5 A8.5,42.5 0 1 1 56,27.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M55.6,33.75 A0.4,1.4 0 1 1 56.4,33.75 A0.4,1.4 0 1 1 55.6,33.75 Z M60.7265,44.3674 A0.4,1.4 0 1 1 61.5265,44.3674 A0.4,1.4 0 1 1 60.7265,44.3674 Z M60.7265,95.6326 A0.4,1.4 0 1 1 61.5265,95.6326 A0.4,1.4 0 1 1 60.7265,95.6326 Z M55.6,106.25 A0.4,1.4 0 1 1 56.4,106.25 A0.4,1.4 0 1 1 55.6,106.25 Z M50.4735,95.6326 A0.4,1.4 0 1 1 51.2735,95.6326 A0.4,1.4 0 1 1 50.4735,95.6326 Z M48.35,70 A0.4,1.4 0 1 1 49.15,70 A0.4,1.4 0 1 1 48.35,70 Z M50.4735,44.3674 A0.4,1.4 0 1 1 51.2735,44.3674 A0.4,1.4 0 1 1 50.4735,44.3674 Z" Fill="#1A1E25" />
-                  <Path Data="M59,50 H88 V90 H59 Q56,90 56,92.5 A4.5,22.5 0 0 1 56,47.5 Q56,50 59,50 Z" Fill="{StaticResource BrushMetalLying}" />
-                  <Path Data="M88,50 H59 Q56,50 56,47.5 M88,90 H59 Q56,90 56,92.5" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M57.5,54.5 H88" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.35" />
-                  <Path Data="M94,27.5 H98 A8.5,42.5 0 0 0 98,112.5 H94 A8.5,42.5 0 0 1 94,27.5 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                  <Path Data="M56.6,27.7 A8.5,42.5 0 0 1 63.015,46" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+                  <Path Data="M54.4,49 H52 A4.2,21 0 0 0 52,91 H54.4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                  <Path Data="M54.4,49 A4.2,21 0 1 1 54.4,91 A4.2,21 0 1 1 54.4,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M54.1,52 A0.3,1.1 0 1 1 54.7,52 A0.3,1.1 0 1 1 54.1,52 Z M54.1,88 A0.3,1.1 0 1 1 54.7,88 A0.3,1.1 0 1 1 54.1,88 Z M51.55,82.73 A0.3,1.1 0 1 1 52.15,82.73 A0.3,1.1 0 1 1 51.55,82.73 Z M50.5,70 A0.3,1.1 0 1 1 51.1,70 A0.3,1.1 0 1 1 50.5,70 Z M51.55,57.27 A0.3,1.1 0 1 1 52.15,57.27 A0.3,1.1 0 1 1 51.55,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
+                  <Path Data="M55,49.1 A4.2,21 0 0 1 58.3,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+                  <Path Data="M56.6,55 H94 V85 H56.6 Q54.4,85 54.4,86 A3.2,16 0 0 1 54.4,54 Q54.4,55 56.6,55 Z" Fill="{StaticResource BrushMetalLying}" />
+                  <Path Data="M94,55 H56.6 Q54.4,55 54.4,54 M94,85 H56.6 Q54.4,85 54.4,86" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M56,58.4 H94" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.35" />
+                  <Path Data="M95.6,49 H98 A4.2,21 0 0 0 98,91 H95.6 A4.2,21 0 0 1 95.6,49 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M142,30 A8,40 0 1 1 142,110 A8,40 0 1 1 142,30 Z" Fill="{StaticResource BrushMetal}" />
                   <Path Data="M142,30 A8,40 0 0 0 142,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
                   <Path Data="M139.01,56.84 H140.01 V89.74 H139.01 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
