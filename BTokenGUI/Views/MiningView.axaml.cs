@@ -774,6 +774,19 @@ public partial class MiningView : UserControl
           await AnimateCondensation(container, isDissolving: true);
         else if (isPrinted)
           await Print(printer, (ContentPresenter)container, controlPlace);
+
+        if (good is Blockchain.Anchor { AnchorReplaced: Blockchain.Anchor anchorReplaced } && FindControl(anchorReplaced) is Control controlReplaced && FindCenter(controlPlace, controlReplaced) is Point pointFusion)
+        {
+          await Animate(
+            controlReplaced,
+            0,
+            SECONDS_DISSOLVE,
+            new CubicEaseInOut(),
+            (TranslateTransform.XProperty, [0, pointFusion.X - controlReplaced.Bounds.Width / 2]),
+            (TranslateTransform.YProperty, [0, pointFusion.Y - controlReplaced.Bounds.Height / 2]));
+
+          await AnimateCondensation(controlReplaced, isDissolving: true);
+        }
       }
     }
 

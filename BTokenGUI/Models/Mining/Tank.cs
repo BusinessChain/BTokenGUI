@@ -72,6 +72,7 @@ public partial class AnchorerBitcoin : Tank
   internal void PlaceAnchors(JsonElement anchorsJSON, Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor, int heightTip)
   {
     List<Anchor> anchorTXsConfirmed = [];
+    List<Anchor> anchorsNew = [];
 
     foreach (JsonElement anchorJSON in anchorsJSON.EnumerateArray())
     {
@@ -127,17 +128,33 @@ public partial class AnchorerBitcoin : Tank
         continue;
       }
 
+      if (place == null && destination == AnchorTXsUnconfirmed && Chain.IsPlaced)
+        anchorsNew.Add(anchor);
+
       Chain.Move(anchor, place, destination, destination.Count);
     }
 
     foreach ((Anchor anchor, ObservableCollection<Anchor> place) in placesAnchor.Values)
-      place.Remove(anchor);
+    {
+      if (AnchorTXsUnconfirmed.Any(anchorPlaced => anchorPlaced.AnchorReplaced == anchor))
+        continue;
+
+      if (place == AnchorTXsUnconfirmed && anchorsNew.FirstOrDefault(anchorNew => anchorNew.TX.Inputs.Select(GetOutputSpent).Intersect(anchor.TX.Inputs.Select(GetOutputSpent)).Any()) is Anchor anchorReplacing)
+        anchorReplacing.AnchorReplaced = anchor;
+      else
+        place.Remove(anchor);
+    }
 
     if (!anchorTXsConfirmed.Select(anchor => anchor.Hash).SequenceEqual(AnchorTXsConfirmed.Select(anchor => anchor.Hash)))
     {
       AnchorTXsConfirmed.Clear();
       anchorTXsConfirmed.ForEach(AnchorTXsConfirmed.Add);
     }
+  }
+
+  static (string HashTX, string Index) GetOutputSpent(List<Block.Field> input)
+  {
+    return (input.First(field => field.Name == "tXIDOutput").Value, input.First(field => field.Name == "indexOutput").Value);
   }
 
   internal void ShowTXsSent()

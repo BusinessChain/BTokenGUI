@@ -22,6 +22,8 @@ public partial class Blockchain
 
     public bool IsSent { get; private set; }
 
+    public Anchor AnchorReplaced { get; set; }
+
     [ObservableProperty]
     public partial string ReasonForNotGlowing { get; set; }
 

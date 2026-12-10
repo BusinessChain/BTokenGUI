@@ -630,6 +630,22 @@
           <Panel>
             <Path Data="{StaticResource GeometryLogoBitcoin}" Stretch="Uniform" Fill="{TemplateBinding Foreground}" />
             <Path Data="M13.732,-2.434 L22.264,-0.307 L21.657,2.129 L18.607,1.369 L17.391,6.247 L14.948,5.672 L16.173,0.762 L13.125,0.002 Z" Fill="Black" />
+            <Path Data="M9.088,28.649 L11.654,29.291 L10.367,34.436 L7.801,33.795 Z" Fill="{TemplateBinding Foreground}" />
+            <Path Data="M4.261,35.495 L12.790,37.634 L13.401,35.199 L10.353,34.434 L11.576,29.558 L9.150,28.915 L7.919,33.824 L4.873,33.060 Z" Fill="Black" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="ThemeLogoBTokenOneT" TargetType="TemplatedControl">
+      <Setter Property="Width" Value="26.59" />
+      <Setter Property="Height" Value="35.2" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Path Data="{StaticResource GeometryLogoBitcoin}" Stretch="Uniform" Fill="{TemplateBinding Foreground}" />
+            <Path Data="M13.732,-2.434 L22.264,-0.307 L21.657,2.129 L18.607,1.369 L17.391,6.247 L14.948,5.672 L16.173,0.762 L13.125,0.002 Z" Fill="Black" />
           </Panel>
         </ControlTemplate>
       </Setter>

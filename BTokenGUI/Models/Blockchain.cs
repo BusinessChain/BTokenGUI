@@ -440,6 +440,12 @@ public partial class Blockchain : ObservableObject
     if (good is Anchor { IsSent: true, Origin: null } && Tank is AnchorerBitcoin anchorerBitcoin && anchorerBitcoin.AnchorTXsUnconfirmed.Contains(good))
       SendCopy(good);
 
+    if (good is Anchor { AnchorReplaced: Anchor anchorReplaced } anchorReplacing)
+    {
+      ((AnchorerBitcoin)Tank).AnchorTXsUnconfirmed.Remove(anchorReplaced);
+      anchorReplacing.AnchorReplaced = null;
+    }
+
     if (good.Origin is Chip chip && TXPool.Contains(chip))
       chip.IsFlying = false;
 
