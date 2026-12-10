@@ -21,7 +21,9 @@ public partial class Network
   Dictionary<string, List<string>> IPsPartsBlocks = [];
   Dictionary<string, List<string>> IPsPartsBlocksRejected = [];
   Dictionary<string, List<string>> IPsTXsSent = [];
-  HashSet<string> HashesTXSentShown = [];
+  HashSet<(string Hash, string IP)> PairsTXSentShown = [];
+  Dictionary<string, List<string>> IPsBlocksServed = [];
+  HashSet<(string Hash, string IP)> PairsBlockServedShown = [];
 
   public Network(string name)
   {
@@ -120,24 +122,46 @@ public partial class Network
 
   public void UpdateTXsSent(JsonElement tXsSent)
   {
-    IPsTXsSent = [];
-
-    foreach (JsonElement tXSent in tXsSent.EnumerateArray())
-      IPsTXsSent[tXSent.GetProperty("hash").GetString()] = tXSent.GetProperty("ips").EnumerateArray().Select(iP => iP.GetString()).ToList();
-
-    HashesTXSentShown.IntersectWith(IPsTXsSent.Keys);
+    IPsTXsSent = ReadIPsSent(tXsSent, PairsTXSentShown);
   }
 
   public List<(string Hash, List<string> IPs)> TakeTXsSentNew(Func<string, bool> isReady)
   {
-    List<(string Hash, List<string> IPs)> tXsSentNew = IPsTXsSent
-      .Where(tXSent => !HashesTXSentShown.Contains(tXSent.Key) && isReady(tXSent.Key))
-      .Select(tXSent => (tXSent.Key, tXSent.Value))
+    return TakeSentNew(IPsTXsSent, PairsTXSentShown, isReady);
+  }
+
+  public void UpdateBlocksServed(JsonElement blocksServed)
+  {
+    IPsBlocksServed = ReadIPsSent(blocksServed, PairsBlockServedShown);
+  }
+
+  public List<(string Hash, List<string> IPs)> TakeBlocksServedNew(Func<string, bool> isReady)
+  {
+    return TakeSentNew(IPsBlocksServed, PairsBlockServedShown, isReady);
+  }
+
+  static Dictionary<string, List<string>> ReadIPsSent(JsonElement records, HashSet<(string Hash, string IP)> pairsShown)
+  {
+    Dictionary<string, List<string>> iPsSent = records.EnumerateArray()
+      .ToDictionary(record => record.GetProperty("hash").GetString(), record => record.GetProperty("ips").EnumerateArray().Select(iP => iP.GetString()).ToList());
+
+    pairsShown.RemoveWhere(pair => !iPsSent.ContainsKey(pair.Hash));
+
+    return iPsSent;
+  }
+
+  static List<(string Hash, List<string> IPs)> TakeSentNew(Dictionary<string, List<string>> iPsSent, HashSet<(string Hash, string IP)> pairsShown, Func<string, bool> isReady)
+  {
+    List<(string Hash, List<string> IPs)> sentNew = iPsSent
+      .Where(record => isReady(record.Key))
+      .Select(record => (Hash: record.Key, IPs: record.Value.Distinct().Where(iP => !pairsShown.Contains((record.Key, iP))).ToList()))
+      .Where(record => record.IPs.Count > 0)
       .ToList();
 
-    HashesTXSentShown.UnionWith(tXsSentNew.Select(tXSent => tXSent.Hash));
+    foreach ((string hash, List<string> iPs) in sentNew)
+      pairsShown.UnionWith(iPs.Select(iP => (hash, iP)));
 
-    return tXsSentNew;
+    return sentNew;
   }
 
   public List<string> GetIPsParts(string hashBlock)

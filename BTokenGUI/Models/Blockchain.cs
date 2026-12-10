@@ -131,7 +131,13 @@ public partial class Blockchain : ObservableObject
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
 
     if (BlockchainParent != null)
+    {
       PurgeBlocks(snapshotState.GetProperty("blocksRejected"));
+
+      foreach ((string hash, List<string> iPsPeers) in Network.TakeBlocksServedNew(hashBlock => Blocks.Any(block => block.Hash == hashBlock && !block.IsFlying)))
+        if (IsPlaced)
+          Flights.Add(new Good { BrushPair = Blocks.First(block => block.Hash == hash).BrushPair, Destination = iPsPeers, Chain = this });
+    }
 
     int indexForging = 0;
 

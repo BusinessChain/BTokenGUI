@@ -351,12 +351,9 @@ public partial class MiningView : UserControl
       return route;
     }
 
-    if (network.ConnectionsInbound.FirstOrDefault(c => c.IP == iP && c.IndexCell >= 0 && !c.IsLeaving) is Network.Peer connection
-      && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell
-      && CanvasInbound.TransformToVisual(ItemsFlights) is Matrix matrixInbound
-      && FindBorder(CanvasInbound) is (Point pointTopInbound, Point pointBottomInbound))
+    if (FindBeamInbound(network, iP) is (Point pointCell, Point pointPeer)
+      && CanvasInbound.TransformToVisual(ItemsFlights) is Matrix matrixInbound)
     {
-      Point pointPeer = FindPointPeer(iP, pointTopInbound, pointBottomInbound);
       List<Point> route = [pointPeer * matrixInbound];
 
       ExtendRoute(route, pointCell * matrixInbound);
@@ -371,22 +368,39 @@ public partial class MiningView : UserControl
     return [];
   }
 
-  Task PulsePeers(Network network, List<string> iPsPeers, bool isOutward, IBrush brush)
+  (Point Cell, Point Peer)? FindBeamInbound(Network network, string iP)
+  {
+    if (network.ConnectionsInbound.FirstOrDefault(c => c.IP == iP && c.IndexCell >= 0 && !c.IsLeaving) is Network.Peer connection
+      && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell
+      && FindBorder(CanvasInbound) is (Point pointTop, Point pointBottom))
+      return (pointCell, FindPointPeer(iP, pointTop, pointBottom));
+
+    return null;
+  }
+
+  async Task PulsePeers(Network network, List<string> iPsPeers, bool isOutward, IBrush brush)
   {
     BoxOutbound box = network == BoxOutboundBitcoin.Network ? BoxOutboundBitcoin : BoxOutboundBToken;
     List<Task> pulses = [];
 
-    if (FindBorder(box) is (Point pointTop, Point pointBottom))
-      for (int i = 0; i < iPsPeers.Count; i++)
-        if (box.FindNozzle(iPsPeers[i]) is (Nozzle nozzle, Canvas pipe))
+    if (isOutward)
+      await box.Discharge();
+
+    for (int i = 0; i < iPsPeers.Count; i++)
+      if (box.FindNozzle(iPsPeers[i]) is (Nozzle nozzle, Canvas pipe))
+      {
+        if (FindBorder(box) is (Point pointTop, Point pointBottom))
           pulses.Add(PulseBeam(
             pipe,
             FindPointPeer(iPsPeers[i], pointTop, pointBottom),
             iPsPeers.Take(i).Count(iP => iP == iPsPeers[i]) * SECONDS_GAP_PULSES,
             isOutward,
             brush ?? nozzle.BrushLit));
+      }
+      else if (isOutward && FindBeamInbound(network, iPsPeers[i]) is (Point pointCell, Point pointPeer))
+        pulses.Add(FlashBeam(pointCell, pointPeer, SCALE_BEAM_CELL, SECONDS_BEAM_FLASH));
 
-    return Task.WhenAll(pulses);
+    await Task.WhenAll(pulses);
   }
 
   async Task PulseBeam(Canvas pipe, Point pointPeer, double secondsDelay, bool isOutward, IBrush brush)
@@ -635,7 +649,6 @@ public partial class MiningView : UserControl
 
       if (good.Destination is List<string> iPsPeers)
       {
-        await BoxOutboundBitcoin.Discharge();
         await PulsePeers(blockchain.Network, iPsPeers, isOutward: true, good.BrushPair);
       }
 
