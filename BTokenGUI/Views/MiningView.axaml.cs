@@ -571,7 +571,7 @@ public partial class MiningView : UserControl
       viewModel.Mining.TankBToken.PropertyChanged += (_, args) =>
       {
         if (args.PropertyName == nameof(TankBToken.Level))
-          _ = AnimateLevel();
+          Dispatcher.UIThread.Post(() => _ = AnimateLevel());
       };
   }
 
@@ -579,7 +579,7 @@ public partial class MiningView : UserControl
   {
     TankBToken tank = ((MainViewModel)DataContext).Mining.TankBToken;
 
-    if (tank.Level is not double level || tank.Chips.Any(chip => chip.IsFlying))
+    if (tank.Level is not double level || tank.Chips.Any(chip => chip.IsFlying) || tank.Chain.Blocks.LastOrDefault() is { IsFlying: true })
       return Task.CompletedTask;
 
     return Animate(
@@ -756,7 +756,7 @@ public partial class MiningView : UserControl
 
     blockchain.Land(good);
 
-    if (isDissolved)
+    if (isDissolved || good == ((MainViewModel)DataContext).BlockchainBToken.Blocks.LastOrDefault())
       _ = AnimateLevel();
   }
 
