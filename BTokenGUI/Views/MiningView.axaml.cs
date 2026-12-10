@@ -870,7 +870,6 @@ public partial class MiningView : UserControl
     await printPrevious;
 
     double secondsPrint = SECONDS_PRINT / printer.CountBlocksQueued;
-    double secondsCool = SECONDS_COOL / printer.CountBlocksQueued;
     double secondsSlide = SECONDS_SLIDE / printer.CountBlocksQueued;
 
     printer.CountBlocksQueued -= 1;
@@ -904,12 +903,8 @@ public partial class MiningView : UserControl
 
     laser.IsVisible = false;
 
-    await Task.WhenAll(
-      Animate(layer, 0, secondsCool, new LinearEasing(), (Visual.OpacityProperty, [1, 0])),
-      AnimateSwivel(printer, secondsCool, new CubicEaseInOut(), [angles[^1], angles[0]]));
-
     if (controlPlace.TranslatePoint(new Point(), container) is Point pointPlace)
-      await Animate(block, 0, secondsSlide, new CubicEaseInOut(), (TranslateTransform.XProperty, [pointPedestal.X, pointPlace.X]));
+      await Animate(block, 0, secondsSlide * Math.Abs(pointPlace.X - pointPedestal.X) / rail.Bounds.Width, new CubicEaseInOut(), (TranslateTransform.XProperty, [pointPedestal.X, pointPlace.X]));
   }
 
   async Task CyclePlasmaMiner()
