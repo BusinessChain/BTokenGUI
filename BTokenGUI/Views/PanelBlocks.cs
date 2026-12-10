@@ -15,8 +15,6 @@ public class PanelBlocks : Panel
   const double GAP_MIN_BLOCKS = 0;
   const int MILLISECONDS_COMPRESSION = 250;
 
-  public static readonly AttachedProperty<double> DistanceArrivalProperty = AvaloniaProperty.RegisterAttached<PanelBlocks, Control, double>("DistanceArrival", inherits: true);
-
   DispatcherTimer TimerCompression = new() { Interval = TimeSpan.FromMilliseconds(MILLISECONDS_COMPRESSION) };
 
 
@@ -61,7 +59,6 @@ public class PanelBlocks : Panel
 
       Children[i].Opacity = isOffRail ? 0 : 1;
       Children[i].IsHitTestVisible = !isOffRail;
-      Children[i].SetValue(DistanceArrivalProperty, GetPositionCenter(0, finalSize.Width) - Children[i].DesiredSize.Width / 2 - positions[i]);
       Children[i].Arrange(new Rect(positions[i], 0, Children[i].DesiredSize.Width, finalSize.Height));
     }
 

@@ -902,12 +902,6 @@ public partial class MiningView : UserControl
     if (good.Origin is string)
       return TraceRoutePath("poolGuard", blockchain, target);
 
-    if (good is Blockchain.Chip && good.Origin is Blockchain.Block)
-      return TraceRoutePath("busbarChip", blockchain, target).AsEnumerable().Reverse().ToList();
-
-    if (good is Blockchain.Chip && good.Destination is Blockchain.Block)
-      return TraceRoutePath("busbarChip", blockchain, target);
-
     return [];
   }
 
