@@ -76,6 +76,23 @@
             <ItemsControl ItemsSource="{Binding ((models:AnchorerBitcoin)TankWithdrawal).AnchorTXsUnconfirmed}" ItemTemplate="{StaticResource TemplateEntryAnchor}" />
           </ScrollViewer>
         </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal).AnchorTXsConfirmed.Count, FallbackValue=False}">
+          <SelectableTextBlock Text="Confirmed anchor TXs" FontWeight="SemiBold" />
+          <ScrollViewer MaxHeight="240">
+            <ItemsControl ItemsSource="{Binding ((models:AnchorerBitcoin)TankWithdrawal).AnchorTXsConfirmed}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Blockchain+Anchor">
+                  <Border Classes="Panel" Margin="0,0,0,6">
+                    <StackPanel Spacing="12" Margin="8">
+                      <SelectableTextBlock Text="{Binding Confirmations, StringFormat='Confirmations: {0} of 6'}" />
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateFlyoutAnchor}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
         <Border Classes="Panel" Margin="0" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal), Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
           <StackPanel Spacing="12" Margin="12">
             <SelectableTextBlock Text="Withdrawal" FontWeight="SemiBold" />

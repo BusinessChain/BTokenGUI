@@ -25,6 +25,9 @@ public partial class Blockchain
     [ObservableProperty]
     public partial string ReasonForNotGlowing { get; set; }
 
+    [ObservableProperty]
+    public partial int Confirmations { get; set; }
+
 
     public Anchor(JsonElement anchor)
     {

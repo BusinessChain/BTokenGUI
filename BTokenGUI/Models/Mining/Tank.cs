@@ -39,6 +39,8 @@ public partial class AnchorerBitcoin : Tank
 {
   public ObservableCollection<Anchor> AnchorTXsUnconfirmed { get; } = [];
 
+  public ObservableCollection<Anchor> AnchorTXsConfirmed { get; } = [];
+
   public ObservableCollection<Chip> OutputsAnchored { get; } = [];
 
   [ObservableProperty]
@@ -67,8 +69,10 @@ public partial class AnchorerBitcoin : Tank
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
   }
 
-  internal void PlaceAnchors(JsonElement anchorsJSON, Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor)
+  internal void PlaceAnchors(JsonElement anchorsJSON, Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor, int heightTip)
   {
+    List<Anchor> anchorTXsConfirmed = [];
+
     foreach (JsonElement anchorJSON in anchorsJSON.EnumerateArray())
     {
       string hash = anchorJSON.GetProperty("hash").GetString();
@@ -79,7 +83,15 @@ public partial class AnchorerBitcoin : Tank
       if (placesAnchor.Remove(hash, out (Anchor Anchor, ObservableCollection<Anchor> Place) placeAnchor))
         (anchor, place) = placeAnchor;
       else
-        (anchor, place) = (new Anchor(anchorJSON), null);
+        (anchor, place) = (AnchorTXsConfirmed.FirstOrDefault(anchorConfirmed => anchorConfirmed.Hash == hash) ?? new Anchor(anchorJSON), null);
+
+      int heightConfirmed = anchorJSON.GetProperty("heightConfirmed").GetInt32();
+
+      if (heightConfirmed > 0)
+      {
+        anchor.Confirmations = heightTip - heightConfirmed + 1;
+        anchorTXsConfirmed.Add(anchor);
+      }
 
       if (anchor.IsFlying)
         continue;
@@ -120,6 +132,12 @@ public partial class AnchorerBitcoin : Tank
 
     foreach ((Anchor anchor, ObservableCollection<Anchor> place) in placesAnchor.Values)
       place.Remove(anchor);
+
+    if (!anchorTXsConfirmed.Select(anchor => anchor.Hash).SequenceEqual(AnchorTXsConfirmed.Select(anchor => anchor.Hash)))
+    {
+      AnchorTXsConfirmed.Clear();
+      anchorTXsConfirmed.ForEach(AnchorTXsConfirmed.Add);
+    }
   }
 
   internal void ShowTXsSent()

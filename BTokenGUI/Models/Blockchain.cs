@@ -123,6 +123,8 @@ public partial class Blockchain : ObservableObject
 
     HashSet<string> hashesBlockPlaced = Blocks.Select(block => block.Hash).ToHashSet();
 
+    JsonElement tip = snapshotState.GetProperty("tip");
+
     PlaceBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature);
 
     if (BlockchainParent != null)
@@ -139,15 +141,13 @@ public partial class Blockchain : ObservableObject
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
     {
-      anchorerBitcoin.PlaceAnchors(anchorer.GetProperty("anchors"), placesAnchor);
+      anchorerBitcoin.PlaceAnchors(anchorer.GetProperty("anchors"), placesAnchor, tip.GetProperty("height").GetInt32());
       anchorerBitcoin.PlaceOutputsAnchored(anchorer);
       anchorerBitcoin.ShowTXsSent();
     }
 
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
       PlaceTXPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)));
-
-    JsonElement tip = snapshotState.GetProperty("tip");
 
     UpdateLights(tip.GetProperty("hash").GetString(), tip.GetProperty("height").GetInt32());
 
