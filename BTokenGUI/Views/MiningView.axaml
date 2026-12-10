@@ -318,20 +318,6 @@
         </ControlTemplate>
       </Setter>
     </ControlTheme>
-    <ControlTheme x:Key="ThemeHexNut" TargetType="TemplatedControl">
-      <Setter Property="ClipToBounds" Value="False" />
-      <Setter Property="IsHitTestVisible" Value="False" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Canvas>
-            <Path Data="M1.108,-7.408 L-1.108,-5.192 L1.438,-5.192 L3.654,-7.408 Z" Fill="#C9D1DC" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-            <Path Data="M-1.108,-5.192 L-2.216,2.216 L0.33,2.216 L1.438,-5.192 Z" Fill="#8D97A5" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-            <Path Data="M-2.216,2.216 L-1.108,7.408 L1.438,7.408 L0.33,2.216 Z" Fill="#4E5866" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-            <Path Data="M4.762,-2.216 L3.654,5.192 L1.438,7.408 L0.33,2.216 L1.438,-5.192 L3.654,-7.408 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-          </Canvas>
-        </ControlTemplate>
-      </Setter>
-    </ControlTheme>
     <ControlTheme x:Key="ThemeHoseRing" TargetType="TemplatedControl">
       <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="Template">
@@ -1391,7 +1377,10 @@
                   <ContentControl Classes="capped" Theme="{StaticResource ThemeCanisterBlocksAwaitingInsertion}" Canvas.Left="69.15" Canvas.Top="-348.68">
                     <Canvas>
                       <Path Data="M172.265,65.204 A1.509,5.457 5.256 0 0 171.342,76.076 L172.092,76.076 A1.509,5.457 5.256 0 0 173.015,65.204 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                      <TemplatedControl Theme="{StaticResource ThemeHexNut}" Canvas.Left="172.554" Canvas.Top="70.64" />
+                      <Path Data="M173.165,63.036 L171.015,66.946 L173.561,66.946 L175.711,63.036 Z" Fill="#BFC7D3" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                      <Path Data="M171.015,66.946 L170.404,74.55 L172.95,74.55 L173.561,66.946 Z" Fill="#7B8593" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                      <Path Data="M170.404,74.55 L171.943,78.244 L174.489,78.244 L172.95,74.55 Z" Fill="#47515F" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                      <Path Data="M177.25,66.73 L176.639,74.334 L174.489,78.244 L172.95,74.55 L173.561,66.946 L175.711,63.036 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                       <views:Printer DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" Canvas.Left="157.7" Canvas.Top="88.08" />
                     </Canvas>
                   </ContentControl>
@@ -1529,11 +1518,17 @@
                 <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="215.774" Canvas.Top="6.057" />
                 <Canvas Canvas.Left="221.86" Canvas.Top="-281.31">
                   <Path Data="M0.568,-6.69 A1.858,6.716 5.256 0 0 -0.568,6.69 L-0.068,6.69 A1.858,6.716 5.256 0 0 1.068,-6.69 Z" Fill="#1A1E25" Stroke="#0E1114" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <TemplatedControl Theme="{StaticResource ThemeHexNut}" Canvas.Left="0.5" />
+                  <Path Data="M1.803,-7.188 L-0.401,-5.744 L2.145,-5.744 L4.349,-7.188 Z" Fill="#CCD4DF" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M-0.401,-5.744 L-1.704,1.443 L0.842,1.443 L2.145,-5.744 Z" Fill="#949EAC" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M-1.704,1.443 L-0.803,7.188 L1.743,7.188 L0.842,1.443 Z" Fill="#525C6A" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M5.25,-1.443 L3.947,5.744 L1.743,7.188 L0.842,1.443 L2.145,-5.744 L4.349,-7.188 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                   <Path Data="M3.49,-5.227 A1.451,5.247 5.256 0 0 2.602,5.227 L3.906,5.227 A1.451,5.247 5.256 0 0 4.794,-5.227 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                   <Path Data="M3.816,-5.227 A1.451,5.247 5.256 0 0 2.928,5.227 M4.142,-5.227 A1.451,5.247 5.256 0 0 3.254,5.227 M4.468,-5.227 A1.451,5.247 5.256 0 0 3.58,5.227" Stroke="#1E232B" StrokeThickness="0.25" Opacity="0.7" />
                   <Path Data="M3.936,-5.227 A1.451,5.247 5.256 0 0 3.048,5.227 M4.262,-5.227 A1.451,5.247 5.256 0 0 3.374,5.227 M4.588,-5.227 A1.451,5.247 5.256 0 0 3.7,5.227" Stroke="White" StrokeThickness="0.2" Opacity="0.35" />
-                  <TemplatedControl Theme="{StaticResource ThemeHexNut}" Canvas.Left="4.35" RenderTransform="scale(0.8889)" />
+                  <Path Data="M4.281,-6.394 L2.611,-1.297 L4.874,-1.297 L6.544,-6.394 Z" Fill="#AEB6C3" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M2.611,-1.297 L2.68,5.097 L4.943,5.097 L4.874,-1.297 Z" Fill="#66707E" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M2.68,5.097 L4.419,6.394 L6.682,6.394 L4.943,5.097 Z" Fill="#444E5C" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+                  <Path Data="M8.352,1.297 L6.682,6.394 L4.943,5.097 L4.874,-1.297 L6.544,-6.394 L8.284,-5.097 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                   <Path Data="M7.11,-5.854 A1.625,5.877 5.256 0 0 6.116,5.854 L6.716,5.854 C8.103,5.854 9.402,5.275 10.11,4.042 C10.732,2.961 11.028,1.362 11.142,0.155 C11.255,-1.034 11.268,-2.676 10.872,-3.841 C10.392,-5.256 9.136,-5.854 7.71,-5.854 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M10.337,-3.972 A1.103,3.988 5.256 1 1 9.663,3.972 A1.103,3.988 5.256 1 1 10.337,-3.972 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.2" />
                   <Path Data="M10.306,-3.606 A1.001,3.621 5.256 1 1 9.694,3.606 A1.001,3.621 5.256 1 1 10.306,-3.606 Z" Fill="#14171B" />
