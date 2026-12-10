@@ -47,6 +47,7 @@ public partial class Blockchain : ObservableObject
   List<Block> BlocksTakingTXs = [];
   bool IsDepartingTXs;
   HashSet<string> HashesBlockPurged = [];
+  JsonElement SnapshotState;
   static readonly string PathBell = Path.Combine(Wallet.DirectoryWallet, "bell");
 
 
@@ -118,6 +119,8 @@ public partial class Blockchain : ObservableObject
 
   public void Update(JsonElement snapshotState)
   {
+    SnapshotState = snapshotState;
+
     AnchorerBitcoin anchorerBitcoin = Tank as AnchorerBitcoin;
     Dictionary<string, (Anchor Anchor, ObservableCollection<Anchor> Place)> placesAnchor = anchorerBitcoin?.FindPlacesAnchor();
 
@@ -444,5 +447,8 @@ public partial class Blockchain : ObservableObject
     good.Origin = null;
     good.Arrival.TrySetResult();
     good.Landing.TrySetResult();
+
+    if (good == Blocks.LastOrDefault())
+      PlaceChips(SnapshotState);
   }
 }
