@@ -43,6 +43,7 @@ public partial class MiningView : UserControl
   const double SECONDS_PRINT = 4;
   const double HEIGHT_PRINT = 78;
   const int COUNT_STEPS_SWIVEL = 16;
+  const double SECONDS_SLIDE = 1.25;
   const double BOTTOM_LIQUID = 60;
   const double HEIGHT_LIQUID = 61.541;
   const double SECONDS_LEVEL = 1.5;
@@ -788,10 +789,13 @@ public partial class MiningView : UserControl
 
     double secondsPrint = SECONDS_PRINT / printer.CountBlocksQueued;
     double secondsCool = SECONDS_COOL / printer.CountBlocksQueued;
+    double secondsSlide = SECONDS_SLIDE / printer.CountBlocksQueued;
 
     printer.CountBlocksQueued -= 1;
 
-    if (controlPlace.TranslatePoint(new Point(), container) is not Point pointPlace || FindCenter(printer, container) is not Point pointParser)
+    if (controlPlace.FindAncestorOfType<PanelBlocks>() is not PanelBlocks rail
+      || rail.TranslatePoint(new Point(rail.GetPositionPedestal(), 0), container) is not Point pointPedestal
+      || FindCenter(printer, container) is not Point pointParser)
       return;
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
@@ -799,7 +803,7 @@ public partial class MiningView : UserControl
     Control block = container.Child;
     Panel layer = FindDescendant<Panel>(block, "layer");
     Panel laser = FindDescendant<Panel>(printer, "laser");
-    Vector aimTop = pointPlace + ((Path)layer.Children[0]).Data.Bounds.Center - pointParser;
+    Vector aimTop = pointPedestal + ((Path)layer.Children[0]).Data.Bounds.Center - pointParser;
 
     Vector[] aims = Enumerable.Range(0, COUNT_STEPS_SWIVEL + 1)
       .Select(i => aimTop + new Vector(0, HEIGHT_PRINT * (COUNT_STEPS_SWIVEL - i) / COUNT_STEPS_SWIVEL))
@@ -807,7 +811,7 @@ public partial class MiningView : UserControl
 
     double[] angles = aims.Select(aim => Math.Atan2(aim.Y, aim.X) * 180 / Math.PI).ToArray();
 
-    block.RenderTransform = new TranslateTransform(pointPlace.X, pointPlace.Y);
+    block.RenderTransform = new TranslateTransform(pointPedestal.X, pointPedestal.Y);
     laser.IsVisible = true;
 
     await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer }
@@ -821,6 +825,9 @@ public partial class MiningView : UserControl
     await Task.WhenAll(
       Animate(layer, 0, secondsCool, new LinearEasing(), (Visual.OpacityProperty, [1, 0])),
       AnimateSwivel(printer, secondsCool, new CubicEaseInOut(), [angles[^1], angles[0]]));
+
+    if (controlPlace.TranslatePoint(new Point(), container) is Point pointPlace)
+      await Animate(block, 0, secondsSlide, new CubicEaseInOut(), (TranslateTransform.XProperty, [pointPedestal.X, pointPlace.X]));
   }
 
   async Task CycleNeutrons(Control container)
@@ -901,6 +908,9 @@ public partial class MiningView : UserControl
 
     if (good.Origin is string)
       return TraceRoutePath("poolGuard", blockchain, target);
+
+    if (good.Origin is Blockchain.Block && blockchain.Tank is AnchorerBitcoin)
+      return TraceRoutePath("cable", blockchain, target);
 
     return [];
   }

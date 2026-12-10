@@ -81,6 +81,11 @@ public class PanelBlocks : Panel
     return positions;
   }
 
+  internal double GetPositionPedestal()
+  {
+    return GetPositionCenter(0, Bounds.Width) - Children[^1].DesiredSize.Width / 2;
+  }
+
   double GetPositionCenter(double age, double widthRail)
   {
     double widthHalf = Children[^1].DesiredSize.Width / 2;
