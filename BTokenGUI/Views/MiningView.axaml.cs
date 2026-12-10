@@ -669,6 +669,29 @@ public partial class MiningView : UserControl
       return;
     }
 
+    if (good.Destination is string hashAnchor)
+    {
+      Blockchain.Anchor anchorSpending = ((AnchorerBitcoin)blockchain.Tank).AnchorTXsUnconfirmed.FirstOrDefault(anchor => anchor.Hash == hashAnchor && anchor.IsFlying);
+
+      if (anchorSpending != null && FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointChip)
+      {
+        Canvas.SetLeft(container, pointChip.X - OFFSET_CENTER_GEM);
+        Canvas.SetTop(container, pointChip.Y - OFFSET_CENTER_GEM);
+        container.Opacity = 1;
+
+        await anchorSpending.Arrival.Task;
+
+        if (FindCenter(FindControl(anchorSpending), ItemsFlights) is Point pointAnchor)
+          await AnimateRoute(container, [pointChip, pointAnchor], OFFSET_CENTER_GEM, SECONDS_HOP, new CubicEaseInOut());
+
+        await Convert((ContentPresenter)container, 0, isProduct: false);
+      }
+
+      blockchain.Land(good);
+
+      return;
+    }
+
     if (good.Origin is Blockchain.Chip chip)
     {
       await VisitMiner((ContentPresenter)container, chip);
@@ -690,6 +713,9 @@ public partial class MiningView : UserControl
 
     if (isFed)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
+
+    if (isOutflow && good is Blockchain.Anchor)
+      ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateAnchor"];
 
     if (isMined || good.Origin is string)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
@@ -756,12 +782,12 @@ public partial class MiningView : UserControl
         else if (!isPrinted)
           ExtendRoute(route, pointEnd);
 
-        await AnimateRoute(
-          container,
-          route,
-          OFFSET_CENTER_GEM,
-          isInflow ? SECONDS_INFLOW : isPiped ? (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW : SECONDS_FLIGHT,
-          isPiped ? new LinearEasing() : new CubicEaseInOut());
+        double secondsRoute = isInflow ? SECONDS_INFLOW : isPiped ? (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW : SECONDS_FLIGHT;
+
+        if (isOutflow && good is Blockchain.Anchor)
+          _ = Task.Delay(TimeSpan.FromSeconds(Math.Max(0, secondsRoute - SECONDS_HOP))).ContinueWith(_ => good.Arrival.TrySetResult(), TaskScheduler.FromCurrentSynchronizationContext());
+
+        await AnimateRoute(container, route, OFFSET_CENTER_GEM, secondsRoute, isPiped ? new LinearEasing() : new CubicEaseInOut());
 
         if (isInflow)
         {
@@ -775,17 +801,13 @@ public partial class MiningView : UserControl
         else if (isPrinted)
           await Print(printer, (ContentPresenter)container, controlPlace);
 
-        if (good is Blockchain.Anchor { AnchorReplaced: Blockchain.Anchor anchorReplaced } && FindControl(anchorReplaced) is Control controlReplaced && FindCenter(controlPlace, controlReplaced) is Point pointFusion)
+        if (isOutflow && good is Blockchain.Anchor anchorProduct)
         {
-          await Animate(
-            controlReplaced,
-            0,
-            SECONDS_DISSOLVE,
-            new CubicEaseInOut(),
-            (TranslateTransform.XProperty, [0, pointFusion.X - controlReplaced.Bounds.Width / 2]),
-            (TranslateTransform.YProperty, [0, pointFusion.Y - controlReplaced.Bounds.Height / 2]));
+          await Task.WhenAll(Convert((ContentPresenter)container, 0, isProduct: false), Fuse(anchorProduct.AnchorReplaced, controlPlace));
 
-          await AnimateCondensation(controlReplaced, isDissolving: true);
+          ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
+
+          await AnimateCondensation(container, isDissolving: false);
         }
       }
     }
@@ -799,6 +821,22 @@ public partial class MiningView : UserControl
 
     if (isDissolved || good == ((MainViewModel)DataContext).BlockchainBToken.Blocks.LastOrDefault())
       _ = AnimateLevel();
+  }
+
+  async Task Fuse(Blockchain.Anchor anchorReplaced, Control controlPlace)
+  {
+    if (anchorReplaced == null || FindControl(anchorReplaced) is not Control controlReplaced || FindCenter(controlPlace, controlReplaced) is not Point pointFusion)
+      return;
+
+    await Animate(
+      controlReplaced,
+      0,
+      SECONDS_DISSOLVE,
+      new CubicEaseInOut(),
+      (TranslateTransform.XProperty, [0, pointFusion.X - controlReplaced.Bounds.Width / 2]),
+      (TranslateTransform.YProperty, [0, pointFusion.Y - controlReplaced.Bounds.Height / 2]));
+
+    await AnimateCondensation(controlReplaced, isDissolving: true);
   }
 
   static Task AnimateCondensation(Control container, bool isDissolving, double seconds = SECONDS_DISSOLVE)

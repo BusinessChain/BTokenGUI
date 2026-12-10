@@ -280,7 +280,7 @@ public partial class Blockchain : ObservableObject
     return [.. TXPool.Where(chip => hashesTX.Contains(chip.Hash) && !chip.IsExploding)];
   }
 
-  void Send(Chip chip, ObservableCollection<Chip> origin, Block destination)
+  void Send(Chip chip, ObservableCollection<Chip> origin, object destination)
   {
     origin.Remove(chip);
     chip.Origin = origin;
@@ -360,15 +360,14 @@ public partial class Blockchain : ObservableObject
     foreach (Chip chip in Tank.Chips.Where(chip => chip.IsExploding && !chip.IsFlying).ToList())
       Tank.Chips.Remove(chip);
 
-    HashSet<(string, int)> outputsConsumed = [];
+    Dictionary<(string, int), string> hashesAnchorSpending = [];
     IEnumerable<Chip> chipsSnapshot;
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
     {
-      outputsConsumed = anchorer.GetProperty("anchors").EnumerateArray()
-        .SelectMany(anchorJSON => anchorJSON.GetProperty("inputs").EnumerateArray())
-        .Select(inputJSON => (inputJSON.GetProperty("tXIDOutput").GetString(), inputJSON.GetProperty("indexOutput").GetInt32()))
-        .ToHashSet();
+      hashesAnchorSpending = anchorer.GetProperty("anchors").EnumerateArray()
+        .SelectMany(anchorJSON => anchorJSON.GetProperty("inputs").EnumerateArray().Select(inputJSON => (Input: inputJSON, Hash: anchorJSON.GetProperty("hash").GetString())))
+        .ToDictionary(input => (input.Input.GetProperty("tXIDOutput").GetString(), input.Input.GetProperty("indexOutput").GetInt32()), input => input.Hash);
 
       chipsSnapshot = anchorer.GetProperty("chipsOutputSpendable").EnumerateArray().Select(outputJSON => new Chip(outputJSON, Name, isPaired: false) { Category = "funds" });
     }
@@ -384,8 +383,8 @@ public partial class Blockchain : ObservableObject
       if (chipsWithoutPlace.Remove((chip.Hash, chip.Index)) || chip.IsFlying || chip.IsExploding)
         continue;
 
-      if (outputsConsumed.Contains((chip.Hash, chip.Index)))
-        Send(chip, Tank.Chips, null);
+      if (hashesAnchorSpending.TryGetValue((chip.Hash, chip.Index), out string hashAnchor))
+        Send(chip, Tank.Chips, hashAnchor);
       else
         chip.IsExploding = true;
     }
