@@ -819,8 +819,8 @@
               <Path Data="M146.5,40.157 C147,40.157 147.417,39.863 148,39.668 C148.583,39.473 149.333,39.162 150,38.986 C150.667,38.81 151.333,38.708 152,38.612 C152.667,38.516 153.333,38.46 154,38.41 C154.667,38.361 155.417,38.332 156,38.315 C156.583,38.298 157,38.4 157.5,38.52 L157.5,43.057 L146.5,43.057 Z">
                 <Path.Fill>
                   <LinearGradientBrush StartPoint="146.5,0" EndPoint="157.5,0">
-                    <GradientStop Offset="0" Color="#E2E8EF" />
-                    <GradientStop Offset="1" Color="#C4CCD6" />
+                    <GradientStop Offset="0" Color="#8C9094" />
+                    <GradientStop Offset="1" Color="#7A7E85" />
                   </LinearGradientBrush>
                 </Path.Fill>
               </Path>
