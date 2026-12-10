@@ -652,13 +652,16 @@ public partial class MiningView : UserControl
 
     if (blockchain.Tank is AnchorerBitcoin anchorerBitcoin && good.Origin == anchorerBitcoin.AnchorTXsUnconfirmed)
     {
-      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer)
+      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer && FindCenter(FindControl(good), ItemsFlights) is Point pointBlock)
       {
-        Canvas.SetLeft(container, pointAnchorer.X - OFFSET_CENTER_GEM);
-        Canvas.SetTop(container, pointAnchorer.Y - OFFSET_CENTER_GEM);
-        container.Opacity = 1;
+        ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
 
-        await AnimateCondensation(container, isDissolving: true);
+        List<Point> routeAnchor = [pointAnchorer];
+
+        foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights).AsEnumerable().Reverse().Append(pointBlock))
+          ExtendRoute(routeAnchor, point);
+
+        await FlowRoute(container, routeAnchor);
       }
 
       blockchain.Land(good);
