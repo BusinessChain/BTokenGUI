@@ -1462,9 +1462,9 @@
                   <Path Data="M52,27.5 H56 A8.5,42.5 0 0 0 56,112.5 H52 A8.5,42.5 0 0 1 52,27.5 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M56,27.5 A8.5,42.5 0 1 1 56,112.5 A8.5,42.5 0 1 1 56,27.5 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
                   <Path Data="M55.6,33.75 A0.4,1.4 0 1 1 56.4,33.75 A0.4,1.4 0 1 1 55.6,33.75 Z M60.7265,44.3674 A0.4,1.4 0 1 1 61.5265,44.3674 A0.4,1.4 0 1 1 60.7265,44.3674 Z M60.7265,95.6326 A0.4,1.4 0 1 1 61.5265,95.6326 A0.4,1.4 0 1 1 60.7265,95.6326 Z M55.6,106.25 A0.4,1.4 0 1 1 56.4,106.25 A0.4,1.4 0 1 1 55.6,106.25 Z M50.4735,95.6326 A0.4,1.4 0 1 1 51.2735,95.6326 A0.4,1.4 0 1 1 50.4735,95.6326 Z M48.35,70 A0.4,1.4 0 1 1 49.15,70 A0.4,1.4 0 1 1 48.35,70 Z M50.4735,44.3674 A0.4,1.4 0 1 1 51.2735,44.3674 A0.4,1.4 0 1 1 50.4735,44.3674 Z" Fill="#1A1E25" />
-                  <Path Data="M59,50 H96 V90 H59 Q56,90 56,92.5 A4.5,22.5 0 0 1 56,47.5 Q56,50 59,50 Z" Fill="{StaticResource BrushMetalLying}" />
-                  <Path Data="M94,50 H59 Q56,50 56,47.5 M94,90 H59 Q56,90 56,92.5" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M57.5,54.5 H94" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.35" />
+                  <Path Data="M59,50 H88 V90 H59 Q56,90 56,92.5 A4.5,22.5 0 0 1 56,47.5 Q56,50 59,50 Z" Fill="{StaticResource BrushMetalLying}" />
+                  <Path Data="M88,50 H59 Q56,50 56,47.5 M88,90 H59 Q56,90 56,92.5" Stroke="#1E232B" StrokeThickness="0.3" />
+                  <Path Data="M57.5,54.5 H88" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.35" />
                   <Path Data="M94,27.5 H98 A8.5,42.5 0 0 0 98,112.5 H94 A8.5,42.5 0 0 1 94,27.5 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M56.6,27.7 A8.5,42.5 0 0 1 63.015,46" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
                   <Path Data="M142,30 A8,40 0 1 1 142,110 A8,40 0 1 1 142,30 Z" Fill="{StaticResource BrushMetal}" />
