@@ -74,7 +74,7 @@ public class BoxOutbound : TemplatedControl
 
     foreach ((Nozzle nozzle, Canvas pipe) in CanvasNozzles.Children.Cast<Nozzle>().Zip(CanvasPipes.Children.Cast<Canvas>()))
     {
-      Path glow = new() { Theme = (ControlTheme)this.FindResource("ThemeGlowBase") };
+      Path glow = new() { Theme = (ControlTheme)this.FindResource("ThemeGlowNozzle") };
       Path socket = new() { Theme = (ControlTheme)this.FindResource("ThemeChargeSocket") };
       TemplatedControl mouth = new() { Theme = (ControlTheme)this.FindResource("ThemeChargeMouth") };
       Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));

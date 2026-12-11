@@ -427,6 +427,9 @@
         <BlurEffect Radius="3" />
       </Setter>
     </ControlTheme>
+    <ControlTheme x:Key="ThemeGlowNozzle" TargetType="Path" BasedOn="{StaticResource ThemeGlowBase}">
+      <Setter Property="Fill" Value="White" />
+    </ControlTheme>
     <ControlTheme x:Key="ThemeChargeSocket" TargetType="Path">
       <Setter Property="Data" Value="M-4.4,0 A4.4,4.4 0 1 0 4.4,0 A4.4,4.4 0 1 0 -4.4,0 Z" />
       <Setter Property="Effect">
