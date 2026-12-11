@@ -11,7 +11,6 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -91,6 +90,7 @@ public partial class MiningView : UserControl
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
     MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, (ControlTheme)Resources["ThemeBeam"]);
     BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
+    PrinterBToken.Loaded += (_, _) => ShowBlocksRolledBack();
   }
 
   internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes, ControlTheme themeBeam)
@@ -627,16 +627,9 @@ public partial class MiningView : UserControl
     }
   }
 
-  protected override void OnLoaded(RoutedEventArgs e)
-  {
-    base.OnLoaded(e);
-
-    ShowBlocksRolledBack();
-  }
-
   void ShowBlocksRolledBack()
   {
-    if (!IsLoaded || DataContext is not MainViewModel viewModel)
+    if (!PrinterBToken.IsLoaded || DataContext is not MainViewModel viewModel)
       return;
 
     Blockchain blockchain = viewModel.BlockchainBToken;
