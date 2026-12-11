@@ -459,6 +459,8 @@ public partial class Blockchain : ObservableObject
     foreach (Block block in blocks.Where(block => !hashesBlock.Contains(block.Hash)).Reverse().ToList())
       if (blocks == Blocks && block.Height > heightOldest)
         RollBack(block);
+      else if (blocks == BlocksAwaitingInsertion && block.Kind == "mined" && IsPlaced && !block.IsExploding)
+        block.IsExploding = true;
       else
         blocks.Remove(block);
 

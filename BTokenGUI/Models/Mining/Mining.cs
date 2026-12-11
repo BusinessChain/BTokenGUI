@@ -22,11 +22,31 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     ["keyPublicExtended"] = nameof(KeyPublicExtended)
   };
 
+  static readonly Dictionary<string, string> TextsReasonIdle = new()
+  {
+    ["bitcoinBehind"] = "Waiting for the Bitcoin chain to reach its tip",
+    ["bitcoinNoPeer"] = "Waiting for a Bitcoin peer to connect",
+    ["accountsBehind"] = "Waiting for the accounts to reach the tip",
+    ["coinbaseAccountMissing"] = "No coinbase account found for the extended public key",
+    ["blockCreationFailed"] = "Creating the next block failed",
+    ["fundsInsufficient"] = "The funds tank cannot pay an anchor"
+  };
+
+  const string REASON_STOP_WITHDRAWAL = "withdrawal";
+
   const int COUNT_PERIODS_BUDGET_DAY = 144;
 
   Dictionary<string, string> ErrorsProperty = [];
 
   long BudgetNode;
+
+  string KeyPublicExtendedNode;
+
+  long CostAnchor;
+
+  string ReasonIdle;
+
+  string ReasonStop;
 
   public event EventHandler<DataErrorsChangedEventArgs> ErrorsChanged;
 
@@ -43,7 +63,22 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   public partial string KeyPublicExtended { get; set; }
 
   [ObservableProperty]
+  public partial string Reason { get; set; }
+
+  [ObservableProperty]
+  public partial long FeeAnchor { get; set; }
+
+  [ObservableProperty]
+  public partial decimal? AnchorsPerDay { get; set; }
+
+  [ObservableProperty]
+  public partial decimal? DaysFunds { get; set; }
+
+  [ObservableProperty]
   public partial bool IsMining { get; set; }
+
+  [ObservableProperty]
+  public partial string LevelSOS { get; set; }
 
   [ObservableProperty]
   public partial bool IsFormMinerOpen { get; set; }
@@ -118,6 +153,47 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     TankBToken.Level = TankBToken.Funds is long funds ? (double)funds / (funds + 10 * TankBToken.BlockReward) : null;
 
     BudgetNode = snapshotMiner.GetProperty("budget").GetInt64();
+    KeyPublicExtendedNode = snapshotMiner.GetProperty("keyPublicExtended").GetString();
+    FeeAnchor = snapshotMiner.GetProperty("feeAnchor").GetInt64();
+    CostAnchor = snapshotMiner.GetProperty("costAnchor").GetInt64();
+    ReasonIdle = snapshotMiner.GetProperty("reasonIdle").GetString();
+    ReasonStop = snapshotMiner.GetProperty("reasonStop").GetString();
+
+    if (ReasonStop == REASON_STOP_WITHDRAWAL)
+      Reason = "Mining stopped for a withdrawal";
+    else if (ReasonStop != null)
+      Reason = ReasonStop[(ReasonStop.IndexOf(':') + 1)..].Trim();
+    else if (ReasonIdle != null)
+      Reason = TextsReasonIdle.GetValueOrDefault(ReasonIdle, ReasonIdle);
+    else
+      Reason = null;
+
+    if (ReasonStop != null || ReasonIdle is "coinbaseAccountMissing" or "fundsInsufficient")
+      LevelSOS = "red";
+    else if (ReasonIdle != null)
+      LevelSOS = "orange";
+    else
+      LevelSOS = null;
+
+    UpdateYieldBudget();
+  }
+
+  partial void OnBudgetChanged(decimal? value)
+  {
+    UpdateYieldBudget();
+  }
+
+  void UpdateYieldBudget()
+  {
+    if (Budget is not decimal budget || budget <= 0 || CostAnchor <= 0)
+    {
+      AnchorsPerDay = null;
+      DaysFunds = null;
+      return;
+    }
+
+    AnchorsPerDay = budget / CostAnchor;
+    DaysFunds = AnchorerBitcoin.Funds / budget;
   }
 
   [RelayCommand]
@@ -140,6 +216,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
     if (BudgetNode > 0)
       Budget = COUNT_PERIODS_BUDGET_DAY * BudgetNode;
+
+    if (KeyPublicExtendedNode != null)
+      KeyPublicExtended = KeyPublicExtendedNode;
 
     IsFormMinerOpen = true;
   }

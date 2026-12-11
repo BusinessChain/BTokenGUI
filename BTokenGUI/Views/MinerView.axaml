@@ -12,11 +12,18 @@
           <SelectableTextBlock Grid.Column="0" Text="Miner budget" FontWeight="Bold" VerticalAlignment="Center" />
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormMinerCommand}" />
         </Grid>
-        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+        <SelectableTextBlock Text="{Binding Reason}" IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
           <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="sats / day" VerticalAlignment="Center" />
           <NumericUpDown Grid.Row="0" Grid.Column="0" Value="{Binding Budget}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="0" />
-          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="extended public key" VerticalAlignment="Center" />
-          <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding KeyPublicExtended}" />
+          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="anchors / day" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding AnchorsPerDay, StringFormat='0.#'}" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="days the funds tank lasts" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="2" Grid.Column="0" Text="{Binding DaysFunds, StringFormat='0.#'}" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="sats anchor fee" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="3" Grid.Column="0" Text="{Binding FeeAnchor}" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="extended public key" VerticalAlignment="Center" />
+          <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding KeyPublicExtended}" />
         </Grid>
         <Button Command="{Binding ToggleMiningCommand}" HorizontalAlignment="Right">
           <Panel>
