@@ -33,6 +33,7 @@ public partial class MiningView : UserControl
   const double SECONDS_HEAT = 1.25;
   const double SECONDS_COOL = 1.25;
   const double SECONDS_SWIRL = SECONDS_HEAT + SECONDS_REACTION + SECONDS_COOL;
+  const double SECONDS_BLEND_SWIRL = 1;
   const double SECONDS_LEAD = 0.16;
   const double SECONDS_LAUNCH = 0.06;
   internal const double SECONDS_FLICKER = 0.025;
@@ -475,10 +476,12 @@ public partial class MiningView : UserControl
 
     if (good.Origin is Blockchain.Anchor anchor)
     {
+      Func<bool> isWaitOver = () => good.Destination != null || !((AnchorerBitcoin)blockchain.Tank).AnchorTXsUnconfirmed.Contains(anchor);
+
       await SplitCopy(container, controlOrigin, route);
 
-      while (good.Destination == null && ((AnchorerBitcoin)blockchain.Tank).AnchorTXsUnconfirmed.Contains(anchor))
-        await WaitFrame(this);
+      if (!isWaitOver())
+        await Swirl(container, route[^1], controlOrigin.FindAncestorOfType<PanelSwirl>(), isBlendingIn: true, isBlendingOut: true, isWaitOver);
     }
     else
       await FlowRoute(container, route);
@@ -545,6 +548,41 @@ public partial class MiningView : UserControl
     await flight;
   }
 
+  async Task Swirl(Control container, Point center, PanelSwirl panel, bool isBlendingIn, bool isBlendingOut, Func<bool> isEnding)
+  {
+    Point home = new(Canvas.GetLeft(container) + OFFSET_CENTER_GEM, Canvas.GetTop(container) + OFFSET_CENTER_GEM);
+    TranslateTransform shift = new();
+    SolidColorBrush mask = new(Colors.White);
+    Easing easing = new CubicEaseInOut();
+    Stopwatch watch = Stopwatch.StartNew();
+    double secondsEnd = double.PositiveInfinity;
+
+    container.RenderTransform = new TransformGroup { Children = [new ScaleTransform(), shift] };
+    container.OpacityMask = mask;
+
+    for (double seconds = 0; ; seconds = watch.Elapsed.TotalSeconds)
+    {
+      double shareIn = isBlendingIn ? seconds / SECONDS_BLEND_SWIRL : 1;
+
+      if (double.IsPositiveInfinity(secondsEnd) && (isBlendingOut || shareIn >= 1) && isEnding())
+        secondsEnd = seconds;
+
+      double shareOut = isBlendingOut ? (secondsEnd + SECONDS_BLEND_SWIRL - seconds) / SECONDS_BLEND_SWIRL : 1;
+      double blend = easing.Ease(Math.Clamp(Math.Min(shareIn, shareOut), 0, 1));
+      (Vector offset, double opacity, _) = PanelSwirl.Orbit(container.DataContext, panel.RadiusStart, panel.RadiusRing);
+      Vector pull = (center + offset - home) * blend;
+
+      shift.X = pull.X;
+      shift.Y = pull.Y;
+      mask.Opacity = 1 + (opacity - 1) * blend;
+
+      if (seconds >= secondsEnd + (isBlendingOut ? SECONDS_BLEND_SWIRL : 0))
+        return;
+
+      await WaitFrame(this);
+    }
+  }
+
   internal static Task WaitFrame(Visual visual)
   {
     TaskCompletionSource tick = new();
@@ -581,7 +619,10 @@ public partial class MiningView : UserControl
 
     await FlowRoute(container, [route[0]]);
     await AnimateRoute(container, route, OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
-    await Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL));
+
+    Task reaction = Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL - SECONDS_BLEND_SWIRL));
+
+    await Swirl(container, route[^1], (PanelSwirl)TXPool.ItemsPanelRoot, isBlendingIn: true, isBlendingOut: true, () => reaction.IsCompleted);
 
     if (FindCenter(FindControl(chip), PanelTXPoolMiner) is Point pointPlace)
       await AnimateRoute(container, TracePipe(pointPlace, pointMiner, matrix).AsEnumerable().Reverse().ToList(), OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
@@ -691,16 +732,17 @@ public partial class MiningView : UserControl
       Control neutronBlock = FindControl(good);
       bool isFlown = false;
 
-      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer)
+      if (FindControl(good.Origin) is ItemsControl { ItemsPanelRoot: PanelSwirl swirlAnchorer } anchorer && FindCenter(anchorer, ItemsFlights) is Point pointAnchorer)
       {
         ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
 
         await FlowRoute(container, [pointAnchorer]);
 
-        if (blockchain.Blocks.FirstOrDefault(block => block.Anchors.Contains(good)) is { IsFlying: true } blockConfirming)
-          await blockConfirming.Landing.Task;
+        Task landing = blockchain.Blocks.FirstOrDefault(block => block.Anchors.Contains(good)) is { IsFlying: true } blockConfirming ? blockConfirming.Landing.Task : Task.CompletedTask;
 
-        if (FindCenter(neutronBlock, ItemsFlights) is Point pointBlock)
+        await Swirl(container, pointAnchorer, swirlAnchorer, isBlendingIn: false, isBlendingOut: true, () => landing.IsCompleted);
+
+        if (FindCenter(neutronBlock, ItemsFlights) is Point pointBlock && neutronBlock.FindAncestorOfType<PanelSwirl>() is PanelSwirl swirlBlock && swirlBlock.TranslatePoint(swirlBlock.CenterStart, ItemsFlights) is Point centerBlock)
         {
           List<Point> routeAnchor = [pointAnchorer];
 
@@ -708,6 +750,7 @@ public partial class MiningView : UserControl
             ExtendRoute(routeAnchor, point);
 
           await FlowRoute(container, routeAnchor);
+          await Swirl(container, centerBlock, swirlBlock, isBlendingIn: true, isBlendingOut: false, () => true);
 
           isFlown = true;
         }
@@ -903,7 +946,7 @@ public partial class MiningView : UserControl
           await Print(printer, (ContentPresenter)container, controlPlace);
 
         if (isOutflow && good is Blockchain.Anchor anchorProduct)
-          await FuseAnchor((ContentPresenter)container, anchorProduct.AnchorReplaced);
+          await FuseAnchor((ContentPresenter)container, anchorProduct.AnchorReplaced, controlPlace.FindAncestorOfType<PanelSwirl>());
       }
     }
 
@@ -918,7 +961,7 @@ public partial class MiningView : UserControl
       _ = AnimateLevel();
   }
 
-  async Task FuseAnchor(ContentPresenter container, Blockchain.Anchor anchorReplaced)
+  async Task FuseAnchor(ContentPresenter container, Blockchain.Anchor anchorReplaced, PanelSwirl swirl)
   {
     Task fusion = Fuse(container);
     Control controlReplaced = anchorReplaced == null ? null : FindControl(anchorReplaced);
@@ -942,7 +985,12 @@ public partial class MiningView : UserControl
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
 
-    await Animate(container.Child, 0, 2 * SECONDS_REACTION / 3, new LinearEasing(), (Visual.OpacityProperty, [OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
+    Task glow = Animate(container.Child, 0, 2 * SECONDS_REACTION / 3, new LinearEasing(), (Visual.OpacityProperty, [OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
+
+    if (swirl?.TranslatePoint(swirl.CenterStart, ItemsFlights) is Point center)
+      await Swirl(container, center, swirl, isBlendingIn: true, isBlendingOut: false, () => glow.IsCompleted);
+
+    await glow;
   }
 
   static Task Fuse(ContentPresenter container)
