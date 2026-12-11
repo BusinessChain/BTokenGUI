@@ -739,6 +739,8 @@ public partial class MiningView : UserControl
 
       if (good is Blockchain.Chip chipReturned)
         await RipTX((ContentPresenter)container, chipReturned, blockRolledBack, printer);
+      else if (good is Blockchain.Anchor anchorReturning)
+        await ReturnAnchor((ContentPresenter)container, anchorReturning, blockRolledBack);
       else if (FindCenter(printer, ItemsFlights) is Point pointNozzle && FindCenter(FindControl(good), ItemsFlights) is Point pointPlace)
       {
         List<Point> routeCopy = [pointNozzle];
@@ -1034,6 +1036,24 @@ public partial class MiningView : UserControl
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
     await FlowRoute(container, route, isCondensing: true);
+  }
+
+  async Task ReturnAnchor(ContentPresenter container, Blockchain.Anchor anchor, Blockchain.Block blockRolledBack)
+  {
+    if (ItemsFlights.ContainerFromItem(blockRolledBack) is not Control block
+      || block.GetVisualDescendants().OfType<ItemsControl>().FirstOrDefault(control => control.ItemsSource == blockRolledBack.Anchors && control.IsEffectivelyVisible) is not ItemsControl anchors
+      || FindCenter(anchors, ItemsFlights) is not Point pointBlock
+      || FindCenter(FindControl(anchor), ItemsFlights) is not Point pointTank)
+      return;
+
+    List<Point> route = [pointBlock];
+
+    foreach (Point point in TraceRoutePath("cable", anchor.Chain, ItemsFlights).Append(pointTank))
+      ExtendRoute(route, point);
+
+    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
+
+    await FlowRoute(container, route);
   }
 
   static Task Cut(Printer printer, Control block, Vector aimTop, double seconds, double[] heights)

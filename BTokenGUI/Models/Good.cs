@@ -19,9 +19,9 @@ public partial class Blockchain
 
     public Blockchain Chain { get; set; }
 
-    public TaskCompletionSource Arrival { get; } = new();
+    public TaskCompletionSource Arrival { get; private set; } = new();
 
-    public TaskCompletionSource Landing { get; } = new();
+    public TaskCompletionSource Landing { get; private set; } = new();
 
     [ObservableProperty]
     public partial bool IsFlying { get; set; }
@@ -29,6 +29,15 @@ public partial class Blockchain
     [ObservableProperty]
     public partial bool IsExploding { get; set; }
 
+
+    partial void OnIsFlyingChanged(bool value)
+    {
+      if (value)
+      {
+        Arrival = new();
+        Landing = new();
+      }
+    }
 
     internal static IBrush CreateBrushPair(string hash)
     {

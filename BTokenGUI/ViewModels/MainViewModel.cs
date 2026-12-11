@@ -44,6 +44,8 @@ public partial class MainViewModel : ObservableObject
   public const int SECONDS_AGE_MAX_BLOCKS = 3600;
   const int COUNT_TXS_POOL = 15;
 
+  long SequenceTransitionSeenLast;
+
 
   public MainViewModel()
   {
@@ -62,7 +64,12 @@ public partial class MainViewModel : ObservableObject
 
       try
       {
-        JsonElement snapshotState = await Node.SendRequest("getSnapshotState", new Dictionary<string, object> { ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS, ["countTXsPool"] = COUNT_TXS_POOL }).ConfigureAwait(false);
+        JsonElement snapshotState = await Node.SendRequest("getSnapshotState", new Dictionary<string, object>
+        {
+          ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS,
+          ["countTXsPool"] = COUNT_TXS_POOL,
+          ["sequenceTransitionSeenLast"] = SequenceTransitionSeenLast
+        }).ConfigureAwait(false);
         JsonElement networksJSON = snapshotState.GetProperty("networks");
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
         JsonElement clientBTokenJSON = snapshotState.GetProperty("clientBToken");
@@ -72,7 +79,7 @@ public partial class MainViewModel : ObservableObject
         JsonElement tXsSentBitcoinJSON = snapshotState.GetProperty("tXsSentBitcoin");
         JsonElement blocksServedBTokenJSON = snapshotState.GetProperty("blocksServedBToken");
 
-        Dispatcher.UIThread.Post(() =>
+        await Dispatcher.UIThread.InvokeAsync(async () =>
         {
           IsClient = clientBTokenJSON.GetProperty("isClient").GetBoolean();
           IsClientNextStart = clientBTokenJSON.GetProperty("isClientNextStart").GetBoolean();
@@ -109,12 +116,29 @@ public partial class MainViewModel : ObservableObject
 
           JsonElement snapshotBitcoin = blockchainsJSON.GetProperty("Bitcoin");
           JsonElement snapshotBToken = blockchainsJSON.GetProperty("BToken");
+          List<JsonElement> transitions = [.. blockchainsJSON.GetProperty("transitions").EnumerateArray()];
+
+          StatusConnection = "Connected to node";
+
+          if (transitions.Count > 0)
+          {
+            bool isFollowing = BlockchainBToken.IsPlaced && transitions[0].GetProperty("sequence").GetInt64() == SequenceTransitionSeenLast + 1;
+
+            SequenceTransitionSeenLast = transitions[^1].GetProperty("sequence").GetInt64();
+
+            if (isFollowing)
+              await ReplayTransitions(transitions, snapshotBitcoin, snapshotBToken);
+            else
+            {
+              BlockchainBitcoin.IsPlaced = false;
+              BlockchainBToken.IsPlaced = false;
+            }
+          }
 
           Mining.Update(snapshotBitcoin.GetProperty("anchorer"), snapshotBToken.GetProperty("miner"));
           BlockchainBitcoin.Update(snapshotBitcoin);
           BlockchainBToken.Update(snapshotBToken);
-          StatusConnection = "Connected to node";
-        });
+        }).ConfigureAwait(false);
 
         Wallet.DeriveKeysPrivateChild(blockchainsJSON.GetProperty("BToken").GetProperty("miner"));
 
@@ -129,9 +153,27 @@ public partial class MainViewModel : ObservableObject
         if (exception is not (HttpRequestException or TaskCanceledException or InvalidOperationException))
           Trace.WriteLine($"PollNode failed with {exception.GetType().Name}: {exception.Message}");
 
-        Dispatcher.UIThread.Post(() => StatusConnection = "Connecting to node");
+        string statusConnection = exception is TaskCanceledException ? "Node is busy…" : "Connecting to node";
+
+        Dispatcher.UIThread.Post(() => StatusConnection = statusConnection);
       }
     }
+  }
+
+  async Task ReplayTransitions(List<JsonElement> transitions, JsonElement snapshotBitcoin, JsonElement snapshotBToken)
+  {
+    Task landing = Task.CompletedTask;
+
+    foreach (JsonElement transition in transitions)
+    {
+      (Blockchain blockchain, JsonElement snapshot) = transition.GetProperty("chain").GetString() == BlockchainBitcoin.Name
+        ? (BlockchainBitcoin, snapshotBitcoin)
+        : (BlockchainBToken, snapshotBToken);
+
+      landing = Task.WhenAll(landing, await blockchain.ReplayTransition(transition, snapshot, landing));
+    }
+
+    await landing;
   }
 
   [RelayCommand]

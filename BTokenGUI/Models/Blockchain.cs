@@ -172,6 +172,74 @@ public partial class Blockchain : ObservableObject
     IsPlaced = true;
   }
 
+  internal async Task<Task> ReplayTransition(JsonElement transition, JsonElement snapshotState, Task landingEarlier)
+  {
+    string kind = transition.GetProperty("kind").GetString();
+    List<string> hashes = [.. transition.GetProperty("hashes").EnumerateArray().Select(hashJSON => hashJSON.GetString())];
+    ObservableCollection<Anchor> anchorTXsUnconfirmed = (Tank as AnchorerBitcoin)?.AnchorTXsUnconfirmed;
+    List<Good> goods = [];
+
+    if (kind is not ("tXsReturned" or "anchorConfirmationLost"))
+      await landingEarlier;
+
+    switch (kind)
+    {
+      case "blockRolledBack":
+        if (Blocks.FirstOrDefault(block => block.Hash == hashes[0]) is Block blockRolledBack)
+        {
+          RollBack(blockRolledBack);
+          goods.Add(blockRolledBack);
+
+          if (BlockchainParent != null)
+            InsertBlocks(snapshotState.GetProperty("blocksAwaitingInsertion"), BlocksAwaitingInsertion, (block, index) => Move(block, blockRolledBack, BlocksAwaitingInsertion, index), hash => hash == blockRolledBack.Hash);
+        }
+        break;
+
+      case "tXsReturned":
+        if (Flights.OfType<Block>().LastOrDefault(block => block.IsRolledBack && block.Chain == this) is Block blockRipped)
+          foreach (Chip chip in snapshotState.GetProperty("tXPool").EnumerateArray().Select(tXJSON => new Chip(tXJSON)).Where(chip => hashes.Contains(chip.Hash) && TXPool.All(chipPooled => chipPooled.Hash != chip.Hash)))
+          {
+            Move(chip, blockRipped, TXPool, TXPool.Count);
+            goods.Add(chip);
+          }
+        break;
+
+      case "anchorConfirmationLost":
+        if (Blocks.Concat(Flights.OfType<Block>()).FirstOrDefault(block => block.Anchors.Any(anchor => anchor.Hash == hashes[0])) is Block blockConfirming)
+        {
+          Anchor anchorReturning = blockConfirming.Anchors.First(anchor => anchor.Hash == hashes[0]);
+
+          if (anchorReturning.IsFlying)
+            await anchorReturning.Landing.Task;
+
+          if (Blocks.Contains(blockConfirming))
+          {
+            await landingEarlier;
+            RollBack(blockConfirming);
+            goods.Add(blockConfirming);
+          }
+
+          await blockConfirming.Arrival.Task;
+
+          blockConfirming.Anchors.Remove(anchorReturning);
+          Move(anchorReturning, blockConfirming, anchorTXsUnconfirmed, anchorTXsUnconfirmed.Count);
+          goods.Add(anchorReturning);
+        }
+        break;
+
+      case "anchorDeleted":
+        anchorTXsUnconfirmed.Remove(anchorTXsUnconfirmed.FirstOrDefault(anchor => anchor.Hash == hashes[0]));
+        break;
+
+      case "blockInserted":
+        InsertBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature, hash => hash == hashes[0]);
+        goods.AddRange(Blocks.Where(block => block.Hash == hashes[0]));
+        break;
+    }
+
+    return Task.WhenAll(goods.Where(good => good.IsFlying).Select(good => good.Landing.Task));
+  }
+
   void UpdateLights(string hashTip, int heightTip)
   {
     if (hashTip != HashTip)
@@ -214,7 +282,7 @@ public partial class Blockchain : ObservableObject
     foreach (Chip chip in TXPool.ToList())
       if (tXsWithoutChip.Remove(chip.Hash) || chip.IsFlying)
         continue;
-      else if (chip.IsExploding)
+      else if (chip.IsExploding || !IsPlaced)
         TXPool.Remove(chip);
       else
         chipsLeaving.Add(chip);
@@ -315,42 +383,51 @@ public partial class Blockchain : ObservableObject
 
   void PlaceBlocks(JsonElement headers, ObservableCollection<Block> blocks, Action<Block, int> insert)
   {
-    List<JsonElement> blocksJSON = headers.EnumerateArray().Reverse().ToList();
-    HashSet<string> hashesBlock = blocksJSON.Select(blockJSON => blockJSON.GetProperty("hash").GetString()).ToHashSet();
+    HashSet<string> hashesBlock = headers.EnumerateArray().Select(blockJSON => blockJSON.GetProperty("hash").GetString()).ToHashSet();
 
-    int heightOldest = blocksJSON.Select(blockJSON => blockJSON.GetProperty("height").GetInt32()).DefaultIfEmpty(int.MaxValue).Min();
+    int heightOldest = headers.EnumerateArray().Select(blockJSON => blockJSON.GetProperty("height").GetInt32()).DefaultIfEmpty(int.MaxValue).Min();
 
     foreach (Block block in blocks.Where(block => !hashesBlock.Contains(block.Hash)).Reverse().ToList())
+      if (blocks == Blocks && block.Height > heightOldest)
+        RollBack(block);
+      else
+        blocks.Remove(block);
+
+    InsertBlocks(headers, blocks, insert, hash => true);
+  }
+
+  void RollBack(Block block)
+  {
+    Blocks.Remove(block);
+    block.IsRolledBack = true;
+
+    if (IsPlaced)
     {
-      blocks.Remove(block);
+      block.Origin = Blocks;
+      block.Chain = this;
+      block.IsFlying = true;
 
-      if (blocks != Blocks || block.Height <= heightOldest)
-        continue;
+      if (BlockchainParent != null)
+        block.HashesTX = LoadHashesTXBlock(block.Hash);
 
-      block.IsRolledBack = true;
-
-      if (IsPlaced)
-      {
-        block.Origin = blocks;
-        block.Chain = this;
-        block.IsFlying = true;
-
-        if (BlockchainParent != null)
-          block.HashesTX = LoadHashesTXBlock(block.Hash);
-
-        Flights.Add(block);
-      }
+      Flights.Add(block);
     }
+  }
 
+  void InsertBlocks(JsonElement headers, ObservableCollection<Block> blocks, Action<Block, int> insert, Func<string, bool> isInserted)
+  {
     int indexInsert = 0;
 
-    foreach (JsonElement blockJSON in blocksJSON)
+    foreach (JsonElement blockJSON in headers.EnumerateArray().Reverse())
     {
       string hash = blockJSON.GetProperty("hash").GetString();
       int indexBlock = blocks.ToList().FindIndex(block => block.Hash == hash);
 
       if (indexBlock < 0)
       {
+        if (!isInserted(hash))
+          continue;
+
         indexBlock = indexInsert;
         insert(new Block(blockJSON, Name, BlockchainParent != null), indexBlock);
       }
@@ -427,7 +504,9 @@ public partial class Blockchain : ObservableObject
       if (chipsWithoutPlace.Remove((chip.Hash, chip.Index)) || chip.IsFlying || chip.IsExploding)
         continue;
 
-      if (hashesAnchorSpending.TryGetValue((chip.Hash, chip.Index), out string hashAnchor))
+      if (!IsPlaced)
+        Tank.Chips.Remove(chip);
+      else if (hashesAnchorSpending.TryGetValue((chip.Hash, chip.Index), out string hashAnchor))
         Send(chip, Tank.Chips, hashAnchor);
       else
         chip.IsExploding = true;
