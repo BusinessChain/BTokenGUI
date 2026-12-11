@@ -8,6 +8,10 @@ The GUI is the picture of a machine that shows every mechanism of BTokenCore as 
 - In forms and panels, a field's label generally stands to the right of its field, so that the fields stay vertically aligned with each other.
 - A form closes with an X button in its top right corner, never with a "Close" button.
 
+# Verification
+
+- After every code change to BTokenGUI, whoever made it starts the real MainWindow headlessly, built into a scratch output folder, and checks that it starts without an exception. A test that shows only MiningView, or only part of it, misses start-up crashes, because the real start loads MiningView inside MainWindow in a different order.
+
 # Graphics work
 
 - Reto judges a graphics change by looking at the GUI and does not read Claude's report, so Claude answers a graphics change with just "Done" followed by about three words naming the change, such as "Done: gooseneck cable". When a change has a consequence Reto must know, such as a form that can no longer be opened, Claude shows it as a temporary red note at the affected spot in the GUI and removes the note once Reto has seen it.
