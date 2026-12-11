@@ -61,7 +61,19 @@
         </Animation>
       </Style.Animations>
     </Style>
-    <Style Selector="Panel.sos > Path.glow">
+    <Style Selector="Panel.sos:not(.red) > Path.glow">
+      <Style.Animations>
+        <Animation Duration="0:0:2" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.1" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.6" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Panel.sos.red > Path.glow">
       <Style.Animations>
         <Animation Duration="0:0:6.8" IterationCount="Infinite">
           <KeyFrame KeyTime="0:0:0"><Setter Property="Opacity" Value="0" /></KeyFrame>
