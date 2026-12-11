@@ -142,6 +142,10 @@ public partial class Blockchain : ObservableObject
       foreach ((string hash, List<string> iPsPeers) in Network.TakeBlocksServedNew(hashBlock => Blocks.Any(block => block.Hash == hashBlock && !block.IsFlying)))
         if (IsPlaced)
           Flights.Add(new Good { BrushPair = Blocks.First(block => block.Hash == hash).BrushPair, Destination = iPsPeers, Chain = this });
+
+      foreach ((string hash, List<string> iPsPeers) in Network.TakeTXsSentNew(hashTX => !TXPool.Any(chip => chip.Hash == hashTX && chip.IsFlying)))
+        if (IsPlaced)
+          Flights.Add(new Good { BrushPair = Good.CreateBrushPair(hash), Destination = iPsPeers, Chain = this });
     }
 
     int indexForging = 0;
