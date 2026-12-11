@@ -43,8 +43,9 @@ public partial class MainViewModel : ObservableObject
   const int MILLISECONDS_INTERVAL_POLL_NODE = 1000;
   public const int SECONDS_AGE_MAX_BLOCKS = 3600;
   const int COUNT_TXS_POOL = 15;
+  const int COUNT_MAX_ROLLBACKS_REPLAYED = 6;
 
-  long SequenceTransitionSeenLast;
+  HashSet<string> HashesTipReorgShown = [];
 
 
   public MainViewModel()
@@ -64,12 +65,7 @@ public partial class MainViewModel : ObservableObject
 
       try
       {
-        JsonElement snapshotState = await Node.SendRequest("getSnapshotState", new Dictionary<string, object>
-        {
-          ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS,
-          ["countTXsPool"] = COUNT_TXS_POOL,
-          ["sequenceTransitionSeenLast"] = SequenceTransitionSeenLast
-        }).ConfigureAwait(false);
+        JsonElement snapshotState = await Node.SendRequest("getSnapshotState", new Dictionary<string, object> { ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS, ["countTXsPool"] = COUNT_TXS_POOL }).ConfigureAwait(false);
         JsonElement networksJSON = snapshotState.GetProperty("networks");
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
         JsonElement clientBTokenJSON = snapshotState.GetProperty("clientBToken");
@@ -116,23 +112,27 @@ public partial class MainViewModel : ObservableObject
 
           JsonElement snapshotBitcoin = blockchainsJSON.GetProperty("Bitcoin");
           JsonElement snapshotBToken = blockchainsJSON.GetProperty("BToken");
-          List<JsonElement> transitions = [.. blockchainsJSON.GetProperty("transitions").EnumerateArray()];
+          List<JsonElement> reorgs = [.. blockchainsJSON.GetProperty("reorgs").EnumerateArray()];
+          List<JsonElement> reorgsNew = [.. reorgs.Where(reorg => BlockchainBToken.IsPlaced && !HashesTipReorgShown.Contains(reorg.GetProperty("hashTip").GetString()))];
 
+          HashesTipReorgShown = [.. reorgs.Select(reorg => reorg.GetProperty("hashTip").GetString())];
           StatusConnection = "Connected to node";
 
-          if (transitions.Count > 0)
+          foreach (JsonElement reorg in reorgsNew)
           {
-            bool isFollowing = BlockchainBToken.IsPlaced && transitions[0].GetProperty("sequence").GetInt64() == SequenceTransitionSeenLast + 1;
+            JsonElement transitions = reorg.GetProperty("transitions");
 
-            SequenceTransitionSeenLast = transitions[^1].GetProperty("sequence").GetInt64();
-
-            if (isFollowing)
-              await ReplayTransitions(transitions, snapshotBitcoin, snapshotBToken);
-            else
+            if (transitions.EnumerateArray()
+              .Where(transition => transition.GetProperty("kind").GetString() == "blockRolledBack")
+              .GroupBy(transition => transition.GetProperty("chain").GetString())
+              .Any(rollbacks => rollbacks.Count() > COUNT_MAX_ROLLBACKS_REPLAYED))
             {
               BlockchainBitcoin.IsPlaced = false;
               BlockchainBToken.IsPlaced = false;
+              break;
             }
+
+            await ReplayTransitions(transitions, snapshotBitcoin, snapshotBToken);
           }
 
           Mining.Update(snapshotBitcoin.GetProperty("anchorer"), snapshotBToken.GetProperty("miner"));
@@ -160,11 +160,11 @@ public partial class MainViewModel : ObservableObject
     }
   }
 
-  async Task ReplayTransitions(List<JsonElement> transitions, JsonElement snapshotBitcoin, JsonElement snapshotBToken)
+  async Task ReplayTransitions(JsonElement transitions, JsonElement snapshotBitcoin, JsonElement snapshotBToken)
   {
     Task landing = Task.CompletedTask;
 
-    foreach (JsonElement transition in transitions)
+    foreach (JsonElement transition in transitions.EnumerateArray())
     {
       (Blockchain blockchain, JsonElement snapshot) = transition.GetProperty("chain").GetString() == BlockchainBitcoin.Name
         ? (BlockchainBitcoin, snapshotBitcoin)
