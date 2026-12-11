@@ -629,6 +629,11 @@
               <Path Data="M29,19 L47,1 L47,79 L29,97 Z" Fill="{StaticResource BrushWindowBackground}" />
               <Path Data="M29,19 L47,1 L47,79 L29,97 Z" Fill="{TemplateBinding BorderBrush}" Opacity="0.71" />
             </Panel>
+            <Path x:Name="PathGlowBlock" Data="M1,19 L19,1 L47,1 L47,79 L29,97 L1,97 Z" Opacity="0" IsHitTestVisible="False">
+              <Path.Effect>
+                <BlurEffect Radius="6" />
+              </Path.Effect>
+            </Path>
             <ContentPresenter Content="{TemplateBinding Outside}" IsHitTestVisible="False" />
             <Viewbox Width="18" Margin="6,25,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" StretchDirection="DownOnly" IsHitTestVisible="False">
               <TextBlock Text="{Binding Height}" FontSize="12" FontWeight="Bold" Foreground="White">

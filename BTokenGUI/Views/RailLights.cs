@@ -16,8 +16,8 @@ public class RailLights : Control
   const double OFFSET_HOLES_RIGHT = 2;
   const double SECONDS_STEP_CHASE = 0.05;
   const double SECONDS_DECAY_FLASH = 0.3;
-  const double SECONDS_BLINK_CHORUS = 0.3;
-  const int COUNT_BLINKS_CHORUS = 3;
+  public const double SECONDS_BLINK_CHORUS = 0.3;
+  public const int COUNT_BLINKS_CHORUS = 3;
   const double BRIGHTNESS_MIN_VISIBLE = 0.01;
   const int MILLISECONDS_FRAME = 33;
 

@@ -680,7 +680,10 @@ public partial class MiningView : UserControl
 
     if (blockchain.Tank is AnchorerBitcoin anchorerBitcoin && good.Origin == anchorerBitcoin.AnchorTXsUnconfirmed)
     {
-      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer && FindCenter(FindControl(good), ItemsFlights) is Point pointBlock)
+      Control neutronBlock = FindControl(good);
+      bool isFlown = false;
+
+      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer && FindCenter(neutronBlock, ItemsFlights) is Point pointBlock)
       {
         ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
 
@@ -690,9 +693,23 @@ public partial class MiningView : UserControl
           ExtendRoute(routeAnchor, point);
 
         await FlowRoute(container, routeAnchor);
+
+        isFlown = true;
       }
 
       blockchain.Land(good);
+
+      if (isFlown && ((Blockchain.Anchor)good).ReasonForNotGlowing == null && neutronBlock.FindAncestorOfType<Block>()?.GetVisualDescendants().OfType<Path>().FirstOrDefault(path => path.Name == "PathGlowBlock") is Path pathGlowBlock)
+      {
+        pathGlowBlock.Fill = good.BrushPair;
+
+        await Animate(
+          pathGlowBlock,
+          0,
+          RailLights.SECONDS_BLINK_CHORUS * RailLights.COUNT_BLINKS_CHORUS,
+          new LinearEasing(),
+          (OpacityProperty, [0, 1, 0, 1, 0, 1, 0]));
+      }
 
       return;
     }
