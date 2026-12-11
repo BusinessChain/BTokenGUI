@@ -1,6 +1,6 @@
 # Goal
 
-The GUI is the picture of a machine that shows every mechanism of BTokenCore as it really runs.
+The GUI is the picture of a machine that shows every mechanism of BTokenCore as it really runs, as far as the mechanism gives the user or the developer relevant information. Where simplifying or leaving out a mechanism reduces the machine's complexity, the machine may simplify it or skip it.
 
 # Code conventions
 
