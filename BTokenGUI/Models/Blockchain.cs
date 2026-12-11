@@ -304,8 +304,25 @@ public partial class Blockchain : ObservableObject
     List<JsonElement> blocksJSON = headers.EnumerateArray().Reverse().ToList();
     HashSet<string> hashesBlock = blocksJSON.Select(blockJSON => blockJSON.GetProperty("hash").GetString()).ToHashSet();
 
-    foreach (Block block in blocks.Where(block => !hashesBlock.Contains(block.Hash)).ToList())
+    int heightOldest = blocksJSON.Select(blockJSON => blockJSON.GetProperty("height").GetInt32()).DefaultIfEmpty(int.MaxValue).Min();
+
+    foreach (Block block in blocks.Where(block => !hashesBlock.Contains(block.Hash)).Reverse().ToList())
+    {
       blocks.Remove(block);
+
+      if (blocks != Blocks || block.Height <= heightOldest)
+        continue;
+
+      block.IsRolledBack = true;
+
+      if (IsPlaced)
+      {
+        block.Origin = blocks;
+        block.Chain = this;
+        block.IsFlying = true;
+        Flights.Add(block);
+      }
+    }
 
     int indexInsert = 0;
 

@@ -18,6 +18,7 @@ public partial class Blockchain
     public HashSet<string> HashesAnchorWinner { get; private set; }
     public Task Departure { get; set; } = Task.CompletedTask;
     public int IndexForging { get; set; }
+    public bool IsRolledBack { get; set; }
 
     [ObservableProperty]
     public partial List<Field> Fields { get; set; }

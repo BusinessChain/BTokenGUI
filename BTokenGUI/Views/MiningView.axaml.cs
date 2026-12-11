@@ -44,6 +44,17 @@ public partial class MiningView : UserControl
   const double HEIGHT_PRINT = 78;
   const int COUNT_STEPS_SWIVEL = 16;
   const double SECONDS_SLIDE = 1.25;
+  const double SECONDS_SWALLOW = 3;
+  const double SHARE_LOCK = 0.2;
+  const double SHARE_RELEASE = 0.8;
+  const double SHARE_VANISH = 0.9;
+  const double SCALE_SWALLOWED = 0.02;
+  const double SPEED_FLOW = 16;
+  const int COUNT_KEYFRAMES = 32;
+  const int COUNT_BITS = 30;
+  const double SECONDS_STAGGER_BIT = 0.045;
+  const double SECONDS_BIT = 0.9;
+  const double SECONDS_BIT_FADE = 0.45;
   const double BOTTOM_LIQUID = 60;
   const double HEIGHT_LIQUID = 61.541;
   const double SECONDS_LEVEL = 1.5;
@@ -715,12 +726,23 @@ public partial class MiningView : UserControl
       return;
     }
 
+    Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
+
+    if (good is Blockchain.Block { IsRolledBack: true })
+    {
+      if ((FindControl(good.Origin) as ItemsControl)?.ItemsPanelRoot is PanelBlocks rail)
+        await Print(printer, (ContentPresenter)container, rail);
+
+      blockchain.Land(good);
+
+      return;
+    }
+
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
     bool isPrinted = good.Origin == blockchain.BlocksMinedAwaitingAnchor || isAssembled || good.Origin is Network || isFed;
-    Printer printer = this.GetVisualDescendants().OfType<Printer>().FirstOrDefault(control => control.DataContext == blockchain);
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isMined = good.Origin == blockchain.TXPool;
 
@@ -873,7 +895,9 @@ public partial class MiningView : UserControl
   Task Print(Printer printer, ContentPresenter container, Control controlPlace)
   {
     printer.CountBlocksQueued += 1;
-    printer.TaskPrintLast = PrintAfter(printer.TaskPrintLast, printer, container, controlPlace);
+    printer.TaskPrintLast = controlPlace is PanelBlocks rail
+      ? UnprintAfter(printer.TaskPrintLast, printer, container, rail)
+      : PrintAfter(printer.TaskPrintLast, printer, container, controlPlace);
 
     return printer.TaskPrintLast;
   }
@@ -888,36 +912,151 @@ public partial class MiningView : UserControl
     printer.CountBlocksQueued -= 1;
 
     if (controlPlace.FindAncestorOfType<PanelBlocks>() is not PanelBlocks rail
-      || rail.TranslatePoint(new Point(rail.GetPositionPedestal(), 0), container) is not Point pointPedestal
+      || rail.TranslatePoint(new Point(rail.GetPosition(0), 0), container) is not Point pointPedestal
       || FindCenter(printer, container) is not Point pointParser)
       return;
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
 
     Control block = container.Child;
-    Panel layer = FindDescendant<Panel>(block, "layer");
-    Panel laser = FindDescendant<Panel>(printer, "laser");
-    Vector aimTop = pointPedestal + ((Path)layer.Children[0]).Data.Bounds.Center - pointParser;
-
-    Vector[] aims = Enumerable.Range(0, COUNT_STEPS_SWIVEL + 1)
-      .Select(i => aimTop + new Vector(0, HEIGHT_PRINT * (COUNT_STEPS_SWIVEL - i) / COUNT_STEPS_SWIVEL))
-      .ToArray();
-
-    double[] angles = aims.Select(aim => Math.Atan2(aim.Y, aim.X) * 180 / Math.PI).ToArray();
 
     block.RenderTransform = new TranslateTransform(pointPedestal.X, pointPedestal.Y);
-    laser.IsVisible = true;
 
-    await Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), layer }
-      .Select(target => Animate(target, 0, secondsPrint, new LinearEasing(), (TranslateTransform.YProperty, [HEIGHT_PRINT, 0])))
-      .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, secondsPrint, new LinearEasing(), (TranslateTransform.YProperty, [-HEIGHT_PRINT, 0])))
-      .Append(Animate(laser, 0, secondsPrint, new LinearEasing(), (Layoutable.WidthProperty, aims.Select(aim => aim.Length - Canvas.GetLeft(laser)).ToArray())))
-      .Append(AnimateSwivel(printer, secondsPrint, new LinearEasing(), angles)));
-
-    laser.IsVisible = false;
+    await Cut(printer, block, pointPedestal + ((Path)FindDescendant<Panel>(block, "layer").Children[0]).Data.Bounds.Center - pointParser, secondsPrint, [HEIGHT_PRINT, 0]);
 
     if (controlPlace.TranslatePoint(new Point(), container) is Point pointPlace)
       await Animate(block, 0, secondsSlide * Math.Abs(pointPlace.X - pointPedestal.X) / rail.Bounds.Width, new CubicEaseInOut(), (TranslateTransform.XProperty, [pointPedestal.X, pointPlace.X]));
+  }
+
+  async Task UnprintAfter(Task printPrevious, Printer printer, ContentPresenter container, PanelBlocks rail)
+  {
+    Blockchain.Block blockRolledBack = (Blockchain.Block)container.DataContext;
+    TranslateTransform shift = new();
+
+    container.ContentTemplate = (IDataTemplate)Resources["TemplatePrint"];
+
+    Control block = container.Child;
+    Panel layer = FindDescendant<Panel>(block, "layer");
+    Point centerTop = ((Path)layer.Children[0]).Data.Bounds.Center;
+
+    foreach (Panel panel in new[] { FindDescendant<Panel>(block, "cut"), FindDescendant<Panel>(block, "uncut"), layer })
+      ((TranslateTransform)panel.RenderTransform).Y = 0;
+
+    layer.IsVisible = false;
+    block.RenderTransformOrigin = new RelativePoint(centerTop, RelativeUnit.Absolute);
+    block.RenderTransform = new TransformGroup { Children = { new ScaleTransform(), shift } };
+
+    if (rail.TranslatePoint(new Point(rail.GetPosition(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0 - blockRolledBack.UnixTimeSeconds), 0), container) is Point pointPlace)
+    {
+      shift.X = pointPlace.X;
+      shift.Y = pointPlace.Y;
+      container.Opacity = 1;
+    }
+
+    await printPrevious;
+
+    double secondsPrint = SECONDS_PRINT / printer.CountBlocksQueued;
+    double secondsSlide = SECONDS_SLIDE / printer.CountBlocksQueued;
+    double secondsSwallow = SECONDS_SWALLOW / printer.CountBlocksQueued;
+
+    printer.CountBlocksQueued -= 1;
+
+    if (rail.TranslatePoint(new Point(rail.GetPosition(0), 0), container) is not Point pointPedestal
+      || FindCenter(printer, container) is not Point pointParser)
+      return;
+
+    await Animate(block, 0, secondsSlide * Math.Abs(pointPedestal.X - shift.X) / rail.Bounds.Width, new CubicEaseInOut(), (TranslateTransform.XProperty, [shift.X, pointPedestal.X]));
+
+    Vector aimTop = pointPedestal + centerTop - pointParser;
+
+    if (blockRolledBack.Chain.Tank is AnchorerBitcoin)
+    {
+      layer.IsVisible = true;
+
+      await Cut(printer, block, aimTop, secondsPrint, [0, HEIGHT_PRINT]);
+    }
+    else
+      await Task.WhenAll(
+        Swallow(printer, block, pointPedestal, aimTop, secondsSwallow, blockRolledBack.BrushPair),
+        StreamBits(printer, SHARE_RELEASE * secondsSwallow, blockRolledBack.BrushPair));
+  }
+
+  static Task Cut(Printer printer, Control block, Vector aimTop, double seconds, double[] heights)
+  {
+    Vector[] aims = Enumerable.Range(0, COUNT_STEPS_SWIVEL + 1)
+      .Select(i => aimTop + new Vector(0, heights[0] + (heights[1] - heights[0]) * i / COUNT_STEPS_SWIVEL))
+      .ToArray();
+
+    return Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), FindDescendant<Panel>(block, "layer") }
+      .Select(target => Animate(target, 0, seconds, new LinearEasing(), (TranslateTransform.YProperty, heights)))
+      .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, seconds, new LinearEasing(), (TranslateTransform.YProperty, heights.Select(height => -height).ToArray())))
+      .Append(AimLaser(printer, seconds, aims)));
+  }
+
+  static async Task Swallow(Printer printer, Control block, Point pointPedestal, Vector aimTop, double seconds, IBrush brush)
+  {
+    Panel laser = FindDescendant<Panel>(printer, "laser");
+    Canvas flow = FindDescendant<Canvas>(printer, "flow");
+    Shape flash = FindDescendant<Shape>(printer, "flash");
+    double[] progresses = Enumerable.Range(0, COUNT_KEYFRAMES + 1).Select(i => (double)i / COUNT_KEYFRAMES).ToArray();
+    double[] pulls = progresses.Select(progress => Math.Pow(Math.Clamp((progress - SHARE_LOCK) / (1 - SHARE_LOCK), 0, 1), 2.2)).ToArray();
+    Vector[] shifts = pulls.Select(pull => (aimTop / aimTop.Length * Canvas.GetLeft(laser) - aimTop) * pull).ToArray();
+    double[] scales = pulls.Select(pull => SCALE_SWALLOWED + (1 - SCALE_SWALLOWED) * (1 - pull)).ToArray();
+
+    ((Shape)flow.Children[0]).Stroke = brush;
+    flow.IsVisible = true;
+
+    await Task.WhenAll(flow.Children.OfType<Shape>()
+      .Select(line => Animate(line, 0, seconds, new LinearEasing(), (Shape.StrokeDashOffsetProperty, [0, seconds * SPEED_FLOW / line.StrokeThickness])))
+      .Append(Animate(
+        block,
+        0,
+        seconds,
+        new LinearEasing(),
+        (TranslateTransform.XProperty, shifts.Select(shift => pointPedestal.X + shift.X).ToArray()),
+        (TranslateTransform.YProperty, shifts.Select(shift => pointPedestal.Y + shift.Y).ToArray()),
+        (ScaleTransform.ScaleXProperty, scales.Select(scale => Math.Pow(scale, 1.5)).ToArray()),
+        (ScaleTransform.ScaleYProperty, scales),
+        (Visual.OpacityProperty, progresses.Select(progress => 1 - Math.Clamp((progress - SHARE_VANISH) / (1 - SHARE_VANISH), 0, 1)).ToArray())))
+      .Append(AimLaser(printer, seconds, shifts.Select(shift => aimTop + shift).ToArray()))
+      .Append(Animate(flash, SHARE_RELEASE * seconds, (1 - SHARE_RELEASE) * seconds, new LinearEasing(), (Visual.OpacityProperty, [0, 0.95, 0.5, 0])))
+      .Append(Animate(flash, SHARE_RELEASE * seconds, (1 - SHARE_RELEASE) * seconds, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, [0.4, 1]), (ScaleTransform.ScaleYProperty, [0.4, 1]))));
+
+    flow.IsVisible = false;
+  }
+
+  async Task StreamBits(Printer printer, double secondsDelay, IBrush brush)
+  {
+    Control slot = FindDescendant<Control>(printer.FindAncestorOfType<ContentControl>(), "slot");
+
+    if (FindCenter(printer, CanvasFront) is not Point pointParser || FindCenter(slot, CanvasFront) is not Point pointSlot)
+      return;
+
+    await Task.WhenAll(Enumerable.Range(0, COUNT_BITS).Select(async i =>
+    {
+      TemplatedControl bit = new() { Theme = (ControlTheme)Resources["ThemeBit"], Background = brush, Opacity = 0 };
+      Point pointEnd = pointSlot + new Vector((Noise(i) - 0.5) * slot.Bounds.Width, 0);
+      double bend = (Noise(i + 50) - 0.5) * 14;
+      Point[] route = Enumerable.Range(0, COUNT_KEYFRAMES + 1)
+        .Select(k => (double)k / COUNT_KEYFRAMES)
+        .Select(progress => pointParser + (pointEnd - pointParser) * progress + new Vector(bend * Math.Sin(Math.PI * progress), 0))
+        .ToArray();
+
+      CanvasFront.Children.Add(bit);
+
+      await Animate(
+        bit,
+        secondsDelay + i * SECONDS_STAGGER_BIT,
+        SECONDS_BIT,
+        new CubicEaseOut(),
+        (Canvas.LeftProperty, route.Select(point => point.X).ToArray()),
+        (Canvas.TopProperty, route.Select(point => point.Y).ToArray()),
+        (Visual.OpacityProperty, route.Select(_ => 1.0).ToArray()));
+
+      await AnimateCondensation(bit, isDissolving: true, SECONDS_BIT_FADE);
+
+      Dispatcher.UIThread.Post(() => CanvasFront.Children.Remove(bit));
+    }));
   }
 
   async Task CyclePlasmaMiner()
@@ -960,9 +1099,18 @@ public partial class MiningView : UserControl
     return Task.WhenAll(new[] { PathRingPlasmaBack, PathRingPlasmaFront }.Select(path => Animate(path, 0, seconds, new LinearEasing(), (Visual.OpacityProperty, opacities))));
   }
 
-  static Task AnimateSwivel(Printer printer, double seconds, Easing easing, double[] angles)
+  static async Task AimLaser(Printer printer, double seconds, Vector[] aims)
   {
-    return Task.WhenAll(printer.GetVisualDescendants().OfType<Canvas>().Where(canvas => canvas.Classes.Contains("swivel")).Select(canvas => Animate(canvas, 0, seconds, easing, (RotateTransform.AngleProperty, angles))));
+    Panel laser = FindDescendant<Panel>(printer, "laser");
+    double[] angles = aims.Select(aim => Math.Atan2(aim.Y, aim.X) * 180 / Math.PI).ToArray();
+
+    laser.IsVisible = true;
+
+    await Task.WhenAll(printer.GetVisualDescendants().OfType<Canvas>().Where(canvas => canvas.Classes.Contains("swivel"))
+      .Select(canvas => Animate(canvas, 0, seconds, new LinearEasing(), (RotateTransform.AngleProperty, angles)))
+      .Append(Animate(laser, 0, seconds, new LinearEasing(), (Layoutable.WidthProperty, aims.Select(aim => Math.Max(0, aim.Length - Canvas.GetLeft(laser))).ToArray()))));
+
+    laser.IsVisible = false;
   }
 
   static T FindDescendant<T>(Visual visual, string nameClass) where T : StyledElement
