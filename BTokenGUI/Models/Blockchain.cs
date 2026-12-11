@@ -149,6 +149,8 @@ public partial class Blockchain : ObservableObject
         Move(block, null, BlocksAwaitingInsertion, index);
         _ = VisitMiner(block);
       }
+      else if (BlockchainParent != null && Flights.OfType<Block>().FirstOrDefault(blockFlying => blockFlying.IsRolledBack && blockFlying.Hash == block.Hash) is Block blockRolledBack)
+        Move(block, blockRolledBack, BlocksAwaitingInsertion, index);
       else
         BlocksAwaitingInsertion.Insert(index, block);
     });
@@ -207,6 +209,7 @@ public partial class Blockchain : ObservableObject
       .ToDictionary(tXJSON => tXJSON.GetProperty("hash").GetString());
 
     List<Chip> chipsLeaving = [];
+    List<Block> blocksRipped = [.. Flights.OfType<Block>().Where(block => block.HashesTX != null)];
 
     foreach (Chip chip in TXPool.ToList())
       if (tXsWithoutChip.Remove(chip.Hash) || chip.IsFlying)
@@ -222,7 +225,9 @@ public partial class Blockchain : ObservableObject
 
       if (chip.IPPeerRelaying != null)
         Move(chip, chip.IPPeerRelaying, TXPool, TXPool.Count);
-      else
+      else if (blocksRipped.FirstOrDefault(block => block.HashesTX.IsCompletedSuccessfully && block.HashesTX.Result.Contains(chip.Hash)) is Block blockRipped)
+        Move(chip, blockRipped, TXPool, TXPool.Count);
+      else if (blocksRipped.All(block => block.HashesTX.IsCompleted))
         TXPool.Add(chip);
     }
 
@@ -247,8 +252,8 @@ public partial class Blockchain : ObservableObject
     Dictionary<string, Block> blocksTX = [];
 
     foreach (Block block in blocks)
-      foreach (JsonElement tXJSON in await LoadTXsBlock(Name, block.Hash) ?? [])
-        blocksTX[tXJSON.GetProperty("hash").GetString()] = block;
+      foreach (string hashTX in await LoadHashesTXBlock(block.Hash))
+        blocksTX[hashTX] = block;
 
     foreach (Chip chip in chipsLeaving)
       if (blocksTX.TryGetValue(chip.Hash, out Block block))
@@ -288,9 +293,14 @@ public partial class Blockchain : ObservableObject
 
   async Task<List<Chip>> LoadChipsBlock(Block block)
   {
-    HashSet<string> hashesTX = [.. (await LoadTXsBlock(Name, block.Hash) ?? []).Select(tXJSON => tXJSON.GetProperty("hash").GetString())];
+    List<string> hashesTX = await LoadHashesTXBlock(block.Hash);
 
     return [.. TXPool.Where(chip => hashesTX.Contains(chip.Hash) && !chip.IsExploding)];
+  }
+
+  async Task<List<string>> LoadHashesTXBlock(string hashBlock)
+  {
+    return [.. (await LoadTXsBlock(Name, hashBlock) ?? []).Select(tXJSON => tXJSON.GetProperty("hash").GetString())];
   }
 
   void Send(Chip chip, ObservableCollection<Chip> origin, object destination)
@@ -324,6 +334,10 @@ public partial class Blockchain : ObservableObject
         block.Origin = blocks;
         block.Chain = this;
         block.IsFlying = true;
+
+        if (BlockchainParent != null)
+          block.HashesTX = LoadHashesTXBlock(block.Hash);
+
         Flights.Add(block);
       }
     }
@@ -352,7 +366,6 @@ public partial class Blockchain : ObservableObject
     if (miniature != null)
     {
       BlocksAwaitingInsertion.Remove(miniature);
-      block.Kind = miniature.Kind;
       Move(block, BlocksAwaitingInsertion, Blocks, index);
     }
     else if (BlockchainParent == null)

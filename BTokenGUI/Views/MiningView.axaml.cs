@@ -44,13 +44,6 @@ public partial class MiningView : UserControl
   const double HEIGHT_PRINT = 78;
   const int COUNT_STEPS_SWIVEL = 16;
   const double SECONDS_SLIDE = 1.25;
-  const double SECONDS_SWALLOW = 3;
-  const double SHARE_LOCK = 0.2;
-  const double SHARE_RELEASE = 0.8;
-  const double SHARE_VANISH = 0.9;
-  const double SCALE_SWALLOWED = 0.02;
-  const double SPEED_FLOW = 16;
-  const int COUNT_KEYFRAMES = 32;
   const double BOTTOM_LIQUID = 60;
   const double HEIGHT_LIQUID = 61.541;
   const double SECONDS_LEVEL = 1.5;
@@ -90,7 +83,6 @@ public partial class MiningView : UserControl
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
     MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, (ControlTheme)Resources["ThemeBeam"]);
     BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
-    PrinterBToken.Loaded += (_, _) => ShowBlocksRolledBack();
   }
 
   internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes, ControlTheme themeBeam)
@@ -601,11 +593,14 @@ public partial class MiningView : UserControl
     return SampleRoute(geometry).Select(point => point * matrix).ToList();
   }
 
-  static async Task FlowRoute(Control container, List<Point> route)
+  static async Task FlowRoute(Control container, List<Point> route, bool isCondensing = false)
   {
     Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
     Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
-    container.Opacity = 1;
+    container.Opacity = isCondensing ? 0 : 1;
+
+    if (isCondensing)
+      await AnimateCondensation(container, isDissolving: false);
 
     if (route.Count > 1)
       await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
@@ -622,45 +617,7 @@ public partial class MiningView : UserControl
         if (args.PropertyName == nameof(TankBToken.Level))
           Dispatcher.UIThread.Post(() => _ = AnimateLevel());
       };
-      viewModel.Mining.Flights.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(ShowBlocksRolledBack);
-      viewModel.BlockchainBToken.BlocksAwaitingInsertion.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(ShowBlocksRolledBack);
     }
-  }
-
-  void ShowBlocksRolledBack()
-  {
-    if (!PrinterBToken.IsLoaded || DataContext is not MainViewModel viewModel)
-      return;
-
-    Blockchain blockchain = viewModel.BlockchainBToken;
-    Canvas points = FindSlot(PrinterBToken);
-    List<Blockchain.Block> blocks = ListBlocksSlot(blockchain);
-
-    for (int i = 0; i < points.Children.Count; i++)
-    {
-      Shape point = (Shape)points.Children[i];
-      Blockchain.Block block = blocks.ElementAtOrDefault(i);
-      bool isResting = block != null && (block.Origin == blockchain.BlocksAwaitingInsertion ? !block.Departure.IsCompleted : !viewModel.Mining.Flights.Any(flight => flight.Hash == block.Hash));
-
-      point.Opacity = isResting ? 1 : 0;
-
-      if (isResting)
-      {
-        HsvColor hsv = ((ISolidColorBrush)block.BrushPair).Color.ToHsv();
-        Color color = HsvColor.ToRgb(hsv.H, hsv.S, 1);
-
-        point.Fill = new SolidColorBrush(color);
-        point.Effect = new DropShadowEffect { Color = color, BlurRadius = RADIUS_GLOW_LED, OffsetX = 0, OffsetY = 0 };
-      }
-    }
-  }
-
-  List<Blockchain.Block> ListBlocksSlot(Blockchain blockchain)
-  {
-    return [.. blockchain.BlocksAwaitingInsertion
-      .Concat(((MainViewModel)DataContext).Mining.Flights.OfType<Blockchain.Block>().Where(block => block.Origin == blockchain.BlocksAwaitingInsertion))
-      .Where(block => block.Kind == "rolledBack")
-      .OrderBy(block => block.Height)];
   }
 
   Task AnimateLevel()
@@ -775,11 +732,30 @@ public partial class MiningView : UserControl
       return;
     }
 
+    if (good.Origin is Blockchain.Block { IsRolledBack: true } blockRolledBack)
+    {
+      await blockRolledBack.Arrival.Task;
+
+      if (good is Blockchain.Chip chipReturned)
+        await RipTX((ContentPresenter)container, chipReturned, blockRolledBack, printer);
+      else if (FindCenter(printer, ItemsFlights) is Point pointNozzle && FindCenter(FindControl(good), ItemsFlights) is Point pointPlace)
+      {
+        List<Point> routeCopy = [pointNozzle];
+
+        ExtendRoute(routeCopy, pointPlace);
+
+        await FlowRoute(container, routeCopy, isCondensing: true);
+      }
+
+      blockchain.Land(good);
+
+      return;
+    }
+
     bool isOutflow = good.Origin == null;
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
-    bool isRestored = good.Origin == blockchain.BlocksAwaitingInsertion && good is Blockchain.Block { Kind: "rolledBack" };
     bool isPrinted = good.Origin == blockchain.BlocksAwaitingInsertion || isAssembled || good.Origin is Network || isFed;
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isMined = good.Origin == blockchain.TXPool;
@@ -799,7 +775,7 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
-      : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(isRestored ? FindPoint(printer, (Blockchain.Block)good) : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
+      : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
@@ -828,7 +804,7 @@ public partial class MiningView : UserControl
         await PulsePeers(blockchain.Network, iPsParts, isOutward: false, brush: null);
       }
 
-      container.Opacity = isRestored ? 0 : 1;
+      container.Opacity = 1;
 
       if (isAssembled || isFed)
       {
@@ -845,13 +821,6 @@ public partial class MiningView : UserControl
         good.Arrival.TrySetResult();
 
         await blockPrinted.Departure;
-
-        if (isRestored)
-        {
-          ShowBlocksRolledBack();
-
-          await AnimateCondensation(container, isDissolving: false);
-        }
       }
 
       if (FindCenter(controlPlace, ItemsFlights) is Point pointEnd)
@@ -982,14 +951,12 @@ public partial class MiningView : UserControl
 
     Control block = container.Child;
     Panel layer = FindDescendant<Panel>(block, "layer");
-    Point centerTop = ((Path)layer.Children[0]).Data.Bounds.Center;
 
     foreach (Panel panel in new[] { FindDescendant<Panel>(block, "cut"), FindDescendant<Panel>(block, "uncut"), layer })
       ((TranslateTransform)panel.RenderTransform).Y = 0;
 
     layer.IsVisible = false;
-    block.RenderTransformOrigin = new RelativePoint(centerTop, RelativeUnit.Absolute);
-    block.RenderTransform = new TransformGroup { Children = { new ScaleTransform(), shift } };
+    block.RenderTransform = shift;
 
     if (rail.TranslatePoint(new Point(rail.GetPosition(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0 - blockRolledBack.UnixTimeSeconds), 0), container) is Point pointPlace)
     {
@@ -1002,7 +969,6 @@ public partial class MiningView : UserControl
 
     double secondsPrint = SECONDS_PRINT / printer.CountBlocksQueued;
     double secondsSlide = SECONDS_SLIDE / printer.CountBlocksQueued;
-    double secondsSwallow = SECONDS_SWALLOW / printer.CountBlocksQueued;
 
     printer.CountBlocksQueued -= 1;
 
@@ -1012,30 +978,47 @@ public partial class MiningView : UserControl
 
     await Animate(block, 0, secondsSlide * Math.Abs(pointPedestal.X - shift.X) / rail.Bounds.Width, new CubicEaseInOut(), (TranslateTransform.XProperty, [shift.X, pointPedestal.X]));
 
-    Vector aimTop = pointPedestal + centerTop - pointParser;
+    blockRolledBack.Arrival.TrySetResult();
 
-    if (blockRolledBack.Chain.Tank is AnchorerBitcoin)
+    if (blockRolledBack.Chain.BlocksAwaitingInsertion.FirstOrDefault(blockAwaiting => blockAwaiting.Origin == blockRolledBack) is Blockchain.Block copy)
+      await copy.Landing.Task;
+
+    layer.IsVisible = true;
+
+    await Cut(printer, block, pointPedestal + ((Path)layer.Children[0]).Data.Bounds.Center - pointParser, secondsPrint, [0, HEIGHT_PRINT]);
+  }
+
+  async Task RipTX(ContentPresenter container, Blockchain.Chip chip, Blockchain.Block blockRolledBack, Printer printer)
+  {
+    List<string> hashesTX = await blockRolledBack.HashesTX;
+    double heightRip = HEIGHT_PRINT * (hashesTX.IndexOf(chip.Hash) + 0.5) / hashesTX.Count;
+
+    if (ItemsFlights.ContainerFromItem(blockRolledBack) is not ContentPresenter { Child: Control block })
+      return;
+
+    Panel layer = FindDescendant<Panel>(block, "layer");
+
+    while (((TranslateTransform)layer.RenderTransform).Y < heightRip)
     {
-      layer.IsVisible = true;
-
-      await Cut(printer, block, aimTop, secondsPrint, [0, HEIGHT_PRINT]);
-    }
-    else
-    {
-      await Swallow(printer, block, pointPedestal, aimTop, secondsSwallow, blockRolledBack.BrushPair);
-
-      if (FindCenter(printer, ItemsFlights) is not Point pointNozzle || FindCenter(FindPoint(printer, blockRolledBack), ItemsFlights) is not Point pointSlot)
+      if (blockRolledBack.Landing.Task.IsCompleted)
         return;
 
-      List<Point> route = [pointNozzle];
-
-      ExtendRoute(route, pointSlot);
-
-      container.ContentTemplate = (IDataTemplate)Resources["TemplateMiniature"];
-
-      await FlowRoute(container, route);
-      await AnimateCondensation(container, isDissolving: true);
+      await WaitFrame(this);
     }
+
+    Path top = (Path)layer.Children[0];
+
+    if (top.TranslatePoint(top.Data.Bounds.Center, ItemsFlights) is not Point pointRip)
+      return;
+
+    List<Point> route = [pointRip];
+
+    foreach (Point point in new Control[] { printer, FindControl(chip.Chain.BlocksAwaitingInsertion), PortHatch, FindControl(chip) }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
+      ExtendRoute(route, point);
+
+    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
+
+    await FlowRoute(container, route, isCondensing: true);
   }
 
   static Task Cut(Printer printer, Control block, Vector aimTop, double seconds, double[] heights)
@@ -1048,38 +1031,6 @@ public partial class MiningView : UserControl
       .Select(target => Animate(target, 0, seconds, new LinearEasing(), (TranslateTransform.YProperty, heights)))
       .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, seconds, new LinearEasing(), (TranslateTransform.YProperty, heights.Select(height => -height).ToArray())))
       .Append(AimLaser(printer, seconds, aims)));
-  }
-
-  static async Task Swallow(Printer printer, Control block, Point pointPedestal, Vector aimTop, double seconds, IBrush brush)
-  {
-    Panel laser = FindDescendant<Panel>(printer.Laser, "laser");
-    Canvas flow = FindDescendant<Canvas>(printer.Laser, "flow");
-    Shape flash = FindDescendant<Shape>(printer.Laser, "flash");
-    double[] progresses = Enumerable.Range(0, COUNT_KEYFRAMES + 1).Select(i => (double)i / COUNT_KEYFRAMES).ToArray();
-    double[] pulls = progresses.Select(progress => Math.Pow(Math.Clamp((progress - SHARE_LOCK) / (1 - SHARE_LOCK), 0, 1), 2.2)).ToArray();
-    Vector[] shifts = pulls.Select(pull => (aimTop / aimTop.Length * Canvas.GetLeft(laser) - aimTop) * pull).ToArray();
-    double[] scales = pulls.Select(pull => SCALE_SWALLOWED + (1 - SCALE_SWALLOWED) * (1 - pull)).ToArray();
-
-    ((Shape)flow.Children[0]).Stroke = brush;
-    flow.IsVisible = true;
-
-    await Task.WhenAll(flow.Children.OfType<Shape>()
-      .Select(line => Animate(line, 0, seconds, new LinearEasing(), (Shape.StrokeDashOffsetProperty, [0, seconds * SPEED_FLOW / line.StrokeThickness])))
-      .Append(Animate(
-        block,
-        0,
-        seconds,
-        new LinearEasing(),
-        (TranslateTransform.XProperty, shifts.Select(shift => pointPedestal.X + shift.X).ToArray()),
-        (TranslateTransform.YProperty, shifts.Select(shift => pointPedestal.Y + shift.Y).ToArray()),
-        (ScaleTransform.ScaleXProperty, scales.Select(scale => Math.Pow(scale, 1.5)).ToArray()),
-        (ScaleTransform.ScaleYProperty, scales),
-        (Visual.OpacityProperty, progresses.Select(progress => 1 - Math.Clamp((progress - SHARE_VANISH) / (1 - SHARE_VANISH), 0, 1)).ToArray())))
-      .Append(AimLaser(printer, seconds, shifts.Select(shift => aimTop + shift).ToArray()))
-      .Append(Animate(flash, SHARE_RELEASE * seconds, (1 - SHARE_RELEASE) * seconds, new LinearEasing(), (Visual.OpacityProperty, [0, 0.95, 0.5, 0])))
-      .Append(Animate(flash, SHARE_RELEASE * seconds, (1 - SHARE_RELEASE) * seconds, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, [0.4, 1]), (ScaleTransform.ScaleYProperty, [0.4, 1]))));
-
-    flow.IsVisible = false;
   }
 
   async Task CyclePlasmaMiner()
@@ -1145,18 +1096,6 @@ public partial class MiningView : UserControl
   static T FindDescendant<T>(Visual visual, string nameClass) where T : StyledElement
   {
     return visual.GetVisualDescendants().OfType<T>().First(element => element.Classes.Contains(nameClass));
-  }
-
-  static Canvas FindSlot(Printer printer)
-  {
-    return FindDescendant<Canvas>(printer.FindAncestorOfType<ContentControl>(), "slot");
-  }
-
-  Control FindPoint(Printer printer, Blockchain.Block block)
-  {
-    Canvas points = FindSlot(printer);
-
-    return points.Children[Math.Clamp(ListBlocksSlot(block.Chain).FindIndex(blockSlot => blockSlot.Hash == block.Hash), 0, points.Children.Count - 1)];
   }
 
   static Task AnimateRoute(Animatable target, List<Point> route, double offsetCenter, double seconds, Easing easing)
