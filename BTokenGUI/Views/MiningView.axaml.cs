@@ -691,18 +691,26 @@ public partial class MiningView : UserControl
       Control neutronBlock = FindControl(good);
       bool isFlown = false;
 
-      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer && FindCenter(neutronBlock, ItemsFlights) is Point pointBlock)
+      if (FindCenter(FindControl(good.Origin), ItemsFlights) is Point pointAnchorer)
       {
         ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
 
-        List<Point> routeAnchor = [pointAnchorer];
+        await FlowRoute(container, [pointAnchorer]);
 
-        foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights).AsEnumerable().Reverse().Append(pointBlock))
-          ExtendRoute(routeAnchor, point);
+        if (blockchain.Blocks.FirstOrDefault(block => block.Anchors.Contains(good)) is { IsFlying: true } blockConfirming)
+          await blockConfirming.Landing.Task;
 
-        await FlowRoute(container, routeAnchor);
+        if (FindCenter(neutronBlock, ItemsFlights) is Point pointBlock)
+        {
+          List<Point> routeAnchor = [pointAnchorer];
 
-        isFlown = true;
+          foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights).AsEnumerable().Reverse().Append(pointBlock))
+            ExtendRoute(routeAnchor, point);
+
+          await FlowRoute(container, routeAnchor);
+
+          isFlown = true;
+        }
       }
 
       blockchain.Land(good);
