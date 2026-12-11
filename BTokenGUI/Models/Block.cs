@@ -21,6 +21,8 @@ public partial class Blockchain
     public bool IsRolledBack { get; set; }
     public Task<List<string>> HashesTX { get; set; }
     public string Kind { get; set; }
+    public Block BlockPrevious { get; init; }
+    public bool HasBody { get; init; }
 
     [ObservableProperty]
     public partial List<Field> Fields { get; set; }

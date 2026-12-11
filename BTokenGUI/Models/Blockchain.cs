@@ -20,6 +20,8 @@ public partial class Blockchain : ObservableObject
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
   public ObservableCollection<Block> BlocksAwaitingInsertion { get; } = [];
+  [ObservableProperty]
+  public partial List<Block> HeadersTree { get; set; }
   public ObservableCollection<Chip> TXPool { get; } = [];
   public Tank Tank { get; }
   public Network Network { get; set; }
@@ -155,6 +157,7 @@ public partial class Blockchain : ObservableObject
         BlocksAwaitingInsertion.Insert(index, block);
     });
 
+    UpdateHeadersTree(snapshotState);
     PlaceChips(snapshotState);
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
@@ -278,6 +281,25 @@ public partial class Blockchain : ObservableObject
       TimeStartChase = DateTime.UtcNow;
       CountPollsChase = 0;
     }
+  }
+
+  void UpdateHeadersTree(JsonElement snapshotState)
+  {
+    int heightBlockStoredOldest = snapshotState.GetProperty("heightBlockStoredOldest").GetInt32();
+    Dictionary<string, Block> headersTree = [];
+
+    foreach (JsonElement headerJSON in snapshotState.GetProperty("headers").EnumerateArray().Reverse().Concat(snapshotState.GetProperty("headersTree").EnumerateArray()))
+    {
+      Block header = new(headerJSON, Name, BlockchainParent != null)
+      {
+        BlockPrevious = headersTree.GetValueOrDefault(headerJSON.GetProperty("hashPrevious").GetString()),
+        HasBody = headerJSON.TryGetProperty("queued", out JsonElement queued) ? queued.GetBoolean() : headerJSON.GetProperty("height").GetInt32() >= heightBlockStoredOldest
+      };
+
+      headersTree[header.Hash] = header;
+    }
+
+    HeadersTree = [.. headersTree.Values];
   }
 
   void PlaceTXPool(JsonElement tXPool, IEnumerable<Block> blocksNew)
