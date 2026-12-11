@@ -623,7 +623,7 @@ public partial class MiningView : UserControl
           Dispatcher.UIThread.Post(() => _ = AnimateLevel());
       };
       viewModel.Mining.Flights.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(ShowBlocksRolledBack);
-      viewModel.BlockchainBToken.BlocksRolledBack.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(ShowBlocksRolledBack);
+      viewModel.BlockchainBToken.BlocksAwaitingInsertion.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(ShowBlocksRolledBack);
     }
   }
 
@@ -640,7 +640,7 @@ public partial class MiningView : UserControl
     {
       Shape point = (Shape)points.Children[i];
       Blockchain.Block block = blocks.ElementAtOrDefault(i);
-      bool isResting = block != null && (block.Origin == blockchain.BlocksRolledBack ? !block.Departure.IsCompleted : !viewModel.Mining.Flights.Any(flight => flight.Hash == block.Hash));
+      bool isResting = block != null && (block.Origin == blockchain.BlocksAwaitingInsertion ? !block.Departure.IsCompleted : !viewModel.Mining.Flights.Any(flight => flight.Hash == block.Hash));
 
       point.Opacity = isResting ? 1 : 0;
 
@@ -657,8 +657,9 @@ public partial class MiningView : UserControl
 
   List<Blockchain.Block> ListBlocksSlot(Blockchain blockchain)
   {
-    return [.. blockchain.BlocksRolledBack
-      .Concat(((MainViewModel)DataContext).Mining.Flights.OfType<Blockchain.Block>().Where(block => block.Origin == blockchain.BlocksRolledBack))
+    return [.. blockchain.BlocksAwaitingInsertion
+      .Concat(((MainViewModel)DataContext).Mining.Flights.OfType<Blockchain.Block>().Where(block => block.Origin == blockchain.BlocksAwaitingInsertion))
+      .Where(block => block.Kind == "rolledBack")
       .OrderBy(block => block.Height)];
   }
 
@@ -778,8 +779,8 @@ public partial class MiningView : UserControl
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
-    bool isRestored = good.Origin == blockchain.BlocksRolledBack;
-    bool isPrinted = good.Origin == blockchain.BlocksMinedAwaitingAnchor || isRestored || isAssembled || good.Origin is Network || isFed;
+    bool isRestored = good.Origin == blockchain.BlocksAwaitingInsertion && good is Blockchain.Block { Kind: "rolledBack" };
+    bool isPrinted = good.Origin == blockchain.BlocksAwaitingInsertion || isAssembled || good.Origin is Network || isFed;
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isMined = good.Origin == blockchain.TXPool;
 
@@ -816,7 +817,7 @@ public partial class MiningView : UserControl
 
         int indexForging = good is Blockchain.Block blockForged
           ? blockForged.IndexForging
-          : ((MainViewModel)DataContext).BlockchainBToken.BlocksMinedAwaitingAnchor.FirstOrDefault(block => block.Hash == ((Blockchain.Anchor)good).HashBlockReferenced && block.IsFlying)?.IndexForging ?? 0;
+          : ((MainViewModel)DataContext).BlockchainBToken.BlocksAwaitingInsertion.FirstOrDefault(block => block.Hash == ((Blockchain.Anchor)good).HashBlockReferenced && block.IsFlying)?.IndexForging ?? 0;
 
         await Task.Delay(TimeSpan.FromSeconds(indexForging * SECONDS_STAGGER_PAIR));
       }
@@ -831,7 +832,7 @@ public partial class MiningView : UserControl
 
       if (isAssembled || isFed)
       {
-        foreach (Point point in new Control[] { PortHatch, BlocksMinedAwaitingAnchor }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
+        foreach (Point point in new Control[] { PortHatch, FindControl(blockchain.BlocksAwaitingInsertion) }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
           ExtendRoute(route, point);
 
         await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
@@ -1173,7 +1174,7 @@ public partial class MiningView : UserControl
   {
     if (isOutflow)
     {
-      IEnumerable<Control> controlsDuct = good is Blockchain.Block ? [PortHatch] : [PortHatch, BlocksMinedAwaitingAnchor];
+      IEnumerable<Control> controlsDuct = good is Blockchain.Block ? [PortHatch] : [PortHatch, FindControl(((MainViewModel)DataContext).BlockchainBToken.BlocksAwaitingInsertion)];
 
       return [.. controlsDuct.Select(control => FindCenter(control, target)).OfType<Point>()];
     }

@@ -19,6 +19,7 @@ public partial class Blockchain
     public Task Departure { get; set; } = Task.CompletedTask;
     public int IndexForging { get; set; }
     public bool IsRolledBack { get; set; }
+    public string Kind { get; set; }
 
     [ObservableProperty]
     public partial List<Field> Fields { get; set; }
@@ -66,6 +67,9 @@ public partial class Blockchain
 
         if (property.Name == "unixTimeSeconds")
           UnixTimeSeconds = property.Value.GetInt64();
+
+        if (property.Name == "kind")
+          Kind = property.Value.GetString();
       }
     }
 

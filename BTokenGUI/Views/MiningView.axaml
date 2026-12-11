@@ -830,6 +830,25 @@
               <Path Data="M145.6,43.3 V79.7 H180.4 M135,90.3 L145.6,79.7" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
             </Panel>
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
+            <Panel Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" IsHitTestVisible="False" x:DataType="models:Blockchain">
+              <ItemsControl ItemsSource="{Binding BlocksAwaitingInsertion}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
+                <ItemsControl.ItemContainerTheme>
+                  <ControlTheme TargetType="ContentPresenter" x:DataType="models:Blockchain+Block">
+                    <Setter Property="Margin" Value="-11.5,-6.25" />
+                    <Setter Property="IsVisible" Value="{Binding Kind, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter=rolledBack}" />
+                    <Style Selector="^:nth-child(n+4)">
+                      <Setter Property="RenderTransform" Value="translate(-21.7px,-5.3px)" />
+                      <Setter Property="ZIndex" Value="-1" />
+                    </Style>
+                  </ControlTheme>
+                </ItemsControl.ItemContainerTheme>
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </Panel>
             <Panel IsHitTestVisible="False">
               <Path Data="M135,53.9 L145.6,43.3 H180.4 L169.8,53.9 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.268" />
               <Path Data="M169.8,53.9 L180.4,43.3 V79.7 L169.8,90.3 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.165" />
@@ -1489,14 +1508,14 @@
                   <Path Data="M207.59,-293.94 A3.18,15.9 0 1 1 207.59,-262.14 A3.18,15.9 0 1 1 207.59,-293.94 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
                   <Path Data="M205.47,-278.04 A2.12,10.6 0 1 1 209.71,-278.04 A2.12,10.6 0 1 1 205.47,-278.04 Z" Fill="#05070A" />
                   <Path Data="M208.09,-293.86 A3.18,15.9 0 0 1 210.54,-284.04" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
-                  <ContentControl Classes="capped" Theme="{StaticResource ThemeCanisterBlocksAwaitingInsertion}" Canvas.Left="69.15" Canvas.Top="-348.68">
+                  <ContentControl Classes="capped" Theme="{StaticResource ThemeCanisterBlocksAwaitingInsertion}" Canvas.Left="69.15" Canvas.Top="-348.68" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
                     <Canvas>
                       <Path Data="M172.265,65.204 A1.509,5.457 5.256 0 0 171.342,76.076 L172.092,76.076 A1.509,5.457 5.256 0 0 173.015,65.204 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                       <Path Data="M173.165,63.036 L171.015,66.946 L173.561,66.946 L175.711,63.036 Z" Fill="#BFC7D3" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                       <Path Data="M171.015,66.946 L170.404,74.55 L172.95,74.55 L173.561,66.946 Z" Fill="#7B8593" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                       <Path Data="M170.404,74.55 L171.943,78.244 L174.489,78.244 L172.95,74.55 Z" Fill="#47515F" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                       <Path Data="M177.25,66.73 L176.639,74.334 L174.489,78.244 L172.95,74.55 L173.561,66.946 L175.711,63.036 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                      <views:Printer DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" Laser="{Binding #LaserBitcoin}" Canvas.Left="157.7" Canvas.Top="88.08" />
+                      <views:Printer Laser="{Binding #LaserBitcoin}" Canvas.Left="157.7" Canvas.Top="88.08" />
                     </Canvas>
                   </ContentControl>
                   <Path Data="M49.15,52.27 H46.75 A4.2,21 0 0 0 46.75,94.27 H49.15 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
@@ -1601,32 +1620,15 @@
                   <Path Data="M137.5,59.5 L143.1,53.9 V80.5 L137.5,86.1 Z" Fill="{StaticResource BrushMetalTop}" />
                   <Path Data="M138.06,61.04 L142.54,56.56 V78.96 L138.06,83.44 Z" Fill="#05070A" />
                 </Panel>
-                <ContentControl Theme="{StaticResource ThemeCanisterBlocksAwaitingInsertion}" Margin="35,0,-35,0">
+                <ContentControl Theme="{StaticResource ThemeCanisterBlocksAwaitingInsertion}" Margin="35,0,-35,0" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
                   <Panel>
                     <Canvas>
-                      <views:Printer x:Name="PrinterBToken" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" Laser="{Binding #LaserBToken}" Canvas.Left="157.7" Canvas.Top="88.08" />
+                      <views:Printer x:Name="PrinterBToken" Laser="{Binding #LaserBToken}" Canvas.Left="157.7" Canvas.Top="88.08" />
                     </Canvas>
-                    <Panel Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
-                      <ItemsControl x:Name="BlocksMinedAwaitingAnchor" ItemsSource="{Binding BlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateMiniature}" Width="32.3" Height="41.7" Margin="144.05,45.95,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
-                        <ItemsControl.ItemContainerTheme>
-                          <ControlTheme TargetType="ContentPresenter">
-                            <Setter Property="Margin" Value="-11.5,-6.25" />
-                            <Style Selector="^:nth-child(n+4)">
-                              <Setter Property="RenderTransform" Value="translate(-21.7px,-5.3px)" />
-                              <Setter Property="ZIndex" Value="-1" />
-                            </Style>
-                          </ControlTheme>
-                        </ItemsControl.ItemContainerTheme>
-                        <ItemsControl.ItemsPanel>
-                          <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
-                          </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                      </ItemsControl>
-                    </Panel>
-                    <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain" Command="{Binding OpenFormCanisterBlocksAwaitingInsertionCommand}" Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Width="180.4" Height="90.3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    <Button Command="{Binding OpenFormCanisterBlocksAwaitingInsertionCommand}" Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Width="180.4" Height="90.3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                   </Panel>
                 </ContentControl>
+                <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" Command="{Binding OpenFormCanisterBlocksAwaitingInsertionCommand}" Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Width="180.4" Height="90.3" Margin="35,-351.95,0,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                 <TemplatedControl Theme="{StaticResource ThemeTubeFlange}" Margin="210.1,70.64,0,0" />
               </Panel>
               <Canvas Width="0" Height="0" Margin="0,117.27,162.56,0" HorizontalAlignment="Right" VerticalAlignment="Top" ZIndex="1" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">

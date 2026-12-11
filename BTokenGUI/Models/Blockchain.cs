@@ -19,8 +19,7 @@ public partial class Blockchain : ObservableObject
 
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
-  public ObservableCollection<Block> BlocksMinedAwaitingAnchor { get; } = [];
-  public ObservableCollection<Block> BlocksRolledBack { get; } = [];
+  public ObservableCollection<Block> BlocksAwaitingInsertion { get; } = [];
   public ObservableCollection<Chip> TXPool { get; } = [];
   public Tank Tank { get; }
   public Network Network { get; set; }
@@ -142,16 +141,17 @@ public partial class Blockchain : ObservableObject
 
     int indexForging = 0;
 
-    if (snapshotState.TryGetProperty("miner", out JsonElement miner) && miner.TryGetProperty("blocksMinedAwaitingAnchor", out JsonElement blocksMinedAwaitingAnchor))
-      PlaceBlocks(blocksMinedAwaitingAnchor, BlocksMinedAwaitingAnchor, (block, index) =>
+    PlaceBlocks(snapshotState.GetProperty("blocksAwaitingInsertion"), BlocksAwaitingInsertion, (block, index) =>
+    {
+      if (block.Kind == "mined")
       {
         block.IndexForging = indexForging++;
-        Move(block, null, BlocksMinedAwaitingAnchor, index);
+        Move(block, null, BlocksAwaitingInsertion, index);
         _ = VisitMiner(block);
-      });
-
-    if (snapshotState.TryGetProperty("blocksRolledBack", out JsonElement blocksRolledBack))
-      PlaceBlocks(blocksRolledBack, BlocksRolledBack, (block, index) => BlocksRolledBack.Insert(index, block));
+      }
+      else
+        BlocksAwaitingInsertion.Insert(index, block);
+    });
 
     PlaceChips(snapshotState);
 
@@ -347,13 +347,13 @@ public partial class Blockchain : ObservableObject
 
   void ReleaseMiniature(Block block, int index)
   {
-    ObservableCollection<Block> canister = BlocksMinedAwaitingAnchor.Any(blockAwaiting => blockAwaiting.Hash == block.Hash) ? BlocksMinedAwaitingAnchor : BlocksRolledBack;
-    Block miniature = canister.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
+    Block miniature = BlocksAwaitingInsertion.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
 
     if (miniature != null)
     {
-      canister.Remove(miniature);
-      Move(block, canister, Blocks, index);
+      BlocksAwaitingInsertion.Remove(miniature);
+      block.Kind = miniature.Kind;
+      Move(block, BlocksAwaitingInsertion, Blocks, index);
     }
     else if (BlockchainParent == null)
       Move(block, Network, Blocks, index);
