@@ -1,11 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.RailView"
              x:DataType="models:Blockchain">
   <Grid IsVisible="{Binding IsFormRailOpen}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="640" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
       <StackPanel Spacing="12" Margin="16">
         <Grid ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="{Binding Name, StringFormat='{}{0} rail'}" FontWeight="Bold" VerticalAlignment="Center" />
@@ -24,6 +25,9 @@
             </Button.CommandParameter>
           </Button>
         </Grid>
+        <ScrollViewer MaxHeight="600" HorizontalScrollBarVisibility="Auto" ScrollChanged="KeepNewestHeadersInView">
+          <views:TreeHeaders Headers="{Binding HeadersTree}" Margin="0,0,0,12" HorizontalAlignment="Left" />
+        </ScrollViewer>
       </StackPanel>
     </Border>
   </Grid>

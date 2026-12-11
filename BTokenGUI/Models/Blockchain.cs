@@ -21,7 +21,9 @@ public partial class Blockchain : ObservableObject
   public ObservableCollection<Block> Blocks { get; } = [];
   public ObservableCollection<Block> BlocksAwaitingInsertion { get; } = [];
   [ObservableProperty]
-  public partial List<Block> HeadersTree { get; set; }
+  public partial List<Block> HeadersTree { get; set; } = [];
+  [ObservableProperty]
+  public partial List<GroupBlocks> GroupsBlockAwaitingInsertion { get; set; } = [];
   public ObservableCollection<Chip> TXPool { get; } = [];
   public Tank Tank { get; }
   public Network Network { get; set; }
@@ -62,6 +64,7 @@ public partial class Blockchain : ObservableObject
     Flights = flights;
 
     Blocks.CollectionChanged += (_, _) => ShiftBlockRailCommand.NotifyCanExecuteChanged();
+    BlocksAwaitingInsertion.CollectionChanged += (_, _) => UpdateGroupsBlockAwaitingInsertion();
   }
 
   [RelayCommand]
@@ -158,6 +161,7 @@ public partial class Blockchain : ObservableObject
     });
 
     UpdateHeadersTree(snapshotState);
+    UpdateGroupsBlockAwaitingInsertion();
     PlaceChips(snapshotState);
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
@@ -293,13 +297,37 @@ public partial class Blockchain : ObservableObject
       Block header = new(headerJSON, Name, BlockchainParent != null)
       {
         BlockPrevious = headersTree.GetValueOrDefault(headerJSON.GetProperty("hashPrevious").GetString()),
-        HasBody = headerJSON.TryGetProperty("queued", out JsonElement queued) ? queued.GetBoolean() : headerJSON.GetProperty("height").GetInt32() >= heightBlockStoredOldest
+        HasBody = headerJSON.TryGetProperty("queued", out JsonElement queued) ? queued.GetBoolean() : headerJSON.GetProperty("height").GetInt32() >= heightBlockStoredOldest,
+        Kind = queued.ValueKind == JsonValueKind.True ? "queued" : null
       };
 
       headersTree[header.Hash] = header;
     }
 
     HeadersTree = [.. headersTree.Values];
+  }
+
+  void UpdateGroupsBlockAwaitingInsertion()
+  {
+    ILookup<bool, Block> blocksAwaitingByIsQueued = BlocksAwaitingInsertion.OrderBy(block => block.Height).ToLookup(block => block.Kind == "queued");
+    List<GroupBlocks> groups = [new("Main chain queue", [.. blocksAwaitingByIsQueued[true]])];
+
+    for (int i = 1; i < HeadersTree.Count; i++)
+    {
+      if (HeadersTree[i].BlockPrevious != HeadersTree[i - 1])
+        groups.Add(new($"Fork queue branching off at height {HeadersTree[i].Height - 1}", []));
+
+      if (groups.Count > 1 && HeadersTree[i].HasBody)
+        groups[^1].Blocks.Add(HeadersTree[i]);
+    }
+
+    groups.Add(new("Blocks awaiting their anchor", [.. blocksAwaitingByIsQueued[false]]));
+    groups.RemoveAll(group => group.Blocks.Count == 0);
+
+    Func<List<GroupBlocks>, IEnumerable<string>> listHeadingsAndHashes = groupsListed => groupsListed.SelectMany(group => group.Blocks.Select(block => block.Hash).Prepend(group.Heading));
+
+    if (!listHeadingsAndHashes(groups).SequenceEqual(listHeadingsAndHashes(GroupsBlockAwaitingInsertion)))
+      GroupsBlockAwaitingInsertion = groups;
   }
 
   void PlaceTXPool(JsonElement tXPool, IEnumerable<Block> blocksNew)
@@ -613,4 +641,6 @@ public partial class Blockchain : ObservableObject
     if (good == Blocks.LastOrDefault())
       PlaceChips(SnapshotState);
   }
+
+  public record GroupBlocks(string Heading, List<Block> Blocks);
 }

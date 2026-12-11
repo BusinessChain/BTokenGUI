@@ -1,7 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:BTokenGUI.Models"
-             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.CanisterBlocksAwaitingInsertionView"
              x:DataType="models:Blockchain">
   <Grid IsVisible="{Binding IsFormCanisterBlocksAwaitingInsertionOpen}">
@@ -12,8 +11,40 @@
           <SelectableTextBlock Grid.Column="0" Text="{Binding Name, StringFormat='{}{0} blocks awaiting insertion'}" FontWeight="Bold" VerticalAlignment="Center" />
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormCanisterBlocksAwaitingInsertionCommand}" />
         </Grid>
-        <ScrollViewer MaxHeight="600" HorizontalScrollBarVisibility="Auto" ScrollChanged="KeepNewestHeadersInView">
-          <views:TreeHeaders Headers="{Binding HeadersTree}" Margin="0,0,0,12" HorizontalAlignment="Left" />
+        <ScrollViewer MaxHeight="600">
+          <ItemsControl ItemsSource="{Binding GroupsBlockAwaitingInsertion}" Grid.IsSharedSizeScope="True">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="12" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:Blockchain+GroupBlocks">
+                <StackPanel Spacing="6">
+                  <SelectableTextBlock Text="{Binding Heading}" FontWeight="SemiBold" />
+                  <ItemsControl ItemsSource="{Binding Blocks}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="4" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:Blockchain+Block">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Kind" />
+                          </Grid.ColumnDefinitions>
+                          <ContentControl Grid.Column="0" Content="{Binding}" ContentTemplate="{StaticResource TemplateEntryBlock}" />
+                          <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="{Binding Kind}" VerticalAlignment="Center" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </ScrollViewer>
       </StackPanel>
     </Border>
