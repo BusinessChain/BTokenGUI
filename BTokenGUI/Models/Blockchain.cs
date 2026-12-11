@@ -20,6 +20,7 @@ public partial class Blockchain : ObservableObject
   public string Name { get; }
   public ObservableCollection<Block> Blocks { get; } = [];
   public ObservableCollection<Block> BlocksMinedAwaitingAnchor { get; } = [];
+  public ObservableCollection<Block> BlocksRolledBack { get; } = [];
   public ObservableCollection<Chip> TXPool { get; } = [];
   public Tank Tank { get; }
   public Network Network { get; set; }
@@ -148,6 +149,9 @@ public partial class Blockchain : ObservableObject
         Move(block, null, BlocksMinedAwaitingAnchor, index);
         _ = VisitMiner(block);
       });
+
+    if (snapshotState.TryGetProperty("blocksRolledBack", out JsonElement blocksRolledBack))
+      PlaceBlocks(blocksRolledBack, BlocksRolledBack, (block, index) => BlocksRolledBack.Insert(index, block));
 
     PlaceChips(snapshotState);
 
@@ -343,12 +347,13 @@ public partial class Blockchain : ObservableObject
 
   void ReleaseMiniature(Block block, int index)
   {
-    Block miniature = BlocksMinedAwaitingAnchor.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
+    ObservableCollection<Block> canister = BlocksMinedAwaitingAnchor.Any(blockAwaiting => blockAwaiting.Hash == block.Hash) ? BlocksMinedAwaitingAnchor : BlocksRolledBack;
+    Block miniature = canister.FirstOrDefault(blockAwaiting => blockAwaiting.Hash == block.Hash);
 
     if (miniature != null)
     {
-      BlocksMinedAwaitingAnchor.Remove(miniature);
-      Move(block, BlocksMinedAwaitingAnchor, Blocks, index);
+      canister.Remove(miniature);
+      Move(block, canister, Blocks, index);
     }
     else if (BlockchainParent == null)
       Move(block, Network, Blocks, index);

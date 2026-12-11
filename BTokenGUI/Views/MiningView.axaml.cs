@@ -742,7 +742,8 @@ public partial class MiningView : UserControl
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
-    bool isPrinted = good.Origin == blockchain.BlocksMinedAwaitingAnchor || isAssembled || good.Origin is Network || isFed;
+    bool isRestored = good.Origin == blockchain.BlocksRolledBack;
+    bool isPrinted = good.Origin == blockchain.BlocksMinedAwaitingAnchor || isRestored || isAssembled || good.Origin is Network || isFed;
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isMined = good.Origin == blockchain.TXPool;
 
@@ -761,7 +762,7 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
-      : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
+      : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(isRestored ? FindSlot(printer) : FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
@@ -790,7 +791,7 @@ public partial class MiningView : UserControl
         await PulsePeers(blockchain.Network, iPsParts, isOutward: false, brush: null);
       }
 
-      container.Opacity = 1;
+      container.Opacity = isRestored ? 0 : 1;
 
       if (isAssembled || isFed)
       {
@@ -807,6 +808,9 @@ public partial class MiningView : UserControl
         good.Arrival.TrySetResult();
 
         await blockPrinted.Departure;
+
+        if (isRestored)
+          await AnimateCondensation(container, isDissolving: false);
       }
 
       if (FindCenter(controlPlace, ItemsFlights) is Point pointEnd)
@@ -1027,7 +1031,7 @@ public partial class MiningView : UserControl
 
   async Task StreamBits(Printer printer, double secondsDelay, IBrush brush)
   {
-    Control slot = FindDescendant<Control>(printer.FindAncestorOfType<ContentControl>(), "slot");
+    Control slot = FindSlot(printer);
 
     if (FindCenter(printer, CanvasFront) is not Point pointParser || FindCenter(slot, CanvasFront) is not Point pointSlot)
       return;
@@ -1116,6 +1120,11 @@ public partial class MiningView : UserControl
   static T FindDescendant<T>(Visual visual, string nameClass) where T : StyledElement
   {
     return visual.GetVisualDescendants().OfType<T>().First(element => element.Classes.Contains(nameClass));
+  }
+
+  static Control FindSlot(Printer printer)
+  {
+    return FindDescendant<Control>(printer.FindAncestorOfType<ContentControl>(), "slot");
   }
 
   static Task AnimateRoute(Animatable target, List<Point> route, double offsetCenter, double seconds, Easing easing)

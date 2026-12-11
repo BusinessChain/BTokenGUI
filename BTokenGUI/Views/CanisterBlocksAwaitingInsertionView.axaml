@@ -4,6 +4,11 @@
              xmlns:models="using:BTokenGUI.Models"
              x:Class="BTokenGUI.Views.CanisterBlocksAwaitingInsertionView"
              x:DataType="vm:MainViewModel">
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="PanelEntries">
+      <StackPanel Spacing="4" />
+    </ItemsPanelTemplate>
+  </UserControl.Resources>
   <Grid DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain" IsVisible="{Binding IsFormCanisterBlocksAwaitingInsertionOpen}">
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
@@ -13,13 +18,11 @@
           <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormCanisterBlocksAwaitingInsertionCommand}" />
         </Grid>
         <ScrollViewer MaxHeight="600">
-          <ItemsControl ItemsSource="{Binding BlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateEntryBlock}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Spacing="4" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-          </ItemsControl>
+          <StackPanel Spacing="12">
+            <ItemsControl ItemsSource="{Binding BlocksMinedAwaitingAnchor}" ItemTemplate="{StaticResource TemplateEntryBlock}" ItemsPanel="{StaticResource PanelEntries}" />
+            <SelectableTextBlock Text="Blocks rolled back" FontWeight="Bold" />
+            <ItemsControl ItemsSource="{Binding BlocksRolledBack}" ItemTemplate="{StaticResource TemplateEntryBlock}" ItemsPanel="{StaticResource PanelEntries}" />
+          </StackPanel>
         </ScrollViewer>
       </StackPanel>
     </Border>
