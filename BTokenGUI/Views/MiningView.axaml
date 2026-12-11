@@ -390,6 +390,35 @@
         </ControlTemplate>
       </Setter>
     </ControlTheme>
+    <ControlTheme x:Key="ThemeFlash" TargetType="TemplatedControl">
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel Width="320" Height="320" Margin="-160">
+            <Ellipse>
+              <Ellipse.Fill>
+                <RadialGradientBrush>
+                  <GradientStop Offset="0" Color="White" />
+                  <GradientStop Offset="0.25" Color="#FFF6DC" />
+                  <GradientStop Offset="0.55" Color="#A0FF8A1F" />
+                  <GradientStop Offset="1" Color="#00FF8A1F" />
+                </RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="80" Height="80" Fill="White">
+              <Ellipse.Effect>
+                <BlurEffect Radius="16" />
+              </Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="200" Height="200" Stroke="White" StrokeThickness="3" Opacity="0.8">
+              <Ellipse.Effect>
+                <BlurEffect Radius="3" />
+              </Ellipse.Effect>
+            </Ellipse>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
     <ControlTheme x:Key="ThemeGlowBase" TargetType="Path">
       <Setter Property="Data" Value="M-5.5,3 A8.5,8.5 0 1 0 11.5,3 A8.5,8.5 0 1 0 -5.5,3 Z" />
       <Setter Property="Fill" Value="#5CFFB8" />
@@ -1654,33 +1683,7 @@
               </ContentControl>
             </Panel>
           </StackPanel>
-          <Canvas x:Name="CanvasFront" IsHitTestVisible="False">
-            <Panel x:Name="PanelFlash" Width="320" Height="320" Opacity="0" RenderTransformOrigin="50%,50%">
-              <Panel.RenderTransform>
-                <ScaleTransform />
-              </Panel.RenderTransform>
-              <Ellipse Width="320" Height="320">
-                <Ellipse.Fill>
-                  <RadialGradientBrush>
-                    <GradientStop Offset="0" Color="White" />
-                    <GradientStop Offset="0.25" Color="#FFF6DC" />
-                    <GradientStop Offset="0.55" Color="#A0FF8A1F" />
-                    <GradientStop Offset="1" Color="#00FF8A1F" />
-                  </RadialGradientBrush>
-                </Ellipse.Fill>
-              </Ellipse>
-              <Ellipse Width="80" Height="80" Fill="White">
-                <Ellipse.Effect>
-                  <BlurEffect Radius="16" />
-                </Ellipse.Effect>
-              </Ellipse>
-              <Ellipse Width="200" Height="200" Stroke="White" StrokeThickness="3" Opacity="0.8">
-                <Ellipse.Effect>
-                  <BlurEffect Radius="3" />
-                </Ellipse.Effect>
-              </Ellipse>
-            </Panel>
-          </Canvas>
+          <Canvas x:Name="CanvasFront" IsHitTestVisible="False" />
           <ItemsControl x:Name="ItemsFlights" Classes="flights" ItemsSource="{Binding Mining.Flights}" />
           <Canvas IsHitTestVisible="False">
             <TemplatedControl x:Name="LaserBitcoin" Theme="{StaticResource ThemeLaser}" />

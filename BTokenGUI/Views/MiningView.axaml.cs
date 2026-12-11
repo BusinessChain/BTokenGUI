@@ -49,6 +49,7 @@ public partial class MiningView : UserControl
   const double SECONDS_LEVEL = 1.5;
   const double SECONDS_DISSOLVE = 0.6;
   const double SCALE_DISSOLVED = 0.4;
+  const double SCALE_FLASH_FUSION = 0.2;
   internal const double OFFSET_CENTER_RING = 3;
   const double SPACING_TRACK = 0.5;
   const double SPEED_RING = 50;
@@ -703,7 +704,7 @@ public partial class MiningView : UserControl
         if (FindCenter(FindControl(anchorSpending), ItemsFlights) is Point pointAnchor)
           await AnimateRoute(container, [pointChip, pointAnchor], OFFSET_CENTER_GEM, SECONDS_HOP, new CubicEaseInOut());
 
-        await Convert((ContentPresenter)container, 0, isProduct: false);
+        await Fuse((ContentPresenter)container);
       }
 
       blockchain.Land(good);
@@ -789,7 +790,7 @@ public partial class MiningView : UserControl
 
         _ = CyclePlasmaMiner();
 
-        await Convert((ContentPresenter)container, 0, isProduct: true);
+        await Convert((ContentPresenter)container);
 
         int indexForging = good is Blockchain.Block blockForged
           ? blockForged.IndexForging
@@ -854,13 +855,7 @@ public partial class MiningView : UserControl
           await Print(printer, (ContentPresenter)container, controlPlace);
 
         if (isOutflow && good is Blockchain.Anchor anchorProduct)
-        {
-          await Task.WhenAll(Convert((ContentPresenter)container, 0, isProduct: false), Fuse(anchorProduct.AnchorReplaced, controlPlace));
-
-          ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
-
-          await AnimateCondensation(container, isDissolving: false);
-        }
+          await FuseAnchor((ContentPresenter)container, anchorProduct.AnchorReplaced);
       }
     }
 
@@ -875,20 +870,40 @@ public partial class MiningView : UserControl
       _ = AnimateLevel();
   }
 
-  async Task Fuse(Blockchain.Anchor anchorReplaced, Control controlPlace)
+  async Task FuseAnchor(ContentPresenter container, Blockchain.Anchor anchorReplaced)
   {
-    if (anchorReplaced == null || FindControl(anchorReplaced) is not Control controlReplaced || FindCenter(controlPlace, controlReplaced) is not Point pointFusion)
-      return;
+    Task fusion = Fuse(container);
+    Control controlReplaced = anchorReplaced == null ? null : FindControl(anchorReplaced);
 
-    await Animate(
-      controlReplaced,
-      0,
-      SECONDS_DISSOLVE,
-      new CubicEaseInOut(),
-      (TranslateTransform.XProperty, [0, pointFusion.X - controlReplaced.Bounds.Width / 2]),
-      (TranslateTransform.YProperty, [0, pointFusion.Y - controlReplaced.Bounds.Height / 2]));
+    if (FindCenter(container, CanvasFront) is Point pointFusion)
+      _ = Flash(pointFusion, SCALE_FLASH_FUSION, SECONDS_HEAT);
 
-    await AnimateCondensation(controlReplaced, isDissolving: true);
+    if (controlReplaced != null && FindCenter(container, controlReplaced) is Point pointOnto)
+      await Animate(
+        controlReplaced,
+        0,
+        SECONDS_DISSOLVE,
+        new CubicEaseInOut(),
+        (TranslateTransform.XProperty, [0, pointOnto.X - controlReplaced.Bounds.Width / 2]),
+        (TranslateTransform.YProperty, [0, pointOnto.Y - controlReplaced.Bounds.Height / 2]));
+
+    await fusion;
+
+    if (controlReplaced != null)
+      controlReplaced.IsVisible = false;
+
+    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
+
+    await Animate(container.Child, 0, 2 * SECONDS_REACTION / 3, new LinearEasing(), (Visual.OpacityProperty, [OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
+  }
+
+  static Task Fuse(ContentPresenter container)
+  {
+    double[] scales = [1, SCALE_DISSOLVED];
+
+    return Task.WhenAll(
+      Animate(container.Child, SECONDS_HEAT, SECONDS_REACTION / 3, new LinearEasing(), (Visual.OpacityProperty, [1, OPACITY_OUTSHONE])),
+      Animate(container.Child, 0, SECONDS_HEAT + SECONDS_REACTION / 3, new CubicEaseInOut(), (ScaleTransform.ScaleXProperty, scales), (ScaleTransform.ScaleYProperty, scales)));
   }
 
   static Task AnimateCondensation(Control container, bool isDissolving, double seconds = SECONDS_DISSOLVE)
@@ -1043,29 +1058,34 @@ public partial class MiningView : UserControl
     await AnimatePlasma(SECONDS_HEAT, [0, OPACITY_PLASMA]);
 
     if (PanelTXPoolMiner.TranslatePoint(CenterMiner, CanvasFront) is Point pointMiner)
-    {
-      Canvas.SetLeft(PanelFlash, pointMiner.X - PanelFlash.Width / 2);
-      Canvas.SetTop(PanelFlash, pointMiner.Y - PanelFlash.Height / 2);
-
-      double[] scalesFlash = [0.15, 0.45, 0.55, 0.65];
-
-      await Task.WhenAll(
-        Animate(PanelFlash, 0, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 0.85, 0.85, 0])),
-        Animate(PanelFlash, 0, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scalesFlash), (ScaleTransform.ScaleYProperty, scalesFlash)));
-    }
+      await Flash(pointMiner, 1, 0);
 
     await AnimatePlasma(SECONDS_COOL, [OPACITY_PLASMA, 0]);
 
     IsCyclingPlasmaMiner = false;
   }
 
-  static async Task Convert(ContentPresenter container, double secondsDelay, bool isProduct)
+  async Task Flash(Point pointCenter, double scale, double secondsDelay)
   {
-    await Task.Delay(TimeSpan.FromSeconds(secondsDelay));
+    TemplatedControl flash = new() { Theme = (ControlTheme)Resources["ThemeFlash"], Opacity = 0 };
+    double[] scales = [0.15 * scale, 0.45 * scale, 0.55 * scale, 0.65 * scale];
 
+    Canvas.SetLeft(flash, pointCenter.X);
+    Canvas.SetTop(flash, pointCenter.Y);
+    CanvasFront.Children.Add(flash);
+
+    await Task.WhenAll(
+      Animate(flash, secondsDelay, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 0.85, 0.85, 0])),
+      Animate(flash, secondsDelay, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scales), (ScaleTransform.ScaleYProperty, scales)));
+
+    Dispatcher.UIThread.Post(() => CanvasFront.Children.Remove(flash));
+  }
+
+  static Task Convert(ContentPresenter container)
+  {
     _ = Animate(container.Child, SECONDS_HEAT, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [1, OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
 
-    await AnimateCondensation(container, isDissolving: !isProduct, SECONDS_SWIRL);
+    return AnimateCondensation(container, isDissolving: false, SECONDS_SWIRL);
   }
 
   Task AnimatePlasma(double seconds, double[] opacities)
