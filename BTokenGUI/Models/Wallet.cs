@@ -27,6 +27,12 @@ public partial class Wallet : ObservableObject
   public partial string ValueIncomingPending { get; set; }
 
   [ObservableProperty]
+  public partial string RentCharged { get; set; }
+
+  [ObservableProperty]
+  public partial string RentSweepNext { get; set; }
+
+  [ObservableProperty]
   public partial string AddressPayee { get; set; }
 
   [ObservableProperty]
@@ -237,12 +243,14 @@ public partial class Wallet : ObservableObject
     {
       if (balance.ValueKind == JsonValueKind.Null)
       {
-        Balance = ValueIncomingPending = "unknown while the accounts synchronize";
+        Balance = ValueIncomingPending = RentCharged = RentSweepNext = "unknown while the accounts synchronize";
         return;
       }
 
       Balance = balance.GetProperty("balance").GetInt64().ToString();
       ValueIncomingPending = balance.GetProperty("valueIncomingPending").GetInt64().ToString();
+      RentCharged = balance.GetProperty("rentCharged").GetInt64().ToString();
+      RentSweepNext = $"{balance.GetProperty("rentSweepNext").GetInt64()} at height {balance.GetProperty("heightSweepNext").GetInt32()}";
     });
   }
 
