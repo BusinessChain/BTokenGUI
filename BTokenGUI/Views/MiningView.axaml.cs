@@ -345,7 +345,7 @@ public partial class MiningView : UserControl
   {
     Network network = ((MainViewModel)DataContext).NetworkBToken;
 
-    if (BoxOutboundBToken.FindNozzle(iP) is (Nozzle nozzle, Canvas pipe)
+    if (BoxOutboundBToken.FindNozzle(iP) is (Nozzle nozzle, Canvas pipe, _)
       && pipe.TransformToVisual(ItemsFlights) is Matrix matrixPipe
       && BoxOutboundBToken.TransformToVisual(ItemsFlights) is Matrix matrixBox
       && FindBorder(BoxOutboundBToken) is (Point pointTop, Point pointBottom))
@@ -393,10 +393,16 @@ public partial class MiningView : UserControl
     List<Task> pulses = [];
 
     if (isOutward)
-      await box.Discharge();
+    {
+      List<(Nozzle Nozzle, Canvas Pipe, Path GlowBase)> nozzlesCharged = iPsPeers.Distinct().Select(box.FindNozzle).OfType<(Nozzle, Canvas, Path)>().ToList();
+
+      await Task.WhenAll(nozzlesCharged.Select(nozzleCharged => box.Charge(nozzleCharged.GlowBase, brush ?? nozzleCharged.Nozzle.BrushLit)));
+
+      pulses.AddRange(nozzlesCharged.Select(nozzleCharged => box.Discharge(nozzleCharged.Nozzle, nozzleCharged.GlowBase)));
+    }
 
     for (int i = 0; i < iPsPeers.Count; i++)
-      if (box.FindNozzle(iPsPeers[i]) is (Nozzle nozzle, Canvas pipe))
+      if (box.FindNozzle(iPsPeers[i]) is (Nozzle nozzle, Canvas pipe, _))
       {
         if (FindBorder(box) is (Point pointTop, Point pointBottom))
           pulses.Add(PulseBeam(
@@ -467,10 +473,12 @@ public partial class MiningView : UserControl
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
-    if (good.Origin is Blockchain.Anchor)
+    if (good.Origin is Blockchain.Anchor anchor)
     {
       await SplitCopy(container, controlOrigin, route);
-      _ = BoxOutboundBitcoin.Charge(good.BrushPair);
+
+      while (good.Destination == null && ((AnchorerBitcoin)blockchain.Tank).AnchorTXsUnconfirmed.Contains(anchor))
+        await WaitFrame(this);
     }
     else
       await FlowRoute(container, route);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,18 +21,13 @@ public class BoxOutbound : TemplatedControl
 
   const double SECONDS_CHARGE = 0.9;
   const double SECONDS_DISCHARGE = 0.12;
-  const double START_HUM = 0.6;
-  const double DEPTH_HUM = 0.3;
-  const double OPACITY_HALO = 0.75;
 
-  Path PathHalo;
   Canvas CanvasFace;
   Canvas CanvasNozzles;
   Canvas CanvasCharge;
   Canvas CanvasPipes;
   (Point Top, Point Bottom)? BorderPeers;
-  Stopwatch WatchCharge;
-  double SecondsRelease;
+  List<Path> GlowsBase = [];
 
 
   public Network Network
@@ -64,7 +60,6 @@ public class BoxOutbound : TemplatedControl
   {
     base.OnApplyTemplate(e);
 
-    PathHalo = e.NameScope.Find<Path>("PathHalo");
     CanvasFace = e.NameScope.Find<Canvas>("CanvasFace");
     CanvasNozzles = e.NameScope.Find<Canvas>("CanvasNozzles");
     CanvasCharge = e.NameScope.Find<Canvas>("CanvasCharge");
@@ -88,6 +83,7 @@ public class BoxOutbound : TemplatedControl
       Canvas.SetLeft(glow, pointBase.X - MiningView.OFFSET_CENTER_RING);
       Canvas.SetTop(glow, pointBase.Y - MiningView.OFFSET_CENTER_RING);
       CanvasFace.Children.Add(glow);
+      GlowsBase.Add(glow);
       Canvas.SetLeft(socket, pointSocket.X);
       Canvas.SetTop(socket, pointSocket.Y);
       socket.Bind(Shape.FillProperty, this.GetObservable(BackgroundProperty));
@@ -115,11 +111,11 @@ public class BoxOutbound : TemplatedControl
       MiningView.AimNozzlesBox(CanvasNozzles, CanvasPipes, i => Network.PeersOutbound.ElementAtOrDefault(i)?.IP, pointTop, pointBottom);
   }
 
-  public (Nozzle Nozzle, Canvas Pipe)? FindNozzle(string iP)
+  public (Nozzle Nozzle, Canvas Pipe, Path GlowBase)? FindNozzle(string iP)
   {
     int index = Network.PeersOutbound.ToList().FindIndex(peer => peer.IP == iP);
 
-    return index < 0 ? null : ((Nozzle)CanvasNozzles.Children[index], (Canvas)CanvasPipes.Children[index]);
+    return index < 0 ? null : ((Nozzle)CanvasNozzles.Children[index], (Canvas)CanvasPipes.Children[index], GlowsBase[index]);
   }
 
   public Point? FindCenterFace(Visual target)
@@ -127,42 +123,34 @@ public class BoxOutbound : TemplatedControl
     return CanvasFace.TranslatePoint(((Path)CanvasFace.Children[0]).Data.Bounds.Center, target);
   }
 
-  public async Task Charge(IBrush brush)
+  public async Task Charge(Path glowBase, IBrush brush)
+  {
+    double opacityStart = glowBase.Opacity;
+
+    glowBase.Fill = brush;
+
+    await Fade(glowBase, SECONDS_CHARGE, progress => opacityStart + (1 - opacityStart) * progress);
+
+    glowBase.Opacity = 1;
+  }
+
+  public async Task Discharge(Nozzle nozzle, Path glowBase)
+  {
+    await Fade(glowBase, SECONDS_DISCHARGE, progress => Math.Pow(1 - progress, 3));
+
+    glowBase.ClearValue(Shape.FillProperty);
+    glowBase.Opacity = nozzle.IsLit ? 1 : 0;
+  }
+
+  async Task Fade(Path glowBase, double seconds, Func<double, double> opacity)
   {
     Stopwatch watch = Stopwatch.StartNew();
 
-    WatchCharge = watch;
-    SecondsRelease = double.PositiveInfinity;
-    Background = brush;
-
-    while (WatchCharge == watch)
+    for (double progress = 0; progress < 1; progress = Math.Min(watch.Elapsed.TotalSeconds / seconds, 1))
     {
-      double seconds = watch.Elapsed.TotalSeconds;
-      double progress = Math.Min(seconds / SECONDS_CHARGE, 1);
-      double hum = Math.Max(0, (progress - START_HUM) / (1 - START_HUM));
-      double charge = seconds < SecondsRelease
-        ? progress * (1 - DEPTH_HUM * hum * MiningView.Noise((int)(seconds / MiningView.SECONDS_FLICKER)))
-        : Math.Pow(Math.Max(0, 1 - (seconds - SecondsRelease) / SECONDS_DISCHARGE), 3);
-
-      PathHalo.Opacity = OPACITY_HALO * charge;
-      CanvasCharge.Opacity = charge;
-
-      if (seconds >= SecondsRelease + SECONDS_DISCHARGE)
-        WatchCharge = null;
+      glowBase.Opacity = opacity(progress);
 
       await MiningView.WaitFrame(this);
     }
-  }
-
-  public Task Discharge()
-  {
-    if (WatchCharge is not Stopwatch watch)
-      return Task.CompletedTask;
-
-    double seconds = watch.Elapsed.TotalSeconds;
-
-    SecondsRelease = Math.Max(SECONDS_CHARGE, seconds);
-
-    return Task.Delay(TimeSpan.FromSeconds(SecondsRelease - seconds));
   }
 }

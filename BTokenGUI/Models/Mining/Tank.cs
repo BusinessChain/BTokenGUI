@@ -97,12 +97,7 @@ public partial class AnchorerBitcoin : Tank
       if (anchor.IsFlying)
         continue;
 
-      bool isSentBefore = anchor.IsSent;
-
       anchor.Update(anchorJSON);
-
-      if (anchor.IsSent && !isSentBefore && place == AnchorTXsUnconfirmed && Chain.IsPlaced)
-        Chain.SendCopy(anchor);
 
       Block blockConfirmed = anchor.HeightConfirmed == 0 ? null : Chain.Blocks.FirstOrDefault(block => block.Height == anchor.HeightConfirmed);
 

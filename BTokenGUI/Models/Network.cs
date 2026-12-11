@@ -143,7 +143,8 @@ public partial class Network
   static Dictionary<string, List<string>> ReadIPsSent(JsonElement records, HashSet<(string Hash, string IP)> pairsShown)
   {
     Dictionary<string, List<string>> iPsSent = records.EnumerateArray()
-      .ToDictionary(record => record.GetProperty("hash").GetString(), record => record.GetProperty("ips").EnumerateArray().Select(iP => iP.GetString()).ToList());
+      .GroupBy(record => record.GetProperty("hash").GetString())
+      .ToDictionary(group => group.Key, group => group.SelectMany(record => record.GetProperty("ips").EnumerateArray().Select(iP => iP.GetString())).ToList());
 
     pairsShown.RemoveWhere(pair => !iPsSent.ContainsKey(pair.Hash));
 
