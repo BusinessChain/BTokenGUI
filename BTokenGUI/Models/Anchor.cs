@@ -18,7 +18,7 @@ public partial class Blockchain
 
     public int LockTime { get; }
 
-    public bool IsMissed { get; private set; }
+    public bool IsMissed { get; internal set; }
 
     public bool IsSent { get; private set; }
 
@@ -47,6 +47,20 @@ public partial class Blockchain
       IsMissed = anchor.GetProperty("isMissed").GetBoolean();
       IsSent = anchor.GetProperty("isSent").GetBoolean();
       HeightConfirmed = anchor.GetProperty("heightConfirmed").GetInt32();
+    }
+
+    internal void UpdateReasonForNotGlowing(Block blockConfirmed)
+    {
+      int heightEligible = LockTime + 1;
+
+      if (IsMissed)
+        ReasonForNotGlowing = $"The anchor was not mined in Bitcoin block {heightEligible}, the only block in which it can win.";
+      else if (blockConfirmed != null && HeightConfirmed != heightEligible)
+        ReasonForNotGlowing = $"The anchor was mined in Bitcoin block {HeightConfirmed}, but it can win only in Bitcoin block {heightEligible}.";
+      else if (blockConfirmed != null && !blockConfirmed.HashesAnchorWinner.Contains(HashBlockReferenced))
+        ReasonForNotGlowing = $"Another anchor won the draw in Bitcoin block {HeightConfirmed}.";
+      else
+        ReasonForNotGlowing = null;
     }
   }
 }

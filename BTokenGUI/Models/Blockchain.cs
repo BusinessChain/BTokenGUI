@@ -233,7 +233,19 @@ public partial class Blockchain : ObservableObject
 
       case "blockInserted":
         InsertBlocks(snapshotState.GetProperty("headers"), Blocks, ReleaseMiniature, hash => hash == hashes[0]);
-        goods.AddRange(Blocks.Where(block => block.Hash == hashes[0]));
+
+        if (Blocks.FirstOrDefault(block => block.Hash == hashes[0]) is Block blockInserted)
+        {
+          goods.Add(blockInserted);
+
+          if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
+            foreach (Anchor anchor in anchorTXsUnconfirmed.Where(anchor => anchor.LockTime < blockInserted.Height && !anchorer.GetProperty("anchors").EnumerateArray()
+              .Any(anchorJSON => anchorJSON.GetProperty("hash").GetString() == anchor.Hash && anchorJSON.GetProperty("heightConfirmed").GetInt32() == blockInserted.Height)))
+            {
+              anchor.IsMissed = true;
+              anchor.UpdateReasonForNotGlowing(null);
+            }
+        }
         break;
     }
 
