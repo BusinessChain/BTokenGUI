@@ -62,7 +62,7 @@ public partial class MiningView : UserControl
   const double SPEED_RING = 50;
   const double SECONDS_HOP = 1;
   const double SECONDS_STAGGER_PAIR = 0.4;
-  const double SECONDS_STAGGER_RETURN = 0.35;
+  const double SECONDS_STAGGER_RETURN = 0.6;
   const double SECONDS_BEAM_FLASH = 0.8;
   const double SCALE_BEAM_RECEPTOR = 0.6;
   const double SCALE_BEAM_CELL = 0.35;
@@ -749,13 +749,18 @@ public partial class MiningView : UserControl
         await RipTX((ContentPresenter)container, chipReturned, blockRolledBack, printer);
       else if (good is Blockchain.Anchor anchorReturning)
         await ReturnAnchor((ContentPresenter)container, anchorReturning, blockRolledBack);
-      else if (FindCenter(printer, ItemsFlights) is Point pointNozzle && FindCenter(FindControl(good), ItemsFlights) is Point pointPlace)
+      else
       {
-        List<Point> routeCopy = [pointNozzle];
+        await blockRolledBack.Landing.Task;
 
-        ExtendRoute(routeCopy, pointPlace);
+        if (FindCenter(printer, ItemsFlights) is Point pointNozzle && FindCenter(FindControl(good), ItemsFlights) is Point pointPlace)
+        {
+          List<Point> routeCopy = [pointNozzle];
 
-        await FlowRoute(container, routeCopy, isCondensing: true);
+          ExtendRoute(routeCopy, pointPlace);
+
+          await FlowRoute(container, routeCopy, isCondensing: true);
+        }
       }
 
       blockchain.Land(good);
@@ -1006,9 +1011,11 @@ public partial class MiningView : UserControl
 
     if (blockRolledBack.BrushPair != null)
     {
-      await Swallow(printer, block, pointPedestal, pointParser, secondsSwallow);
+      Task swallow = Swallow(printer, block, pointPedestal, pointParser, secondsSwallow);
 
-      blockRolledBack.Arrival.TrySetResult();
+      _ = Task.Delay(TimeSpan.FromSeconds(secondsSwallow * SHARE_LOCK)).ContinueWith(_ => blockRolledBack.Arrival.TrySetResult(), TaskScheduler.FromCurrentSynchronizationContext());
+
+      await swallow;
 
       return;
     }
@@ -1051,9 +1058,6 @@ public partial class MiningView : UserControl
   async Task RipTX(ContentPresenter container, Blockchain.Chip chip, Blockchain.Block blockRolledBack, Printer printer)
   {
     List<string> hashesTX = await blockRolledBack.HashesTX;
-
-    if (blockRolledBack.Chain.BlocksAwaitingInsertion.FirstOrDefault(blockAwaiting => blockAwaiting.Origin == blockRolledBack) is Blockchain.Block copy)
-      await copy.Landing.Task;
 
     await Task.Delay(TimeSpan.FromSeconds((hashesTX.IndexOf(chip.Hash) - 1) * SECONDS_STAGGER_RETURN));
 
