@@ -40,7 +40,7 @@ public partial class MiningView : UserControl
   const int COUNT_SPARKS = 6;
   const double OPACITY_PLASMA = 0.85;
   const double OPACITY_OUTSHONE = 0.35;
-  const double SECONDS_PRINT = 4;
+  const double SECONDS_PRINT = 2;
   const double HEIGHT_PRINT = 78;
   const int COUNT_STEPS_SWIVEL = 16;
   const double SECONDS_SLIDE = 1.25;
