@@ -29,7 +29,8 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     ["accountsBehind"] = "Waiting for the accounts to reach the tip",
     ["coinbaseAccountMissing"] = "No coinbase account found for the extended public key",
     ["blockCreationFailed"] = "Creating the next block failed",
-    ["fundsInsufficient"] = "The funds tank cannot pay an anchor"
+    ["fundsInsufficient"] = "The funds tank cannot pay an anchor",
+    ["fundsLocked"] = "Waiting for an anchor to confirm, which frees the funds"
   };
 
   const string REASON_STOP_WITHDRAWAL = "withdrawal";
@@ -168,9 +169,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     else
       Reason = null;
 
-    if (ReasonStop != null || ReasonIdle is "coinbaseAccountMissing" or "fundsInsufficient")
+    if (ReasonStop is not (null or REASON_STOP_WITHDRAWAL) || ReasonIdle == "coinbaseAccountMissing")
       LevelSOS = "red";
-    else if (ReasonIdle != null)
+    else if (ReasonIdle != null || ReasonStop != null)
       LevelSOS = "orange";
     else
       LevelSOS = null;

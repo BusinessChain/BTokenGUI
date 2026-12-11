@@ -680,7 +680,7 @@
             <ItemsControl ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" Width="28" Height="78" Margin="2,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <views:PanelNeutrons />
+                  <views:PanelSwirl CenterStart="14,39" RadiusStart="6" RadiusRing="20" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
             </ItemsControl>

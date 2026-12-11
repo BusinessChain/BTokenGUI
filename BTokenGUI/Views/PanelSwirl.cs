@@ -72,48 +72,53 @@ public class PanelSwirl : Panel
 
   protected override Size ArrangeOverride(Size finalSize)
   {
-    double seconds = (DateTime.UtcNow - TimeStart).TotalSeconds;
-
     foreach (Control child in Children)
     {
-      Random random = new(child.DataContext.GetHashCode());
-
-      double phaseOrbit = 2 * Math.PI * random.NextDouble();
-      double speedAngular = SPEED_ANGULAR_MIN + (SPEED_ANGULAR_MAX - SPEED_ANGULAR_MIN) * random.NextDouble();
-      double fractionRadius = FRACTION_RADIUS_MAX * random.NextDouble();
-      double phaseDrift = 2 * Math.PI * random.NextDouble();
-      double speedDrift = SPEED_DRIFT_MIN + (SPEED_DRIFT_MAX - SPEED_DRIFT_MIN) * random.NextDouble();
-
-      double angle = phaseOrbit + speedAngular * seconds;
-      double cosOrbit = Math.Cos(angle);
-      double sinOrbit = Math.Sin(angle);
-      double angleTurn = DEGREES_TURN_AXIS * Math.PI / 180;
-      double cosTurn = Math.Cos(angleTurn);
-      double sinTurn = Math.Sin(angleTurn);
-      double angleRing = phaseDrift + speedDrift * seconds;
-      double cosRing = Math.Cos(angleRing);
-      double sinRing = Math.Sin(angleRing);
-      (double X, double Y, double Z) directionCos = (-sinTurn * cosRing, sinRing, cosTurn * cosRing);
-      (double X, double Y, double Z) directionSin = (cosTurn, 0, sinTurn);
-      (double X, double Y, double Z) centerOrbit = (RadiusRing * directionCos.X, RadiusRing * directionCos.Y, RadiusRing * directionCos.Z);
-      double radius = fractionRadius * RadiusStart;
-
-      double xOrbit = cosOrbit * directionCos.X + sinOrbit * directionSin.X;
-      double yOrbit = cosOrbit * directionCos.Y + sinOrbit * directionSin.Y;
-      double zOrbit = cosOrbit * directionCos.Z + sinOrbit * directionSin.Z;
-      double x = centerOrbit.X + radius * xOrbit;
-      double y = centerOrbit.Y + radius * yOrbit;
-      double z = centerOrbit.Z + radius * zOrbit;
-      double depthOrbit = (3 * xOrbit - 2 * yOrbit - 6 * zOrbit) / 7;
-
+      (Vector offset, double opacity, int zIndex) = Orbit(child.DataContext, RadiusStart, RadiusRing);
       Size size = child.DesiredSize;
-      Point center = new(CenterStart.X + 0.8944 * x + 0.4472 * z, CenterStart.Y + 0.1278 * x + 0.9583 * y - 0.2556 * z);
+      Point center = CenterStart + offset;
 
-      child.Opacity = OPACITY_BACK + (1 - OPACITY_BACK) * (1 + depthOrbit) / 2;
-      child.ZIndex = (int)Math.Round(3 * x - 2 * y - 6 * z);
+      child.Opacity = opacity;
+      child.ZIndex = zIndex;
       child.Arrange(new Rect(new Point(center.X - size.Width / 2, center.Y - size.Height / 2), size));
     }
 
     return finalSize;
+  }
+
+  internal static (Vector Offset, double Opacity, int ZIndex) Orbit(object item, double radiusStart, double radiusRing)
+  {
+    double seconds = (DateTime.UtcNow - TimeStart).TotalSeconds;
+    Random random = new(item.GetHashCode());
+
+    double phaseOrbit = 2 * Math.PI * random.NextDouble();
+    double speedAngular = SPEED_ANGULAR_MIN + (SPEED_ANGULAR_MAX - SPEED_ANGULAR_MIN) * random.NextDouble();
+    double fractionRadius = FRACTION_RADIUS_MAX * random.NextDouble();
+    double phaseDrift = 2 * Math.PI * random.NextDouble();
+    double speedDrift = SPEED_DRIFT_MIN + (SPEED_DRIFT_MAX - SPEED_DRIFT_MIN) * random.NextDouble();
+
+    double angle = phaseOrbit + speedAngular * seconds;
+    double cosOrbit = Math.Cos(angle);
+    double sinOrbit = Math.Sin(angle);
+    double angleTurn = DEGREES_TURN_AXIS * Math.PI / 180;
+    double cosTurn = Math.Cos(angleTurn);
+    double sinTurn = Math.Sin(angleTurn);
+    double angleRing = phaseDrift + speedDrift * seconds;
+    double cosRing = Math.Cos(angleRing);
+    double sinRing = Math.Sin(angleRing);
+    (double X, double Y, double Z) directionCos = (-sinTurn * cosRing, sinRing, cosTurn * cosRing);
+    (double X, double Y, double Z) directionSin = (cosTurn, 0, sinTurn);
+    (double X, double Y, double Z) centerOrbit = (radiusRing * directionCos.X, radiusRing * directionCos.Y, radiusRing * directionCos.Z);
+    double radius = fractionRadius * radiusStart;
+
+    double xOrbit = cosOrbit * directionCos.X + sinOrbit * directionSin.X;
+    double yOrbit = cosOrbit * directionCos.Y + sinOrbit * directionSin.Y;
+    double zOrbit = cosOrbit * directionCos.Z + sinOrbit * directionSin.Z;
+    double x = centerOrbit.X + radius * xOrbit;
+    double y = centerOrbit.Y + radius * yOrbit;
+    double z = centerOrbit.Z + radius * zOrbit;
+    double depthOrbit = (3 * xOrbit - 2 * yOrbit - 6 * zOrbit) / 7;
+
+    return (new Vector(0.8944 * x + 0.4472 * z, 0.1278 * x + 0.9583 * y - 0.2556 * z), OPACITY_BACK + (1 - OPACITY_BACK) * (1 + depthOrbit) / 2, (int)Math.Round(3 * x - 2 * y - 6 * z));
   }
 }
