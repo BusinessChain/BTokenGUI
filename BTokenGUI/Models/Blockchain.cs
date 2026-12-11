@@ -171,6 +171,9 @@ public partial class Blockchain : ObservableObject
       anchorerBitcoin.ShowTXsSent();
     }
 
+    if (BlockchainParent == null)
+      PlaceAnchorsForeign(snapshotState);
+
     if (snapshotState.TryGetProperty("tXPool", out JsonElement tXPool))
       PlaceTXPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)));
 
@@ -456,6 +459,24 @@ public partial class Blockchain : ObservableObject
         blocks.Remove(block);
 
     InsertBlocks(headers, blocks, insert, hash => true);
+  }
+
+  void PlaceAnchorsForeign(JsonElement snapshotState)
+  {
+    HashSet<string> hashesBlockReferencedOwn = snapshotState.TryGetProperty("anchorer", out JsonElement anchorer)
+      ? anchorer.GetProperty("anchors").EnumerateArray().Select(Anchor.GetHashBlockReferenced).ToHashSet()
+      : [];
+
+    foreach (Block block in Blocks)
+    {
+      List<string> hashesForeign = block.HashesAnchorReported.Where(hash => !hashesBlockReferencedOwn.Contains(hash)).ToList();
+
+      foreach (Anchor anchor in block.Anchors.Where(anchor => anchor.IsForeign && !hashesForeign.Contains(anchor.Hash)).ToList())
+        block.Anchors.Remove(anchor);
+
+      foreach (string hash in hashesForeign.Where(hash => !block.Anchors.Any(anchor => anchor.IsForeign && anchor.Hash == hash)))
+        block.Anchors.Add(new Anchor(hash, block));
+    }
   }
 
   void RollBack(Block block)

@@ -16,6 +16,7 @@ public partial class Blockchain
     public long UnixTimeSeconds { get; private set; }
     public ObservableCollection<Anchor> Anchors { get; } = [];
     public HashSet<string> HashesAnchorWinner { get; private set; }
+    public List<string> HashesAnchorReported { get; private set; }
     public Task Departure { get; set; } = Task.CompletedTask;
     public int IndexForging { get; set; }
     public bool IsRolledBack { get; set; }
@@ -58,6 +59,10 @@ public partial class Blockchain
       HashesAnchorWinner = block.GetProperty("anchorsWinner").EnumerateArray()
         .Select(anchor => anchor.GetProperty("hashBlockReferenced").GetString())
         .ToHashSet();
+      HashesAnchorReported = block.GetProperty("anchors").EnumerateArray()
+        .Select(anchor => anchor.GetProperty("hashBlockReferenced").GetString())
+        .Distinct()
+        .ToList();
 
       FieldsHeader = [];
 

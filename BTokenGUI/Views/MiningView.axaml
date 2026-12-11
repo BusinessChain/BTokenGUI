@@ -610,23 +610,10 @@
               <Path Data="M1,19 L19,1 L19,79 L1,97 Z" Fill="{TemplateBinding BorderBrush}" Opacity="0.58" />
               <Path Data="M1,97 L19,79 L47,79 L29,97 Z" Fill="{TemplateBinding BorderBrush}" Opacity="0.81" />
             </Panel>
-            <ItemsControl ItemsSource="{Binding Anchors}" Width="28" Height="78" Margin="2,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="models:Blockchain+Anchor">
-                  <Panel>
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateAnchor}" IsVisible="{Binding ReasonForNotGlowing, Converter={x:Static ObjectConverters.IsNull}}" />
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateNeutronAnchor}" IsVisible="{Binding ReasonForNotGlowing, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  </Panel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-              <ItemsControl.ItemContainerTheme>
-                <ControlTheme TargetType="ContentPresenter">
-                  <Setter Property="Margin" Value="0,-8" />
-                </ControlTheme>
-              </ItemsControl.ItemContainerTheme>
+            <ItemsControl ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" Width="28" Height="78" Margin="2,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <views:PanelNeutrons />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
             </ItemsControl>

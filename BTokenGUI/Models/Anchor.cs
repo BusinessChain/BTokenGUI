@@ -24,6 +24,8 @@ public partial class Blockchain
 
     public Anchor AnchorReplaced { get; set; }
 
+    public bool IsForeign { get; }
+
     [ObservableProperty]
     public partial string ReasonForNotGlowing { get; set; }
 
@@ -36,10 +38,26 @@ public partial class Blockchain
       Hash = anchor.GetProperty("hash").GetString();
       LockTime = anchor.GetProperty("lockTime").GetInt32();
       TX = new TX(anchor);
-      HashBlockReferenced = anchor.GetProperty("outputs").EnumerateArray()
+      HashBlockReferenced = GetHashBlockReferenced(anchor);
+      BrushPair = CreateBrushPair(HashBlockReferenced);
+    }
+
+    public Anchor(string hashBlockReferenced, Block blockConfirmed)
+    {
+      Hash = hashBlockReferenced;
+      HashBlockReferenced = hashBlockReferenced;
+      BrushPair = CreateBrushPair(hashBlockReferenced);
+      IsForeign = true;
+
+      if (!blockConfirmed.HashesAnchorWinner.Contains(hashBlockReferenced))
+        ReasonForNotGlowing = $"Another anchor won the draw in Bitcoin block {blockConfirmed.Height}.";
+    }
+
+    internal static string GetHashBlockReferenced(JsonElement anchor)
+    {
+      return anchor.GetProperty("outputs").EnumerateArray()
         .First(output => output.TryGetProperty("hashBlockReferenced", out _))
         .GetProperty("hashBlockReferenced").GetString();
-      BrushPair = CreateBrushPair(HashBlockReferenced);
     }
 
     public void Update(JsonElement anchor)

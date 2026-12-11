@@ -65,7 +65,7 @@ public partial class AnchorerBitcoin : Tank
   {
     return AnchorTXsUnconfirmed
       .Select(anchor => (anchor, AnchorTXsUnconfirmed))
-      .Concat(Chain.Blocks.SelectMany(block => block.Anchors.Select(anchor => (anchor, block.Anchors))))
+      .Concat(Chain.Blocks.SelectMany(block => block.Anchors.Where(anchor => !anchor.IsForeign).Select(anchor => (anchor, block.Anchors))))
       .ToDictionary(placeAnchor => placeAnchor.anchor.Hash);
   }
 
