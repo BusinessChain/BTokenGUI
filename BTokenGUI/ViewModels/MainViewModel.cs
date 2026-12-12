@@ -14,9 +14,6 @@ namespace BTokenGUI.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
-  [ObservableProperty]
-  public partial string StatusConnection { get; set; } = "Connecting to node";
-
   public ObservableCollection<Network> Networks { get; } = [];
 
   [ObservableProperty]
@@ -115,7 +112,6 @@ public partial class MainViewModel : ObservableObject
           List<JsonElement> reorgsNew = [.. reorgs.Where(reorg => BlockchainBToken.IsPlaced && !HashesTipReorgShown.Contains(reorg.GetProperty("hashTip").GetString()))];
 
           HashesTipReorgShown = [.. reorgs.Select(reorg => reorg.GetProperty("hashTip").GetString())];
-          StatusConnection = "Connected to node";
 
           foreach (JsonElement reorg in reorgsNew)
           {
@@ -161,10 +157,6 @@ public partial class MainViewModel : ObservableObject
       {
         if (exception is not (HttpRequestException or TaskCanceledException or InvalidOperationException))
           Trace.WriteLine($"PollNode failed with {exception.GetType().Name}: {exception.Message}");
-
-        string statusConnection = exception is TaskCanceledException ? "Node is busy…" : "Connecting to node";
-
-        Dispatcher.UIThread.Post(() => StatusConnection = statusConnection);
       }
     }
   }

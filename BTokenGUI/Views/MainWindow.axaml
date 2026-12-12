@@ -17,7 +17,6 @@
       </LayoutTransformControl.LayoutTransform>
       <Grid Width="{Binding $parent[Window].ClientSize.Width}" Height="{Binding $parent[Window].ClientSize.Height}">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <views:NodeView Width="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterWidthPanel}}" Height="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterHeightPanel}}" />
           <views:MiningView Width="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterWidthPanel}}" Height="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterHeightPanel}}" />
           <views:WalletView Width="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterWidthPanel}}" Height="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterHeightPanel}}" />
         </StackPanel>

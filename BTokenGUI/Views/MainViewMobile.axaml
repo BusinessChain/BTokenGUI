@@ -9,9 +9,6 @@
              x:DataType="vm:MainViewModel">
   <Grid>
     <TabControl TabStripPlacement="Bottom">
-      <TabItem Header="Node">
-        <views:NodeView />
-      </TabItem>
       <TabItem Header="Mining">
         <views:MiningView />
       </TabItem>
