@@ -16,11 +16,11 @@
         <ScaleTransform />
       </LayoutTransformControl.LayoutTransform>
       <Grid Width="{Binding $parent[Window].ClientSize.Width}" Height="{Binding $parent[Window].ClientSize.Height}">
-        <Grid ColumnDefinitions="7*,7*,6*">
-          <views:NodeView Grid.Column="0" />
-          <views:MiningView Grid.Column="1" />
-          <views:WalletView Grid.Column="2" />
-        </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <views:NodeView Width="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterWidthPanel}}" Height="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterHeightPanel}}" />
+          <views:MiningView Width="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterWidthPanel}}" Height="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterHeightPanel}}" />
+          <views:WalletView Width="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterWidthPanel}}" Height="{Binding $parent[Window].ClientSize, Converter={x:Static views:MainWindow.ConverterHeightPanel}}" />
+        </StackPanel>
         <views:WithdrawalView />
         <views:MinerView />
         <views:TXPoolView />

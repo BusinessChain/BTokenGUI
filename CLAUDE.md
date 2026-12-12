@@ -8,6 +8,7 @@ The GUI is the picture of a machine that shows every mechanism of BTokenCore as 
 - In forms and panels, a field's label generally stands to the right of its field, so that the fields stay vertically aligned with each other.
 - A form closes with an X button in its top right corner, never with a "Close" button.
 - A setting that takes effect only after a restart of the node shows the user a hint saying so, as long as the setting differs from the one the node runs with.
+- Every panel of the desktop window has the proportions of a typical smartphone screen in portrait, and its content scales with the panel, so that whatever fits a panel on the desktop fits every phone.
 
 # Verification
 

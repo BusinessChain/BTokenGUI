@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -11,7 +12,11 @@ public partial class MainWindow : Window
 {
   const double FACTOR_ZOOM = 1.2;
   const double SCALE_MAX_ZOOM = 20;
+  const double WIDTH_PHONE = 9;
+  const double HEIGHT_PHONE = 19.5;
 
+  public static readonly FuncValueConverter<Size, double> ConverterWidthPanel = new(size => Math.Min(size.Width / 3, size.Height * WIDTH_PHONE / HEIGHT_PHONE));
+  public static readonly FuncValueConverter<Size, double> ConverterHeightPanel = new(size => Math.Min(size.Height, size.Width / 3 * HEIGHT_PHONE / WIDTH_PHONE));
 
   public MainWindow()
   {
