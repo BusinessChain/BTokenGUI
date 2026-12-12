@@ -53,19 +53,28 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial string StateBackupLast { get; set; }
 
+  public ObservableCollection<InboundPayment> InboundPayments { get; } = [];
+
+  [ObservableProperty]
+  public partial string StateInboundPaymentLast { get; set; }
+
   string PathKey;
   string KeyPrivate;
   byte[] ChainCode;
   byte[] KeyPublic;
   Dictionary<string, string> KeysPrivateChild;
   uint IndexDerivationNext;
+  uint CountSegments;
   ILiteCollection<BsonDocument> TXsStored;
   ILiteCollection<BsonDocument> StateStored;
   ILiteCollection<BsonDocument> HashesBlockScanned;
+  ILiteCollection<BsonDocument> InboundPaymentsStored;
   string HashTipLast;
   TankBToken Tank;
 
+  const uint INDEX_CHILD_MAX = 16999;
   const string ID_HEIGHT_SCANNED_LAST = "heightScannedLast";
+  const string ID_RESTORE_PENDING = "restorePending";
   const string NAME_FIELD_VALUE = "value";
   public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "WalletGUI");
 
@@ -88,9 +97,55 @@ public partial class Wallet : ObservableObject
     TXsStored = liteDatabase.GetCollection<BsonDocument>("transactions");
     StateStored = liteDatabase.GetCollection<BsonDocument>("state");
     HashesBlockScanned = liteDatabase.GetCollection<BsonDocument>("hashesBlockScanned");
+    InboundPaymentsStored = liteDatabase.GetCollection<BsonDocument>("inboundPayments");
 
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
       Tank.HashesPayment.Add(payment["_id"].AsString);
+
+    foreach (BsonDocument payment in InboundPaymentsStored.FindAll())
+    {
+      uint index = (uint)payment["_id"].AsInt32;
+
+      DeriveAddressChild(index);
+      InboundPayments.Add(new InboundPayment(index, payment["address"].AsString));
+    }
+  }
+
+  string DeriveAddressChild(uint index)
+  {
+    if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, index) is not string keyPrivateChild)
+      return null;
+
+    string address = Crypto.ComputeHash160(Crypto.GetKeyPublic(keyPrivateChild)).BinaryToBase58Check();
+    KeysPrivateChild[address] = keyPrivateChild;
+
+    return address;
+  }
+
+  void AddInboundPayment(uint index, string address)
+  {
+    InboundPaymentsStored.Insert(new BsonDocument { ["_id"] = (int)index, ["address"] = address });
+    InboundPayments.Add(new InboundPayment(index, address));
+  }
+
+  [RelayCommand]
+  void CreateInboundPayment()
+  {
+    if (CountSegments == 0)
+    {
+      StateInboundPaymentLast = "The child addresses are unknown until the node answers.";
+      return;
+    }
+
+    for (uint index = InboundPayments.Select(payment => payment.Index + 1).Append(CountSegments).Max(); index <= INDEX_CHILD_MAX; index++)
+      if (DeriveAddressChild(index) is string address)
+      {
+        AddInboundPayment(index, address);
+        StateInboundPaymentLast = null;
+        return;
+      }
+
+    StateInboundPaymentLast = "All child addresses for inbound payments are issued.";
   }
 
   List<string> LoadKeysPrivate()
@@ -219,6 +274,10 @@ public partial class Wallet : ObservableObject
 
       File.WriteAllLines(PathKey, keysPrivate);
 
+      InboundPaymentsStored.DeleteAll();
+      InboundPayments.Clear();
+      StateStored.Upsert(new BsonDocument { ["_id"] = ID_RESTORE_PENDING, [NAME_FIELD_VALUE] = true });
+
       StateStored.Upsert(new BsonDocument { ["_id"] = ID_HEIGHT_SCANNED_LAST, [NAME_FIELD_VALUE] = 0 });
       HashTipLast = null;
 
@@ -234,28 +293,70 @@ public partial class Wallet : ObservableObject
   {
     JsonElement accountsRevenue = miner.GetProperty("accountsRevenue");
 
+    CountSegments = miner.GetProperty("countSegments").GetUInt32();
+
     if (accountsRevenue.ValueKind != JsonValueKind.Array)
       return;
-
-    uint countSegments = miner.GetProperty("countSegments").GetUInt32();
 
     foreach (JsonElement account in accountsRevenue.EnumerateArray())
     {
       string address = account.GetProperty("address").GetString();
 
-      while (!KeysPrivateChild.ContainsKey(address) && IndexDerivationNext < countSegments)
-        if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, IndexDerivationNext++) is string keyPrivateChild)
-          KeysPrivateChild[Crypto.ComputeHash160(Crypto.GetKeyPublic(keyPrivateChild)).BinaryToBase58Check()] = keyPrivateChild;
+      while (!KeysPrivateChild.ContainsKey(address) && IndexDerivationNext < CountSegments)
+        DeriveAddressChild(IndexDerivationNext++);
     }
+  }
+
+  async Task RestoreInboundPayments()
+  {
+    List<(uint Index, string Address)> paymentsRestored = [];
+
+    for (uint index = CountSegments; index <= INDEX_CHILD_MAX; index++)
+    {
+      if (InboundPaymentsStored.FindById((int)index) != null || DeriveAddressChild(index) is not string address)
+        continue;
+
+      JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = address }).ConfigureAwait(false);
+
+      if (balance.ValueKind == JsonValueKind.Null)
+        return;
+
+      if (balance.GetProperty("balance").GetInt64() > 0)
+        paymentsRestored.Add((index, address));
+      else
+        KeysPrivateChild.Remove(address);
+    }
+
+    await Dispatcher.UIThread.InvokeAsync(() =>
+    {
+      foreach ((uint index, string address) in paymentsRestored.Where(payment => InboundPaymentsStored.FindById((int)payment.Index) == null))
+        AddInboundPayment(index, address);
+    });
+
+    StateStored.Delete(ID_RESTORE_PENDING);
   }
 
   internal async Task UpdateBalance(JsonElement miner)
   {
+    if (CountSegments > 0 && StateStored.FindById(ID_RESTORE_PENDING) != null)
+      await RestoreInboundPayments().ConfigureAwait(false);
+
     string addressSource = AddressSource ?? Address;
     JsonElement balanceMain = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = Address }).ConfigureAwait(false);
     JsonElement balance = addressSource == Address
       ? balanceMain
       : await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = addressSource }).ConfigureAwait(false);
+
+    List<(string Address, long Balance)> balancesInbound = [];
+
+    foreach (BsonDocument payment in InboundPaymentsStored.FindAll().ToList())
+    {
+      string address = payment["address"].AsString;
+      JsonElement balanceInbound = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = address }).ConfigureAwait(false);
+
+      if (balanceInbound.ValueKind != JsonValueKind.Null)
+        balancesInbound.Add((address, balanceInbound.GetProperty("balance").GetInt64()));
+    }
 
     JsonElement accountsRevenue = miner.GetProperty("accountsRevenue");
     List<(string Address, long Balance)> balancesAccount = balanceMain.ValueKind == JsonValueKind.Null ? null :
@@ -263,7 +364,8 @@ public partial class Wallet : ObservableObject
       (Address, balanceMain.GetProperty("balance").GetInt64()),
       .. (accountsRevenue.ValueKind == JsonValueKind.Array ? accountsRevenue.EnumerateArray().ToList() : [])
         .Select(account => (Address: account.GetProperty("address").GetString(), Balance: account.GetProperty("balance").GetInt64()))
-        .Where(account => KeysPrivateChild.ContainsKey(account.Address))
+        .Where(account => KeysPrivateChild.ContainsKey(account.Address)),
+      .. balancesInbound
     ];
 
     Dispatcher.UIThread.Post(() =>
@@ -316,17 +418,21 @@ public partial class Wallet : ObservableObject
       return;
 
     int heightScannedLast = Math.Min(StateStored.FindById(ID_HEIGHT_SCANNED_LAST)?[NAME_FIELD_VALUE].AsInt32 ?? heightTip, heightTip);
+    List<string> addresses = InboundPaymentsStored.FindAll().Select(payment => payment["address"].AsString).ToList();
 
     for (int height = heightScannedLast + 1; height <= heightTip; height++)
     {
-      JsonElement blockTXs = await Node.SendRequest("getTXsAccount", new Dictionary<string, object> { ["address"] = Address, ["height"] = height }).ConfigureAwait(false);
+      List<JsonElement> blocksTXs = [];
 
-      if (blockTXs.ValueKind != JsonValueKind.Null)
+      foreach (string address in addresses)
+        blocksTXs.Add(await Node.SendRequest("getTXsAccount", new Dictionary<string, object> { ["address"] = address, ["height"] = height }).ConfigureAwait(false));
+
+      if (blocksTXs.Count > 0 && blocksTXs.All(blockTXs => blockTXs.ValueKind != JsonValueKind.Null))
       {
         if (HashesBlockScanned.FindById(height - 1) is BsonDocument documentHashPrevious
-          && documentHashPrevious[NAME_FIELD_VALUE].AsString != blockTXs.GetProperty("hashPrevious").GetString())
+          && documentHashPrevious[NAME_FIELD_VALUE].AsString != blocksTXs[0].GetProperty("hashPrevious").GetString())
         {
-          height = await FindHeightFork(height - 1).ConfigureAwait(false);
+          height = await FindHeightFork(height - 1, addresses[0]).ConfigureAwait(false);
           HashesBlockScanned.DeleteMany(Query.GT("_id", height));
 
           foreach (BsonDocument documentTX in TXsStored.Find(Query.GT("height", height)).ToList())
@@ -339,7 +445,7 @@ public partial class Wallet : ObservableObject
           continue;
         }
 
-        foreach (JsonElement tX in blockTXs.GetProperty("tXs").EnumerateArray())
+        foreach (JsonElement tX in blocksTXs.SelectMany(blockTXs => blockTXs.GetProperty("tXs").EnumerateArray()))
         {
           BsonDocument document = TXsStored.FindById(tX.GetProperty("hash").GetString()) ?? new BsonDocument
           {
@@ -357,13 +463,24 @@ public partial class Wallet : ObservableObject
           TXsStored.Upsert(document);
         }
 
-        HashesBlockScanned.Upsert(new BsonDocument { ["_id"] = height, [NAME_FIELD_VALUE] = blockTXs.GetProperty("hashBlock").GetString() });
+        HashesBlockScanned.Upsert(new BsonDocument { ["_id"] = height, [NAME_FIELD_VALUE] = blocksTXs[0].GetProperty("hashBlock").GetString() });
       }
 
       heightScannedLast = height;
     }
 
     StateStored.Upsert(new BsonDocument { ["_id"] = ID_HEIGHT_SCANNED_LAST, [NAME_FIELD_VALUE] = heightScannedLast });
+
+    Dictionary<string, long> valuesReceived = TXsStored.Find(Query.GT("height", 0))
+      .SelectMany(tX => tX["outputs"].AsArray)
+      .GroupBy(output => output["address"].AsString)
+      .ToDictionary(outputs => outputs.Key, outputs => outputs.Sum(output => output["value"].AsInt64));
+
+    Dispatcher.UIThread.Post(() =>
+    {
+      foreach (InboundPayment payment in InboundPayments)
+        payment.ValueReceived = valuesReceived.GetValueOrDefault(payment.Address);
+    });
 
     foreach (string addressSource in TXsStored.Find(Query.GTE("nonce", 0)).Select(payment => payment["addressSource"].AsString).Distinct().ToList())
     {
@@ -385,11 +502,11 @@ public partial class Wallet : ObservableObject
     HashTipLast = hashTip;
   }
 
-  async Task<int> FindHeightFork(int height)
+  async Task<int> FindHeightFork(int height, string address)
   {
     while (HashesBlockScanned.FindById(height) is BsonDocument documentHash)
     {
-      JsonElement blockTXs = await Node.SendRequest("getTXsAccount", new Dictionary<string, object> { ["address"] = Address, ["height"] = height }).ConfigureAwait(false);
+      JsonElement blockTXs = await Node.SendRequest("getTXsAccount", new Dictionary<string, object> { ["address"] = address, ["height"] = height }).ConfigureAwait(false);
 
       if (blockTXs.ValueKind == JsonValueKind.Null || documentHash[NAME_FIELD_VALUE].AsString == blockTXs.GetProperty("hashBlock").GetString())
         break;
@@ -419,6 +536,23 @@ public partial class Wallet : ObservableObject
 
     public Account(string address)
     {
+      Address = address;
+    }
+  }
+
+  public partial class InboundPayment : ObservableObject
+  {
+    public uint Index { get; }
+
+    public string Address { get; }
+
+    [ObservableProperty]
+    public partial long ValueReceived { get; set; }
+
+
+    public InboundPayment(uint index, string address)
+    {
+      Index = index;
       Address = address;
     }
   }
