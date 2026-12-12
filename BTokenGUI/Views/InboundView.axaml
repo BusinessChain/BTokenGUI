@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BTokenGUI.ViewModels"
+             xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
+             x:Class="BTokenGUI.Views.InboundView"
+             x:DataType="vm:MainViewModel">
+  <Grid DataContext="{Binding NetworkBToken}" x:DataType="models:Network" IsVisible="{Binding IsFormInboundOpen, FallbackValue=False}">
+    <Border Background="#99000000" />
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+      <StackPanel Spacing="12" Margin="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <SelectableTextBlock Grid.Column="0" Text="Inbound box" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormInboundCommand}" />
+        </Grid>
+        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
+          <NumericUpDown Grid.Column="0" Value="{Binding CountBoxesNextStart, Mode=OneWay}" ValueChanged="SetCountBoxes" FormatString="0" ParsingNumberStyle="Integer" Minimum="1" />
+          <SelectableTextBlock Grid.Column="1" Text="inbound boxes" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Column="2" Text="Takes effect after a restart of the node" TextWrapping="Wrap" VerticalAlignment="Center">
+            <SelectableTextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static views:NetworkView.ConverterDiffer}">
+                <Binding Path="CountBoxes" />
+                <Binding Path="CountBoxesNextStart" />
+              </MultiBinding>
+            </SelectableTextBlock.IsVisible>
+          </SelectableTextBlock>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

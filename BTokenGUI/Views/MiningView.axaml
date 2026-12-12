@@ -184,6 +184,7 @@
     <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C224.38,-1.42 227.83,-2.94 230.56,-2.94 C245.35,-2.94 242.27,20.26 257.06,20.26 C260.97,20.26 265.49,17.23 268.56,14.16 C274.7,8.03 275.99,-1.77 277.36,-10.34 C281.12,-33.79 283.86,-57.55 283.86,-81.31 C283.86,-124.78 274.96,-189.79 267.86,-225.31 C265.3,-238.11 257.2,-281.31 234.36,-281.31 H221.86</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubePayment">M48.445,10.538 L53.778,5.205 C55.92,3.06 59.37,1.54 62.1,1.54 C76.89,1.54 73.81,24.74 88.6,24.74 C92.51,24.74 97.03,21.71 100.1,18.64 C118.05,0.72 121.38,-20.35 121.38,-48.54 C121.38,-92.01 112.48,-157.02 105.38,-192.54 C102.82,-205.34 94.72,-248.54 71.88,-248.54 H59.38</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M56.22,65.77 L75.17,84.72 L53.11,106.78 L34.16,87.83 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryBoxInbound">M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L83.16,36.03 L83.16,87.74 L66.89,109.38 L59.82,110.76 L-2.53,98.37 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBellMouth">M11.8,41 A12.2,4.6 0 1 1 36.2,41 A12.2,4.6 0 1 1 11.8,41 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryLogoBitcoin">m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z</StreamGeometry>
@@ -1458,21 +1459,21 @@
                     </Path.Effect>
                   </Path>
                   <Canvas Margin="-10,10,10,-10" Opacity="0.35" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel">
-                    <Canvas Canvas.Left="-105.3" Canvas.Top="55" IsVisible="{Binding !IsClient}">
-                      <Path Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L83.16,36.03 L83.16,87.74 L66.89,109.38 L59.82,110.76 L-2.53,98.37 Z" Fill="Black">
+                    <Canvas Canvas.Left="-105.3" Canvas.Top="55" IsVisible="{Binding NetworkBToken.IsInboundEnabled}">
+                      <Path Data="{StaticResource GeometryBoxInbound}" Fill="Black">
                         <Path.Effect>
                           <BlurEffect Radius="8" />
                         </Path.Effect>
                       </Path>
                       <Canvas x:Name="CanvasNozzlesInboundShadow" />
                     </Canvas>
-                    <Path Data="F1 M-95.82,35.93 L-91.73,34.37 L-54.81,35.03 L-54.81,37.39 L-54.81,53.49 L-71.78,56.81 L-95.82,52.03 Z M-97.23,52.03 L-71.78,57.09 L-53.39,53.49 L-78.85,48.43 Z M-97.23,52.03 L-71.78,57.09 L-71.78,58.59 L-97.23,53.53 Z M-97.23,33.72 L-71.78,38.78 L-71.78,37.28 L-97.23,32.22 Z M-71.78,57.09 L-53.39,53.49 L-53.39,54.99 L-71.78,58.59 Z M-71.78,38.78 L-53.39,35.18 L-53.39,33.68 L-71.78,37.28 Z" Fill="Black" IsVisible="{Binding !IsClient}">
+                    <Path Data="F1 M-95.82,35.93 L-91.73,34.37 L-54.81,35.03 L-54.81,37.39 L-54.81,53.49 L-71.78,56.81 L-95.82,52.03 Z M-97.23,52.03 L-71.78,57.09 L-53.39,53.49 L-78.85,48.43 Z M-97.23,52.03 L-71.78,57.09 L-71.78,58.59 L-97.23,53.53 Z M-97.23,33.72 L-71.78,38.78 L-71.78,37.28 L-97.23,32.22 Z M-71.78,57.09 L-53.39,53.49 L-53.39,54.99 L-71.78,58.59 Z M-71.78,38.78 L-53.39,35.18 L-53.39,33.68 L-71.78,37.28 Z" Fill="Black" IsVisible="{Binding NetworkBToken.IsInboundEnabled}">
                       <Path.Effect>
                         <BlurEffect Radius="8" />
                       </Path.Effect>
                     </Path>
                   </Canvas>
-                  <Canvas x:Name="CanvasInbound" Canvas.Left="-105.3" Canvas.Top="55" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding !IsClient}">
+                  <Canvas x:Name="CanvasInbound" Canvas.Left="-105.3" Canvas.Top="55" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding NetworkBToken.IsInboundEnabled}">
                     <Path Classes="aluminum" Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L83.16,36.03 L83.16,87.74 L66.89,109.38 L59.82,110.76 L76.09,89.12 L76.09,37.41 L59.73,10.74 Z" />
                     <Path Classes="top" Data="M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L37.06,3.45 L66.8,9.36 L83.16,36.03 L76.09,37.41 L59.73,10.74 Z" />
                     <Path Classes="side" Data="M37.06,3.45 L58.28,-0.7 L58.28,7.67 Z M76.09,37.41 L83.16,36.03 L83.16,87.74 L76.09,89.12 Z" />
@@ -1640,7 +1641,7 @@
                       <views:Nozzle IsBlock="True" Turn="15" Canvas.Left="63.47" Canvas.Top="91.96" ZIndex="14" />
                     </Canvas>
                   </Canvas>
-                  <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding !IsClient}">
+                  <Canvas DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel" IsVisible="{Binding NetworkBToken.IsInboundEnabled}">
                     <Path Data="M-97.23,52.03 L-71.78,57.09 L-53.39,53.49 L-78.85,48.43 Z" Fill="#92979D" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                     <Path Data="M-91.58,50.42 L-71.78,54.36 L-71.78,53.59 L-95.82,48.81 Z M-91.58,47.2 L-71.78,51.14 L-71.78,50.37 L-95.82,45.59 Z M-91.58,43.98 L-71.78,47.92 L-71.78,47.15 L-95.82,42.37 Z M-91.58,40.76 L-71.78,44.7 L-71.78,43.93 L-95.82,39.15 Z M-91.58,37.54 L-71.78,41.48 L-71.78,40.71 L-95.82,35.93 Z" Fill="#3E444B" />
                     <Path Data="M-95.82,52.03 L-71.78,56.81 L-71.78,54.36 L-91.58,50.42 Z M-95.82,48.81 L-71.78,53.59 L-71.78,51.14 L-91.58,47.2 Z M-95.82,45.59 L-71.78,50.37 L-71.78,47.92 L-91.58,43.98 Z M-95.82,42.37 L-71.78,47.15 L-71.78,44.7 L-91.58,40.76 Z M-95.82,39.15 L-71.78,43.93 L-71.78,41.48 L-91.58,37.54 Z M-95.82,35.93 L-71.78,40.71 L-71.78,38.34 L-91.73,34.37 Z" Fill="#7A8188" />
@@ -1734,6 +1735,17 @@
                 </Panel>
                 <Button Command="{Binding OpenFormMinerCommand}" Clip="{StaticResource GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                 <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain" Command="{Binding OpenFormTXPoolCommand}" Clip="{StaticResource GeometryTXPool}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                <Canvas Margin="-34.15,-3.27,34.15,3.27" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel">
+                  <Canvas Canvas.Left="-105.3" Canvas.Top="-388.44" Clip="{StaticResource GeometryBoxOutbound}">
+                    <Button Command="{Binding NetworkBitcoin.OpenFormOutboundCommand}" Canvas.Left="-2.53" Canvas.Top="-7.17" Width="77.7" Height="113.95" Padding="0" Background="Transparent" BorderThickness="0" />
+                  </Canvas>
+                  <Canvas Canvas.Left="-105.3" Canvas.Top="-66.31" Clip="{StaticResource GeometryBoxOutbound}">
+                    <Button Command="{Binding NetworkBToken.OpenFormOutboundCommand}" Canvas.Left="-2.53" Canvas.Top="-7.17" Width="77.7" Height="113.95" Padding="0" Background="Transparent" BorderThickness="0" />
+                  </Canvas>
+                  <Canvas Canvas.Left="-105.3" Canvas.Top="55" Clip="{StaticResource GeometryBoxInbound}" IsVisible="{Binding NetworkBToken.IsInboundEnabled}">
+                    <Button Command="{Binding NetworkBToken.OpenFormInboundCommand}" Canvas.Left="-2.53" Canvas.Top="-7.17" Width="85.69" Height="117.93" Padding="0" Background="Transparent" BorderThickness="0" />
+                  </Canvas>
+                </Canvas>
                 <Panel IsHitTestVisible="False">
                   <Path Data="M15,30 H52 A8,40 0 0 0 52,110 H15 A8,40 0 0 1 15,30 Z M98,30 H142 A8,40 0 0 0 142,110 H98 A8,40 0 0 1 98,30 Z" Fill="{StaticResource BrushGlassLying}" />
                   <Path Data="M22,36 H48 M104,36 H136" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0.35">

@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using Avalonia.Threading;
 using BTokenGUI.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 
 namespace BTokenGUI.ViewModels;
 
@@ -25,12 +24,6 @@ public partial class MainViewModel : ObservableObject
 
   [ObservableProperty]
   public partial Network NetworkBToken { get; set; }
-
-  [ObservableProperty]
-  public partial bool IsClient { get; set; }
-
-  [ObservableProperty]
-  public partial bool IsClientNextStart { get; set; }
 
   [ObservableProperty]
   public partial bool IsMachineVisible { get; set; }
@@ -74,7 +67,7 @@ public partial class MainViewModel : ObservableObject
         JsonElement snapshotState = await Node.SendRequest("getSnapshotState", new Dictionary<string, object> { ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS, ["countTXsPool"] = COUNT_TXS_POOL }).ConfigureAwait(false);
         JsonElement networksJSON = snapshotState.GetProperty("networks");
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
-        JsonElement clientBTokenJSON = snapshotState.GetProperty("clientBToken");
+        JsonElement settingsInboundBTokenJSON = snapshotState.GetProperty("settingsInboundBToken");
         JsonElement inboundBTokenJSON = snapshotState.GetProperty("inboundBToken");
         JsonElement blocksDeliveredJSON = snapshotState.GetProperty("blocksDelivered");
         JsonElement blocksRejectedBTokenJSON = snapshotState.GetProperty("blocksRejectedNetworkBToken");
@@ -84,9 +77,6 @@ public partial class MainViewModel : ObservableObject
 
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
-          IsClient = clientBTokenJSON.GetProperty("isClient").GetBoolean();
-          IsClientNextStart = clientBTokenJSON.GetProperty("isClientNextStart").GetBoolean();
-
           foreach (JsonProperty networkJSON in networksJSON.EnumerateObject())
           {
             Network network = Networks.FirstOrDefault(n => n.Name == networkJSON.Name);
@@ -111,6 +101,7 @@ public partial class MainViewModel : ObservableObject
             network.Update(networkJSON.Value);
           }
 
+          NetworkBToken?.UpdateSettingsInbound(settingsInboundBTokenJSON);
           NetworkBToken?.UpdateInbound(inboundBTokenJSON);
           NetworkBToken?.UpdateBlocks(blocksDeliveredJSON.GetProperty(NetworkBToken.Name), blocksRejectedBTokenJSON);
           NetworkBitcoin?.UpdateBlocks(blocksDeliveredJSON.GetProperty(NetworkBitcoin.Name));
@@ -192,18 +183,5 @@ public partial class MainViewModel : ObservableObject
     }
 
     await landing;
-  }
-
-  [RelayCommand]
-  async Task ToggleClient()
-  {
-    try
-    {
-      await Node.SendRequest("setClient", new Dictionary<string, object> { ["isClient"] = !IsClientNextStart });
-    }
-    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
-    {
-      Trace.WriteLine($"ToggleClient failed with {exception.GetType().Name}: {exception.Message}");
-    }
   }
 }

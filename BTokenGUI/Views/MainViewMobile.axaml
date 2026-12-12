@@ -15,9 +15,6 @@
       <TabItem Header="Mining">
         <views:MiningView />
       </TabItem>
-      <TabItem Header="Networks">
-        <views:NetworksView />
-      </TabItem>
       <TabItem Header="Wallet">
         <views:WalletView />
       </TabItem>
@@ -25,6 +22,9 @@
     <views:WithdrawalView />
     <views:MinerView />
     <views:TXPoolView />
+    <views:InboundView />
+    <views:NetworkView DataContext="{Binding NetworkBitcoin}" />
+    <views:NetworkView DataContext="{Binding NetworkBToken}" />
     <views:CanisterBlocksAwaitingInsertionView DataContext="{Binding BlockchainBitcoin}" />
     <views:CanisterBlocksAwaitingInsertionView DataContext="{Binding BlockchainBToken}" />
     <views:RailView DataContext="{Binding BlockchainBitcoin}" />

@@ -16,15 +16,17 @@
         <ScaleTransform />
       </LayoutTransformControl.LayoutTransform>
       <Grid Width="{Binding $parent[Window].ClientSize.Width}" Height="{Binding $parent[Window].ClientSize.Height}">
-        <Grid ColumnDefinitions="7*,6*,7*,6*">
+        <Grid ColumnDefinitions="7*,7*,6*">
           <views:NodeView Grid.Column="0" />
-          <views:NetworksView Grid.Column="1" />
-          <views:MiningView Grid.Column="2" />
-          <views:WalletView Grid.Column="3" />
+          <views:MiningView Grid.Column="1" />
+          <views:WalletView Grid.Column="2" />
         </Grid>
         <views:WithdrawalView />
         <views:MinerView />
         <views:TXPoolView />
+        <views:InboundView />
+        <views:NetworkView DataContext="{Binding NetworkBitcoin}" />
+        <views:NetworkView DataContext="{Binding NetworkBToken}" />
         <views:CanisterBlocksAwaitingInsertionView DataContext="{Binding BlockchainBitcoin}" />
         <views:CanisterBlocksAwaitingInsertionView DataContext="{Binding BlockchainBToken}" />
         <views:RailView DataContext="{Binding BlockchainBitcoin}" />

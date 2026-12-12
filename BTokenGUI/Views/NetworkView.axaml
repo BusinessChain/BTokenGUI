@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
+             x:Class="BTokenGUI.Views.NetworkView"
+             x:DataType="models:Network">
+  <Grid IsVisible="{Binding IsFormOutboundOpen, FallbackValue=False}">
+    <Border Background="#99000000" />
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+      <StackPanel Spacing="12" Margin="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <SelectableTextBlock Grid.Column="0" Text="{Binding Name, StringFormat='{}{0} network'}" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOutboundCommand}" />
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <CheckBox Grid.Column="0" Content="Enable inbound requests" IsChecked="{Binding IsInboundEnabledNextStart, Mode=OneWay}" IsEnabled="{Binding IsInboundAllowed}" Command="{Binding ToggleInboundCommand}" />
+          <SelectableTextBlock Grid.Column="1" Text="Takes effect after a restart of the node" TextWrapping="Wrap" VerticalAlignment="Center">
+            <SelectableTextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static views:NetworkView.ConverterDiffer}">
+                <Binding Path="IsInboundEnabled" />
+                <Binding Path="IsInboundEnabledNextStart" />
+              </MultiBinding>
+            </SelectableTextBlock.IsVisible>
+          </SelectableTextBlock>
+        </Grid>
+        <ScrollViewer MaxHeight="600">
+          <ItemsControl ItemsSource="{Binding Peers}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:Network+Peer">
+                <Expander HorizontalAlignment="Stretch" Margin="0,0,0,6">
+                  <Expander.Header>
+                    <SelectableTextBlock Text="{Binding IP}" FontWeight="SemiBold" />
+                  </Expander.Header>
+                  <StackPanel Spacing="4">
+                    <SelectableTextBlock Text="{Binding Connection, StringFormat='Connection: {0}'}" />
+                    <SelectableTextBlock Text="{Binding StateCurrent, StringFormat='State: {0}'}" />
+                    <SelectableTextBlock Text="{Binding IsDisposed, StringFormat='Disposed: {0}'}" />
+                    <SelectableTextBlock Text="{Binding TimeConnected, StringFormat='Connected since: {0:G}'}" />
+                    <ItemsControl ItemsSource="{Binding DOSMonitors}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:Network+Peer+DOSMonitor">
+                          <Grid ColumnDefinitions="120,*,60" Margin="0,2">
+                            <SelectableTextBlock Grid.Column="0" Text="{Binding Command}" VerticalAlignment="Center" />
+                            <ProgressBar Grid.Column="1" Minimum="0" Maximum="{Binding LevelMax}" Value="{Binding Level}" VerticalAlignment="Center" />
+                            <SelectableTextBlock Grid.Column="2" Text="{Binding Level, StringFormat={}{0:F1}}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Expander>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

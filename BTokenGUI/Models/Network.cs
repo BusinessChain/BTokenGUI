@@ -1,17 +1,43 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
+using System.Net.Http;
 using System.Text.Json;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace BTokenGUI.Models;
 
-public partial class Network
+public partial class Network : ObservableObject
 {
   public string Name { get; }
   public ObservableCollection<Peer> Peers { get; } = [];
   public ObservableCollection<Peer> PeersOutbound { get; } = [];
   public ObservableCollection<Peer> ConnectionsInbound { get; } = [];
+
+  [ObservableProperty]
+  public partial bool IsInboundAllowed { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsInboundEnabled { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsInboundEnabledNextStart { get; set; }
+
+  [ObservableProperty]
+  public partial int CountBoxes { get; set; }
+
+  [ObservableProperty]
+  public partial int CountBoxesNextStart { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsFormOutboundOpen { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsFormInboundOpen { get; set; }
 
   const string CONNECTION_OUTBOUND = "OUTBOUND";
   public const int COUNT_CELLS = 250;
@@ -28,6 +54,63 @@ public partial class Network
   public Network(string name)
   {
     Name = name;
+  }
+
+  [RelayCommand]
+  void OpenFormOutbound()
+  {
+    IsFormOutboundOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormOutbound()
+  {
+    IsFormOutboundOpen = false;
+  }
+
+  [RelayCommand]
+  void OpenFormInbound()
+  {
+    IsFormInboundOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormInbound()
+  {
+    IsFormInboundOpen = false;
+  }
+
+  [RelayCommand]
+  async Task ToggleInbound()
+  {
+    await SendRequestInbound(!IsInboundEnabledNextStart, CountBoxesNextStart);
+  }
+
+  [RelayCommand]
+  async Task SetCountBoxes(int countBoxes)
+  {
+    await SendRequestInbound(IsInboundEnabledNextStart, countBoxes);
+  }
+
+  static async Task SendRequestInbound(bool isEnabled, int countBoxes)
+  {
+    try
+    {
+      await Node.SendRequest("setInbound", new Dictionary<string, object> { ["isEnabled"] = isEnabled, ["countBoxes"] = countBoxes });
+    }
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
+    {
+      Trace.WriteLine($"setInbound failed with {exception.GetType().Name}: {exception.Message}");
+    }
+  }
+
+  public void UpdateSettingsInbound(JsonElement settingsInbound)
+  {
+    IsInboundAllowed = settingsInbound.GetProperty("isInboundAllowed").GetBoolean();
+    IsInboundEnabled = settingsInbound.GetProperty("isEnabled").GetBoolean();
+    IsInboundEnabledNextStart = settingsInbound.GetProperty("isEnabledNextStart").GetBoolean();
+    CountBoxes = settingsInbound.GetProperty("countBoxes").GetInt32();
+    CountBoxesNextStart = settingsInbound.GetProperty("countBoxesNextStart").GetInt32();
   }
 
   public void Update(JsonElement peers)
