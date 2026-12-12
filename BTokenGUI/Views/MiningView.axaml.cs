@@ -11,6 +11,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -77,11 +78,59 @@ public partial class MiningView : UserControl
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
   const double RADIUS_GLOW_LED = 3;
+  const double PITCH_DOTS_DISPLAY = 0.7;
+  const double SLANT_DISPLAY = 0.14;
+  const double WIDTH_DIGITS_DISPLAY = 4;
   static readonly Point CenterTXPool = new(33.5, 70);
   static readonly Point FaceTXPool = new(52, 70);
   static readonly Point FaceMiner = new(98, 70);
   static readonly Point CenterMiner = new(120, 70);
+  static readonly Point CenterBottomDigits = new(33.35, 9.5);
   static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
+  static readonly string[] FontDisplay =
+  [
+    ".##. ...# .##. .##. #..# #### .##. #### .##. .##.",
+    "#..# ...# #..# #..# #..# #... #..# ...# #..# #..#",
+    "#..# ...# ...# ...# #..# #... #... ...# #..# #..#",
+    "#..# ...# ...# ...# #..# #... #... ...# #..# #..#",
+    "#..# ...# ..#. .##. #### ###. ###. ...# .##. .###",
+    "#..# ...# .#.. ...# ...# ...# #..# ...# #..# ...#",
+    "#..# ...# #... ...# ...# ...# #..# ...# #..# ...#",
+    "#..# ...# #... #..# ...# #..# #..# ...# #..# #..#",
+    ".##. ...# #### .##. ...# .##. .##. ...# .##. .##."
+  ];
+  public static readonly FuncValueConverter<int, Geometry> ConverterDisplayInbound = new(count =>
+  {
+    string digits = count.ToString();
+    int countColumns = 5 * digits.Length - 1;
+    double pitch = Math.Min(PITCH_DOTS_DISPLAY, WIDTH_DIGITS_DISPLAY / (countColumns - 1));
+    StreamGeometry geometry = new();
+
+    using (StreamGeometryContext context = geometry.Open())
+    {
+      void Stroke(Point start, Point end)
+      {
+        context.BeginFigure(start, false);
+        context.LineTo(end);
+        context.EndFigure(false);
+      }
+
+      Stroke(new Point(28.4, 5.5), new Point(30.8, 7.9));
+      Stroke(new Point(30.8, 5.5), new Point(28.4, 7.9));
+
+      for (int indexDigit = 0; indexDigit < digits.Length; indexDigit++)
+        for (int row = 0; row < FontDisplay.Length; row++)
+          for (int column = 0; column < 4; column++)
+            if (FontDisplay[row][5 * (digits[indexDigit] - '0') + column] == '#')
+            {
+              double height = (FontDisplay.Length - 1 - row) * PITCH_DOTS_DISPLAY;
+              Point dot = new(CenterBottomDigits.X + (5 * indexDigit + column - (countColumns - 1) / 2.0) * pitch + SLANT_DISPLAY * height, CenterBottomDigits.Y - height);
+              Stroke(dot, dot);
+            }
+    }
+
+    return geometry;
+  });
 
   bool IsCyclingPlasmaMiner;
 
