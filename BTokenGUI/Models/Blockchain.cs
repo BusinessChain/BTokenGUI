@@ -182,8 +182,6 @@ public partial class Blockchain : ObservableObject
       PlaceTXPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)));
 
     UpdateLights(tip.GetProperty("hash").GetString(), tip.GetProperty("height").GetInt32());
-
-    IsPlaced = true;
   }
 
   internal async Task<Task> ReplayTransition(JsonElement transition, JsonElement snapshotState, Task landingEarlier)
@@ -564,11 +562,8 @@ public partial class Blockchain : ObservableObject
 
   void PlaceChips(JsonElement snapshotState)
   {
-    if (Tank.Funds == null || Blocks.Count == 0 || Blocks[^1].IsFlying)
+    if (Blocks.Count == 0 || Blocks[^1].IsFlying)
       return;
-
-    foreach (Chip chip in Tank.Chips.Where(chip => chip.IsExploding && !chip.IsFlying).ToList())
-      Tank.Chips.Remove(chip);
 
     Dictionary<(string, int), string> hashesAnchorSpending = [];
     IEnumerable<Chip> chipsSnapshot;
@@ -582,9 +577,19 @@ public partial class Blockchain : ObservableObject
       chipsSnapshot = anchorer.GetProperty("chipsOutputSpendable").EnumerateArray().Select(outputJSON => new Chip(outputJSON, Name, isPaired: false) { Category = "funds" });
     }
     else
-      chipsSnapshot = snapshotState.GetProperty("miner").GetProperty("accountsRevenue").EnumerateArray()
+    {
+      JsonElement accountsRevenue = snapshotState.GetProperty("miner").GetProperty("accountsRevenue");
+
+      if (accountsRevenue.ValueKind != JsonValueKind.Array)
+        return;
+
+      chipsSnapshot = accountsRevenue.EnumerateArray()
         .SelectMany(accountJSON => accountJSON.GetProperty("credits").EnumerateArray())
         .Select(creditJSON => new Chip(creditJSON, Name, isPaired: true));
+    }
+
+    foreach (Chip chip in Tank.Chips.Where(chip => chip.IsExploding && !chip.IsFlying).ToList())
+      Tank.Chips.Remove(chip);
 
     Dictionary<(string, int), Chip> chipsWithoutPlace = chipsSnapshot.ToDictionary(chip => (chip.Hash, chip.Index));
 

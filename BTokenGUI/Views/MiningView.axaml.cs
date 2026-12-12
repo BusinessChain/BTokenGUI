@@ -94,6 +94,16 @@ public partial class MiningView : UserControl
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
     MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, (ControlTheme)Resources["ThemeBeam"]);
     BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
+    PanelMachine.LayoutUpdated += ReportMachineLaidOut;
+  }
+
+  void ReportMachineLaidOut(object sender, EventArgs e)
+  {
+    if (DataContext is not MainViewModel viewModel || !PanelMachine.IsEffectivelyVisible || PanelMachine.Bounds.Width == 0)
+      return;
+
+    viewModel.IsMachineLaidOut = true;
+    PanelMachine.LayoutUpdated -= ReportMachineLaidOut;
   }
 
   internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes, ControlTheme themeBeam)

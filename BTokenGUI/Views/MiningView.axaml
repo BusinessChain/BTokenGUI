@@ -1236,7 +1236,7 @@
       </RadialGradientBrush>
     </Border.Background>
     <Panel>
-      <ScrollViewer VerticalScrollBarVisibility="Hidden" IsVisible="{Binding BlockchainBToken.IsPlaced}">
+      <ScrollViewer VerticalScrollBarVisibility="Hidden" IsVisible="{Binding IsMachineVisible}">
         <Panel x:Name="PanelMachine">
           <Panel.Styles>
             <Style Selector="Path.aluminum">

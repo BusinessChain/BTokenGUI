@@ -32,6 +32,11 @@ public partial class MainViewModel : ObservableObject
   [ObservableProperty]
   public partial bool IsClientNextStart { get; set; }
 
+  [ObservableProperty]
+  public partial bool IsMachineVisible { get; set; }
+
+  public bool IsMachineLaidOut { get; set; }
+
   public Blockchain BlockchainBitcoin { get; }
 
   public Blockchain BlockchainBToken { get; }
@@ -140,6 +145,14 @@ public partial class MainViewModel : ObservableObject
           Mining.Update(snapshotBitcoin.GetProperty("anchorer"), snapshotBToken.GetProperty("miner"));
           BlockchainBitcoin.Update(snapshotBitcoin);
           BlockchainBToken.Update(snapshotBToken);
+
+          if (IsMachineLaidOut)
+          {
+            BlockchainBitcoin.IsPlaced = true;
+            BlockchainBToken.IsPlaced = true;
+          }
+
+          IsMachineVisible = true;
         }).ConfigureAwait(false);
 
         JsonElement miner = blockchainsJSON.GetProperty("BToken").GetProperty("miner");
