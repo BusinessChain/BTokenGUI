@@ -1307,7 +1307,7 @@ public partial class MiningView : UserControl
 
   Path FindPath(string classPath, Blockchain blockchain)
   {
-    return this.GetVisualDescendants().OfType<Path>().FirstOrDefault(path => path.Classes.Contains(classPath) && path.DataContext == blockchain);
+    return this.GetVisualDescendants().OfType<Path>().FirstOrDefault(path => path.Classes.Contains(classPath) && path.DataContext == blockchain && path.IsEffectivelyVisible);
   }
 
   List<Point> TraceRoutePath(string classPath, Blockchain blockchain, Visual target)
