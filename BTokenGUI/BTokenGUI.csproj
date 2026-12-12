@@ -16,6 +16,7 @@
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="LiteDB" />
+    <PackageReference Include="QRCoder" />
   </ItemGroup>
 
   <ItemGroup>

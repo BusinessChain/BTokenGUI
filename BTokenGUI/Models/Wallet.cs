@@ -50,6 +50,12 @@ public partial class Wallet : ObservableObject
   public ObservableCollection<InboundPayment> InboundPayments { get; } = [];
 
   [ObservableProperty]
+  public partial InboundPayment InboundPaymentSelected { get; set; }
+
+  [ObservableProperty]
+  public partial long ValueRequested { get; set; }
+
+  [ObservableProperty]
   public partial string StateInboundPaymentLast { get; set; }
 
   string PathKey;
@@ -70,6 +76,9 @@ public partial class Wallet : ObservableObject
   const string ID_HEIGHT_SCANNED_LAST = "heightScannedLast";
   const string ID_RESTORE_PENDING = "restorePending";
   const string NAME_FIELD_VALUE = "value";
+  const string PREFIX_REQUEST_PAYMENT = "btoken:";
+  const string PARAMETER_AMOUNT = "?amount=";
+  public static Func<Task<string>> ScanCode { get; set; }
   public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "WalletGUI");
 
 
@@ -101,7 +110,7 @@ public partial class Wallet : ObservableObject
       uint index = (uint)payment["_id"].AsInt32;
 
       DeriveAddressChild(index);
-      InboundPayments.Add(new InboundPayment(index, payment["address"].AsString));
+      InboundPayments.Add(new InboundPayment(index, payment["address"].AsString, payment.ContainsKey(NAME_FIELD_VALUE) ? payment[NAME_FIELD_VALUE].AsInt64 : null));
     }
   }
 
@@ -116,10 +125,19 @@ public partial class Wallet : ObservableObject
     return address;
   }
 
-  void AddInboundPayment(uint index, string address)
+  InboundPayment AddInboundPayment(uint index, string address, long? valueRequested)
   {
-    InboundPaymentsStored.Insert(new BsonDocument { ["_id"] = (int)index, ["address"] = address });
-    InboundPayments.Add(new InboundPayment(index, address));
+    BsonDocument document = new() { ["_id"] = (int)index, ["address"] = address };
+
+    if (valueRequested is long value)
+      document[NAME_FIELD_VALUE] = value;
+
+    InboundPaymentsStored.Insert(document);
+
+    InboundPayment payment = new(index, address, valueRequested);
+    InboundPayments.Add(payment);
+
+    return payment;
   }
 
   [RelayCommand]
@@ -134,7 +152,7 @@ public partial class Wallet : ObservableObject
     for (uint index = InboundPayments.Select(payment => payment.Index + 1).Append(CountSegments).Max(); index <= INDEX_CHILD_MAX; index++)
       if (DeriveAddressChild(index) is string address)
       {
-        AddInboundPayment(index, address);
+        InboundPaymentSelected = AddInboundPayment(index, address, ValueRequested > 0 ? ValueRequested : null);
         StateInboundPaymentLast = null;
         return;
       }
@@ -171,6 +189,39 @@ public partial class Wallet : ObservableObject
     KeysPrivateChild = [];
     IndexDerivationNext = 0;
     Tank.KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, KeyPublic);
+  }
+
+  partial void OnAddressPayeeChanged(string value)
+  {
+    if (value == null || !value.StartsWith(PREFIX_REQUEST_PAYMENT))
+      return;
+
+    string request = value[PREFIX_REQUEST_PAYMENT.Length..];
+    int indexAmount = request.IndexOf(PARAMETER_AMOUNT);
+
+    if (indexAmount < 0)
+    {
+      AddressPayee = request;
+      return;
+    }
+
+    if (!long.TryParse(request[(indexAmount + PARAMETER_AMOUNT.Length)..], out long amount))
+      return;
+
+    ValuePayment = amount;
+    AddressPayee = request[..indexAmount];
+  }
+
+  bool CanScan()
+  {
+    return ScanCode != null;
+  }
+
+  [RelayCommand(CanExecute = nameof(CanScan))]
+  async Task Scan()
+  {
+    if (await ScanCode() is string text)
+      AddressPayee = text;
   }
 
   [RelayCommand]
@@ -353,7 +404,7 @@ public partial class Wallet : ObservableObject
     await Dispatcher.UIThread.InvokeAsync(() =>
     {
       foreach ((uint index, string address) in paymentsRestored.Where(payment => InboundPaymentsStored.FindById((int)payment.Index) == null))
-        AddInboundPayment(index, address);
+        AddInboundPayment(index, address, null);
     });
 
     StateStored.Delete(ID_RESTORE_PENDING);
@@ -569,14 +620,20 @@ public partial class Wallet : ObservableObject
 
     public string Address { get; }
 
+    public long? ValueRequested { get; }
+
+    public string PaymentRequest { get; }
+
     [ObservableProperty]
     public partial long ValueReceived { get; set; }
 
 
-    public InboundPayment(uint index, string address)
+    public InboundPayment(uint index, string address, long? valueRequested)
     {
       Index = index;
       Address = address;
+      ValueRequested = valueRequested;
+      PaymentRequest = valueRequested is long value ? $"{PREFIX_REQUEST_PAYMENT}{address}{PARAMETER_AMOUNT}{value}" : $"{PREFIX_REQUEST_PAYMENT}{address}";
     }
   }
 }

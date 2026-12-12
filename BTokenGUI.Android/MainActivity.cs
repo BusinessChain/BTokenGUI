@@ -3,8 +3,12 @@ using Android;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Gms.Extensions;
 using Android.OS;
 using Avalonia.Android;
+using BTokenGUI.Models;
+using Xamarin.Google.MLKit.Vision.Barcode.Common;
+using Xamarin.Google.MLKit.Vision.CodeScanner;
 
 namespace BTokenGUI.Android;
 
@@ -17,6 +21,23 @@ public class MainActivity : AvaloniaMainActivity
 {
   protected override void OnCreate(Bundle savedInstanceState)
   {
+    Wallet.ScanCode = async () =>
+    {
+      try
+      {
+        Barcode barcode = await GmsBarcodeScanning
+          .GetClient(this, new GmsBarcodeScannerOptions.Builder().SetBarcodeFormats(Barcode.FormatQrCode).Build())
+          .StartScan()
+          .AsAsync<Barcode>();
+
+        return barcode?.RawValue;
+      }
+      catch (Exception)
+      {
+        return null;
+      }
+    };
+
     base.OnCreate(savedInstanceState);
 
     if (OperatingSystem.IsAndroidVersionAtLeast(33) && CheckSelfPermission(Manifest.Permission.PostNotifications) != Permission.Granted)
