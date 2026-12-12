@@ -405,6 +405,11 @@
             <Path Data="M7.11,-5.854 A1.625,5.877 5.256 0 0 6.116,5.854 L6.716,5.854 C8.103,5.854 9.402,5.275 10.11,4.042 C10.732,2.961 11.028,1.362 11.142,0.155 C11.255,-1.034 11.268,-2.676 10.872,-3.841 C10.392,-5.256 9.136,-5.854 7.71,-5.854 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
             <Path Data="M10.337,-3.972 A1.103,3.988 5.256 1 1 9.663,3.972 A1.103,3.988 5.256 1 1 10.337,-3.972 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.2" />
             <Path Data="M10.306,-3.606 A1.001,3.621 5.256 1 1 9.694,3.606 A1.001,3.621 5.256 1 1 10.306,-3.606 Z" Fill="#14171B" />
+            <Canvas Clip="M10.316,-3.435 A0.95,3.45 5.256 1 1 9.684,3.435 A0.95,3.45 5.256 1 1 10.316,-3.435 Z">
+              <ContentControl Theme="{StaticResource ThemeHose}">
+                <StreamGeometry>M8,0 H13</StreamGeometry>
+              </ContentControl>
+            </Canvas>
             <Path Data="M8.2,-5.38 C9.2,-5.36 10.05,-4.85 10.42,-3.7" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
           </Canvas>
         </ControlTemplate>
