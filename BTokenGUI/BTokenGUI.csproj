@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\BToken.ico" />
+    <AvaloniaResource Include="Assets\BTokenOneT.ico" />
   </ItemGroup>
 
   <ItemGroup>

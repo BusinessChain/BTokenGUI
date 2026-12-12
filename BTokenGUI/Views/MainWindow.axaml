@@ -8,7 +8,7 @@
         x:Class="BTokenGUI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="BToken"
-        Icon="/Assets/BToken.ico"
+        Icon="/Assets/BTokenOneT.ico"
         Background="{StaticResource BrushWindowBackground}">
   <ScrollViewer x:Name="ScrollZoom" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
     <LayoutTransformControl x:Name="LayoutZoom">

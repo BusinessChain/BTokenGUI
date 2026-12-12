@@ -178,11 +178,11 @@
     <StreamGeometry x:Key="GeometryMiner">M98,30 H142 A8,40 0 0 1 142,110 H98 A8,40 0 0 1 98,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTXPoolMiner">F1 M15,30 H52 A8,40 0 0 1 52,110 H15 A8,40 0 0 1 15,30 Z M52,49 H54.4 A4.2,21 0 0 1 54.4,91 H52 A4.2,21 0 0 1 52,49 Z M54.4,55 H95.6 V85 H54.4 Z M95.6,49 H98 A4.2,21 0 0 1 98,91 H95.6 A4.2,21 0 0 1 95.6,49 Z M98,30 H142 A8,40 0 0 1 142,110 H98 A8,40 0 0 1 98,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryMinerGlow">M94,26 H146 A8.8,44 0 0 1 146,114 H94 A8.8,44 0 0 1 94,26 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryPickaxe">F1 M117.46,86.56 L119.26,88.02 L117.85,90.51 L116.49,92.9 L115.15,95.17 L113.85,97.32 L112.58,99.33 L111.33,101.18 L110.11,102.89 A1.34,1.34 0 0 1 107.73,101.7 L109.03,99.92 L110.36,98 L111.72,95.94 L113.1,93.76 L114.52,91.46 L115.97,89.05 Z M107.07,82.79 L109.24,82.46 L111.19,82.5 L113.03,82.76 L114.75,83.22 L116.35,83.85 L117.87,84.68 L119.27,85.69 L120.56,86.9 L121.73,88.29 L122.83,89.83 L123.83,91.49 L124.75,93.28 L125.58,95.18 L126.24,97.26 L124.99,96.12 L123.78,94.87 L122.56,93.63 L121.31,92.41 L120.02,91.24 L118.7,90.12 L117.34,89.03 L115.97,87.98 L114.57,86.97 L113.13,86.04 L111.64,85.17 L110.11,84.38 L108.57,83.62 Z M117.99,84.62 L120.55,86.74 Q120.99,87.1 120.73,87.55 L119.84,89.09 L118.96,90.6 Q118.7,91.03 118.27,90.7 L115.66,88.69 Q115.23,88.34 115.48,87.89 L116.38,86.32 L117.3,84.73 Q117.57,84.25 117.99,84.62 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryPickaxe">F1 M115.26,86.56 L117.06,88.02 L115.65,90.51 L114.29,92.9 L112.95,95.17 L111.65,97.32 L110.38,99.33 L109.13,101.18 L107.91,102.89 A1.34,1.34 0 0 1 105.53,101.7 L106.83,99.92 L108.16,98 L109.52,95.94 L110.9,93.76 L112.32,91.46 L113.77,89.05 Z M104.87,82.79 L107.04,82.46 L108.99,82.5 L110.83,82.76 L112.55,83.22 L114.15,83.85 L115.67,84.68 L117.07,85.69 L118.36,86.9 L119.53,88.29 L120.63,89.83 L121.63,91.49 L122.55,93.28 L123.38,95.18 L124.04,97.26 L122.79,96.12 L121.58,94.87 L120.36,93.63 L119.11,92.41 L117.82,91.24 L116.5,90.12 L115.14,89.03 L113.77,87.98 L112.37,86.97 L110.93,86.04 L109.44,85.17 L107.91,84.38 L106.37,83.62 Z M115.79,84.62 L118.35,86.74 Q118.79,87.1 118.53,87.55 L117.64,89.09 L116.76,90.6 Q116.5,91.03 116.07,90.7 L113.46,88.69 Q113.03,88.34 113.28,87.89 L114.18,86.32 L115.1,84.73 Q115.37,84.25 115.79,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryDisplayInbound">M28.4,5.5 L30.8,7.9 M30.8,5.5 L28.4,7.9 M35.18,3.9 H35.18 M35.09,4.6 H35.09 M34.99,5.3 H34.99 M34.89,6 H34.89 M34.79,6.7 H34.79 M34.69,7.4 H34.69 M34.6,8.1 H34.6 M34.5,8.8 H34.5 M34.4,9.5 H34.4</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanisterBlocksAwaitingInsertion">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C239.916,-16.954 271,-58.988 271,-93.988 V-176.88 C271,-236.88 248.36,-281.31 234.36,-281.31 H221.86</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubePayment">M48.445,46 L58.02,55.576 C62.5,60.06 66.2,67.5 67.6,77 C68.7,84.5 68.4,94 70.6,100.5 C72.6,106.35 76.5,110.4 80.8,110.2 C85.6,110 88.2,104.5 89.2,95 C89.94,88 89.9,80 90.2,70 C91.1,40 95.5,-20 95.5,-80 C95.5,-150 93,-205 88,-230 C85.2,-244 80.5,-248.54 75.4,-248.54 H59.38</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C224.38,-1.42 227.83,-2.94 230.56,-2.94 C245.35,-2.94 242.27,20.26 257.06,20.26 C260.97,20.26 265.49,17.23 268.56,14.16 C274.7,8.03 275.99,-1.77 277.36,-10.34 C281.12,-33.79 283.86,-57.55 283.86,-81.31 C283.86,-124.78 274.96,-189.79 267.86,-225.31 C265.3,-238.11 257.2,-281.31 234.36,-281.31 H221.86</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubePayment">M48.445,10.538 L53.778,5.205 C55.92,3.06 59.37,1.54 62.1,1.54 C76.89,1.54 73.81,24.74 88.6,24.74 C92.51,24.74 97.03,21.71 100.1,18.64 C101.33,17.42 102.36,16.04 103.24,14.56 C113.3,-2.37 121.38,-22.28 121.38,-48.54 C121.38,-92.01 112.48,-157.02 105.38,-192.54 C102.82,-205.34 94.72,-248.54 71.88,-248.54 H59.38</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M56.22,65.77 L75.17,84.72 L53.11,106.78 L34.16,87.83 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBellMouth">M11.8,41 A12.2,4.6 0 1 1 36.2,41 A12.2,4.6 0 1 1 11.8,41 Z</StreamGeometry>
@@ -364,21 +364,34 @@
         </ControlTemplate>
       </Setter>
     </ControlTheme>
-    <ControlTheme x:Key="ThemePlug" TargetType="ContentControl">
+    <ControlTheme x:Key="ThemePlugBack" TargetType="TemplatedControl">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Panel>
+          <Canvas>
             <Path Data="M25,61.453 A11,3.143 0 0 0 47,61.453 V68 A11,3.143 0 0 1 25,68 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
             <Path Data="M27.57,65.69 V68.72 M31.35,66.18 V69.55 M36,66.37 V69.84 M40.65,66.18 V69.55 M44.43,65.69 V68.72" Stroke="#1E232B" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
             <Path Data="M28.02,65.69 V68.72 M31.8,66.18 V69.55 M36.45,66.37 V69.84 M41.1,66.18 V69.55 M44.88,65.69 V68.72" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.4" />
             <Path Data="M38.521,69.597 A0.28,0.28 0 0 1 39.079,69.563 L39.129,70.363 A0.28,0.28 0 0 1 38.571,70.397 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.1" StrokeJoin="Round" />
-            <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
+          </Canvas>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="ThemePlugFront" TargetType="TemplatedControl">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Canvas>
             <Path Data="M38.152,70.436 A0.7,0.7 0 0 1 39.548,70.324 L39.568,70.574 A0.7,0.7 0 0 1 38.172,70.686 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.1" StrokeJoin="Round" />
             <Path Data="M38.17,70.63 A0.7,0.7 0 1 1 39.57,70.63 A0.7,0.7 0 1 1 38.17,70.63 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.1" />
             <Path Data="M20,60 A16,4.571 0 0 0 52,60 V61.453 A16,4.571 0 0 1 20,61.453 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-          </Panel>
+          </Canvas>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
@@ -425,24 +438,15 @@
           <Canvas>
             <Path Data="M1.131,-6.8 H0 A4.808,6.8 0 0 0 0,6.8 H1.131 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
             <Path Data="M1.131,-6.8 A4.808,6.8 0 1 1 1.131,6.8 A4.808,6.8 0 1 1 1.131,-6.8 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-            <Path Name="Bolts" Data="M-0.604,5.797 A0.283,0.4 0 1 1 -0.038,5.797 A0.283,0.4 0 1 1 -0.604,5.797 Z M-1.976,-4.677 A0.283,0.4 0 1 1 -1.41,-4.677 A0.283,0.4 0 1 1 -1.976,-4.677 Z" Fill="#1A1E25" />
-            <Canvas Name="Nozzle" Canvas.Left="1.131" RenderTransform="rotate(-45deg)">
-              <Path Name="NozzleBody" Data="M-2.667,4 H7.542 A1.333,4 0 0 0 7.542,-4 H2.667 A5.55,2.883 -35.78 0 0 -2.667,4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+            <Path Data="M-0.604,5.797 A0.283,0.4 0 1 1 -0.038,5.797 A0.283,0.4 0 1 1 -0.604,5.797 Z M-1.976,-4.677 A0.283,0.4 0 1 1 -1.41,-4.677 A0.283,0.4 0 1 1 -1.976,-4.677 Z" Fill="#1A1E25" />
+            <Canvas Canvas.Left="1.131" RenderTransform="rotate(-45deg)">
+              <Path Data="M-2.667,4 H7.542 A1.333,4 0 0 0 7.542,-4 H2.667 A5.55,2.883 -35.78 0 0 -2.667,4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
               <Path Data="M1,-2.2 H6.2" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.4" />
               <Path Data="M7.542,-4 A1.333,4 0 1 1 7.542,4 A1.333,4 0 1 1 7.542,-4 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
             </Canvas>
           </Canvas>
         </ControlTemplate>
       </Setter>
-      <Style Selector="^.down /template/ Path#Bolts">
-        <Setter Property="Data" Value="M-0.604,-5.797 A0.283,0.4 0 1 1 -0.038,-5.797 A0.283,0.4 0 1 1 -0.604,-5.797 Z M-1.976,4.677 A0.283,0.4 0 1 1 -1.41,4.677 A0.283,0.4 0 1 1 -1.976,4.677 Z" />
-      </Style>
-      <Style Selector="^.down /template/ Canvas#Nozzle">
-        <Setter Property="RenderTransform" Value="rotate(45deg)" />
-      </Style>
-      <Style Selector="^.down /template/ Path#NozzleBody">
-        <Setter Property="Data" Value="M-2.667,-4 H7.542 A1.333,4 0 0 1 7.542,4 H2.667 A5.55,2.883 35.78 0 1 -2.667,-4 Z" />
-      </Style>
     </ControlTheme>
     <ControlTheme x:Key="ThemeHose" TargetType="ContentControl">
       <Setter Property="HorizontalAlignment" Value="Left" />
@@ -796,7 +800,7 @@
         </Template>
       </Setter>
     </ControlTheme>
-    <ControlTheme x:Key="ThemeLogoBToken" TargetType="TemplatedControl">
+    <ControlTheme x:Key="ThemeLogoBToken_rejected" TargetType="TemplatedControl">
       <Setter Property="Width" Value="26.59" />
       <Setter Property="Height" Value="35.2" />
       <Setter Property="ClipToBounds" Value="False" />
@@ -834,7 +838,7 @@
               <Panel.RenderTransform>
                 <MatrixTransform Matrix="0.5,-0.5,0,1,10.5,18.5" />
               </Panel.RenderTransform>
-              <TemplatedControl Theme="{StaticResource ThemeLogoBToken}" Foreground="{StaticResource BrushBitcoin}" Margin="41.7,40.4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+              <TemplatedControl Theme="{StaticResource ThemeLogoBTokenOneT}" Foreground="{StaticResource BrushBitcoin}" Margin="41.7,40.4,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
             </Panel>
           </Panel>
         </Template>
@@ -934,9 +938,9 @@
               <Path Data="M47,23.6 V50.2" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" Opacity="0.25" />
               <Path Data="M20,34 A16,4.571 0 0 0 52,34 M20,51 A16,4.571 0 0 0 52,51" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
               <Path Data="M20,16.921 V60 A16,4.571 0 0 0 52,60 V16.921 M20,16.921 A16,4.571 0 0 0 52,16.921" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <ContentControl Theme="{StaticResource ThemePlug}">
-                <TemplatedControl Theme="{StaticResource ThemeSnapLatch}" Margin="36,68,0,0" />
-              </ContentControl>
+              <TemplatedControl Theme="{StaticResource ThemePlugBack}" />
+              <TemplatedControl Theme="{StaticResource ThemeSnapLatch}" Margin="36,68,0,0" />
+              <TemplatedControl Theme="{StaticResource ThemePlugFront}" />
             </Panel>
           </Panel>
         </ControlTemplate>
@@ -989,7 +993,8 @@
                 <TextBlock Text="{Binding ((models:TankBToken)Tank).LabelsScale[5]}" Canvas.Top="2.727" />
               </Canvas>
               <Path Data="M20,-1.541 V60 A16,4.571 0 0 0 52,60 V-1.541 M20,-1.541 A16,4.571 0 0 0 52,-1.541" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-              <ContentControl Theme="{StaticResource ThemePlug}" />
+              <TemplatedControl Theme="{StaticResource ThemePlugBack}" />
+              <TemplatedControl Theme="{StaticResource ThemePlugFront}" />
             </Panel>
           </Panel>
         </ControlTemplate>
@@ -1149,7 +1154,7 @@
           <Panel>
             <Path Data="{StaticResource GeometryLogoBitcoin}" Width="6.8" Height="9" Stretch="Uniform" Fill="White" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNull}}" />
             <Viewbox Width="6.8" Height="9" ClipToBounds="False" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <TemplatedControl Theme="{StaticResource ThemeLogoBToken}" />
+              <TemplatedControl Theme="{StaticResource ThemeLogoBTokenOneT}" />
             </Viewbox>
           </Panel>
         </ContentControl>
@@ -1832,7 +1837,7 @@
               </ContentControl>
               <Canvas Width="72" Height="68" Margin="0,20.79,-71.92,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
                 <ContentControl Theme="{StaticResource ThemeHose}" Content="{StaticResource GeometryTubePayment}" />
-                <TemplatedControl Classes="down" Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="47.314" Canvas.Top="46" />
+                <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="47.314" Canvas.Top="10.538" />
                 <TemplatedControl Theme="{StaticResource ThemeGland}" Canvas.Left="59.38" Canvas.Top="-248.54" />
                 <Path Classes="tubePayment" Data="{StaticResource GeometryTubePayment}" />
               </Canvas>
