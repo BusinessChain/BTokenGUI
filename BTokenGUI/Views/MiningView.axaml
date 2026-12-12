@@ -1725,7 +1725,7 @@
             <Panel Margin="0,-13.4054,105.5,0" DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain">
               <ContentControl Theme="{StaticResource ThemeTankBToken}" Margin="0,19,-67.9,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Panel>
-                  <Button Command="{Binding Tank.OpenPanelCommand}" Height="68" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
+                  <Button Click="ShowWallet" Height="68" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Top" />
                   <Panel Clip="{StaticResource GeometryTankInterior}" IsVisible="{Binding ((models:TankBToken)Tank).Level, Converter={x:Static ObjectConverters.IsNotNull}}" IsHitTestVisible="False">
                     <Canvas x:Name="CanvasLiquid">
                       <Canvas.RenderTransform>

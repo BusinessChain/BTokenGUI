@@ -142,9 +142,11 @@ public partial class MainViewModel : ObservableObject
           BlockchainBToken.Update(snapshotBToken);
         }).ConfigureAwait(false);
 
-        Wallet.DeriveKeysPrivateChild(blockchainsJSON.GetProperty("BToken").GetProperty("miner"));
+        JsonElement miner = blockchainsJSON.GetProperty("BToken").GetProperty("miner");
 
-        await Wallet.UpdateBalance().ConfigureAwait(false);
+        Wallet.DeriveKeysPrivateChild(miner);
+
+        await Wallet.UpdateBalance(miner, Mining.TankBToken).ConfigureAwait(false);
 
         JsonElement tipBToken = blockchainsJSON.GetProperty("BToken").GetProperty("tip");
 

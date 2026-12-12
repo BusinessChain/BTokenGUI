@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -19,6 +20,11 @@ public partial class Wallet : ObservableObject
 {
   [ObservableProperty]
   public partial string Address { get; set; }
+
+  public ObservableCollection<Account> Accounts { get; } = [];
+
+  [ObservableProperty]
+  public partial string AddressSource { get; set; }
 
   [ObservableProperty]
   public partial string Balance { get; set; }
@@ -114,30 +120,34 @@ public partial class Wallet : ObservableObject
     KeysPrivateChild = [];
     IndexDerivationNext = 0;
     Address = Crypto.ComputeHash160(KeyPublic).BinaryToBase58Check();
+    AddressSource = null;
     KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, KeyPublic);
   }
 
   [RelayCommand]
   async Task SendPayment()
   {
+    string addressSource = AddressSource ?? Address;
+    string keyPrivate = addressSource == Address ? KeyPrivate : KeysPrivateChild[addressSource];
+
     try
     {
       JsonElement tXUnsigned = await Node.SendRequest("createTXBTokenUnsigned", new Dictionary<string, object>
       {
-        ["keyPublic"] = Convert.ToHexString(KeyPublic),
+        ["keyPublic"] = Convert.ToHexString(Crypto.GetKeyPublic(keyPrivate)),
         ["fee"] = FeePayment,
         ["outputs"] = new[] { new Dictionary<string, object> { ["address"] = AddressPayee, ["value"] = ValuePayment } }
       });
 
       string hash = tXUnsigned.GetProperty("hash").GetString();
-      string signature = Convert.ToHexString(Crypto.GetSignature(KeyPrivate, Convert.FromHexString(tXUnsigned.GetProperty("dataToBeSigned").GetString())));
+      string signature = Convert.ToHexString(Crypto.GetSignature(keyPrivate, Convert.FromHexString(tXUnsigned.GetProperty("dataToBeSigned").GetString())));
 
       await SubmitPayment(tXUnsigned.GetProperty("tXUnsigned").GetString(), signature);
 
       TXsStored.Insert(new BsonDocument
       {
         ["_id"] = hash,
-        ["addressSource"] = Address,
+        ["addressSource"] = addressSource,
         ["fee"] = FeePayment,
         ["outputs"] = new BsonArray { new BsonDocument { ["address"] = AddressPayee, ["value"] = ValuePayment } },
         ["height"] = 0,
@@ -235,12 +245,54 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  internal async Task UpdateBalance()
+  internal async Task UpdateBalance(JsonElement miner, TankBToken tank)
   {
-    JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = Address }).ConfigureAwait(false);
+    string addressSource = AddressSource ?? Address;
+    JsonElement balanceMain = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = Address }).ConfigureAwait(false);
+    JsonElement balance = addressSource == Address
+      ? balanceMain
+      : await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = addressSource }).ConfigureAwait(false);
+
+    JsonElement accountsRevenue = miner.GetProperty("accountsRevenue");
+    List<(string Address, long Balance)> balancesAccount = balanceMain.ValueKind == JsonValueKind.Null ? null :
+    [
+      (Address, balanceMain.GetProperty("balance").GetInt64()),
+      .. (accountsRevenue.ValueKind == JsonValueKind.Array ? accountsRevenue.EnumerateArray().ToList() : [])
+        .Select(account => (Address: account.GetProperty("address").GetString(), Balance: account.GetProperty("balance").GetInt64()))
+        .Where(account => KeysPrivateChild.ContainsKey(account.Address))
+    ];
 
     Dispatcher.UIThread.Post(() =>
     {
+      if (balancesAccount == null)
+      {
+        tank.Funds = null;
+        tank.Level = null;
+      }
+      else
+      {
+        foreach (Account account in Accounts.Where(account => !balancesAccount.Any(b => b.Address == account.Address)).ToList())
+          Accounts.Remove(account);
+
+        foreach ((string address, long balanceAccount) in balancesAccount)
+        {
+          if (Accounts.FirstOrDefault(account => account.Address == address) is not Account account)
+          {
+            account = new Account(address);
+            Accounts.Add(account);
+          }
+
+          account.Balance = balanceAccount;
+        }
+
+        if (!Accounts.Any(account => account.Address == AddressSource))
+          AddressSource = Address;
+
+        long funds = balancesAccount.Sum(b => b.Balance);
+        tank.Funds = funds;
+        tank.Level = (double)funds / (funds + 10 * tank.BlockReward);
+      }
+
       if (balance.ValueKind == JsonValueKind.Null)
       {
         Balance = ValueIncomingPending = RentCharged = RentSweepNext = "unknown while the accounts synchronize";
@@ -309,18 +361,22 @@ public partial class Wallet : ObservableObject
 
     StateStored.Upsert(new BsonDocument { ["_id"] = ID_HEIGHT_SCANNED_LAST, [NAME_FIELD_VALUE] = heightScannedLast });
 
-    JsonElement account = await Node.SendRequest("getAccount", new Dictionary<string, object> { ["address"] = Address }).ConfigureAwait(false);
+    foreach (string addressSource in TXsStored.Find(Query.GTE("nonce", 0)).Select(payment => payment["addressSource"].AsString).Distinct().ToList())
+    {
+      JsonElement account = await Node.SendRequest("getAccount", new Dictionary<string, object> { ["address"] = addressSource }).ConfigureAwait(false);
 
-    if (account.ValueKind != JsonValueKind.Null)
-      foreach (BsonDocument payment in TXsStored.Find(Query.And(
-        Query.EQ("heightAccountCreated", account.GetProperty("heightAccountCreated").GetInt32()),
-        Query.GTE("nonce", account.GetProperty("nonce").GetInt32()))))
-        try
-        {
-          await SubmitPayment(payment["tXUnsigned"].AsString, payment["signature"].AsString).ConfigureAwait(false);
-        }
-        catch (InvalidOperationException)
-        { }
+      if (account.ValueKind != JsonValueKind.Null)
+        foreach (BsonDocument payment in TXsStored.Find(Query.And(
+          Query.EQ("addressSource", addressSource),
+          Query.EQ("heightAccountCreated", account.GetProperty("heightAccountCreated").GetInt32()),
+          Query.GTE("nonce", account.GetProperty("nonce").GetInt32()))))
+          try
+          {
+            await SubmitPayment(payment["tXUnsigned"].AsString, payment["signature"].AsString).ConfigureAwait(false);
+          }
+          catch (InvalidOperationException)
+          { }
+    }
 
     HashTipLast = hashTip;
   }
@@ -347,5 +403,19 @@ public partial class Wallet : ObservableObject
       ["tXUnsigned"] = tXUnsigned,
       ["signature"] = signature
     });
+  }
+
+  public partial class Account : ObservableObject
+  {
+    public string Address { get; }
+
+    [ObservableProperty]
+    public partial long Balance { get; set; }
+
+
+    public Account(string address)
+    {
+      Address = address;
+    }
   }
 }

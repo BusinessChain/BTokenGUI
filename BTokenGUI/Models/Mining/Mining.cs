@@ -148,10 +148,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
     IsMining = snapshotMiner.GetProperty("isMining").GetBoolean();
 
-    JsonElement revenue = snapshotMiner.GetProperty("revenue");
-    TankBToken.Funds = revenue.ValueKind == JsonValueKind.Null ? null : revenue.GetInt64();
     TankBToken.BlockReward = snapshotMiner.GetProperty("blockReward").GetInt64();
-    TankBToken.Level = TankBToken.Funds is long funds ? (double)funds / (funds + 10 * TankBToken.BlockReward) : null;
 
     BudgetNode = snapshotMiner.GetProperty("budget").GetInt64();
     KeyPublicExtendedNode = snapshotMiner.GetProperty("keyPublicExtended").GetString();

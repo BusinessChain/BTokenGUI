@@ -11,6 +11,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -674,6 +675,16 @@ public partial class MiningView : UserControl
           Dispatcher.UIThread.Post(() => _ = AnimateLevel());
       };
     }
+  }
+
+  void ShowWallet(object sender, RoutedEventArgs e)
+  {
+    TabControl tabs = this.FindAncestorOfType<TabControl>();
+
+    if (tabs != null)
+      tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(item => item.Content is WalletView);
+    else
+      TopLevel.GetTopLevel(this).GetVisualDescendants().OfType<WalletView>().First().BringIntoView();
   }
 
   Task AnimateLevel()
