@@ -15,7 +15,7 @@
         <ScrollViewer MaxHeight="240">
           <ItemsControl ItemsSource="{Binding TXPool}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="models:Blockchain+Chip">
+              <DataTemplate x:DataType="models:Blockchain+Neutron">
                 <Button Margin="0,0,0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                   <Button.Flyout>
                     <Flyout>

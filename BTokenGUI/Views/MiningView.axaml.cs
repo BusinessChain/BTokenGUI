@@ -607,15 +607,13 @@ public partial class MiningView : UserControl
     return route[index] + (route[index + 1] - route[index]) * (position - index);
   }
 
-  async Task VisitMiner(ContentPresenter container, Blockchain.Chip chip)
+  async Task VisitMiner(ContentPresenter container, Blockchain.Neutron neutron)
   {
-    if (FindCenter(FindControl(chip), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
+    if (FindCenter(FindControl(neutron), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
       return;
 
     Point pointMiner = pointPool + (CenterMiner - CenterTXPool);
     List<Point> route = TracePipe(pointPool, pointMiner, matrix);
-
-    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
 
     await FlowRoute(container, [route[0]]);
     await AnimateRoute(container, route, OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
@@ -624,7 +622,7 @@ public partial class MiningView : UserControl
 
     await Swirl(container, route[^1], (PanelSwirl)TXPool.ItemsPanelRoot, isBlendingIn: true, isBlendingOut: true, () => reaction.IsCompleted);
 
-    if (FindCenter(FindControl(chip), PanelTXPoolMiner) is Point pointPlace)
+    if (FindCenter(FindControl(neutron), PanelTXPoolMiner) is Point pointPlace)
       await AnimateRoute(container, TracePipe(pointPlace, pointMiner, matrix).AsEnumerable().Reverse().ToList(), OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
   }
 
@@ -796,9 +794,9 @@ public partial class MiningView : UserControl
       return;
     }
 
-    if (good.Origin is Blockchain.Chip chip)
+    if (good.Origin is Blockchain.Neutron neutron)
     {
-      await VisitMiner((ContentPresenter)container, chip);
+      await VisitMiner((ContentPresenter)container, neutron);
 
       blockchain.Land(good);
 
@@ -821,8 +819,8 @@ public partial class MiningView : UserControl
     {
       await blockRolledBack.Arrival.Task;
 
-      if (good is Blockchain.Chip chipReturned)
-        await RipTX((ContentPresenter)container, chipReturned, blockRolledBack, printer);
+      if (good is Blockchain.Neutron neutronReturned)
+        await RipTX((ContentPresenter)container, neutronReturned, blockRolledBack, printer);
       else if (good is Blockchain.Anchor anchorReturning)
         await ReturnAnchor((ContentPresenter)container, anchorReturning, blockRolledBack);
       else
@@ -857,9 +855,6 @@ public partial class MiningView : UserControl
 
     if (isOutflow && good is Blockchain.Anchor)
       ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateAnchor"];
-
-    if (isMined || good.Origin is string)
-      ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutron"];
 
     List<Point> route = good.Origin is string iPPeer
       ? ReceiveFromPeer(iPPeer, blockchain)
@@ -1136,18 +1131,18 @@ public partial class MiningView : UserControl
       AimLaser(printer, seconds, progresses.Select(progress => pull * (progress - 1)).ToArray()));
   }
 
-  async Task RipTX(ContentPresenter container, Blockchain.Chip chip, Blockchain.Block blockRolledBack, Printer printer)
+  async Task RipTX(ContentPresenter container, Blockchain.Neutron neutron, Blockchain.Block blockRolledBack, Printer printer)
   {
     List<string> hashesTX = await blockRolledBack.HashesTX;
 
-    await Task.Delay(TimeSpan.FromSeconds((hashesTX.IndexOf(chip.Hash) - 1) * SECONDS_STAGGER_RETURN));
+    await Task.Delay(TimeSpan.FromSeconds((hashesTX.IndexOf(neutron.Hash) - 1) * SECONDS_STAGGER_RETURN));
 
     if (FindCenter(printer, ItemsFlights) is not Point pointNozzle)
       return;
 
     List<Point> route = [pointNozzle];
 
-    foreach (Point point in new Control[] { FindControl(chip.Chain.BlocksAwaitingInsertion), PortHatch, FindControl(chip) }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
+    foreach (Point point in new Control[] { FindControl(neutron.Chain.BlocksAwaitingInsertion), PortHatch, FindControl(neutron) }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
       ExtendRoute(route, point);
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];

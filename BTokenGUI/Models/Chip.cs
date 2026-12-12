@@ -18,19 +18,12 @@ public partial class Blockchain
     [ObservableProperty]
     public partial long Value { get; set; }
 
-    public long Fee { get; }
-
-    [ObservableProperty]
-    public partial double FeeRelative { get; set; }
-
     [ObservableProperty]
     public partial TX TX { get; set; }
 
     public string Category { get; init; }
 
     public Anchor Anchor { get; }
-
-    public string IPPeerRelaying { get; }
 
     string NameBlockchain;
     bool IsLoadingTX;
@@ -56,23 +49,6 @@ public partial class Blockchain
 
       if (isPaired)
         BrushPair = CreateBrushPair(Hash);
-    }
-
-    public Chip(JsonElement tX)
-    {
-      Hash = tX.GetProperty("hash").GetString();
-      BrushPair = CreateBrushPair(Hash);
-      Fee = tX.GetProperty("fee").GetInt64();
-      TX = new TX(tX);
-
-      if (tX.TryGetProperty("ipPeerRelaying", out JsonElement iPPeerRelaying))
-        IPPeerRelaying = iPPeerRelaying.GetString();
-    }
-
-    public Chip(Chip chip)
-    {
-      BrushPair = chip.BrushPair;
-      FeeRelative = chip.FeeRelative;
     }
 
     [RelayCommand]

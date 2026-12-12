@@ -24,7 +24,7 @@ public partial class Blockchain : ObservableObject
   public partial List<Block> HeadersTree { get; set; } = [];
   [ObservableProperty]
   public partial List<GroupBlocks> GroupsBlockAwaitingInsertion { get; set; } = [];
-  public ObservableCollection<Chip> TXPool { get; } = [];
+  public ObservableCollection<Neutron> TXPool { get; } = [];
   public Tank Tank { get; }
   public Network Network { get; set; }
   [ObservableProperty]
@@ -143,7 +143,7 @@ public partial class Blockchain : ObservableObject
         if (IsPlaced)
           Flights.Add(new Good { BrushPair = Blocks.First(block => block.Hash == hash).BrushPair, Destination = iPsPeers, Chain = this });
 
-      foreach ((string hash, List<string> iPsPeers) in Network.TakeTXsSentNew(hashTX => !TXPool.Any(chip => chip.Hash == hashTX && chip.IsFlying)))
+      foreach ((string hash, List<string> iPsPeers) in Network.TakeTXsSentNew(hashTX => !TXPool.Any(neutron => neutron.Hash == hashTX && neutron.IsFlying)))
         if (IsPlaced)
           Flights.Add(new Good { BrushPair = Good.CreateBrushPair(hash), Destination = iPsPeers, Chain = this });
     }
@@ -211,10 +211,10 @@ public partial class Blockchain : ObservableObject
 
       case "tXsReturned":
         if (Flights.OfType<Block>().LastOrDefault(block => block.IsRolledBack && block.Chain == this) is Block blockRipped)
-          foreach (Chip chip in snapshotState.GetProperty("tXPool").EnumerateArray().Select(tXJSON => new Chip(tXJSON)).Where(chip => hashes.Contains(chip.Hash) && TXPool.All(chipPooled => chipPooled.Hash != chip.Hash)))
+          foreach (Neutron neutron in snapshotState.GetProperty("tXPool").EnumerateArray().Select(tXJSON => new Neutron(tXJSON)).Where(neutron => hashes.Contains(neutron.Hash) && TXPool.All(neutronPooled => neutronPooled.Hash != neutron.Hash)))
           {
-            Move(chip, blockRipped, TXPool, TXPool.Count);
-            goods.Add(chip);
+            Move(neutron, blockRipped, TXPool, TXPool.Count);
+            goods.Add(neutron);
           }
         break;
 
@@ -342,47 +342,47 @@ public partial class Blockchain : ObservableObject
     if (IsPlaced)
       BlocksTakingTXs.AddRange(blocksNew);
 
-    Dictionary<string, JsonElement> tXsWithoutChip = tXPool.EnumerateArray()
+    Dictionary<string, JsonElement> tXsWithoutNeutron = tXPool.EnumerateArray()
       .ToDictionary(tXJSON => tXJSON.GetProperty("hash").GetString());
 
-    List<Chip> chipsLeaving = [];
+    List<Neutron> neutronsLeaving = [];
     List<Block> blocksRipped = [.. Flights.OfType<Block>().Where(block => block.HashesTX != null)];
 
-    foreach (Chip chip in TXPool.ToList())
-      if (tXsWithoutChip.Remove(chip.Hash) || chip.IsFlying)
+    foreach (Neutron neutron in TXPool.ToList())
+      if (tXsWithoutNeutron.Remove(neutron.Hash) || neutron.IsFlying)
         continue;
-      else if (chip.IsExploding || !IsPlaced)
-        TXPool.Remove(chip);
+      else if (neutron.IsExploding || !IsPlaced)
+        TXPool.Remove(neutron);
       else
-        chipsLeaving.Add(chip);
+        neutronsLeaving.Add(neutron);
 
-    foreach (JsonElement tXJSON in tXsWithoutChip.Values)
+    foreach (JsonElement tXJSON in tXsWithoutNeutron.Values)
     {
-      Chip chip = new(tXJSON);
+      Neutron neutron = new(tXJSON);
 
-      if (chip.IPPeerRelaying != null)
-        Move(chip, chip.IPPeerRelaying, TXPool, TXPool.Count);
-      else if (blocksRipped.FirstOrDefault(block => block.HashesTX.IsCompletedSuccessfully && block.HashesTX.Result.Contains(chip.Hash)) is Block blockRipped)
-        Move(chip, blockRipped, TXPool, TXPool.Count);
+      if (neutron.IPPeerRelaying != null)
+        Move(neutron, neutron.IPPeerRelaying, TXPool, TXPool.Count);
+      else if (blocksRipped.FirstOrDefault(block => block.HashesTX.IsCompletedSuccessfully && block.HashesTX.Result.Contains(neutron.Hash)) is Block blockRipped)
+        Move(neutron, blockRipped, TXPool, TXPool.Count);
       else if (blocksRipped.All(block => block.HashesTX.IsCompleted))
-        TXPool.Add(chip);
+        TXPool.Add(neutron);
     }
 
-    long feeMax = TXPool.Select(chip => chip.Fee).DefaultIfEmpty().Max();
+    long feeMax = TXPool.Select(neutron => neutron.Fee).DefaultIfEmpty().Max();
 
-    foreach (Chip chip in TXPool)
-      chip.FeeRelative = feeMax == 0 ? 1 : (double)chip.Fee / feeMax;
+    foreach (Neutron neutron in TXPool)
+      neutron.FeeRelative = feeMax == 0 ? 1 : (double)neutron.Fee / feeMax;
 
     if (IsDepartingTXs || BlocksTakingTXs.Any(block => block.IsFlying))
       return;
 
-    if (chipsLeaving.Count > 0)
-      _ = DepartTXs(chipsLeaving, [.. BlocksTakingTXs]);
+    if (neutronsLeaving.Count > 0)
+      _ = DepartTXs(neutronsLeaving, [.. BlocksTakingTXs]);
 
     BlocksTakingTXs.Clear();
   }
 
-  async Task DepartTXs(List<Chip> chipsLeaving, List<Block> blocks)
+  async Task DepartTXs(List<Neutron> neutronsLeaving, List<Block> blocks)
   {
     IsDepartingTXs = true;
 
@@ -392,11 +392,11 @@ public partial class Blockchain : ObservableObject
       foreach (string hashTX in await LoadHashesTXBlock(block.Hash))
         blocksTX[hashTX] = block;
 
-    foreach (Chip chip in chipsLeaving)
-      if (blocksTX.TryGetValue(chip.Hash, out Block block))
-        Send(chip, TXPool, block);
+    foreach (Neutron neutron in neutronsLeaving)
+      if (blocksTX.TryGetValue(neutron.Hash, out Block block))
+        Send(neutron, TXPool, block);
       else
-        chip.IsExploding = true;
+        neutron.IsExploding = true;
 
     IsDepartingTXs = false;
   }
@@ -406,21 +406,21 @@ public partial class Blockchain : ObservableObject
     if (!IsPlaced)
       return;
 
-    foreach (Chip chip in (await LoadChipsBlock(candidate)).Where(chip => !chip.IsFlying))
+    foreach (Neutron neutron in (await LoadNeutronsBlock(candidate)).Where(neutron => !neutron.IsFlying))
     {
-      chip.IsFlying = true;
-      Flights.Add(new Chip(chip) { Origin = chip, Chain = this, IsFlying = true });
+      neutron.IsFlying = true;
+      Flights.Add(new Neutron(neutron) { Origin = neutron, Chain = this, IsFlying = true });
     }
   }
 
   async Task FeedPrinter(Block block)
   {
-    List<Chip> chips = await LoadChipsBlock(block);
+    List<Neutron> neutrons = await LoadNeutronsBlock(block);
 
-    foreach (Chip chip in chips)
-      Send(chip, TXPool, block);
+    foreach (Neutron neutron in neutrons)
+      Send(neutron, TXPool, block);
 
-    await Task.WhenAll(chips.Select(chip => chip.Arrival.Task).Append(block.Arrival.Task));
+    await Task.WhenAll(neutrons.Select(neutron => neutron.Arrival.Task).Append(block.Arrival.Task));
 
     Block blockAnchoring = BlockchainParent.Blocks.FirstOrDefault(blockParent => blockParent.HashesAnchorWinner.Contains(block.Hash));
 
@@ -428,11 +428,11 @@ public partial class Blockchain : ObservableObject
       await blockAnchoring.Landing.Task;
   }
 
-  async Task<List<Chip>> LoadChipsBlock(Block block)
+  async Task<List<Neutron>> LoadNeutronsBlock(Block block)
   {
     List<string> hashesTX = await LoadHashesTXBlock(block.Hash);
 
-    return [.. TXPool.Where(chip => hashesTX.Contains(chip.Hash) && !chip.IsExploding)];
+    return [.. TXPool.Where(neutron => hashesTX.Contains(neutron.Hash) && !neutron.IsExploding)];
   }
 
   async Task<List<string>> LoadHashesTXBlock(string hashBlock)
@@ -440,14 +440,14 @@ public partial class Blockchain : ObservableObject
     return [.. (await LoadTXsBlock(Name, hashBlock) ?? []).Select(tXJSON => tXJSON.GetProperty("hash").GetString())];
   }
 
-  void Send(Chip chip, ObservableCollection<Chip> origin, object destination)
+  void Send<T>(T good, ObservableCollection<T> origin, object destination) where T : Good
   {
-    origin.Remove(chip);
-    chip.Origin = origin;
-    chip.Destination = destination;
-    chip.Chain = this;
-    chip.IsFlying = true;
-    Flights.Add(chip);
+    origin.Remove(good);
+    good.Origin = origin;
+    good.Destination = destination;
+    good.Chain = this;
+    good.IsFlying = true;
+    Flights.Add(good);
   }
 
   void PlaceBlocks(JsonElement headers, ObservableCollection<Block> blocks, Action<Block, int> insert)
@@ -657,8 +657,8 @@ public partial class Blockchain : ObservableObject
       anchorReplacing.AnchorReplaced = null;
     }
 
-    if (good.Origin is Chip chip && TXPool.Contains(chip))
-      chip.IsFlying = false;
+    if (good.Origin is Neutron neutron && TXPool.Contains(neutron))
+      neutron.IsFlying = false;
 
     good.IsFlying = false;
     good.Origin = null;

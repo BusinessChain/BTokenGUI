@@ -1047,7 +1047,7 @@
         </Path>
       </Panel>
     </DataTemplate>
-    <DataTemplate x:Key="TemplateNeutron" x:DataType="models:Blockchain+Chip">
+    <DataTemplate x:Key="TemplateNeutron" x:DataType="models:Blockchain+Neutron">
       <Panel Width="32" Height="32" Classes.flying="{Binding IsFlying}" Classes.fading="{Binding IsExploding}">
         <Ellipse Width="7" Height="7" Fill="{Binding BrushPair}" Opacity="{Binding FeeRelative}">
           <Ellipse.Effect>
@@ -1263,6 +1263,9 @@
             </DataTemplate>
             <DataTemplate DataType="models:Blockchain+Chip">
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateChip}" />
+            </DataTemplate>
+            <DataTemplate DataType="models:Blockchain+Neutron">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateNeutron}" />
             </DataTemplate>
             <DataTemplate DataType="models:Blockchain+Block">
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateMiniature}" ClipToBounds="False" />
