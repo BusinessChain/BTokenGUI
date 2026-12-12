@@ -53,9 +53,6 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial string StateBackupLast { get; set; }
 
-  [ObservableProperty]
-  public partial string KeyPublicExtended { get; set; }
-
   string PathKey;
   string KeyPrivate;
   byte[] ChainCode;
@@ -126,7 +123,7 @@ public partial class Wallet : ObservableObject
     IndexDerivationNext = 0;
     Address = Crypto.ComputeHash160(KeyPublic).BinaryToBase58Check();
     AddressSource = null;
-    KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, KeyPublic);
+    Tank.KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, KeyPublic);
   }
 
   [RelayCommand]

@@ -15,11 +15,6 @@ public partial class WalletView : UserControl
     InitializeComponent();
   }
 
-  async void CopyKeyPublicExtended(object sender, RoutedEventArgs e)
-  {
-    await TopLevel.GetTopLevel(this).Clipboard.SetTextAsync(((MainViewModel)DataContext).Wallet.KeyPublicExtended);
-  }
-
   async void BackupKeys(object sender, RoutedEventArgs e)
   {
     IStorageFile file = await TopLevel.GetTopLevel(this).StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions

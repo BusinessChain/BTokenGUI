@@ -215,6 +215,8 @@ public partial class TankBToken : Tank
 
   public HashSet<string> HashesPayment { get; } = [];
 
+  public string KeyPublicExtended { get; set; }
+
   [ObservableProperty]
   public partial double? Level { get; set; }
 

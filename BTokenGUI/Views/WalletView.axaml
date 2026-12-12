@@ -7,11 +7,6 @@
   <Border Classes="Panel">
     <StackPanel Spacing="6" Margin="20" DataContext="{Binding Wallet}" x:DataType="models:Wallet">
       <SelectableTextBlock Text="Wallet" FontWeight="Bold" Margin="0,0,0,4" />
-      <SelectableTextBlock Text="{Binding Address, StringFormat='Address: {0}'}" TextWrapping="Wrap" />
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <SelectableTextBlock Grid.Column="0" Text="{Binding KeyPublicExtended, StringFormat='Extended public key: {0}'}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <Button Grid.Column="1" Content="Copy" Click="CopyKeyPublicExtended" VerticalAlignment="Center" />
-      </Grid>
       <SelectableTextBlock Text="Accounts" FontWeight="Bold" Margin="0,10,0,4" />
       <ListBox ItemsSource="{Binding Accounts}" SelectedValueBinding="{ReflectionBinding Address}" SelectedValue="{Binding AddressSource}">
         <ListBox.ItemTemplate>

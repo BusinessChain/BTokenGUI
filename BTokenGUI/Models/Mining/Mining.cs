@@ -18,8 +18,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   {
     ["address"] = nameof(AddressWithdrawal),
     ["fee"] = nameof(FeeWithdrawal),
-    ["budget"] = nameof(Budget),
-    ["keyPublicExtended"] = nameof(KeyPublicExtended)
+    ["budget"] = nameof(Budget)
   };
 
   static readonly Dictionary<string, string> TextsReasonIdle = new()
@@ -41,8 +40,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   long BudgetNode;
 
-  string KeyPublicExtendedNode;
-
   long CostAnchor;
 
   string ReasonIdle;
@@ -59,9 +56,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   [ObservableProperty]
   public partial decimal? Budget { get; set; }
-
-  [ObservableProperty]
-  public partial string KeyPublicExtended { get; set; }
 
   [ObservableProperty]
   public partial string Reason { get; set; }
@@ -151,7 +145,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     TankBToken.BlockReward = snapshotMiner.GetProperty("blockReward").GetInt64();
 
     BudgetNode = snapshotMiner.GetProperty("budget").GetInt64();
-    KeyPublicExtendedNode = snapshotMiner.GetProperty("keyPublicExtended").GetString();
     FeeAnchor = snapshotMiner.GetProperty("feeAnchor").GetInt64();
     CostAnchor = snapshotMiner.GetProperty("costAnchor").GetInt64();
     ReasonIdle = snapshotMiner.GetProperty("reasonIdle").GetString();
@@ -203,7 +196,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
       await SendRequestMiner("startMining", new Dictionary<string, object>
       {
         ["budget"] = Budget is decimal budget ? Math.Round(budget / COUNT_PERIODS_BUDGET_DAY) : null,
-        ["keyPublicExtended"] = KeyPublicExtended
+        ["keyPublicExtended"] = TankBToken.KeyPublicExtended
       });
   }
 
@@ -214,9 +207,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
     if (BudgetNode > 0)
       Budget = COUNT_PERIODS_BUDGET_DAY * BudgetNode;
-
-    if (KeyPublicExtendedNode != null)
-      KeyPublicExtended = KeyPublicExtendedNode;
 
     IsFormMinerOpen = true;
   }
