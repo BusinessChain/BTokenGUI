@@ -213,6 +213,8 @@ public partial class TankBToken : Tank
 
   static readonly int[] CountsCoinbaseLabeled = [1, 5, 10, 20, 50, 200];
 
+  public HashSet<string> HashesPayment { get; } = [];
+
   [ObservableProperty]
   public partial double? Level { get; set; }
 

@@ -43,7 +43,7 @@ public partial class MainViewModel : ObservableObject
 
   public Mining Mining { get; }
 
-  public Wallet Wallet { get; } = new();
+  public Wallet Wallet { get; }
 
   const int MILLISECONDS_INTERVAL_POLL_NODE = 1000;
   public const int SECONDS_AGE_MAX_BLOCKS = 3600;
@@ -58,6 +58,7 @@ public partial class MainViewModel : ObservableObject
     Mining = new();
     BlockchainBitcoin = new("Bitcoin", blockchainParent: null, tank: Mining.AnchorerBitcoin, flights: Mining.Flights);
     BlockchainBToken = new("BToken", blockchainParent: BlockchainBitcoin, tank: Mining.TankBToken, flights: Mining.Flights);
+    Wallet = new(Mining.TankBToken);
 
     _ = PollNode();
   }
@@ -159,7 +160,7 @@ public partial class MainViewModel : ObservableObject
 
         Wallet.DeriveKeysPrivateChild(miner);
 
-        await Wallet.UpdateBalance(miner, Mining.TankBToken).ConfigureAwait(false);
+        await Wallet.UpdateBalance(miner).ConfigureAwait(false);
 
         JsonElement tipBToken = blockchainsJSON.GetProperty("BToken").GetProperty("tip");
 

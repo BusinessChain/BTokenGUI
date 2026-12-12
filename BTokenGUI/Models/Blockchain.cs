@@ -362,7 +362,11 @@ public partial class Blockchain : ObservableObject
         Move(neutron, neutron.IPPeerRelaying, TXPool, TXPool.Count);
       else if (blocksRipped.FirstOrDefault(block => block.HashesTX.IsCompletedSuccessfully && block.HashesTX.Result.Contains(neutron.Hash)) is Block blockRipped)
         Move(neutron, blockRipped, TXPool, TXPool.Count);
-      else if (blocksRipped.All(block => block.HashesTX.IsCompleted))
+      else if (blocksRipped.Any(block => !block.HashesTX.IsCompleted))
+        continue;
+      else if (Tank is TankBToken tankBToken && tankBToken.HashesPayment.Contains(neutron.Hash))
+        Move(neutron, Tank, TXPool, TXPool.Count);
+      else
         TXPool.Add(neutron);
     }
 

@@ -183,6 +183,8 @@
     <StreamGeometry x:Key="GeometryCanisterBlocksAwaitingInsertion">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C239.916,-16.954 271,-58.988 271,-93.988 V-176.88 C271,-236.88 248.36,-281.31 234.36,-281.31 H221.86</StreamGeometry>
     <StreamGeometry x:Key="GeometryHoseNetwork">M224.713,3.199 C229.26,-1.348 234.598,-7.386 240.082,-14.468 C245.566,-21.55 251.191,-29.672 256.271,-38.371 C261.35,-47.071 265.886,-56.345 269.171,-65.756 C272.457,-75.167 274.5,-84.72 274.5,-93.988 V-176.88 C274.5,-191.005 273.265,-205.258 270.685,-219.149 C268.571,-230.527 265.467,-242.129 261.182,-252.89 C258.123,-260.57 253.913,-269.145 248.722,-275.62 C245.318,-279.866 240.185,-284.81 234.36,-284.81 C233.612,-284.81 232.863,-284.31 232.115,-284.31 A0.833,3.012 5.256 0 0 231.605,-278.31 C232.523,-278.31 233.442,-277.81 234.36,-277.81 C237.518,-277.81 241.479,-273.463 243.261,-271.241 C247.988,-265.345 251.895,-257.289 254.678,-250.3 C258.794,-239.966 261.773,-228.796 263.803,-217.87 C266.305,-204.401 267.5,-190.576 267.5,-176.88 V-93.988 C267.5,-85.756 265.658,-76.93 262.562,-68.063 C259.467,-59.196 255.127,-50.295 250.226,-41.901 C245.325,-33.507 239.864,-25.619 234.548,-18.754 C229.232,-11.889 224.055,-6.043 219.763,-1.751 A1.167,3.5 -45 0 0 224.713,3.199 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubePayment">M48.445,10 L53.778,4.667 C71.456,-13.011 102.54,-55.055 102.54,-90.045 V-144.11 C102.54,-204.11 83.67,-248.54 72,-248.54 H60.48</StreamGeometry>
+    <StreamGeometry x:Key="GeometryHosePayment">M56.253,7.142 C60.748,2.647 66.152,-3.462 71.622,-10.526 C77.08,-17.575 82.752,-25.768 87.811,-34.432 C92.867,-43.092 97.453,-52.483 100.711,-61.817 C103.975,-71.166 106.04,-80.932 106.04,-90.045 V-144.11 C106.04,-159.257 104.838,-173.552 102.868,-186.275 C100.894,-199.026 98.101,-210.488 94.968,-219.928 C91.817,-229.422 88.165,-237.278 84.605,-242.605 C80.909,-248.136 76.174,-252.04 72,-252.04 H60.48 A0.97,3.5 5.256 0 0 60.48,-245.04 H72 C73.661,-245.04 75.661,-243.39 78.785,-238.716 C82.045,-233.837 85.3,-226.836 88.324,-217.722 C91.368,-208.554 94.022,-197.659 95.95,-185.204 C97.883,-172.722 99.04,-158.963 99.04,-144.11 V-90.045 C99.04,-81.663 97.219,-73.052 94.102,-64.124 C90.981,-55.182 86.691,-46.397 81.766,-37.962 C76.843,-29.531 71.431,-21.712 66.088,-14.812 C60.758,-7.928 55.647,-2.152 51.303,2.192 A1.167,3.5 -45 0 0 56.253,7.142 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M56.22,65.77 L75.17,84.72 L53.11,106.78 L34.16,87.83 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBellMouth">M11.8,41 A12.2,4.6 0 1 1 36.2,41 A12.2,4.6 0 1 1 11.8,41 Z</StreamGeometry>
@@ -1808,6 +1810,25 @@
                   </ItemsControl>
                 </Panel>
               </ContentControl>
+              <Canvas Width="72" Height="68" Margin="0,20.79,-71.92,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False">
+                <Path Data="{StaticResource GeometryTubePayment}" Margin="-10,10,10,-10" Stroke="Black" StrokeThickness="7" Opacity="0.35">
+                  <Path.Effect>
+                    <BlurEffect Radius="8" />
+                  </Path.Effect>
+                </Path>
+                <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="47.314" Canvas.Top="10" />
+                <Path Data="{StaticResource GeometryHosePayment}" Fill="#8E959D" />
+                <Canvas Clip="{StaticResource GeometryHosePayment}">
+                  <Path Data="{StaticResource GeometryTubePayment}" Stroke="#3A3F46" StrokeThickness="6.73" Opacity="0.55" RenderTransform="translate(-2.02px,2.02px)" />
+                  <Path Data="{StaticResource GeometryTubePayment}" Stroke="#B8BEC5" StrokeThickness="5.16" RenderTransform="translate(0.52px,-0.52px)" />
+                  <Path Data="{StaticResource GeometryTubePayment}" Stroke="#D9DEE3" StrokeThickness="3.14" RenderTransform="translate(1.03px,-1.03px)" />
+                  <Path Data="{StaticResource GeometryTubePayment}" Stroke="#F4F6F8" StrokeThickness="1.03" Opacity="0.9" RenderTransform="translate(1.55px,-1.55px)" />
+                  <Path Data="{StaticResource GeometryTubePayment}" Stroke="#4A5058" StrokeThickness="7" StrokeDashArray="0.043,0.157" Opacity="0.55" />
+                  <Path Data="{StaticResource GeometryTubePayment}" Stroke="White" StrokeThickness="7" StrokeDashArray="0.036,0.164" StrokeDashOffset="-0.05" Opacity="0.6" />
+                </Canvas>
+                <Path Data="{StaticResource GeometryHosePayment}" Stroke="#3A3F46" StrokeThickness="0.3" StrokeJoin="Round" />
+                <Path Classes="tubePayment" Data="{StaticResource GeometryTubePayment}" />
+              </Canvas>
             </Panel>
           </StackPanel>
           <Canvas x:Name="CanvasFront" IsHitTestVisible="False" />

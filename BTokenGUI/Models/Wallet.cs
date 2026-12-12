@@ -66,14 +66,16 @@ public partial class Wallet : ObservableObject
   ILiteCollection<BsonDocument> StateStored;
   ILiteCollection<BsonDocument> HashesBlockScanned;
   string HashTipLast;
+  TankBToken Tank;
 
   const string ID_HEIGHT_SCANNED_LAST = "heightScannedLast";
   const string NAME_FIELD_VALUE = "value";
   public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "WalletGUI");
 
 
-  public Wallet()
+  public Wallet(TankBToken tank)
   {
+    Tank = tank;
     PathKey = Path.Combine(DirectoryWallet, "key");
 
     Directory.CreateDirectory(DirectoryWallet);
@@ -89,6 +91,9 @@ public partial class Wallet : ObservableObject
     TXsStored = liteDatabase.GetCollection<BsonDocument>("transactions");
     StateStored = liteDatabase.GetCollection<BsonDocument>("state");
     HashesBlockScanned = liteDatabase.GetCollection<BsonDocument>("hashesBlockScanned");
+
+    foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
+      Tank.HashesPayment.Add(payment["_id"].AsString);
   }
 
   List<string> LoadKeysPrivate()
@@ -141,6 +146,8 @@ public partial class Wallet : ObservableObject
 
       string hash = tXUnsigned.GetProperty("hash").GetString();
       string signature = Convert.ToHexString(Crypto.GetSignature(keyPrivate, Convert.FromHexString(tXUnsigned.GetProperty("dataToBeSigned").GetString())));
+
+      Tank.HashesPayment.Add(hash);
 
       await SubmitPayment(tXUnsigned.GetProperty("tXUnsigned").GetString(), signature);
 
@@ -245,7 +252,7 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  internal async Task UpdateBalance(JsonElement miner, TankBToken tank)
+  internal async Task UpdateBalance(JsonElement miner)
   {
     string addressSource = AddressSource ?? Address;
     JsonElement balanceMain = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = Address }).ConfigureAwait(false);
@@ -266,8 +273,8 @@ public partial class Wallet : ObservableObject
     {
       if (balancesAccount == null)
       {
-        tank.Funds = null;
-        tank.Level = null;
+        Tank.Funds = null;
+        Tank.Level = null;
       }
       else
       {
@@ -289,8 +296,8 @@ public partial class Wallet : ObservableObject
           AddressSource = Address;
 
         long funds = balancesAccount.Sum(b => b.Balance);
-        tank.Funds = funds;
-        tank.Level = (double)funds / (funds + 10 * tank.BlockReward);
+        Tank.Funds = funds;
+        Tank.Level = (double)funds / (funds + 10 * Tank.BlockReward);
       }
 
       if (balance.ValueKind == JsonValueKind.Null)

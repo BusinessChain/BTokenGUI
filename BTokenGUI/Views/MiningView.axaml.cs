@@ -722,6 +722,23 @@ public partial class MiningView : UserControl
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
 
+    if (good.Origin is TankBToken)
+    {
+      if (FindCenter(ItemsLiquid.FindAncestorOfType<ContentControl>(), ItemsFlights) is Point pointTank)
+      {
+        List<Point> routePayment = [pointTank];
+
+        foreach (Point point in TraceRoutePath("tubePayment", blockchain, ItemsFlights))
+          ExtendRoute(routePayment, point);
+
+        await FlowIntoTXPool((ContentPresenter)container, (Blockchain.Neutron)good, routePayment);
+      }
+
+      blockchain.Land(good);
+
+      return;
+    }
+
     if (good.Origin is Blockchain.Anchor or Tank || good.Destination is List<string>)
     {
       if (good.Origin != null)
@@ -1161,14 +1178,17 @@ public partial class MiningView : UserControl
     if (FindCenter(printer, ItemsFlights) is not Point pointNozzle)
       return;
 
-    List<Point> route = [pointNozzle];
+    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
 
+    await FlowIntoTXPool(container, neutron, [pointNozzle]);
+  }
+
+  Task FlowIntoTXPool(ContentPresenter container, Blockchain.Neutron neutron, List<Point> route)
+  {
     foreach (Point point in new Control[] { FindControl(neutron.Chain.BlocksAwaitingInsertion), PortHatch, FindControl(neutron) }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
       ExtendRoute(route, point);
 
-    container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronBitcoin"];
-
-    await FlowRoute(container, route, isCondensing: true);
+    return FlowRoute(container, route, isCondensing: true);
   }
 
   async Task ReturnAnchor(ContentPresenter container, Blockchain.Anchor anchor, Blockchain.Block blockRolledBack)
