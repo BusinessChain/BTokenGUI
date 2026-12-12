@@ -184,7 +184,7 @@
     <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C239.916,-16.954 271,-58.988 271,-93.988 V-176.88 C271,-236.88 248.36,-281.31 234.36,-281.31 H221.86</StreamGeometry>
     <StreamGeometry x:Key="GeometryHoseNetwork">M224.713,3.199 C229.26,-1.348 234.598,-7.386 240.082,-14.468 C245.566,-21.55 251.191,-29.672 256.271,-38.371 C261.35,-47.071 265.886,-56.345 269.171,-65.756 C272.457,-75.167 274.5,-84.72 274.5,-93.988 V-176.88 C274.5,-191.005 273.265,-205.258 270.685,-219.149 C268.571,-230.527 265.467,-242.129 261.182,-252.89 C258.123,-260.57 253.913,-269.145 248.722,-275.62 C245.318,-279.866 240.185,-284.81 234.36,-284.81 C233.612,-284.81 232.863,-284.31 232.115,-284.31 A0.833,3.012 5.256 0 0 231.605,-278.31 C232.523,-278.31 233.442,-277.81 234.36,-277.81 C237.518,-277.81 241.479,-273.463 243.261,-271.241 C247.988,-265.345 251.895,-257.289 254.678,-250.3 C258.794,-239.966 261.773,-228.796 263.803,-217.87 C266.305,-204.401 267.5,-190.576 267.5,-176.88 V-93.988 C267.5,-85.756 265.658,-76.93 262.562,-68.063 C259.467,-59.196 255.127,-50.295 250.226,-41.901 C245.325,-33.507 239.864,-25.619 234.548,-18.754 C229.232,-11.889 224.055,-6.043 219.763,-1.751 A1.167,3.5 -45 0 0 224.713,3.199 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubePayment">M48.445,10 L53.778,4.667 C71.456,-13.011 102.54,-55.055 102.54,-90.045 V-144.11 C102.54,-204.11 83.67,-248.54 72,-248.54 H60.48</StreamGeometry>
-    <StreamGeometry x:Key="GeometryHosePayment">M56.253,7.142 C60.748,2.647 66.152,-3.462 71.622,-10.526 C77.08,-17.575 82.752,-25.768 87.811,-34.432 C92.867,-43.092 97.453,-52.483 100.711,-61.817 C103.975,-71.166 106.04,-80.932 106.04,-90.045 V-144.11 C106.04,-159.257 104.838,-173.552 102.868,-186.275 C100.894,-199.026 98.101,-210.488 94.968,-219.928 C91.817,-229.422 88.165,-237.278 84.605,-242.605 C80.909,-248.136 76.174,-252.04 72,-252.04 H60.48 A0.97,3.5 5.256 0 0 60.48,-245.04 H72 C73.661,-245.04 75.661,-243.39 78.785,-238.716 C82.045,-233.837 85.3,-226.836 88.324,-217.722 C91.368,-208.554 94.022,-197.659 95.95,-185.204 C97.883,-172.722 99.04,-158.963 99.04,-144.11 V-90.045 C99.04,-81.663 97.219,-73.052 94.102,-64.124 C90.981,-55.182 86.691,-46.397 81.766,-37.962 C76.843,-29.531 71.431,-21.712 66.088,-14.812 C60.758,-7.928 55.647,-2.152 51.303,2.192 A1.167,3.5 -45 0 0 56.253,7.142 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryHosePayment">M56.253,7.142 C60.748,2.647 66.152,-3.462 71.622,-10.526 C77.08,-17.575 82.752,-25.768 87.811,-34.432 C92.867,-43.092 97.453,-52.483 100.711,-61.817 C103.975,-71.166 106.04,-80.932 106.04,-90.045 V-144.11 C106.04,-159.257 104.838,-173.552 102.868,-186.275 C100.894,-199.026 98.101,-210.488 94.968,-219.928 C91.817,-229.422 88.165,-237.278 84.605,-242.605 C80.909,-248.136 76.174,-252.04 72,-252.04 C71.578,-252.04 71.157,-251.54 70.735,-251.54 A0.833,3.012 5.256 0 0 70.225,-245.54 C70.817,-245.54 71.408,-245.04 72,-245.04 C73.661,-245.04 75.661,-243.39 78.785,-238.716 C82.045,-233.837 85.3,-226.836 88.324,-217.722 C91.368,-208.554 94.022,-197.659 95.95,-185.204 C97.883,-172.722 99.04,-158.963 99.04,-144.11 V-90.045 C99.04,-81.663 97.219,-73.052 94.102,-64.124 C90.981,-55.182 86.691,-46.397 81.766,-37.962 C76.843,-29.531 71.431,-21.712 66.088,-14.812 C60.758,-7.928 55.647,-2.152 51.303,2.192 A1.167,3.5 -45 0 0 56.253,7.142 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M56.22,65.77 L75.17,84.72 L53.11,106.78 L34.16,87.83 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBellMouth">M11.8,41 A12.2,4.6 0 1 1 36.2,41 A12.2,4.6 0 1 1 11.8,41 Z</StreamGeometry>
@@ -340,7 +340,7 @@
                 </LinearGradientBrush>
               </Path.Fill>
             </Path>
-            <Path x:Name="PathLatch" Data="M-11.7,-2.6 C-11.2,-2.6 -10.75,-1.71 -10.232,-1.486 C-9.649,-1.216 -8.811,-1.009 -7.78,-0.83 C-6.828,-0.665 -5.712,-0.522 -4.5,-0.37 C-3.21,-0.208 -2.15,1.05 -1.75,1.8 Q-1.42,2.42 -1.2,1.95 C-1.12,1.5 -1.42,1.1 -1,0.68 Q-0.72,0.38 -0.2,0.392 A11,3.143 0 0 0 3.9,0.189 A0.6,0.6 0 0 1 4.5,0.789 C4.5,1.12 4.3,1.4 3.85,1.44 Q3.42,1.47 3.251,1.335 A0.55,0.55 0 0 0 2.25,1.65 L2.25,2 Q0.95,2.65 0.881,4.211 A1.15,1.15 0 1 1 -1.111,4.652 C-1.5,3.85 -2.9,1.5 -4.5,1.03 C-5.712,0.878 -6.828,0.735 -7.78,0.57 C-8.811,0.391 -9.649,0.184 -10.232,-0.086 C-10.7,-0.3 -10.95,-0.75 -11.1,-1 C-11.25,-1.15 -11.4,-1.2 -11.7,-1.2 L-15.6,-1.2 A1.6,0.46 0 0 1 -17.2,-1.66 L-17.2,-4.44 A1.6,0.46 0 0 1 -15.6,-4.9 L-11.2,-4.9">
+            <Path x:Name="PathLatch" Data="M-11.7,-2.6 C-11.2,-2.6 -10.75,-1.71 -10.232,-1.486 C-9.649,-1.216 -8.811,-1.009 -7.78,-0.83 C-6.828,-0.665 -5.712,-0.522 -4.5,-0.37 C-3.21,-0.208 -2.15,1.05 -1.75,1.8 Q-1.42,2.42 -1.2,1.95 C-1.12,1.5 -1.42,1.1 -1,0.68 Q-0.72,0.38 -0.2,0.392 A11,3.143 0 0 0 3.9,0.189 A0.6,0.6 0 0 1 4.5,0.789 C4.5,1.12 4.3,1.4 3.85,1.44 Q3.42,1.47 3.2,1.55 A0.4,0.4 0 0 0 2.42,1.7 L2.42,2 Q0.95,2.65 0.881,4.211 A1.15,1.15 0 1 1 -1.111,4.652 C-1.5,3.85 -2.9,1.5 -4.5,1.03 C-5.712,0.878 -6.828,0.735 -7.78,0.57 C-8.811,0.391 -9.649,0.184 -10.232,-0.086 C-10.7,-0.3 -10.95,-0.75 -11.1,-1 C-11.25,-1.15 -11.4,-1.2 -11.7,-1.2 L-15.6,-1.2 A1.6,0.46 0 0 1 -17.2,-1.66 L-17.2,-4.44 A1.6,0.46 0 0 1 -15.6,-4.9 L-11.2,-4.9">
               <Path.Fill>
                 <LinearGradientBrush StartPoint="-11.2,0" EndPoint="11.2,0">
                   <GradientStop Offset="0" Color="#444A54" />
@@ -360,7 +360,6 @@
             <Path Data="M-17.2,-3.06 A1.6,0.46 0 0 0 -15.6,-2.6 L-11.7,-2.6" Stroke="#1E232B" StrokeThickness="0.3" StrokeLineCap="Round" />
             <Path Data="{Binding #PathLatch.Data}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
             <Path Data="M1.4,0.587 A11,3.143 0 0 0 3.75,0.425 M4.27,0.95 Q4.25,1.17 3.95,1.24 M0.893,4.625 A0.95,0.95 0 0 1 0.823,5.425" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.3" />
-            <Path Data="M2.32,1.58 A0.48,0.48 0 1 1 3.28,1.58 A0.48,0.48 0 1 1 2.32,1.58 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.25" />
             <Path Data="M-0.7,4.95 A0.7,0.7 0 1 1 0.7,4.95 A0.7,0.7 0 1 1 -0.7,4.95 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.25" />
             <Path Data="M-0.441,5.185 L0.441,4.715" Stroke="#1E232B" StrokeThickness="0.2" StrokeLineCap="Round" />
           </Canvas>
@@ -376,13 +375,16 @@
             <Path Data="M25,61.453 A11,3.143 0 0 0 47,61.453 V68 A11,3.143 0 0 1 25,68 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
             <Path Data="M27.57,65.69 V68.72 M31.35,66.18 V69.55 M36,66.37 V69.84 M40.65,66.18 V69.55 M44.43,65.69 V68.72" Stroke="#1E232B" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
             <Path Data="M28.02,65.69 V68.72 M31.8,66.18 V69.55 M36.45,66.37 V69.84 M41.1,66.18 V69.55 M44.88,65.69 V68.72" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.4" />
+            <Path Data="M38.521,69.597 A0.28,0.28 0 0 1 39.079,69.563 L39.129,70.363 A0.28,0.28 0 0 1 38.571,70.397 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.1" StrokeJoin="Round" />
             <ContentPresenter Content="{TemplateBinding Content}" ClipToBounds="False" />
+            <Path Data="M38.152,70.436 A0.7,0.7 0 0 1 39.548,70.324 L39.568,70.574 A0.7,0.7 0 0 1 38.172,70.686 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.1" StrokeJoin="Round" />
+            <Path Data="M38.17,70.63 A0.7,0.7 0 1 1 39.57,70.63 A0.7,0.7 0 1 1 38.17,70.63 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.1" />
             <Path Data="M20,60 A16,4.571 0 0 0 52,60 V61.453 A16,4.571 0 0 1 20,61.453 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
           </Panel>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
-    <ControlTheme x:Key="ThemeTubeFlange" TargetType="TemplatedControl">
+    <ControlTheme x:Key="ThemeGland" TargetType="TemplatedControl">
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="ClipToBounds" Value="False" />
@@ -390,10 +392,22 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Canvas>
-            <Path Data="M1.588,-5.749 H0.488 A1.596,5.772 5.256 0 0 -0.488,5.749 H0.612 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-            <Path Data="M1.588,-5.749 A1.596,5.772 5.256 1 1 0.612,5.749 A1.596,5.772 5.256 1 1 1.588,-5.749 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-            <Path Data="M0.961,-4.763 A0.14,0.5 5.256 1 1 1.239,-4.737 A0.14,0.5 5.256 1 1 0.961,-4.763 Z M0.961,4.737 A0.14,0.5 5.256 1 1 1.239,4.763 A0.14,0.5 5.256 1 1 0.961,4.737 Z" Fill="#1A1E25" />
-            <Path Data="M1.938,-5.601 A1.596,5.772 5.256 0 1 2.775,-1.675" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
+            <Path Data="M0.568,-6.69 A1.858,6.716 5.256 0 0 -0.568,6.69 L-0.068,6.69 A1.858,6.716 5.256 0 0 1.068,-6.69 Z" Fill="#1A1E25" Stroke="#0E1114" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M1.803,-7.188 L-0.401,-5.744 L2.145,-5.744 L4.349,-7.188 Z" Fill="#CCD4DF" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M-0.401,-5.744 L-1.704,1.443 L0.842,1.443 L2.145,-5.744 Z" Fill="#949EAC" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M-1.704,1.443 L-0.803,7.188 L1.743,7.188 L0.842,1.443 Z" Fill="#525C6A" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M5.25,-1.443 L3.947,5.744 L1.743,7.188 L0.842,1.443 L2.145,-5.744 L4.349,-7.188 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M3.49,-5.227 A1.451,5.247 5.256 0 0 2.602,5.227 L3.906,5.227 A1.451,5.247 5.256 0 0 4.794,-5.227 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M3.816,-5.227 A1.451,5.247 5.256 0 0 2.928,5.227 M4.142,-5.227 A1.451,5.247 5.256 0 0 3.254,5.227 M4.468,-5.227 A1.451,5.247 5.256 0 0 3.58,5.227" Stroke="#1E232B" StrokeThickness="0.25" Opacity="0.7" />
+            <Path Data="M3.936,-5.227 A1.451,5.247 5.256 0 0 3.048,5.227 M4.262,-5.227 A1.451,5.247 5.256 0 0 3.374,5.227 M4.588,-5.227 A1.451,5.247 5.256 0 0 3.7,5.227" Stroke="White" StrokeThickness="0.2" Opacity="0.35" />
+            <Path Data="M4.281,-6.394 L2.611,-1.297 L4.874,-1.297 L6.544,-6.394 Z" Fill="#AEB6C3" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M2.611,-1.297 L2.68,5.097 L4.943,5.097 L4.874,-1.297 Z" Fill="#66707E" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M2.68,5.097 L4.419,6.394 L6.682,6.394 L4.943,5.097 Z" Fill="#444E5C" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M8.352,1.297 L6.682,6.394 L4.943,5.097 L4.874,-1.297 L6.544,-6.394 L8.284,-5.097 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
+            <Path Data="M7.11,-5.854 A1.625,5.877 5.256 0 0 6.116,5.854 L6.716,5.854 C8.103,5.854 9.402,5.275 10.11,4.042 C10.732,2.961 11.028,1.362 11.142,0.155 C11.255,-1.034 11.268,-2.676 10.872,-3.841 C10.392,-5.256 9.136,-5.854 7.71,-5.854 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+            <Path Data="M10.337,-3.972 A1.103,3.988 5.256 1 1 9.663,3.972 A1.103,3.988 5.256 1 1 10.337,-3.972 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.2" />
+            <Path Data="M10.306,-3.606 A1.001,3.621 5.256 1 1 9.694,3.606 A1.001,3.621 5.256 1 1 10.306,-3.606 Z" Fill="#14171B" />
+            <Path Data="M8.2,-5.38 C9.2,-5.36 10.05,-4.85 10.42,-3.7" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
           </Canvas>
         </ControlTemplate>
       </Setter>
@@ -1744,28 +1758,11 @@
                   </Panel>
                 </ContentControl>
                 <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" Command="{Binding OpenFormCanisterBlocksAwaitingInsertionCommand}" Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Width="180.4" Height="90.3" Margin="35,-351.95,0,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                <TemplatedControl Theme="{StaticResource ThemeTubeFlange}" Margin="210.1,70.64,0,0" />
+                <TemplatedControl Theme="{StaticResource ThemeGland}" Margin="211.2,70.64,0,0" />
               </Panel>
               <Canvas Width="0" Height="0" Margin="0,117.27,162.56,0" HorizontalAlignment="Right" VerticalAlignment="Top" ZIndex="1" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
                 <TemplatedControl Theme="{StaticResource ThemeTubeFlangeAngled}" Canvas.Left="215.774" Canvas.Top="6.057" />
-                <Canvas Canvas.Left="221.86" Canvas.Top="-281.31">
-                  <Path Data="M0.568,-6.69 A1.858,6.716 5.256 0 0 -0.568,6.69 L-0.068,6.69 A1.858,6.716 5.256 0 0 1.068,-6.69 Z" Fill="#1A1E25" Stroke="#0E1114" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M1.803,-7.188 L-0.401,-5.744 L2.145,-5.744 L4.349,-7.188 Z" Fill="#CCD4DF" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M-0.401,-5.744 L-1.704,1.443 L0.842,1.443 L2.145,-5.744 Z" Fill="#949EAC" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M-1.704,1.443 L-0.803,7.188 L1.743,7.188 L0.842,1.443 Z" Fill="#525C6A" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M5.25,-1.443 L3.947,5.744 L1.743,7.188 L0.842,1.443 L2.145,-5.744 L4.349,-7.188 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M3.49,-5.227 A1.451,5.247 5.256 0 0 2.602,5.227 L3.906,5.227 A1.451,5.247 5.256 0 0 4.794,-5.227 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M3.816,-5.227 A1.451,5.247 5.256 0 0 2.928,5.227 M4.142,-5.227 A1.451,5.247 5.256 0 0 3.254,5.227 M4.468,-5.227 A1.451,5.247 5.256 0 0 3.58,5.227" Stroke="#1E232B" StrokeThickness="0.25" Opacity="0.7" />
-                  <Path Data="M3.936,-5.227 A1.451,5.247 5.256 0 0 3.048,5.227 M4.262,-5.227 A1.451,5.247 5.256 0 0 3.374,5.227 M4.588,-5.227 A1.451,5.247 5.256 0 0 3.7,5.227" Stroke="White" StrokeThickness="0.2" Opacity="0.35" />
-                  <Path Data="M4.281,-6.394 L2.611,-1.297 L4.874,-1.297 L6.544,-6.394 Z" Fill="#AEB6C3" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M2.611,-1.297 L2.68,5.097 L4.943,5.097 L4.874,-1.297 Z" Fill="#66707E" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M2.68,5.097 L4.419,6.394 L6.682,6.394 L4.943,5.097 Z" Fill="#444E5C" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M8.352,1.297 L6.682,6.394 L4.943,5.097 L4.874,-1.297 L6.544,-6.394 L8.284,-5.097 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
-                  <Path Data="M7.11,-5.854 A1.625,5.877 5.256 0 0 6.116,5.854 L6.716,5.854 C8.103,5.854 9.402,5.275 10.11,4.042 C10.732,2.961 11.028,1.362 11.142,0.155 C11.255,-1.034 11.268,-2.676 10.872,-3.841 C10.392,-5.256 9.136,-5.854 7.71,-5.854 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                  <Path Data="M10.337,-3.972 A1.103,3.988 5.256 1 1 9.663,3.972 A1.103,3.988 5.256 1 1 10.337,-3.972 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.2" />
-                  <Path Data="M10.306,-3.606 A1.001,3.621 5.256 1 1 9.694,3.606 A1.001,3.621 5.256 1 1 10.306,-3.606 Z" Fill="#14171B" />
-                  <Path Data="M8.2,-5.38 C9.2,-5.36 10.05,-4.85 10.42,-3.7" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
-                </Canvas>
+                <TemplatedControl Theme="{StaticResource ThemeGland}" Canvas.Left="221.86" Canvas.Top="-281.31" />
                 <Path Data="{StaticResource GeometryHoseNetwork}" Fill="#8E959D" />
                 <Canvas Clip="{StaticResource GeometryHoseNetwork}">
                   <Path Data="{StaticResource GeometryTubeNetwork}" Stroke="#3A3F46" StrokeThickness="6.73" Opacity="0.55" RenderTransform="translate(-2.02px,2.02px)" />
