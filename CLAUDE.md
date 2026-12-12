@@ -7,6 +7,7 @@ The GUI is the picture of a machine that shows every mechanism of BTokenCore as 
 - A virtual method returning Task whose base implementation does nothing is declared async with an empty body, as ServeInventoryToken in GetDataMessage: `protected virtual async Task ServeInventoryToken(Peer peer, Inventory inventory) { }`, never with `return Task.CompletedTask;`.
 - In forms and panels, a field's label generally stands to the right of its field, so that the fields stay vertically aligned with each other.
 - A form closes with an X button in its top right corner, never with a "Close" button.
+- A setting that takes effect only after a restart of the node shows the user a hint saying so, as long as the setting differs from the one the node runs with.
 
 # Verification
 
