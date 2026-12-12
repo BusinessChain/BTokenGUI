@@ -1362,8 +1362,8 @@
       </RadialGradientBrush>
     </Border.Background>
     <Panel>
-      <ScrollViewer VerticalScrollBarVisibility="Hidden" IsVisible="{Binding IsMachineVisible}">
-        <Panel x:Name="PanelMachine">
+      <Viewbox IsVisible="{Binding IsMachineVisible}">
+        <Panel x:Name="PanelMachine" Width="470">
           <Panel.Styles>
             <Style Selector="Path.aluminum">
               <Setter Property="Fill" Value="{StaticResource BrushAluminum}" />
@@ -1397,7 +1397,7 @@
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateMiniature}" ClipToBounds="False" />
             </DataTemplate>
           </Panel.DataTemplates>
-          <StackPanel Margin="20,0,41,91.5294" VerticalAlignment="Center" UseLayoutRounding="False">
+          <StackPanel Margin="20,0,41,91.5294" UseLayoutRounding="False">
             <ItemsControl x:Name="ItemsBlocksBitcoin" Classes="pedestal reel" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBitcoin}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,187.52,40.6,10">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
@@ -1879,7 +1879,7 @@
             <Path Stroke="White" StrokeThickness="1" StrokeJoin="Round" />
           </Canvas>
         </Panel>
-      </ScrollViewer>
+      </Viewbox>
       <Panel Width="48" Height="48" Margin="0,2,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="rotate(38deg)" DataContext="{Binding BlockchainBitcoin}" x:DataType="models:Blockchain" Classes.glowing="{Binding IsBellOn}">
         <Path Classes="glow" Data="{StaticResource GeometryBell}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
           <Path.Effect>
