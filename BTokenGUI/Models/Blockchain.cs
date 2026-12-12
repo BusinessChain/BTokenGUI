@@ -36,7 +36,7 @@ public partial class Blockchain : ObservableObject
   [ObservableProperty]
   public partial bool IsFormCanisterBlocksAwaitingInsertionOpen { get; set; }
   [ObservableProperty]
-  public partial bool IsBellOn { get; set; } = !File.Exists(PathBell) || bool.Parse(File.ReadAllText(PathBell));
+  public partial bool IsBellOn { get; set; } = LoadIsBellOn();
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(ShiftBlockRailCommand))]
   public partial Block BlockRail { get; set; }
@@ -52,7 +52,7 @@ public partial class Blockchain : ObservableObject
   bool IsDepartingTXs;
   HashSet<string> HashesBlockPurged = [];
   JsonElement SnapshotState;
-  static readonly string PathBell = Path.Combine(Wallet.DirectoryWallet, "bell");
+  static readonly string PathBell = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "GUI", "mining");
 
 
   public Blockchain(string name, Blockchain blockchainParent, Tank tank, ObservableCollection<Good> flights)
@@ -117,9 +117,20 @@ public partial class Blockchain : ObservableObject
     IsFormCanisterBlocksAwaitingInsertionOpen = false;
   }
 
+  static bool LoadIsBellOn()
+  {
+    if (!File.Exists(PathBell))
+      return true;
+
+    using JsonDocument document = JsonDocument.Parse(File.ReadAllText(PathBell));
+
+    return !document.RootElement.TryGetProperty("isBell", out JsonElement isBell) || isBell.GetBoolean();
+  }
+
   partial void OnIsBellOnChanged(bool value)
   {
-    File.WriteAllText(PathBell, value.ToString());
+    Directory.CreateDirectory(Path.GetDirectoryName(PathBell));
+    File.WriteAllText(PathBell, JsonSerializer.Serialize(new Dictionary<string, bool> { ["isBell"] = value }));
   }
 
   public void Update(JsonElement snapshotState)
