@@ -180,8 +180,8 @@
     <StreamGeometry x:Key="GeometryMinerGlow">M101.45,26 H153.45 A8.8,44 0 0 1 153.45,114 H101.45 A8.8,44 0 0 1 101.45,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPickaxe">F1 M122.71,86.56 L124.51,88.02 L123.10,90.51 L121.74,92.9 L120.40,95.17 L119.10,97.32 L117.83,99.33 L116.58,101.18 L115.36,102.89 A1.34,1.34 0 0 1 112.98,101.7 L114.28,99.92 L115.61,98 L116.97,95.94 L118.35,93.76 L119.77,91.46 L121.22,89.05 Z M112.32,82.79 L114.49,82.46 L116.44,82.5 L118.28,82.76 L120.00,83.22 L121.60,83.85 L123.12,84.68 L124.52,85.69 L125.81,86.9 L126.98,88.29 L128.08,89.83 L129.08,91.49 L130.00,93.28 L130.83,95.18 L131.49,97.26 L130.24,96.12 L129.03,94.87 L127.81,93.63 L126.56,92.41 L125.27,91.24 L123.95,90.12 L122.59,89.03 L121.22,87.98 L119.82,86.97 L118.38,86.04 L116.89,85.17 L115.36,84.38 L113.82,83.62 Z M123.24,84.62 L125.80,86.74 Q126.24,87.1 125.98,87.55 L125.09,89.09 L124.21,90.6 Q123.95,91.03 123.52,90.7 L120.91,88.69 Q120.48,88.34 120.73,87.89 L121.63,86.32 L122.55,84.73 Q122.82,84.25 123.24,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanisterBlocksAwaitingInsertion">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C224.07,-1.11 226.19,-1.36 227.29,-1.36 C231.82,-1.36 234.1,2.63 235.73,5.46 C239.4,11.85 244.21,19.94 254.94,19.94 C263.77,19.94 268.75,14.19 270.26,12.22 C274.96,6.08 276.13,-2.63 277.36,-10.34 C281.12,-33.79 283.86,-57.55 283.86,-81.31 C283.86,-124.78 274.96,-189.79 267.86,-225.31 C265.3,-238.11 257.2,-281.31 234.36,-281.31 H221.86</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTubePayment">M48.445,10.538 L53.778,5.205 C55.7,3.28 57.92,3.03 59.05,3.03 C63.53,3.03 65.58,6.59 67.1,9.2 C72.13,17.84 76.79,23.02 85.88,23.02 C93.57,23.02 101.95,18.66 109.21,7.48 C119.25,-7.99 121.38,-25.99 121.38,-48.54 C121.38,-92.01 112.48,-157.02 105.38,-192.54 C102.82,-205.34 94.72,-248.54 71.88,-248.54 H59.38</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C223.52,-0.56 225,-0.73 225.77,-0.73 C228.95,-0.73 230.54,2.06 231.68,4.04 C234.25,8.51 237.62,14.18 245.13,14.18 C251.31,14.18 254.8,10.15 255.85,8.77 C259.14,4.47 259.96,-1.62 260.82,-7.02 C264.52,-30.22 265.51,-53.53 264.58,-77.38 C263.45,-106.44 259.47,-136.3 256.98,-162.88 C255.4,-179.78 254.41,-195.35 254.58,-217.38 C254.79,-244.46 256.74,-281.31 234.4,-281.31 H221.86</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTubePayment">M48.445,10.538 L53.778,5.205 C55.12,3.86 56.68,3.68 57.47,3.68 C60.6,3.68 62.04,6.17 63.1,8 C66.62,14.05 69.89,17.68 76.25,17.68 C81.63,17.68 87.5,14.62 92.58,6.8 C102.36,-8.27 101.83,-28.14 100.1,-46.56 C98.56,-63.02 96.06,-78.33 94.5,-94.36 C92.57,-114.12 92.05,-134.97 91,-153.56 C90.29,-166.12 89.33,-177.64 89.3,-193.56 C89.25,-216.49 91.12,-248.54 71.9,-248.54 H59.38</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M56.22,65.77 L75.17,84.72 L53.11,106.78 L34.16,87.83 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxInbound">M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,7.67 L66.8,9.36 L83.16,36.03 L83.16,87.74 L66.89,109.38 L59.82,110.76 L-2.53,98.37 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryBell">M21.5,7 A2.5,2.5 0 0 1 26.5,7 L25.6,18.6 H26.8 V21 C29.4,21.6 30.6,23.4 30.6,26 C30.6,33 32.5,37.5 37.5,41 A13.5,5.4 0 0 1 10.5,41 C15.5,37.5 17.4,33 17.4,26 C17.4,23.4 18.6,21.6 21.2,21 V18.6 H22.4 Z</StreamGeometry>
@@ -1397,8 +1397,8 @@
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateMiniature}" ClipToBounds="False" />
             </DataTemplate>
           </Panel.DataTemplates>
-          <StackPanel Margin="20,0,41,91.5294" UseLayoutRounding="False">
-            <ItemsControl x:Name="ItemsBlocksBitcoin" Classes="pedestal reel" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBitcoin}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,187.52,40.6,10">
+          <StackPanel Margin="44.48,0,16.52,91.5294" UseLayoutRounding="False">
+            <ItemsControl x:Name="ItemsBlocksBitcoin" Classes="pedestal reel" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBitcoin}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-44.48,187.52,40.6,10">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
                   <views:BlockBitcoin />
@@ -1815,7 +1815,7 @@
                 <Path Classes="tubeNetwork" Data="{StaticResource GeometryTubeNetwork}" />
               </Canvas>
             </Grid>
-            <ItemsControl x:Name="ItemsBlocksBToken" Classes="pedestal reel retracted" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-20,39.0652,40.6,38">
+            <ItemsControl x:Name="ItemsBlocksBToken" Classes="pedestal reel retracted" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBToken}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-44.48,39.0652,40.6,38">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
                   <views:BlockBToken BorderBrush="{Binding BrushPair}" />
