@@ -582,13 +582,17 @@ public partial class Blockchain : ObservableObject
     }
     else
     {
-      JsonElement accountsRevenue = snapshotState.GetProperty("miner").GetProperty("accountsRevenue");
+      JsonElement miner = snapshotState.GetProperty("miner");
+      JsonElement accountsRevenue = miner.GetProperty("accountsRevenue");
 
       if (accountsRevenue.ValueKind != JsonValueKind.Array)
         return;
 
+      JsonElement creditsMain = miner.GetProperty("creditsMain");
+
       chipsSnapshot = accountsRevenue.EnumerateArray()
         .SelectMany(accountJSON => accountJSON.GetProperty("credits").EnumerateArray())
+        .Concat(creditsMain.ValueKind == JsonValueKind.Array ? creditsMain.EnumerateArray() : [])
         .Select(creditJSON => new Chip(creditJSON, Name, isPaired: true));
     }
 
