@@ -40,7 +40,7 @@ public partial class MainViewModel : ObservableObject
   const int COUNT_TXS_POOL = 15;
   const int COUNT_MAX_ROLLBACKS_REPLAYED = 6;
 
-  HashSet<string> HashesTipReorgShown = [];
+  string HashTipReorgShown;
 
 
   public MainViewModel()
@@ -108,26 +108,27 @@ public partial class MainViewModel : ObservableObject
 
           JsonElement snapshotBitcoin = blockchainsJSON.GetProperty("Bitcoin");
           JsonElement snapshotBToken = blockchainsJSON.GetProperty("BToken");
-          List<JsonElement> reorgs = [.. blockchainsJSON.GetProperty("reorgs").EnumerateArray()];
-          List<JsonElement> reorgsNew = [.. reorgs.Where(reorg => BlockchainBToken.IsPlaced && !HashesTipReorgShown.Contains(reorg.GetProperty("hashTip").GetString()))];
+          JsonElement reorg = blockchainsJSON.GetProperty("reorg");
 
-          HashesTipReorgShown = [.. reorgs.Select(reorg => reorg.GetProperty("hashTip").GetString())];
-
-          foreach (JsonElement reorg in reorgsNew)
+          if (reorg.ValueKind != JsonValueKind.Null && reorg.GetProperty("hashTip").GetString() is string hashTipReorg && hashTipReorg != HashTipReorgShown)
           {
-            JsonElement transitions = reorg.GetProperty("transitions");
+            HashTipReorgShown = hashTipReorg;
 
-            if (transitions.EnumerateArray()
-              .Where(transition => transition.GetProperty("kind").GetString() == "blockRolledBack")
-              .GroupBy(transition => transition.GetProperty("chain").GetString())
-              .Any(rollbacks => rollbacks.Count() > COUNT_MAX_ROLLBACKS_REPLAYED))
+            if (BlockchainBToken.IsPlaced)
             {
-              BlockchainBitcoin.IsPlaced = false;
-              BlockchainBToken.IsPlaced = false;
-              break;
-            }
+              JsonElement transitions = reorg.GetProperty("transitions");
 
-            await ReplayTransitions(transitions, snapshotBitcoin, snapshotBToken);
+              if (transitions.EnumerateArray()
+                .Where(transition => transition.GetProperty("kind").GetString() == "blockRolledBack")
+                .GroupBy(transition => transition.GetProperty("chain").GetString())
+                .Any(rollbacks => rollbacks.Count() > COUNT_MAX_ROLLBACKS_REPLAYED))
+              {
+                BlockchainBitcoin.IsPlaced = false;
+                BlockchainBToken.IsPlaced = false;
+              }
+              else
+                await ReplayTransitions(transitions, snapshotBitcoin, snapshotBToken);
+            }
           }
 
           Mining.Update(snapshotBitcoin.GetProperty("anchorer"), snapshotBToken.GetProperty("miner"));
