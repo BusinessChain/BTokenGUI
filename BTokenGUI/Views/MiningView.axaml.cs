@@ -1205,7 +1205,7 @@ public partial class MiningView : UserControl
         (ScaleTransform.ScaleXProperty, scales),
         (ScaleTransform.ScaleYProperty, scales),
         (Visual.OpacityProperty, shares.Select(share => Math.Clamp((1 - share) / (1 - SHARE_VANISH), 0, 1)).ToArray())),
-      AimLaser(printer, seconds, progresses.Select(progress => pull * (progress - 1)).ToArray()));
+      AimLaser(printer, seconds, scales.Select(scale => pull * -scale).ToArray()));
   }
 
   async Task RipTX(ContentPresenter container, Blockchain.Neutron neutron, Blockchain.Block blockRolledBack, Printer printer)
