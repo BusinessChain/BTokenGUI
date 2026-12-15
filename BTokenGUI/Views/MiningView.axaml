@@ -402,7 +402,7 @@
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Canvas>
+          <Canvas Clip="M-5,-8 H14 V8 H-5 Z M10.316,-3.435 A0.95,3.45 5.256 0 0 9.684,3.435 V3.6 H14 V-3.6 H10.316 Z">
             <Path Data="M0.568,-6.69 A1.858,6.716 5.256 0 0 -0.568,6.69 L-0.068,6.69 A1.858,6.716 5.256 0 0 1.068,-6.69 Z" Fill="#1A1E25" Stroke="#0E1114" StrokeThickness="0.25" StrokeJoin="Round" />
             <Path Data="M1.803,-7.188 L-0.401,-5.744 L2.145,-5.744 L4.349,-7.188 Z" Fill="#CCD4DF" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
             <Path Data="M-0.401,-5.744 L-1.704,1.443 L0.842,1.443 L2.145,-5.744 Z" Fill="#949EAC" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
@@ -418,11 +418,6 @@
             <Path Data="M7.11,-5.854 A1.625,5.877 5.256 0 0 6.116,5.854 L6.716,5.854 C8.103,5.854 9.402,5.275 10.11,4.042 C10.732,2.961 11.028,1.362 11.142,0.155 C11.255,-1.034 11.268,-2.676 10.872,-3.841 C10.392,-5.256 9.136,-5.854 7.71,-5.854 Z" Fill="{StaticResource BrushBall}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
             <Path Data="M10.337,-3.972 A1.103,3.988 5.256 1 1 9.663,3.972 A1.103,3.988 5.256 1 1 10.337,-3.972 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.2" />
             <Path Data="M10.306,-3.606 A1.001,3.621 5.256 1 1 9.694,3.606 A1.001,3.621 5.256 1 1 10.306,-3.606 Z" Fill="#14171B" />
-            <Canvas Clip="M10.316,-3.435 A0.95,3.45 5.256 1 1 9.684,3.435 A0.95,3.45 5.256 1 1 10.316,-3.435 Z">
-              <ContentControl Theme="{StaticResource ThemeHose}">
-                <StreamGeometry>M8,0 H13</StreamGeometry>
-              </ContentControl>
-            </Canvas>
             <Path Data="M8.2,-5.38 C9.2,-5.36 10.05,-4.85 10.42,-3.7" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
           </Canvas>
         </ControlTemplate>
@@ -439,10 +434,11 @@
             <Path Data="M1.131,-6.8 H0 A4.808,6.8 0 0 0 0,6.8 H1.131 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
             <Path Data="M1.131,-6.8 A4.808,6.8 0 1 1 1.131,6.8 A4.808,6.8 0 1 1 1.131,-6.8 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
             <Path Data="M-0.604,5.797 A0.283,0.4 0 1 1 -0.038,5.797 A0.283,0.4 0 1 1 -0.604,5.797 Z M-1.976,-4.677 A0.283,0.4 0 1 1 -1.41,-4.677 A0.283,0.4 0 1 1 -1.976,-4.677 Z" Fill="#1A1E25" />
-            <Canvas Canvas.Left="1.131" RenderTransform="rotate(-45deg)">
+            <Canvas Canvas.Left="1.131" Clip="M-9,-8 H10 V8 H-9 Z M7.542,-3.45 A1.15,3.45 0 0 0 7.542,3.45 V3.6 L7.9,3.64 L8.2,3.75 H10 V-3.56 H8.4 L7.542,-3.6 Z" RenderTransform="rotate(-45deg)">
               <Path Data="M-2.667,4 H7.542 A1.333,4 0 0 0 7.542,-4 H2.667 A5.55,2.883 -35.78 0 0 -2.667,4 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
               <Path Data="M1,-2.2 H6.2" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.4" />
-              <Path Data="M7.542,-4 A1.333,4 0 1 1 7.542,4 A1.333,4 0 1 1 7.542,-4 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+              <Path Data="M7.542,-4 A1.333,4 0 1 1 7.542,4 A1.333,4 0 1 1 7.542,-4 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.3" />
+              <Path Data="M7.542,-3.63 A1.21,3.63 0 1 1 7.542,3.63 A1.21,3.63 0 1 1 7.542,-3.63 Z" Fill="#14171B" />
             </Canvas>
           </Canvas>
         </ControlTemplate>

@@ -484,11 +484,8 @@ public partial class Blockchain : ObservableObject
 
   bool IsCandidateLost(JsonElement blockJSON)
   {
-    string hash = blockJSON.GetProperty("hash").GetString();
-
     return blockJSON.TryGetProperty("kind", out JsonElement kind) && kind.GetString() == "mined"
-      && !HeadersTree.Any(header => header.Hash == hash)
-      && !((AnchorerBitcoin)BlockchainParent.Tank).AnchorTXsUnconfirmed.Any(anchor => anchor.HashBlockReferenced == hash && anchor.LockTime >= BlockchainParent.HeightTip);
+      && !((AnchorerBitcoin)BlockchainParent.Tank).AnchorTXsUnconfirmed.Any(anchor => anchor.HashBlockReferenced == blockJSON.GetProperty("hash").GetString() && anchor.LockTime >= BlockchainParent.HeightTip);
   }
 
   void PlaceAnchorsForeign(JsonElement snapshotState)

@@ -1,14 +1,24 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace BTokenGUI.Desktop;
 
 sealed class Program
 {
   const string NAME_CONSOLE_HOST = "ConsoleHost";
+  const int MILLISECONDS_DELAY_SAVE_WINDOW = 300;
+  const int PIXELS_WINDOW_REACHABLE = 30;
+
+  static readonly string PathWindow = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "GUI", "window");
+  static IDisposable TimerSaveWindow;
 
 #if DEBUG
   const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
@@ -73,11 +83,57 @@ sealed class Program
       BindToLifetimeOfGUI(consoleHost);
 #endif
 
-    BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, desktop => desktop.Startup += (_, _) =>
+    {
+      LoadWindow(desktop.MainWindow);
+      desktop.MainWindow.PositionChanged += (_, _) => ScheduleSaveWindow(desktop.MainWindow);
+      desktop.MainWindow.Resized += (_, _) => ScheduleSaveWindow(desktop.MainWindow);
+    });
 
 #if DEBUG
     consoleHost?.Kill(true);
 #endif
+  }
+
+  static void LoadWindow(Window window)
+  {
+    if (!File.Exists(PathWindow))
+      return;
+
+    Dictionary<string, double> values = JsonSerializer.Deserialize<Dictionary<string, double>>(File.ReadAllText(PathWindow));
+    PixelPoint position = new((int)values["x"], (int)values["y"]);
+
+    if (!window.Screens.All.Any(screen => screen.WorkingArea.Intersects(new PixelRect(
+      position.X + PIXELS_WINDOW_REACHABLE,
+      position.Y + PIXELS_WINDOW_REACHABLE,
+      (int)(values["width"] * screen.Scaling) - 2 * PIXELS_WINDOW_REACHABLE,
+      1))))
+      return;
+
+    window.Position = position;
+    window.Width = values["width"];
+    window.Height = values["height"];
+  }
+
+  static void ScheduleSaveWindow(Window window)
+  {
+    TimerSaveWindow?.Dispose();
+    TimerSaveWindow = DispatcherTimer.RunOnce(() => SaveWindow(window), TimeSpan.FromMilliseconds(MILLISECONDS_DELAY_SAVE_WINDOW));
+  }
+
+  static void SaveWindow(Window window)
+  {
+    if (window.WindowState != WindowState.Normal)
+      return;
+
+    Directory.CreateDirectory(Path.GetDirectoryName(PathWindow));
+    File.WriteAllText(PathWindow, JsonSerializer.Serialize(new Dictionary<string, double>
+    {
+      ["x"] = window.Position.X,
+      ["y"] = window.Position.Y,
+      ["width"] = window.ClientSize.Width,
+      ["height"] = window.ClientSize.Height
+    }));
   }
 
   static Process StartConsoleHost()
