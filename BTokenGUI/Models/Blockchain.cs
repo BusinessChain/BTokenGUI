@@ -64,7 +64,6 @@ public partial class Blockchain : ObservableObject
     Flights = flights;
 
     Blocks.CollectionChanged += (_, _) => ShiftBlockRailCommand.NotifyCanExecuteChanged();
-    BlocksAwaitingInsertion.CollectionChanged += (_, _) => UpdateGroupsBlockAwaitingInsertion();
   }
 
   [RelayCommand]
@@ -159,6 +158,8 @@ public partial class Blockchain : ObservableObject
           Flights.Add(new Good { BrushPair = Good.CreateBrushPair(hash), Destination = iPsPeers, Chain = this });
     }
 
+    UpdateHeadersTree(snapshotState);
+
     int indexForging = 0;
 
     PlaceBlocks(snapshotState.GetProperty("blocksAwaitingInsertion"), BlocksAwaitingInsertion, (block, index) =>
@@ -175,8 +176,7 @@ public partial class Blockchain : ObservableObject
         BlocksAwaitingInsertion.Insert(index, block);
     });
 
-    UpdateHeadersTree(snapshotState);
-    UpdateGroupsBlockAwaitingInsertion();
+    UpdateGroupsBlockAwaitingInsertion(snapshotState);
     PlaceChips(snapshotState);
 
     if (snapshotState.TryGetProperty("anchorer", out JsonElement anchorer))
@@ -323,9 +323,11 @@ public partial class Blockchain : ObservableObject
     HeadersTree = [.. headersTree.Values];
   }
 
-  void UpdateGroupsBlockAwaitingInsertion()
+  void UpdateGroupsBlockAwaitingInsertion(JsonElement snapshotState)
   {
-    ILookup<bool, Block> blocksAwaitingByIsQueued = BlocksAwaitingInsertion.OrderBy(block => block.Height).ToLookup(block => block.Kind == "queued");
+    ILookup<bool, Block> blocksAwaitingByIsQueued = snapshotState.GetProperty("blocksAwaitingInsertion").EnumerateArray()
+      .Select(blockJSON => new Block(blockJSON, Name, BlockchainParent != null))
+      .ToLookup(block => block.Kind == "queued");
     List<GroupBlocks> groups = [new("Main chain queue", [.. blocksAwaitingByIsQueued[true]])];
 
     for (int i = 1; i < HeadersTree.Count; i++)
@@ -465,7 +467,7 @@ public partial class Blockchain : ObservableObject
 
   void PlaceBlocks(JsonElement headers, ObservableCollection<Block> blocks, Action<Block, int> insert)
   {
-    HashSet<string> hashesBlock = headers.EnumerateArray().Select(blockJSON => blockJSON.GetProperty("hash").GetString()).ToHashSet();
+    HashSet<string> hashesBlock = headers.EnumerateArray().Where(blockJSON => !IsCandidateLost(blockJSON)).Select(blockJSON => blockJSON.GetProperty("hash").GetString()).ToHashSet();
 
     int heightOldest = headers.EnumerateArray().Select(blockJSON => blockJSON.GetProperty("height").GetInt32()).DefaultIfEmpty(int.MaxValue).Min();
 
@@ -473,11 +475,20 @@ public partial class Blockchain : ObservableObject
       if (blocks == Blocks && block.Height > heightOldest)
         RollBack(block);
       else if (blocks == BlocksAwaitingInsertion && block.Kind == "mined" && IsPlaced && !block.IsExploding)
-        block.IsExploding = true;
+        block.IsExploding = !block.IsFlying && !BlockchainParent.Blocks[^1].IsFlying;
       else
         blocks.Remove(block);
 
-    InsertBlocks(headers, blocks, insert, hash => true);
+    InsertBlocks(headers, blocks, insert, hashesBlock.Contains);
+  }
+
+  bool IsCandidateLost(JsonElement blockJSON)
+  {
+    string hash = blockJSON.GetProperty("hash").GetString();
+
+    return blockJSON.TryGetProperty("kind", out JsonElement kind) && kind.GetString() == "mined"
+      && !HeadersTree.Any(header => header.Hash == hash)
+      && !((AnchorerBitcoin)BlockchainParent.Tank).AnchorTXsUnconfirmed.Any(anchor => anchor.HashBlockReferenced == hash && anchor.LockTime >= BlockchainParent.HeightTip);
   }
 
   void PlaceAnchorsForeign(JsonElement snapshotState)
