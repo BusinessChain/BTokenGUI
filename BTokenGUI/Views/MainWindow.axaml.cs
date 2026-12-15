@@ -14,10 +14,9 @@ public partial class MainWindow : Window
   const double SCALE_MAX_ZOOM = 20;
   const double WIDTH_PHONE = 9;
   const double HEIGHT_PHONE = 19.5;
-  const double COUNT_PANELS = 2;
 
-  public static readonly FuncValueConverter<Size, double> ConverterWidthPanel = new(size => Math.Min(size.Width / COUNT_PANELS, size.Height * WIDTH_PHONE / HEIGHT_PHONE));
-  public static readonly FuncValueConverter<Size, double> ConverterHeightPanel = new(size => Math.Min(size.Height, size.Width / COUNT_PANELS * HEIGHT_PHONE / WIDTH_PHONE));
+  public static readonly FuncValueConverter<Size, double> ConverterWidthPanel = new(size => Math.Min(size.Width, size.Height * WIDTH_PHONE / HEIGHT_PHONE));
+  public static readonly FuncValueConverter<Size, double> ConverterHeightPanel = new(size => Math.Min(size.Height, size.Width * HEIGHT_PHONE / WIDTH_PHONE));
 
   public MainWindow()
   {

@@ -58,6 +58,9 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial string StateInboundPaymentLast { get; set; }
 
+  [ObservableProperty]
+  public partial bool IsFormWalletOpen { get; set; }
+
   string PathKey;
   string KeyPrivate;
   byte[] ChainCode;
@@ -112,6 +115,18 @@ public partial class Wallet : ObservableObject
       DeriveAddressChild(index);
       InboundPayments.Add(new InboundPayment(index, payment["address"].AsString, payment.ContainsKey(NAME_FIELD_VALUE) ? payment[NAME_FIELD_VALUE].AsInt64 : null));
     }
+  }
+
+  [RelayCommand]
+  void OpenFormWallet()
+  {
+    IsFormWalletOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormWallet()
+  {
+    IsFormWalletOpen = false;
   }
 
   string DeriveAddressChild(uint index)

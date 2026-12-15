@@ -736,16 +736,6 @@ public partial class MiningView : UserControl
     }
   }
 
-  void ShowWallet(object sender, RoutedEventArgs e)
-  {
-    TabControl tabs = this.FindAncestorOfType<TabControl>();
-
-    if (tabs != null)
-      tabs.SelectedItem = tabs.Items.OfType<TabItem>().First(item => item.Content is WalletView);
-    else
-      TopLevel.GetTopLevel(this).GetVisualDescendants().OfType<WalletView>().First().BringIntoView();
-  }
-
   Task AnimateLevel()
   {
     TankBToken tank = ((MainViewModel)DataContext).Mining.TankBToken;

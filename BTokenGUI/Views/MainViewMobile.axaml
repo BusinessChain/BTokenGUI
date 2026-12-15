@@ -8,14 +8,8 @@
              x:Class="BTokenGUI.Views.MainViewMobile"
              x:DataType="vm:MainViewModel">
   <Grid>
-    <TabControl TabStripPlacement="Bottom">
-      <TabItem Header="Mining">
-        <views:MiningView />
-      </TabItem>
-      <TabItem Header="Wallet">
-        <views:WalletView />
-      </TabItem>
-    </TabControl>
+    <views:MiningView />
+    <views:WalletView />
     <views:WithdrawalView />
     <views:MinerView />
     <views:TXPoolView />
