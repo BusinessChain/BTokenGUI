@@ -55,7 +55,7 @@ public partial class MiningView : UserControl
   const double SCALE_SWALLOWED = 0.02;
   const double EXPONENT_PULL = 2.2;
   const double BOTTOM_LIQUID = 60;
-  const double HEIGHT_LIQUID = 61.541;
+  const double HEIGHT_LIQUID = 43.079;
   const double SECONDS_LEVEL = 1.5;
   const double SECONDS_DISSOLVE = 0.6;
   const double SCALE_DISSOLVED = 0.4;
