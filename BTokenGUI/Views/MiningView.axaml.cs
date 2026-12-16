@@ -81,8 +81,8 @@ public partial class MiningView : UserControl
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
   const double WIDTH_DIGITS_DISPLAY = 4;
-  static readonly Point CenterTXPool = new(58.4, 70);
-  static readonly Point FaceTXPool = new(76.9, 70);
+  static readonly Point CenterTXPool = new(40.9, 70);
+  static readonly Point FaceTXPool = new(59.4, 70);
   static readonly Point FaceMiner = new(105.45, 70);
   static readonly Point CenterMiner = new(127.45, 70);
   static readonly Point CenterBottomDigits = new(33.35, 9.5);
@@ -680,7 +680,7 @@ public partial class MiningView : UserControl
 
     Task reaction = Task.Delay(TimeSpan.FromSeconds(SECONDS_SWIRL - SECONDS_BLEND_SWIRL));
 
-    await Swirl(container, route[^1], (PanelSwirl)TXPool.ItemsPanelRoot, isBlendingIn: true, isBlendingOut: true, () => reaction.IsCompleted);
+    await Swirl(container, CenterMiner.Transform(matrix), (PanelSwirl)TXPool.ItemsPanelRoot, isBlendingIn: true, isBlendingOut: true, () => reaction.IsCompleted);
 
     if (FindCenter(FindControl(neutron), PanelTXPoolMiner) is Point pointPlace)
       await AnimateRoute(container, TracePipe(pointPlace, pointMiner, matrix).AsEnumerable().Reverse().ToList(), OFFSET_CENTER_GEM, SECONDS_INFLOW, new CubicEaseInOut());
