@@ -34,7 +34,7 @@
         </ItemsPanelTemplate>
       </Setter>
     </Style>
-    <Style Selector="ItemsControl.flights :is(Control).flying">
+    <Style Selector="ItemsControl.flights :is(Control).flying, ItemsControl.anchors :is(Control).flying">
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="Panel.fading">
@@ -160,6 +160,7 @@
   <UserControl.Resources>
     <StreamGeometry x:Key="GeometryTank">M20,16.921 A16,4.571 0 0 1 52,16.921 V61.453 A16,4.571 0 0 1 47,64.772 V68 A11,3.143 0 0 1 25,68 V64.772 A16,4.571 0 0 1 20,61.453 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTankInterior">M20,16.921 A16,4.571 0 0 1 52,16.921 V60 A16,4.571 0 0 1 20,60 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryTankMetal">F1 M31.6,-0.407 A4.4,1.258 0 0 1 40.4,-0.407 Q42.2,-0.407 42.2,0.993 V6.993 A6.2,1.772 0 0 1 29.8,6.993 V0.993 Q29.8,-0.407 31.6,-0.407 Z M28.4,8.793 L32.2,6.913 H39.8 L43.6,8.793 V11.993 L39.8,13.873 H32.2 L28.4,11.993 Z M25,11.993 A11,3.143 0 0 1 47,11.993 V14.633 A11,3.143 0 0 1 25,14.633 Z M20,15.468 A16,4.571 0 0 1 52,15.468 V16.921 A16,4.571 0 0 1 20,16.921 Z M20,27.95 V26.45 A16,4.571 0 0 0 52,26.45 V27.95 A16,4.571 0 0 1 20,27.95 Z M20,50.471 V48.971 A16,4.571 0 0 0 52,48.971 V50.471 A16,4.571 0 0 1 20,50.471 Z M20,61.453 V60 A16,4.571 0 0 0 52,60 V61.453 A16,4.571 0 0 1 47,64.772 V68 A11,3.143 0 0 1 25,68 V65.4 H20.4 A1.6,0.46 0 0 1 18.8,64.94 V63.56 A1.6,0.46 0 0 1 20.4,63.1 H20.8 A16,4.571 0 0 1 20,61.453 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPoolGuard">M-13.45,2.29 L-12.90,2.74 -12.41,3.34 -11.81,3.73 -10.99,3.87 -10.14,4.04 -9.31,4.68 -8.93,5.52 -8.04,5.47 -7.49,5.97 -7.02,6.60 -6.44,7.02 -5.66,7.20 -4.91,7.39 -4.38,7.94 -4.08,8.80 -3.80,9.62 -3.36,10.21 -2.89,10.53 -2.41,10.82 -1.86,11.06 -1.15,11.06 -0.33,10.97 0.32,11.08 0.62,11.62 0.73,12.38 0.96,12.96 1.43,13.28 1.93,13.58 2.30,14.03 2.52,14.62 2.80,15.14 3.20,15.53 3.58,15.95 3.91,16.41 4.35,16.77 5.08,16.87 5.98,16.81 6.66,16.96 6.87,17.53 6.85,18.32 6.91,19.03 7.18,19.56 7.48,20.03 7.70,20.52 7.85,20.76 8.17,20.84 8.56,20.87 8.78,21.03 8.81,21.38 8.93,21.65 9.36,21.61 9.94,21.40 10.37,21.35 10.44,21.66 10.34,22.17 10.27,22.62 10.30,23.00 10.33,23.39 10.38,23.76 10.65,23.89 11.16,23.70 11.72,23.43 12.06,23.44 12.13,23.77 12.22,24.11 12.50,24.19 12.90,24.11 13.18,24.17 13.31,24.43 13.37,24.78 13.48,25.04 13.58,25.35 13.60,25.79 13.63,26.23 13.89,26.28 14.40,25.90 14.97,25.40 15.32,25.24 15.46,25.45 15.58,25.77 15.75,25.95 15.94,26.11 16.08,26.38 16.31,26.55 16.81,26.02 17.18,25.76 17.31,26.05 17.32,26.65 17.38,27.12 17.56,27.35 17.77,27.51 17.95,27.73 18.17,27.86 18.46,27.74 18.78,27.58 19.03,27.60 19.19,27.88 19.41,28.04 19.74,27.79 20.13,27.30 20.43,27.05 20.61,27.28 20.74,27.76 20.89,28.18 21.07,28.49 21.24,28.81 21.45,29.11 21.70,29.09 22.03,28.66 22.37,28.16 22.58,27.98 22.69,28.22 22.79,28.47 22.94,28.40 23.12,28.12 23.28,28.01 23.39,28.18 23.49,28.45 23.61,28.62 23.73,28.84 23.85,29.24 23.95,29.60 24.10,29.54 24.30,28.95 24.49,28.25 24.65,27.94 24.77,28.09 24.89,28.33 25.03,28.42 25.22,28.47 25.41,28.65 25.60,28.90 25.81,28.26 26.00,28.36 26.18,28.78 26.64,28.74 27.19,28.95 27.74,29.04 28.32,28.72 29.21,28.67 29.91,28.91 30.64,28.97 30.18,31.26 29.84,33.52 29.21,35.65 27.68,37.51 28.73,39.77 28.46,41.58 27.72,43.80 27.91,46.14 27.32,48.07 28.06,50.63 29.25,52.31 29.84,54.44 30.18,56.57 30.64,58.94 29.91,58.83 29.21,58.89 28.30,58.57 27.74,58.43 27.19,58.29 26.62,58.11 26.11,58.10 25.67,58.38 25.22,58.76 24.77,58.91 24.33,58.74 23.90,58.50 23.45,58.54 23.11,58.92 22.77,59.28 22.45,59.33 22.14,59.11 21.85,58.87 21.55,58.63 21.25,58.37 20.99,57.91 20.71,57.48 20.41,57.41 20.05,57.81 19.66,58.38 19.29,58.73 18.97,58.71 18.68,58.52 18.36,58.45 18.04,58.48 17.71,58.42 17.35,58.17 16.82,57.93 16.28,57.85 15.71,57.86 15.19,57.68 14.74,57.14 14.31,56.54 13.82,56.28 13.22,56.44 12.56,56.82 11.93,57.07 11.34,57.11 10.76,57.10 10.17,57.08 9.82,56.37 9.33,56.10 8.79,55.98 8.19,56.03 7.62,55.96 7.19,55.50 6.88,54.77 6.54,54.15 6.07,53.88 5.50,53.85 4.91,53.85 4.33,53.81 3.69,53.86 3.13,53.53 2.74,53.11 2.22,52.92 1.55,53.03 0.86,53.10 0.34,52.91 -0.07,52.47 -0.43,52.00 -0.81,51.55 -1.15,51.07 -1.40,50.41 -1.65,49.78 -2.09,49.46 -2.77,49.55 -3.58,49.76 -4.31,49.72 -4.83,49.39 -5.26,48.91 -5.75,48.53 -6.29,48.22 -6.76,47.83 -7.14,47.32 -7.53,46.81 -8.02,46.44 -8.58,46.13 -8.99,45.69 -9.19,44.95 -9.31,44.18 -9.66,43.66 -10.30,43.47 -11.12,43.41 -11.82,43.29 -12.42,42.98 -12.96,42.64 -13.51,42.28 -13.50,41.45 -13.84,40.90 -13.90,40.16 -14.62,39.91 -15.12,39.55 -15.25,39.18 -15.28,38.79 -15.53,38.59 -16.05,38.60 -16.55,38.63 -16.81,38.45 -16.89,38.09 -16.94,37.69 -17.01,37.33 -17.06,36.92 -16.99,36.39 -16.94,35.88 -17.13,35.63 -17.69,35.72 -18.34,35.92 -18.84,36.01 -19.08,35.79 -19.21,35.47 -19.45,35.24 -19.74,35.10 -19.98,34.89 -20.10,34.54 -20.25,34.20 -20.51,34.02 -20.85,33.92 -21.04,33.66 -21.04,33.14 -21.07,32.48 -21.32,32.13 -21.84,32.11 -22.50,32.30 -23.06,32.39 -23.52,32.33 -23.94,32.22 -24.36,32.13 -24.70,31.91 -24.14,30.21 -24.67,30.25 -25.44,30.40 -26.30,30.38 -27.07,30.16 -27.77,29.94 -28.47,29.71 -29.07,29.34 -28.25,26.99 -27.42,24.88 -26.82,22.67 -26.97,20.55 -26.29,17.88 -24.76,16.43 -23.72,14.22 -21.91,12.60 -20.73,11.08 -20.47,8.53 -18.16,7.59 -16.51,5.99 -15.03,4.12 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPoolGuardAxis">M-30.21,10.49 L-18.09,17.49 A54.18,54.18 0 0 1 -3.51,29.78 A38.7,38.7 0 0 0 26.25,43.74 H42.05</StreamGeometry>
     <StreamGeometry x:Key="GeometryPipeBox">M-13.92,-350.11 L-13.32,-349.64 -12.82,-349.03 -12.21,-348.62 -11.42,-348.51 -10.64,-348.38 -10.07,-347.89 -9.66,-347.07 -8.70,-347.10 -8.05,-346.58 -7.48,-345.94 -6.78,-345.50 -5.92,-345.35 -5.08,-345.19 -4.45,-344.66 -3.99,-343.78 -3.54,-342.95 -2.92,-342.37 -2.20,-342.00 -1.46,-341.64 -0.66,-341.38 0.26,-341.35 1.27,-341.45 2.14,-341.33 2.74,-340.75 3.22,-339.91 3.77,-339.26 4.52,-338.90 5.30,-338.62 5.98,-338.14 6.52,-337.49 7.15,-336.92 7.86,-336.50 8.56,-336.08 9.21,-335.58 9.97,-335.24 10.90,-335.23 11.96,-335.43 12.84,-335.35 13.46,-334.75 13.89,-333.87 14.39,-333.10 14.93,-332.62 15.50,-332.22 16.03,-331.76 16.61,-331.39 17.31,-331.25 18.04,-331.17 18.67,-330.93 19.19,-330.43 19.75,-330.04 20.54,-330.05 21.38,-330.29 22.13,-330.31 22.68,-329.88 23.13,-329.22 23.62,-328.60 24.10,-328.14 24.58,-327.63 25.08,-327.18 25.68,-327.02 26.44,-327.26 27.21,-327.58 27.85,-327.56 28.37,-327.15 28.88,-326.75 29.51,-326.65 30.20,-326.75 30.80,-326.69 31.36,-326.37 31.95,-326.17 32.62,-326.27 33.18,-325.98 33.65,-325.32 34.12,-324.69 34.68,-324.35 35.32,-324.24 35.93,-324.16 36.59,-324.20 37.28,-324.51 38.02,-324.97 38.66,-325.17 39.23,-324.87 39.74,-324.28 40.32,-323.89 40.96,-323.88 41.58,-323.93 42.17,-323.76 42.77,-323.40 43.37,-323.14 43.99,-323.06 44.62,-322.99 45.22,-322.82 45.84,-322.84 46.50,-323.26 47.16,-323.90 47.81,-324.24 48.40,-324.00 48.98,-323.43 49.59,-322.98 50.20,-322.81 50.83,-322.73 51.45,-322.58 52.08,-322.53 52.82,-322.72 53.57,-323.00 54.31,-323.05 55.06,-322.84 55.81,-322.74 56.55,-323.07 57.27,-323.65 58.02,-323.97 58.77,-323.80 59.52,-323.36 60.27,-322.98 61.00,-322.72 61.74,-322.44 62.49,-322.19 63.24,-322.26 63.99,-322.74 64.74,-323.30 65.48,-323.50 66.22,-323.28 66.97,-323.06 67.71,-323.16 68.46,-323.46 69.20,-323.58 69.95,-323.42 70.71,-323.17 71.44,-323.01 72.19,-322.81 72.93,-322.43 73.67,-322.08 74.40,-322.15 75.15,-322.75 75.90,-323.46 76.65,-323.78 77.40,-323.65 78.15,-323.42 78.89,-323.33 79.64,-323.29 80.38,-323.25 81.12,-322.96 81.86,-323.04 82.61,-323.18 83.34,-323.09 84.09,-322.81 84.83,-322.63 85.59,-322.62 86.33,-322.61 87.07,-322.51 87.82,-322.58 88.57,-323.05 89.31,-323.74 90.06,-324.12 90.79,-323.91 91.54,-323.36 92.28,-322.94 93.04,-322.79 93.78,-322.72 94.54,-322.58 95.28,-322.53 96.03,-322.72 96.77,-323.00 97.51,-323.05 98.25,-322.84 98.99,-322.74 99.73,-323.07 100.48,-323.65 101.23,-323.97 101.97,-323.80 102.72,-323.36 103.46,-322.98 104.21,-322.72 104.95,-322.44 105.69,-322.19 106.44,-322.26 107.19,-322.74 107.93,-323.30 108.68,-323.50 109.41,-323.28 110.16,-323.06 110.90,-323.16 111.65,-323.46 112.40,-323.58 113.14,-323.42 113.88,-323.17 114.63,-323.01 115.38,-322.81 116.13,-322.43 116.86,-322.08 117.61,-322.15 118.36,-322.75 119.11,-323.46 119.85,-323.78 120.60,-323.65 121.34,-323.42 122.10,-323.62 122.84,-323.95 123.58,-323.74 124.33,-323.25 125.06,-322.96 125.80,-323.04 126.54,-323.18 127.29,-323.09 128.03,-322.81 128.78,-322.63 129.52,-322.62 130.28,-322.61 131.02,-322.51 131.77,-322.58 132.51,-323.05 133.26,-323.74 133.99,-324.12 134.74,-323.91 135.47,-323.36 136.23,-322.94 136.98,-322.79 137.73,-322.72 138.47,-322.58 139.21,-322.53 139.95,-322.72 140.70,-323.00 141.44,-323.05 142.20,-322.84 142.93,-322.74 143.68,-323.07 144.43,-323.65 145.18,-323.97 145.92,-323.80 146.66,-323.36 147.41,-322.98 148.17,-322.72 148.91,-322.44 149.65,-322.19 150.39,-322.26 151.13,-322.74 151.87,-323.30 152.61,-323.50 153.36,-323.28 154.10,-323.06 154.85,-323.16 155.59,-323.46 156.34,-323.58 157.08,-323.42 157.83,-323.17 158.57,-323.01 159.33,-322.81 160.07,-322.43 160.82,-322.08 161.55,-322.15 162.30,-322.75 163.04,-323.46 163.78,-323.78 164.52,-323.65 165.27,-323.42 166.02,-323.33 166.78,-323.29 167.52,-323.25 168.26,-322.96 169.00,-323.04 169.75,-323.18 170.49,-323.09 171.24,-322.81 171.99,-322.63 172.73,-322.62 173.48,-322.61 174.24,-322.51 174.98,-322.58 175.72,-323.05 176.46,-323.74 177.20,-324.12 177.93,-323.91 178.68,-323.36 179.42,-322.94 180.16,-322.79 180.90,-322.72 181.66,-322.58 182.41,-322.53 183.15,-322.72 183.91,-323.00 184.65,-323.05 185.39,-322.84 186.13,-322.74 186.88,-323.07 187.61,-323.65 188.36,-323.97 189.11,-323.80 189.86,-323.36 190.60,-322.98 191.35,-322.72 192.09,-322.44 192.84,-322.19 193.58,-322.26 194.32,-322.74 195.06,-323.30 195.82,-323.50 196.57,-323.28 197.32,-323.06 198.06,-323.16 198.80,-323.46 199.55,-323.58 200.30,-323.42 201.05,-323.17 201.77,-323.01 202.53,-322.81 203.27,-322.43 203.99,-322.08 204.69,-322.15 205.40,-322.75 206.14,-323.46 206.95,-323.78 207.06,-323.76 207.06,-293.76 206.95,-293.82 206.14,-293.90 205.40,-293.70 204.69,-293.47 203.99,-293.27 203.27,-292.95 202.53,-292.49 201.77,-292.13 201.05,-292.18 200.30,-292.62 199.55,-293.09 198.80,-293.25 198.06,-293.12 197.32,-293.00 196.57,-293.12 195.82,-293.35 195.06,-293.47 194.32,-293.42 193.58,-293.37 192.84,-293.44 192.09,-293.46 191.35,-293.16 190.60,-292.58 189.86,-292.06 189.11,-292.00 188.36,-292.38 187.61,-292.88 186.88,-293.21 186.13,-293.35 185.39,-293.50 184.65,-293.67 183.91,-293.68 183.15,-293.40 182.41,-293.01 181.66,-292.85 180.90,-293.01 180.16,-293.23 179.42,-293.16 178.68,-292.77 177.93,-292.39 177.20,-292.31 176.46,-292.50 175.72,-292.74 174.98,-292.93 174.24,-293.18 173.48,-293.61 172.73,-294.01 171.99,-294.05 171.24,-293.61 170.49,-292.99 169.75,-292.60 169.00,-292.59 168.26,-292.73 167.52,-292.75 166.78,-292.67 166.02,-292.68 165.27,-292.86 164.52,-293.38 163.78,-293.82 163.04,-293.90 162.30,-293.70 161.55,-293.47 160.82,-293.27 160.07,-292.95 159.33,-292.49 158.57,-292.13 157.83,-292.18 157.08,-292.62 156.34,-293.09 155.59,-293.25 154.85,-293.12 154.10,-293.00 153.36,-293.12 152.61,-293.35 151.87,-293.47 151.13,-293.42 150.39,-293.37 149.65,-293.44 148.91,-293.46 148.17,-293.16 147.41,-292.58 146.66,-292.06 145.92,-292.00 145.18,-292.38 144.43,-292.88 143.68,-293.21 142.93,-293.35 142.20,-293.50 141.44,-293.67 140.70,-293.68 139.95,-293.40 139.21,-293.01 138.47,-292.85 137.73,-293.01 136.98,-293.23 136.23,-293.16 135.47,-292.77 134.74,-292.39 133.99,-292.31 133.26,-292.50 132.51,-292.74 131.77,-292.93 131.02,-293.18 130.28,-293.61 129.52,-294.01 128.78,-294.05 128.03,-293.61 127.29,-292.99 126.54,-292.60 125.80,-292.59 125.06,-292.73 124.33,-292.75 123.58,-292.67 122.84,-292.68 122.10,-292.52 121.34,-292.81 120.60,-293.38 119.85,-293.82 119.11,-293.90 118.36,-293.70 117.61,-293.47 116.86,-293.27 116.13,-292.95 115.38,-292.49 114.63,-292.13 113.88,-292.18 113.14,-292.62 112.40,-293.09 111.65,-293.25 110.90,-293.12 110.16,-293.00 109.41,-293.12 108.68,-293.35 107.93,-293.47 107.19,-293.42 106.44,-293.37 105.69,-293.44 104.95,-293.46 104.21,-293.16 103.46,-292.58 102.72,-292.06 101.97,-292.00 101.23,-292.38 100.48,-292.88 99.73,-293.21 98.99,-293.35 98.25,-293.50 97.51,-293.67 96.77,-293.68 96.03,-293.40 95.28,-293.01 94.54,-292.85 93.78,-293.01 93.04,-293.23 92.28,-293.16 91.54,-292.77 90.79,-292.39 90.06,-292.31 89.31,-292.50 88.57,-292.74 87.82,-292.93 87.07,-293.18 86.33,-293.61 85.59,-294.01 84.83,-294.05 84.09,-293.61 83.34,-292.99 82.61,-292.60 81.86,-292.59 81.12,-292.73 80.38,-292.75 79.64,-292.67 78.89,-292.68 78.15,-292.86 77.40,-293.38 76.65,-293.82 75.90,-293.90 75.15,-293.70 74.40,-293.47 73.67,-293.27 72.93,-292.95 72.19,-292.49 71.44,-292.13 70.71,-292.18 69.95,-292.62 69.20,-293.09 68.46,-293.25 67.71,-293.12 66.97,-293.00 66.22,-293.12 65.48,-293.35 64.74,-293.47 63.99,-293.42 63.24,-293.37 62.49,-293.44 61.74,-293.46 61.00,-293.16 60.27,-292.58 59.52,-292.06 58.77,-292.00 58.02,-292.38 57.27,-292.88 56.55,-293.21 55.81,-293.35 55.06,-293.50 54.31,-293.67 53.57,-293.68 52.82,-293.40 52.08,-293.01 51.20,-292.85 50.33,-293.03 49.46,-293.26 48.59,-293.22 47.71,-292.86 46.82,-292.52 45.96,-292.49 45.09,-292.73 44.24,-293.03 43.38,-293.29 42.53,-293.62 41.73,-294.13 40.91,-294.62 40.05,-294.76 39.14,-294.42 38.19,-293.92 37.28,-293.65 36.42,-293.77 35.58,-294.03 34.72,-294.20 33.86,-294.27 32.99,-294.43 32.18,-294.77 31.36,-295.09 30.50,-295.25 29.61,-295.31 28.78,-295.58 28.03,-296.18 27.31,-296.86 26.51,-297.22 25.61,-297.12 24.63,-296.85 23.67,-296.69 22.78,-296.73 22.09,-297.48 21.33,-297.88 20.45,-298.01 19.59,-298.16 18.79,-298.55 18.05,-299.05 17.27,-299.46 16.44,-299.69 15.62,-299.94 14.83,-300.31 14.02,-300.65 13.11,-300.68 12.08,-300.47 10.99,-300.37 10.08,-300.69 9.35,-301.42 8.68,-302.27 7.95,-302.96 7.14,-303.50 6.36,-304.04 5.57,-304.62 4.73,-305.06 3.76,-305.24 2.74,-305.34 1.82,-305.65 1.07,-306.25 0.33,-306.91 -0.51,-307.30 -1.40,-307.38 -2.30,-307.45 -3.05,-307.80 -3.66,-308.36 -4.25,-308.98 -4.87,-309.56 -5.44,-310.18 -5.94,-310.96 -6.44,-311.72 -7.14,-312.16 -8.07,-312.20 -9.09,-312.06 -9.98,-312.15 -10.70,-312.53 -11.34,-313.07 -12.03,-313.49 -12.79,-313.83 -13.49,-314.26 -14.11,-314.81 -14.73,-315.36 -15.45,-315.75 -16.23,-316.05 -16.90,-316.53 -17.38,-317.30 -17.85,-318.13 -18.49,-318.67 -19.35,-318.81 -20.32,-318.78 -21.23,-318.83 -22.04,-319.06 -22.83,-319.34 -23.60,-319.61 -24.31,-320.04 -24.16,-321.95 -24.98,-322.06 -25.88,-321.98 -26.73,-321.99 -27.46,-322.19 -28.18,-322.44 -28.89,-322.67 -29.54,-323.05 -28.71,-325.41 -27.89,-327.51 -27.32,-329.74 -27.50,-331.89 -26.84,-334.57 -25.30,-336.01 -24.25,-338.22 -22.43,-339.83 -21.24,-341.34 -21.01,-343.92 -18.65,-344.82 -16.99,-346.42 -15.50,-348.28 Z</StreamGeometry>
@@ -178,6 +179,9 @@
     <StreamGeometry x:Key="GeometryMinerGlow">M101.45,26 H153.45 A8.8,44 0 0 1 153.45,114 H101.45 A8.8,44 0 0 1 101.45,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPickaxe">F1 M122.71,86.56 L124.51,88.02 L123.10,90.51 L121.74,92.9 L120.40,95.17 L119.10,97.32 L117.83,99.33 L116.58,101.18 L115.36,102.89 A1.34,1.34 0 0 1 112.98,101.7 L114.28,99.92 L115.61,98 L116.97,95.94 L118.35,93.76 L119.77,91.46 L121.22,89.05 Z M112.32,82.79 L114.49,82.46 L116.44,82.5 L118.28,82.76 L120.00,83.22 L121.60,83.85 L123.12,84.68 L124.52,85.69 L125.81,86.9 L126.98,88.29 L128.08,89.83 L129.08,91.49 L130.00,93.28 L130.83,95.18 L131.49,97.26 L130.24,96.12 L129.03,94.87 L127.81,93.63 L126.56,92.41 L125.27,91.24 L123.95,90.12 L122.59,89.03 L121.22,87.98 L119.82,86.97 L118.38,86.04 L116.89,85.17 L115.36,84.38 L113.82,83.62 Z M123.24,84.62 L125.80,86.74 Q126.24,87.1 125.98,87.55 L125.09,89.09 L124.21,90.6 Q123.95,91.03 123.52,90.7 L120.91,88.69 Q120.48,88.34 120.73,87.89 L121.63,86.32 L122.55,84.73 Q122.82,84.25 123.24,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanisterBlocksAwaitingInsertion">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryNozzle">M1.6,-1.2 H4.2 C5.2,-1.2 5.6,-3.2 6.6,-3.2 H9.6 L14.1,-0.8 V0.8 L9.6,3.2 H6.6 C5.6,3.2 5.2,1.2 4.2,1.2 H1.6 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryReel">M-43.5,102.7 H-33.75 L-28.75,97.7 V105.2 A7.5,7.5 0 0 1 -30.947,110.503 L-35.947,115.503 A7.5,7.5 0 0 1 -47.745,106.45 Q-45.58,102.7 -43.5,102.7 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryCableLong">F1 M-33.966,110.186 L-28.823,109.42 L-21.386,159.335 L-26.529,160.102 Z M-31.137,148.856 Q-31.358,147.372 -29.875,147.151 A4,1.143 -8.473 0 1 -21.962,145.973 Q-20.478,145.751 -20.257,147.235 L-19.801,150.301 A5.5,2.08 -8.473 0 1 -30.68,151.922 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubeNetwork">M216.905,6.057 L222.238,0.724 C223.52,-0.56 225,-0.73 225.77,-0.73 C228.95,-0.73 230.54,2.06 231.68,4.04 C234.25,8.51 237.62,14.18 245.13,14.18 C251.31,14.18 254.8,10.15 255.85,8.77 C259.14,4.47 259.96,-1.62 260.82,-7.02 C264.53,-30.27 265.51,-53.63 264.58,-77.53 C263.45,-106.66 259.47,-136.59 256.98,-163.23 C255.4,-180.17 254.41,-195.77 254.58,-217.85 C254.79,-244.93 256.74,-281.78 234.4,-281.78 H221.86</StreamGeometry>
     <StreamGeometry x:Key="GeometryTubePayment">M48.445,10.538 L53.778,5.205 C55.12,3.86 56.68,3.68 57.47,3.68 C60.6,3.68 62.04,6.17 63.1,8 C66.62,14.05 69.89,17.68 76.25,17.68 C81.63,17.68 87.5,14.62 92.58,6.8 C104.96,-12.28 101.83,-37.44 100.1,-60.76 C98.56,-81.6 96.06,-100.99 94.5,-121.29 C92.57,-146.3 92.05,-172.7 91,-196.24 C90.29,-212.15 89.33,-226.73 89.3,-246.89 C89.25,-269.82 91.12,-301.87 71.9,-301.87 H59.38</StreamGeometry>
     <StreamGeometry x:Key="GeometryBoxOutbound">F1 M-2.53,-1.63 L25.75,-7.17 L58.28,-0.7 L58.28,99.3 L29.99,104.83 L-2.53,98.37 Z M52.99,63.29 L65.81,70.69 L50.21,97.71 L37.39,90.31 Z</StreamGeometry>
@@ -194,6 +198,7 @@
       <DoubleTransition Property="{x:Static Visual.OpacityProperty}" Duration="0:0:0.4" />
     </Transitions>
     <SolidColorBrush x:Key="BrushBitcoin" Color="#F7931A" />
+    <SolidColorBrush x:Key="BrushLaser" Color="#FF8C28" />
     <SolidColorBrush x:Key="BrushAluminum" Color="#4A525C" />
     <LinearGradientBrush x:Key="BrushGlass" StartPoint="100%,0%" EndPoint="0%,0%">
       <GradientStop Offset="0" Color="#30FFFFFF" />
@@ -648,7 +653,7 @@
                 <Canvas.RenderTransform>
                   <RotateTransform Angle="90" />
                 </Canvas.RenderTransform>
-                <Path Data="M1.6,-1.2 H4.2 C5.2,-1.2 5.6,-3.2 6.6,-3.2 H9.6 L14.1,-0.8 V0.8 L9.6,3.2 H6.6 C5.6,3.2 5.2,1.2 4.2,1.2 H1.6 Z" Fill="Black" Opacity="0.35">
+                <Path Data="{StaticResource GeometryNozzle}" Fill="Black" Opacity="0.35">
                   <Path.Effect>
                     <BlurEffect Radius="8" />
                   </Path.Effect>
@@ -700,6 +705,8 @@
       </Setter>
     </ControlTheme>
     <ControlTheme x:Key="ThemeLaser" TargetType="TemplatedControl">
+      <Setter Property="Background" Value="{StaticResource BrushLaser}" />
+      <Setter Property="Foreground" Value="#FFE7B0" />
       <Setter Property="ClipToBounds" Value="False" />
       <Setter Property="IsHitTestVisible" Value="False" />
       <Setter Property="Template">
@@ -709,17 +716,22 @@
               <RotateTransform Angle="90" />
             </Canvas.RenderTransform>
             <Panel Classes="laser" Canvas.Left="14.1" Canvas.Top="-3" Height="6" IsVisible="False">
-              <Border Height="3" Background="#FF8C28" Opacity="0.8">
+              <Border Height="3" Background="{TemplateBinding Background}" Opacity="0.8">
                 <Border.Effect>
                   <BlurEffect Radius="2" />
                 </Border.Effect>
               </Border>
-              <Border Height="0.8" Background="#FFE7B0" />
+              <Border Height="0.8" Background="{TemplateBinding Background}">
+                <Border Background="{TemplateBinding Foreground}" />
+              </Border>
             </Panel>
           </Canvas>
         </ControlTemplate>
       </Setter>
     </ControlTheme>
+    <ItemsPanelTemplate x:Key="PanelAnchorsBlock">
+      <views:PanelSwirl CenterStart="14,39" RadiusStart="6" RadiusRing="20" />
+    </ItemsPanelTemplate>
     <ControlTheme x:Key="ThemeBlock" TargetType="views:Block">
       <Setter Property="Width" Value="48" />
       <Setter Property="Height" Value="98" />
@@ -741,13 +753,7 @@
               <Path Data="M1,19 L19,1 L19,79 L1,97 Z" Fill="{TemplateBinding BorderBrush}" Opacity="0.58" />
               <Path Data="M1,97 L19,79 L47,79 L29,97 Z" Fill="{TemplateBinding BorderBrush}" Opacity="0.81" />
             </Panel>
-            <ItemsControl ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" Width="28" Height="78" Margin="2,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <views:PanelSwirl CenterStart="14,39" RadiusStart="6" RadiusRing="20" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-            </ItemsControl>
+            <ItemsControl Classes="anchors" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" ItemsPanel="{StaticResource PanelAnchorsBlock}" Width="28" Height="78" Margin="2,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
             <Panel IsHitTestVisible="False">
               <Path Data="M1,19 L19,1 L47,1 L29,19 Z" Fill="{StaticResource BrushWindowBackground}" />
               <Path Data="M1,19 L19,1 L47,1 L29,19 Z" Fill="{TemplateBinding BorderBrush}" Opacity="1" />
@@ -765,6 +771,23 @@
                 <BlurEffect Radius="6" />
               </Path.Effect>
             </Path>
+            <ItemsControl Classes="anchors" ItemsSource="{Binding Anchors}" ItemsPanel="{StaticResource PanelAnchorsBlock}" Width="28" Height="78" Margin="2,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding #PathGlowBlock.Fill, Converter={x:Static ObjectConverters.IsNotNull}}" Opacity="{Binding #PathGlowBlock.Opacity}" IsHitTestVisible="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Blockchain+Anchor">
+                  <Panel IsVisible="{Binding ReasonForNotGlowing, Converter={x:Static ObjectConverters.IsNull}}">
+                    <Ellipse Width="22" Height="22" Opacity="0.8">
+                      <Ellipse.Fill>
+                        <RadialGradientBrush>
+                          <GradientStop Offset="0.27" Color="#2A303A" />
+                          <GradientStop Offset="1" Color="#002A303A" />
+                        </RadialGradientBrush>
+                      </Ellipse.Fill>
+                    </Ellipse>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateNeutronAnchor}" />
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <ContentPresenter Content="{TemplateBinding Outside}" IsHitTestVisible="False" />
             <Viewbox Width="18" Margin="6,25,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" StretchDirection="DownOnly" IsHitTestVisible="False">
               <TextBlock Text="{Binding Height}" FontSize="12" FontWeight="Bold" Foreground="White">
@@ -1107,7 +1130,7 @@
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutron" x:DataType="models:Blockchain+Neutron">
-      <Panel Width="32" Height="32" Classes.flying="{Binding IsFlying}" Classes.fading="{Binding IsExploding}">
+      <Panel Width="32" Height="32" UseLayoutRounding="False" Classes.flying="{Binding IsFlying}" Classes.fading="{Binding IsExploding}">
         <Ellipse Width="7" Height="7" Fill="{Binding BrushPair}" Opacity="{Binding FeeRelative}">
           <Ellipse.Effect>
             <BlurEffect Radius="3" />
@@ -1115,6 +1138,11 @@
         </Ellipse>
         <Ellipse Width="3" Height="3" Fill="{Binding BrushPair}" />
         <Ellipse Width="1.4" Height="1.4" Fill="White" />
+        <Path Classes="flash" Data="M13.5,16 A2.5,2.5 0 1 1 18.5,16 A2.5,2.5 0 1 1 13.5,16 Z" Fill="White" Opacity="0">
+          <Path.Effect>
+            <BlurEffect Radius="1" />
+          </Path.Effect>
+        </Path>
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplateMiniature" x:DataType="models:Blockchain+Block">
@@ -1158,17 +1186,18 @@
           <Panel.RenderTransform>
             <TranslateTransform Y="78" />
           </Panel.RenderTransform>
-          <Path Data="M1,19 L29,19 L47,1 L19,1 Z" Fill="#FF8C28">
+          <Path Data="M1,19 L29,19 L47,1 L19,1 Z" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushLaser}}">
             <Path.Effect>
               <BlurEffect Radius="4" />
             </Path.Effect>
           </Path>
-          <Path Data="M1,19 L29,19 L47,1 L19,1 Z" Fill="#FFE7B0" Opacity="0.85" />
+          <Path Data="M1,19 L29,19 L47,1 L19,1 Z" Fill="#FFE7B0" Opacity="0.85" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNull}}" />
+          <Path Data="M1,19 L29,19 L47,1 L19,1 Z" Fill="White" Opacity="0.54" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </Panel>
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutronBitcoin" x:DataType="models:Blockchain+Good">
-      <Panel Width="32" Height="32">
+      <Panel Width="32" Height="32" UseLayoutRounding="False">
         <Ellipse Width="22.136" Height="22.136" Fill="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Opacity="0.8">
           <Ellipse.Effect>
             <BlurEffect Radius="9.487" />
@@ -1179,7 +1208,7 @@
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutronAnchor" x:DataType="models:Blockchain+Anchor">
-      <Panel Width="32" Height="32" IsHitTestVisible="False" Classes.glowing="{Binding ReasonForNotGlowing, Converter={x:Static ObjectConverters.IsNull}}" Classes.flying="{Binding IsFlying}">
+      <Panel Width="32" Height="32" UseLayoutRounding="False" IsHitTestVisible="False" Classes.glowing="{Binding ReasonForNotGlowing, Converter={x:Static ObjectConverters.IsNull}}" Classes.flying="{Binding IsFlying}">
         <Path Classes="glow" Data="M8,16 A8,8 0 1 1 24,16 A8,8 0 1 1 8,16 Z" Fill="{Binding BrushPair}" Opacity="0">
           <Path.Effect>
             <BlurEffect Radius="6" />
@@ -1216,12 +1245,12 @@
                   </Path.Effect>
                 </Path>
                 <Canvas Classes="reel" IsVisible="False">
-                  <Path Data="M-43.5,102.7 H-33.75 L-28.75,97.7 V105.2 A7.5,7.5 0 0 1 -30.947,110.503 L-35.947,115.503 A7.5,7.5 0 0 1 -47.745,106.45 Q-45.58,102.7 -43.5,102.7 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                  <Path Data="{StaticResource GeometryReel}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
                     <Path.Effect>
                       <BlurEffect Radius="8" />
                     </Path.Effect>
                   </Path>
-                  <Path Classes="cableLong" Data="F1 M-33.966,110.186 L-28.823,109.42 L-21.681,157.357 L-26.825,158.124 Z M-31.137,148.856 Q-31.358,147.372 -29.875,147.151 A4,1.143 -8.473 0 1 -21.962,145.973 Q-20.478,145.751 -20.257,147.235 L-19.801,150.301 A5.5,2.08 -8.473 0 1 -30.68,151.922 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                  <Path Classes="cableLong" Data="{StaticResource GeometryCableLong}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
                     <Path.Effect>
                       <BlurEffect Radius="8" />
                     </Path.Effect>
@@ -1262,6 +1291,10 @@
                   <Path Data="M-36.9,110.4 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.25" />
                   <Path Data="M-35.4,109.2 A1.2,1.2 0 0 1 -34.2,110.4" Stroke="White" StrokeThickness="0.3" StrokeLineCap="Round" Opacity="0.6" />
                   <Path Data="M-35.8,110.4 a0.4,0.4 0 1 0 0.8,0 a0.4,0.4 0 1 0 -0.8,0 Z" Fill="#2B313A" Stroke="#1E232B" StrokeThickness="0.2" />
+                  <Canvas Classes="signal cableLong" Opacity="0">
+                    <Path Data="{StaticResource GeometryReel}" Opacity="0.6" />
+                    <Path Data="{StaticResource GeometryCableLong}" Opacity="0.6" />
+                  </Canvas>
                 </Canvas>
                 <Path Data="M-48.75,98.3 L-28.15,77.7 H0.75 L-19.85,98.3 Z" Fill="#6E7888" Stroke="#1E232B" StrokeThickness="0.25" StrokeJoin="Round" />
                 <Path Data="M-45.45,97 L-27.45,79 H-2.55 L-20.55,97 Z" Fill="#2B313A" Opacity="0.85" />
@@ -1362,6 +1395,10 @@
                     </Panel>
                   </Panel>
                 </ContentControl>
+                <Canvas Classes="signal" Width="72" Height="68" Margin="0,64.797,-77.9,0" HorizontalAlignment="Right" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False">
+                  <Path Data="{StaticResource GeometryTankInterior}" Opacity="0.1" />
+                  <Path Data="{StaticResource GeometryTankMetal}" Opacity="0.6" />
+                </Canvas>
                 <Button Command="{Binding Tank.OpenPanelCommand}" Width="32" Height="52.221" Margin="0,77.147,-57.9,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />
               </Panel>
               <Panel x:Name="PanelTXPoolMiner" Width="164" Height="140" Margin="0,87.74,4.3,26.26" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}" Classes.sos="{Binding LevelSOS, Converter={x:Static ObjectConverters.IsNotNull}}" Classes.red="{Binding LevelSOS, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=red}">
@@ -1751,6 +1788,11 @@
                     <Button Command="{Binding OpenFormCanisterBlocksAwaitingInsertionCommand}" Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Width="180.4" Height="90.3" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
                   </Panel>
                 </ContentControl>
+                <Canvas Classes="signal" Margin="52.5,0,-52.5,0" Opacity="0" IsHitTestVisible="False">
+                  <Path Data="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Opacity="0.2" />
+                  <Path Data="M146.7,45.057 A11,3.143 0 0 1 168.7,45.057 V48.6 A11,3.143 0 0 1 146.7,48.6 Z" Opacity="0.6" />
+                  <Path Data="{StaticResource GeometryNozzle}" Canvas.Left="157.7" Canvas.Top="88.08" Opacity="0.6" RenderTransformOrigin="0,0" RenderTransform="rotate(90deg)" />
+                </Canvas>
                 <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" Command="{Binding OpenFormCanisterBlocksAwaitingInsertionCommand}" Clip="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Width="180.4" Height="90.3" Margin="52.5,-352.42,0,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
               </Panel>
               <Canvas Width="0" Height="0" Margin="0,87.74,162.56,0" HorizontalAlignment="Right" VerticalAlignment="Top" ZIndex="1" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain">
@@ -1818,10 +1860,18 @@
             </Panel>
           </StackPanel>
           <Canvas x:Name="CanvasFront" IsHitTestVisible="False" />
+          <Canvas x:Name="CanvasDischarge" Opacity="0" IsHitTestVisible="False">
+            <Path StrokeThickness="4" StrokeJoin="Round">
+              <Path.Effect>
+                <BlurEffect Radius="1.5" />
+              </Path.Effect>
+            </Path>
+            <Path Stroke="White" StrokeThickness="0.8" StrokeJoin="Round" />
+          </Canvas>
           <ItemsControl x:Name="ItemsFlights" Classes="flights" ItemsSource="{Binding Mining.Flights}" />
           <Canvas IsHitTestVisible="False">
             <TemplatedControl x:Name="LaserBitcoin" Theme="{StaticResource ThemeLaser}" />
-            <TemplatedControl x:Name="LaserBToken" Theme="{StaticResource ThemeLaser}" />
+            <TemplatedControl x:Name="LaserBToken" Theme="{StaticResource ThemeLaser}" Foreground="#A1FFFFFF" />
           </Canvas>
           <Canvas x:Name="CanvasArc" Opacity="0" IsHitTestVisible="False">
             <Ellipse Width="8" Height="8" Margin="-4" Fill="#D6E8FF">

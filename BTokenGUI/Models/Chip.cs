@@ -48,7 +48,7 @@ public partial class Blockchain
       NameBlockchain = nameBlockchain;
 
       if (isPaired)
-        BrushPair = CreateBrushPair(Hash);
+        BrushPair = CreateBrushPair(HashBlock);
     }
 
     [RelayCommand]

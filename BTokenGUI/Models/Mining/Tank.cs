@@ -114,7 +114,14 @@ public partial class AnchorerBitcoin : Tank
         continue;
       }
 
-      if (place == null && destination == AnchorTXsUnconfirmed && Chain.IsPlaced)
+      if (destination != AnchorTXsUnconfirmed && place != AnchorTXsUnconfirmed)
+      {
+        place?.Remove(anchor);
+        destination.Add(anchor);
+        continue;
+      }
+
+      if (place == null && Chain.IsPlaced)
         anchorsNew.Add(anchor);
 
       Chain.Move(anchor, place, destination, destination.Count);

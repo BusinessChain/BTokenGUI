@@ -41,6 +41,8 @@ public partial class MiningView : UserControl
   internal const double SECONDS_FLICKER = 0.025;
   const int COUNT_KINKS_ARC = 12;
   const int COUNT_SPARKS = 6;
+  const int COUNT_KINKS_DISCHARGE = 4;
+  const double AMPLITUDE_DISCHARGE = 8;
   const double OPACITY_PLASMA = 0.85;
   const double OPACITY_OUTSHONE = 0.35;
   const double SECONDS_PRINT = 2;
@@ -78,6 +80,7 @@ public partial class MiningView : UserControl
   const double TAU_RED_QUEUE = 25;
   const double HUE_GREEN_QUEUE = 140;
   const double RADIUS_GLOW_LED = 3;
+  const double RADIUS_GLOW_SIGNAL = 3.5;
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
   const double WIDTH_DIGITS_DISPLAY = 4;
@@ -87,6 +90,7 @@ public partial class MiningView : UserControl
   static readonly Point CenterMiner = new(127.45, 70);
   static readonly Point CenterBottomDigits = new(33.35, 9.5);
   static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
+  static readonly double SecondsArc = SECONDS_FLICKER * FlickersArc.Length;
   static readonly string[] FontDisplay =
   [
     ".##. ...# .##. .##. #..# #### .##. #### .##. .##.",
@@ -518,11 +522,72 @@ public partial class MiningView : UserControl
     await AnimateCondensation(container, isDissolving: true);
   }
 
+  async Task ReturnPrinted(Control container, Blockchain.Block blockPrinted)
+  {
+    Blockchain blockchain = blockPrinted.Chain;
+    List<Blockchain.Neutron> neutrons = await blockchain.LoadNeutronsBlock(blockPrinted);
+
+    await Task.WhenAll(blockchain.Tank.Chips.Where(chip => chip.IsFlying && chip.HashBlock == blockPrinted.Hash).Select(chip => chip.Arrival.Task));
+
+    if (FindCenter(FindControl(blockPrinted), ItemsFlights) is not Point pointBlock
+      || FindCenter(ItemsLiquid, ItemsFlights) is not Point pointLiquid
+      || TraceRoutePath("tubePayment", blockchain, ItemsFlights) is not [Point pointTube, ..] routeTube)
+      return;
+
+    List<Point> route = [pointBlock];
+
+    foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights)
+      .Append(new Point(pointLiquid.X, pointTube.Y))
+      .Concat(routeTube)
+      .Concat(new[] { FindCenter(FindControl(blockchain.BlocksAwaitingInsertion), ItemsFlights), FindCenter(PortHatch, ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights), FindCenter(TXPool, ItemsFlights) }.OfType<Point>()))
+      ExtendRoute(route, point);
+
+    double secondsPool = (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW;
+
+    foreach (Point point in TraceRoutePath("poolGuard", blockchain, ItemsFlights).AsEnumerable().Reverse())
+      ExtendRoute(route, point);
+
+    Task flow = FlowRoute(container, route);
+
+    await Task.Delay(TimeSpan.FromSeconds(secondsPool - SecondsArc / 2));
+
+    if (blockchain.Blocks.Contains(blockPrinted))
+      await Discharge(container, blockPrinted, neutrons);
+
+    await flow;
+    await AnimateCondensation(container, isDissolving: true);
+  }
+
+  async Task Discharge(Control container, Blockchain.Block block, List<Blockchain.Neutron> neutrons)
+  {
+    List<Control> targets = [.. neutrons.Select(FindControl).OfType<Control>()];
+
+    ((Path)CanvasDischarge.Children[0]).Stroke = block.BrushPair;
+
+    _ = StrikeArc(CanvasDischarge, (seed, _) =>
+    {
+      Point pointOrigin = new(Canvas.GetLeft(container) + OFFSET_CENTER_GEM, Canvas.GetTop(container) + OFFSET_CENTER_GEM);
+
+      return targets.Select(target => FindCenter(target, ItemsFlights)).OfType<Point>()
+        .Select((pointTarget, i) => new PolylineGeometry(Enumerable.Range(0, COUNT_KINKS_DISCHARGE + 1)
+          .Select(j => Jag(pointOrigin + (pointTarget - pointOrigin) * j / COUNT_KINKS_DISCHARGE, seed + 10 * i + j, j % COUNT_KINKS_DISCHARGE == 0 ? 0 : AMPLITUDE_DISCHARGE)), false));
+    });
+
+    await Task.Delay(TimeSpan.FromSeconds(SecondsArc / 2));
+
+    foreach (ContentPresenter target in targets)
+      target.Child.Classes.Add("exploding");
+
+    await Task.WhenAll(targets.Select(target => Animate(target, 0, SECONDS_DISSOLVE, new LinearEasing(), (Visual.OpacityProperty, [1, 1]))));
+
+    neutrons.ForEach(neutron => block.Chain.TXPool.Remove(neutron));
+  }
+
   async Task SendCopy(ContentPresenter container, Blockchain.Good good)
   {
     Blockchain blockchain = good.Chain;
 
-    Control controlOrigin = FindControl(good.Origin is Tank tank ? tank.Chips : good.Origin);
+    Control controlOrigin = ItemsFlights.ContainerFromItem(good.Origin) ?? FindControl(good.Origin is Tank tank ? tank.Chips : good.Origin);
 
     if (FindCenter(controlOrigin, ItemsFlights) is not Point pointOrigin)
       return;
@@ -540,8 +605,8 @@ public partial class MiningView : UserControl
 
       await SplitCopy(container, controlOrigin, route);
 
-      if (!isWaitOver())
-        await Swirl(container, route[^1], controlOrigin.FindAncestorOfType<PanelSwirl>(), isBlendingIn: true, isBlendingOut: true, isWaitOver);
+      if (!isWaitOver() && FindControl(anchor)?.FindAncestorOfType<PanelSwirl>() is PanelSwirl swirlAnchorer)
+        await Swirl(container, route[^1], swirlAnchorer, isBlendingIn: true, isBlendingOut: true, isWaitOver);
     }
     else
       await FlowRoute(container, route);
@@ -552,17 +617,10 @@ public partial class MiningView : UserControl
   async Task SplitCopy(Control container, Control controlOrigin, List<Point> route)
   {
     double secondsCopy = (route.Count - 1) * SPACING_ROUTE / SPEED_COPY;
-    double secondsArc = SECONDS_FLICKER * FlickersArc.Length;
     EasingKick kick = new(secondsCopy);
     Path sparks = FindDescendant<Path>(controlOrigin, "sparks");
     Control spot = CanvasArc.Children[0];
     Point centerSparks = new(OFFSET_CENTER_GEM, OFFSET_CENTER_GEM);
-    int frame = 0;
-
-    Point Jag(Point point, int seed, double scale)
-    {
-      return point + new Vector(Noise(frame * 97 + seed) - 0.5, Noise(frame * 97 + seed + 50) - 0.5) * scale;
-    }
 
     Point Spray(int indexSpark, double seconds)
     {
@@ -575,37 +633,52 @@ public partial class MiningView : UserControl
     await FlowRoute(container, [route[0]]);
 
     Task flight = AnimateRoute(container, route, OFFSET_CENTER_GEM, secondsCopy, kick);
-    Stopwatch watch = Stopwatch.StartNew();
 
     Canvas.SetLeft(spot, route[0].X);
     Canvas.SetTop(spot, route[0].Y);
 
-    for (double seconds = 0; seconds < secondsArc; seconds = watch.Elapsed.TotalSeconds)
+    await StrikeArc(CanvasArc, (seed, seconds) =>
     {
       double progress = kick.Ease(seconds / secondsCopy);
       double amplitude = 2 + 0.18 * SPEED_OUTFLOW * secondsCopy * progress;
+      List<Point> kinks = [.. Enumerable.Range(0, COUNT_KINKS_ARC + 1).Select(i => Jag(PointOnRoute(route, progress * i / COUNT_KINKS_ARC), seed + i, i % COUNT_KINKS_ARC == 0 ? 0 : amplitude))];
+      Point fork = kinks[1 + (int)(Noise(seed + 90) * (COUNT_KINKS_ARC - 1))];
+      Point forkMid = Jag(fork, seed + 20, 1.5 * amplitude);
 
-      frame = (int)(seconds / SECONDS_FLICKER);
+      sparks.Data = new GeometryGroup { Children = new GeometryCollection(Enumerable.Range(0, COUNT_SPARKS).Select(i => new LineGeometry(Spray(i, Math.Max(0, seconds - 0.02)), Spray(i, seconds)))) };
+      sparks.Opacity = 1 - seconds / SecondsArc;
 
-      List<Point> kinks = [.. Enumerable.Range(0, COUNT_KINKS_ARC + 1).Select(i => Jag(PointOnRoute(route, progress * i / COUNT_KINKS_ARC), i, i % COUNT_KINKS_ARC == 0 ? 0 : amplitude))];
-      Point fork = kinks[1 + (int)(Noise(frame * 97 + 90) * (COUNT_KINKS_ARC - 1))];
-      Point forkMid = Jag(fork, 20, 1.5 * amplitude);
-      GeometryGroup arc = new() { Children = new GeometryCollection([new PolylineGeometry(kinks, false), new PolylineGeometry([fork, forkMid, Jag(forkMid, 30, 1.5 * amplitude)], false)]) };
+      return [new PolylineGeometry(kinks, false), new PolylineGeometry([fork, forkMid, Jag(forkMid, seed + 30, 1.5 * amplitude)], false)];
+    });
 
-      foreach (Path path in CanvasArc.Children.OfType<Path>())
+    sparks.Data = null;
+
+    await flight;
+  }
+
+  async Task StrikeArc(Canvas canvas, Func<int, double, IEnumerable<Geometry>> traceArc)
+  {
+    Stopwatch watch = Stopwatch.StartNew();
+
+    for (double seconds = 0; seconds < SecondsArc; seconds = watch.Elapsed.TotalSeconds)
+    {
+      int frame = (int)(seconds / SECONDS_FLICKER);
+      GeometryGroup arc = new() { Children = new GeometryCollection(traceArc(frame * 97, seconds)) };
+
+      foreach (Path path in canvas.Children.OfType<Path>())
         path.Data = arc;
 
-      CanvasArc.Opacity = FlickersArc[frame];
-      sparks.Data = new GeometryGroup { Children = new GeometryCollection(Enumerable.Range(0, COUNT_SPARKS).Select(i => new LineGeometry(Spray(i, Math.Max(0, seconds - 0.02)), Spray(i, seconds)))) };
-      sparks.Opacity = 1 - seconds / secondsArc;
+      canvas.Opacity = FlickersArc[frame];
 
       await WaitFrame(this);
     }
 
-    CanvasArc.Opacity = 0;
-    sparks.Data = null;
+    canvas.Opacity = 0;
+  }
 
-    await flight;
+  static Point Jag(Point point, int seed, double scale)
+  {
+    return point + new Vector(Noise(seed) - 0.5, Noise(seed + 50) - 0.5) * scale;
   }
 
   async Task Swirl(Control container, Point center, PanelSwirl panel, bool isBlendingIn, bool isBlendingOut, Func<bool> isEnding)
@@ -757,6 +830,8 @@ public partial class MiningView : UserControl
     Blockchain.Good good = (Blockchain.Good)container.DataContext;
     Blockchain blockchain = good.Chain;
 
+    Point? pointMiniature = good is Blockchain.Block && good.Origin is Blockchain.Block miniature ? FindCenter(FindControl(miniature), ItemsFlights) : null;
+
     container.Opacity = 0;
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
@@ -795,7 +870,10 @@ public partial class MiningView : UserControl
 
     if (good.Destination is Network or Blockchain)
     {
-      await Purge((ContentPresenter)container, good);
+      if (good.Origin is Blockchain.Block blockPrinted)
+        await ReturnPrinted(container, blockPrinted);
+      else
+        await Purge((ContentPresenter)container, good);
 
       blockchain.Land(good);
 
@@ -804,46 +882,18 @@ public partial class MiningView : UserControl
 
     if (blockchain.Tank is AnchorerBitcoin anchorerBitcoin && good.Origin == anchorerBitcoin.AnchorTXsUnconfirmed)
     {
-      Control neutronBlock = FindControl(good);
-      bool isFlown = false;
-
       if (FindControl(good.Origin) is ItemsControl { ItemsPanelRoot: PanelSwirl swirlAnchorer } anchorer && FindCenter(anchorer, ItemsFlights) is Point pointAnchorer)
       {
         ((ContentPresenter)container).ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
 
         await FlowRoute(container, [pointAnchorer]);
 
-        Task landing = blockchain.Blocks.FirstOrDefault(block => block.Anchors.Contains(good)) is { IsFlying: true } blockConfirming ? blockConfirming.Landing.Task : Task.CompletedTask;
+        Task dissolution = DissolveConfirmed(container, (Blockchain.Anchor)good);
 
-        await Swirl(container, pointAnchorer, swirlAnchorer, isBlendingIn: false, isBlendingOut: true, () => landing.IsCompleted);
-
-        if (FindCenter(neutronBlock, ItemsFlights) is Point pointBlock && neutronBlock.FindAncestorOfType<PanelSwirl>() is PanelSwirl swirlBlock && swirlBlock.TranslatePoint(swirlBlock.CenterStart, ItemsFlights) is Point centerBlock)
-        {
-          List<Point> routeAnchor = [pointAnchorer];
-
-          foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights).AsEnumerable().Reverse().Append(pointBlock))
-            ExtendRoute(routeAnchor, point);
-
-          await FlowRoute(container, routeAnchor);
-          await Swirl(container, centerBlock, swirlBlock, isBlendingIn: true, isBlendingOut: false, () => true);
-
-          isFlown = true;
-        }
+        await Swirl(container, pointAnchorer, swirlAnchorer, isBlendingIn: false, isBlendingOut: false, () => dissolution.IsCompleted);
       }
 
       blockchain.Land(good);
-
-      if (isFlown && ((Blockchain.Anchor)good).ReasonForNotGlowing == null && neutronBlock.FindAncestorOfType<Block>()?.GetVisualDescendants().OfType<Path>().FirstOrDefault(path => path.Name == "PathGlowBlock") is Path pathGlowBlock)
-      {
-        pathGlowBlock.Fill = good.BrushPair;
-
-        await Animate(
-          pathGlowBlock,
-          0,
-          RailLights.SECONDS_BLINK_CHORUS * RailLights.COUNT_BLINKS_CHORUS,
-          new LinearEasing(),
-          (OpacityProperty, [0, 1, 0, 1, 0, 1, 0]));
-      }
 
       return;
     }
@@ -923,7 +973,7 @@ public partial class MiningView : UserControl
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
-    bool isPrinted = good.Origin == blockchain.BlocksAwaitingInsertion || isAssembled || good.Origin is Network || isFed;
+    bool isPrinted = isFed || !isOutflow && good is Blockchain.Block;
     Control controlPlace = FindControl(good.Destination ?? good);
     bool isMined = good.Origin == blockchain.TXPool;
 
@@ -939,7 +989,7 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
-      : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
+      : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : pointMiniature ?? FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
     {
@@ -1018,14 +1068,18 @@ public partial class MiningView : UserControl
           await Print(printer, (ContentPresenter)container, controlPlace);
 
         if (isOutflow && good is Blockchain.Anchor anchorProduct)
-          await FuseAnchor((ContentPresenter)container, anchorProduct.AnchorReplaced, controlPlace.FindAncestorOfType<PanelSwirl>());
+          await FuseAnchor((ContentPresenter)container, anchorProduct, controlPlace.FindAncestorOfType<PanelSwirl>());
       }
     }
 
     bool isDissolved = controlPlace?.FindAncestorOfType<ItemsControl>() == ItemsLiquid;
 
     if (isDissolved)
+    {
+      good.Arrival.TrySetResult();
+
       await AnimateCondensation(container, isDissolving: true);
+    }
 
     blockchain.Land(good);
 
@@ -1033,13 +1087,50 @@ public partial class MiningView : UserControl
       _ = AnimateLevel();
   }
 
-  async Task FuseAnchor(ContentPresenter container, Blockchain.Anchor anchorReplaced, PanelSwirl swirl)
+  async Task DissolveConfirmed(Control container, Blockchain.Anchor anchor)
+  {
+    if (anchor.Chain.Blocks.FirstOrDefault(block => block.Anchors.Contains(anchor)) is { IsFlying: true } blockConfirming)
+      await blockConfirming.Landing.Task;
+
+    if (anchor.ReasonForNotGlowing == null)
+    {
+      Blink(anchor);
+
+      await Task.Delay(TimeSpan.FromSeconds(RailLights.SECONDS_BLINK_CHORUS));
+    }
+
+    await AnimateCondensation(container, isDissolving: true);
+  }
+
+  void Blink(Blockchain.Anchor anchor)
+  {
+    List<Control> lights = [.. this.GetVisualDescendants().OfType<Canvas>().Where(canvas => canvas.Classes.Contains("signal"))];
+
+    foreach (Canvas signal in lights)
+    {
+      foreach (Path path in signal.Children)
+        path.Fill = anchor.BrushPair;
+
+      signal.Effect = new DropShadowEffect { Color = ((ISolidColorBrush)anchor.BrushPair).Color, BlurRadius = RADIUS_GLOW_SIGNAL, OffsetX = 0, OffsetY = 0 };
+    }
+
+    if (FindControl(anchor)?.FindAncestorOfType<Block>()?.GetVisualDescendants().OfType<Path>().FirstOrDefault(path => path.Name == "PathGlowBlock") is Path pathGlowBlock)
+    {
+      pathGlowBlock.Fill = anchor.BrushPair;
+      lights.Add(pathGlowBlock);
+    }
+
+    foreach (Control light in lights)
+      _ = Animate(light, 0, RailLights.SECONDS_BLINK_CHORUS * RailLights.COUNT_BLINKS_CHORUS, new LinearEasing(), (OpacityProperty, [0, 1, 0, 1, 0, 1, 0]));
+  }
+
+  async Task FuseAnchor(ContentPresenter container, Blockchain.Anchor anchor, PanelSwirl swirl)
   {
     Task fusion = Fuse(container);
-    Control controlReplaced = anchorReplaced == null ? null : FindControl(anchorReplaced);
+    Control controlReplaced = anchor.AnchorReplaced == null ? null : FindControl(anchor.AnchorReplaced);
 
     if (FindCenter(container, CanvasFront) is Point pointFusion)
-      _ = Flash(pointFusion, SCALE_FLASH_FUSION, SECONDS_HEAT);
+      _ = Flash(pointFusion, SCALE_FLASH_FUSION, SECONDS_HEAT, hasPlateau: false);
 
     if (controlReplaced != null && FindCenter(container, controlReplaced) is Point pointOnto)
       await Animate(
@@ -1057,12 +1148,13 @@ public partial class MiningView : UserControl
 
     container.ContentTemplate = (IDataTemplate)Resources["TemplateNeutronAnchor"];
 
-    Task glow = Animate(container.Child, 0, 2 * SECONDS_REACTION / 3, new LinearEasing(), (Visual.OpacityProperty, [OPACITY_OUTSHONE, OPACITY_OUTSHONE, 1]));
+    if (((AnchorerBitcoin)anchor.Chain.Tank).AnchorTXsUnconfirmed.Contains(anchor))
+      anchor.Chain.SendCopy(anchor);
+
+    await Task.Delay(TimeSpan.FromSeconds(SecondsArc));
 
     if (swirl?.TranslatePoint(swirl.CenterStart, ItemsFlights) is Point center)
-      await Swirl(container, center, swirl, isBlendingIn: true, isBlendingOut: false, () => glow.IsCompleted);
-
-    await glow;
+      await Swirl(container, center, swirl, isBlendingIn: true, isBlendingOut: false, () => true);
   }
 
   static Task Fuse(ContentPresenter container)
@@ -1119,7 +1211,12 @@ public partial class MiningView : UserControl
 
     block.RenderTransform = new TranslateTransform(pointPedestal.X, pointPedestal.Y);
 
+    if (((Blockchain.Block)container.DataContext).BrushPair is IBrush brush)
+      printer.Laser.Background = brush;
+
     await Cut(printer, block, pointPedestal + ((Path)FindDescendant<Panel>(block, "layer").Children[0]).Data.Bounds.Center - pointParser, secondsPrint, [HEIGHT_PRINT, 0]);
+
+    printer.Laser.ClearValue(BackgroundProperty);
 
     if (controlPlace.TranslatePoint(new Point(), container) is Point pointPlace)
       await Animate(block, 0, secondsSlide * Math.Abs(pointPlace.X - pointPedestal.X) / rail.Bounds.Width, new CubicEaseInOut(), (TranslateTransform.XProperty, [pointPedestal.X, pointPlace.X]));
@@ -1277,8 +1374,9 @@ public partial class MiningView : UserControl
     IsCyclingPlasmaMiner = false;
   }
 
-  async Task Flash(Point pointCenter, double scale, double secondsDelay)
+  async Task Flash(Point pointCenter, double scale, double secondsDelay, bool hasPlateau = true)
   {
+    double seconds = hasPlateau ? SECONDS_REACTION : 2 * SECONDS_REACTION / 3;
     TemplatedControl flash = new() { Theme = (ControlTheme)Resources["ThemeFlash"], Opacity = 0 };
     double[] scales = [0.15 * scale, 0.45 * scale, 0.55 * scale, 0.65 * scale];
 
@@ -1287,8 +1385,8 @@ public partial class MiningView : UserControl
     CanvasFront.Children.Add(flash);
 
     await Task.WhenAll(
-      Animate(flash, secondsDelay, SECONDS_REACTION, new LinearEasing(), (Visual.OpacityProperty, [0, 0.85, 0.85, 0])),
-      Animate(flash, secondsDelay, SECONDS_REACTION, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scales), (ScaleTransform.ScaleYProperty, scales)));
+      Animate(flash, secondsDelay, seconds, new LinearEasing(), (Visual.OpacityProperty, hasPlateau ? [0, 0.85, 0.85, 0] : [0, 0.85, 0])),
+      Animate(flash, secondsDelay, seconds, new CubicEaseOut(), (ScaleTransform.ScaleXProperty, scales), (ScaleTransform.ScaleYProperty, scales)));
 
     Dispatcher.UIThread.Post(() => CanvasFront.Children.Remove(flash));
   }
@@ -1353,7 +1451,7 @@ public partial class MiningView : UserControl
     if (good.Origin is string)
       return TraceRoutePath("poolGuard", blockchain, target);
 
-    if (good.Origin is Blockchain.Block && blockchain.Tank is AnchorerBitcoin)
+    if (good.Origin is Blockchain.Block)
       return TraceRoutePath("cable", blockchain, target);
 
     return [];

@@ -149,9 +149,7 @@ public partial class Blockchain : ObservableObject
     {
       PurgeBlocks(snapshotState.GetProperty("blocksRejected"));
 
-      foreach ((string hash, List<string> iPsPeers) in Network.TakeBlocksServedNew(hashBlock => Blocks.Any(block => block.Hash == hashBlock && !block.IsFlying)))
-        if (IsPlaced)
-          Flights.Add(new Good { BrushPair = Blocks.First(block => block.Hash == hash).BrushPair, Destination = iPsPeers, Chain = this });
+      ShowBlocksServed();
 
       foreach ((string hash, List<string> iPsPeers) in Network.TakeTXsSentNew(hashTX => !TXPool.Any(neutron => neutron.Hash == hashTX && neutron.IsFlying)))
         if (IsPlaced)
@@ -193,6 +191,13 @@ public partial class Blockchain : ObservableObject
       PlaceTXPool(tXPool, Blocks.Where(block => !hashesBlockPlaced.Contains(block.Hash)));
 
     UpdateLights(tip.GetProperty("hash").GetString(), tip.GetProperty("height").GetInt32());
+  }
+
+  void ShowBlocksServed()
+  {
+    foreach ((string hash, List<string> iPsPeers) in Network.TakeBlocksServedNew(hashBlock => Blocks.Any(block => block.Hash == hashBlock) && !Flights.Any(good => good.Hash == hashBlock)))
+      if (IsPlaced)
+        Flights.Add(new Good { BrushPair = Good.CreateBrushPair(hash), Destination = iPsPeers, Chain = this });
   }
 
   internal async Task<Task> ReplayTransition(JsonElement transition, JsonElement snapshotState, Task landingEarlier)
@@ -388,7 +393,7 @@ public partial class Blockchain : ObservableObject
     foreach (Neutron neutron in TXPool)
       neutron.FeeRelative = feeMax == 0 ? 1 : (double)neutron.Fee / feeMax;
 
-    if (IsDepartingTXs || BlocksTakingTXs.Any(block => block.IsFlying))
+    if (IsDepartingTXs || BlocksTakingTXs.Any(block => Flights.Any(good => good.Hash == block.Hash)))
       return;
 
     if (neutronsLeaving.Count > 0)
@@ -430,7 +435,7 @@ public partial class Blockchain : ObservableObject
 
   async Task FeedPrinter(Block block)
   {
-    List<Neutron> neutrons = await LoadNeutronsBlock(block);
+    List<Neutron> neutrons = block.Origin is Block ? [] : await LoadNeutronsBlock(block);
 
     foreach (Neutron neutron in neutrons)
       Send(neutron, TXPool, block);
@@ -443,7 +448,7 @@ public partial class Blockchain : ObservableObject
       await blockAnchoring.Landing.Task;
   }
 
-  async Task<List<Neutron>> LoadNeutronsBlock(Block block)
+  internal async Task<List<Neutron>> LoadNeutronsBlock(Block block)
   {
     List<string> hashesTX = await LoadHashesTXBlock(block.Hash);
 
@@ -552,8 +557,8 @@ public partial class Blockchain : ObservableObject
 
     if (miniature != null)
     {
+      Move(block, miniature.Kind == "mined" ? miniature : BlocksAwaitingInsertion, Blocks, index);
       BlocksAwaitingInsertion.Remove(miniature);
-      Move(block, BlocksAwaitingInsertion, Blocks, index);
     }
     else if (BlockchainParent == null)
       Move(block, Network, Blocks, index);
@@ -677,9 +682,6 @@ public partial class Blockchain : ObservableObject
   {
     Flights.Remove(good);
 
-    if (good is Anchor { Origin: null } && Tank is AnchorerBitcoin anchorerBitcoin && anchorerBitcoin.AnchorTXsUnconfirmed.Contains(good))
-      SendCopy(good);
-
     if (good is Anchor { AnchorReplaced: Anchor anchorReplaced } anchorReplacing)
     {
       ((AnchorerBitcoin)Tank).AnchorTXsUnconfirmed.Remove(anchorReplaced);
@@ -689,6 +691,8 @@ public partial class Blockchain : ObservableObject
     if (good.Origin is Neutron neutron && TXPool.Contains(neutron))
       neutron.IsFlying = false;
 
+    bool isMined = good.Origin is Block && Blocks.Contains(good);
+
     good.IsFlying = false;
     good.Origin = null;
     good.Arrival.TrySetResult();
@@ -696,6 +700,11 @@ public partial class Blockchain : ObservableObject
 
     if (good == Blocks.LastOrDefault())
       PlaceChips(SnapshotState);
+
+    if (isMined)
+      Flights.Add(new Block((Block)good) { Origin = good, Destination = Network, Chain = this, IsFlying = true });
+    else if (good.Destination is Network)
+      ShowBlocksServed();
   }
 
   public record GroupBlocks(string Heading, List<Block> Blocks);
