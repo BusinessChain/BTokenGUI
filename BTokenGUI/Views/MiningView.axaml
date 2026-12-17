@@ -175,7 +175,8 @@
     </GeometryGroup>
     <StreamGeometry x:Key="GeometryTXPool">M22.4,30 H59.4 A8,40 0 0 1 59.4,110 H22.4 A8,40 0 0 1 22.4,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryMiner">M105.45,30 H149.45 A8,40 0 0 1 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryTXPoolMiner">F1 M22.4,30 H59.4 A8,40 0 0 1 59.4,110 H22.4 A8,40 0 0 1 22.4,30 Z M59.4,49 H61.8 A4.2,21 0 0 1 61.8,91 H59.4 A4.2,21 0 0 1 59.4,49 Z M61.8,55 H103.05 V85 H61.8 Z M103.05,49 H105.45 A4.2,21 0 0 1 105.45,91 H103.05 A4.2,21 0 0 1 103.05,49 Z M105.45,30 H149.45 A8,40 0 0 1 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryShadowTXPool">F1 M22.4,30 H59.4 A8,40 0 0 1 59.4,110 H22.4 A8,40 0 0 1 22.4,30 Z M59.4,49 H61.8 A4.2,21 0 0 1 61.8,91 H59.4 A4.2,21 0 0 1 59.4,49 Z</StreamGeometry>
+    <StreamGeometry x:Key="GeometryShadowMiner">F1 M61.8,55 H103.05 V85 H61.8 Z M103.05,49 H105.45 A4.2,21 0 0 1 105.45,91 H103.05 A4.2,21 0 0 1 103.05,49 Z M105.45,30 H149.45 A8,40 0 0 1 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryMinerGlow">M101.45,26 H153.45 A8.8,44 0 0 1 153.45,114 H101.45 A8.8,44 0 0 1 101.45,26 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryPickaxe">F1 M122.71,86.56 L124.51,88.02 L123.10,90.51 L121.74,92.9 L120.40,95.17 L119.10,97.32 L117.83,99.33 L116.58,101.18 L115.36,102.89 A1.34,1.34 0 0 1 112.98,101.7 L114.28,99.92 L115.61,98 L116.97,95.94 L118.35,93.76 L119.77,91.46 L121.22,89.05 Z M112.32,82.79 L114.49,82.46 L116.44,82.5 L118.28,82.76 L120.00,83.22 L121.60,83.85 L123.12,84.68 L124.52,85.69 L125.81,86.9 L126.98,88.29 L128.08,89.83 L129.08,91.49 L130.00,93.28 L130.83,95.18 L131.49,97.26 L130.24,96.12 L129.03,94.87 L127.81,93.63 L126.56,92.41 L125.27,91.24 L123.95,90.12 L122.59,89.03 L121.22,87.98 L119.82,86.97 L118.38,86.04 L116.89,85.17 L115.36,84.38 L113.82,83.62 Z M123.24,84.62 L125.80,86.74 Q126.24,87.1 125.98,87.55 L125.09,89.09 L124.21,90.6 Q123.95,91.03 123.52,90.7 L120.91,88.69 Q120.48,88.34 120.73,87.89 L121.63,86.32 L122.55,84.73 Q122.82,84.25 123.24,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanisterBlocksAwaitingInsertion">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
@@ -211,6 +212,11 @@
       <GradientStop Offset="0.35" Color="#08FFFFFF" />
       <GradientStop Offset="0.7" Color="#00000000" />
       <GradientStop Offset="1" Color="#40000000" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrushHighlightLying" StartPoint="28.65,0" EndPoint="144.2,0">
+      <GradientStop Offset="0" Color="#00FFFFFF" />
+      <GradientStop Offset="0.7" Color="#FFFFFFFF" />
+      <GradientStop Offset="1" Color="#00FFFFFF" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="BrushMetal" StartPoint="0%,0%" EndPoint="100%,0%">
       <GradientStop Offset="0" Color="#1E232B" />
@@ -1401,17 +1407,14 @@
                 </Canvas>
                 <Button Command="{Binding Tank.OpenPanelCommand}" Width="32" Height="52.221" Margin="0,77.147,-57.9,0" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Clip="M0,4.571 A16,4.571 0 0 1 32,4.571 V47.65 A16,4.571 0 0 1 0,47.65 Z" />
               </Panel>
-              <Panel x:Name="PanelTXPoolMiner" Width="164" Height="140" Margin="0,87.74,4.3,26.26" HorizontalAlignment="Right" VerticalAlignment="Top" Classes.glowing="{Binding IsMining}" Classes.sos="{Binding LevelSOS, Converter={x:Static ObjectConverters.IsNotNull}}" Classes.red="{Binding LevelSOS, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=red}">
-                <Path Classes="glow halo" Data="{StaticResource GeometryMinerGlow}" Opacity="0" IsHitTestVisible="False">
-                  <Path.Effect>
-                    <BlurEffect Radius="16" />
-                  </Path.Effect>
-                </Path>
-                <Path Data="{StaticResource GeometryTXPoolMiner}" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
-                  <Path.Effect>
+              <Panel x:Name="PanelTXPoolMiner" Width="164" Height="140" Margin="0,87.74,4.3,26.26" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Panel Margin="-10,10,10,-10" OpacityMask="#59000000" IsHitTestVisible="False">
+                  <Panel.Effect>
                     <BlurEffect Radius="8" />
-                  </Path.Effect>
-                </Path>
+                  </Panel.Effect>
+                  <Path Data="{StaticResource GeometryShadowTXPool}" Fill="Black" />
+                  <Path x:Name="PathShadowMiner" Data="{StaticResource GeometryShadowMiner}" Fill="Black" />
+                </Panel>
                 <Path Data="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Margin="42.5,10,-42.5,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
                   <Path.Effect>
                     <BlurEffect Radius="8" />
@@ -1680,13 +1683,7 @@
                 <Panel IsHitTestVisible="False">
                   <Path Data="{StaticResource GeometryTXPool}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
                   <Path Data="{StaticResource GeometryTXPool}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
-                  <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
-                  <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
                   <Path Data="M22.4,30 A8,40 0 0 1 22.4,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" Opacity="0.3" />
-                  <Path Data="M105.45,49 A4.2,21 0 1 1 105.45,91 A4.2,21 0 1 1 105.45,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M102.65,70 A2.8,14 0 1 1 108.25,70 A2.8,14 0 1 1 102.65,70 Z" Fill="#05070A" />
-                  <Path Data="M105.15,52 A0.3,1.1 0 1 1 105.75,52 A0.3,1.1 0 1 1 105.15,52 Z M107.70,57.27 A0.3,1.1 0 1 1 108.30,57.27 A0.3,1.1 0 1 1 107.70,57.27 Z M108.75,70 A0.3,1.1 0 1 1 109.35,70 A0.3,1.1 0 1 1 108.75,70 Z M107.70,82.73 A0.3,1.1 0 1 1 108.30,82.73 A0.3,1.1 0 1 1 107.70,82.73 Z M105.15,88 A0.3,1.1 0 1 1 105.75,88 A0.3,1.1 0 1 1 105.15,88 Z M102.60,82.73 A0.3,1.1 0 1 1 103.20,82.73 A0.3,1.1 0 1 1 102.60,82.73 Z M101.55,70 A0.3,1.1 0 1 1 102.15,70 A0.3,1.1 0 1 1 101.55,70 Z M102.60,57.27 A0.3,1.1 0 1 1 103.20,57.27 A0.3,1.1 0 1 1 102.60,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
-                  <Path Data="M106.05,49.1 A4.2,21 0 0 1 109.35,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.4" />
                 </Panel>
                 <Panel IsHitTestVisible="False" Clip="{StaticResource GeometryTXPool}">
                   <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain">
@@ -1699,22 +1696,6 @@
                     </ItemsControl>
                   </Panel>
                 </Panel>
-                <Panel IsHitTestVisible="False" Clip="{StaticResource GeometryMiner}">
-                  <Path x:Name="PathRingPlasmaBack" Data="M127.45,46 A4.8,24 0 0 1 127.45,94" Stroke="{StaticResource BrushPlasma}" StrokeThickness="14" Opacity="0">
-                    <Path.Effect>
-                      <BlurEffect Radius="4" />
-                    </Path.Effect>
-                  </Path>
-                  <Path Data="M111.45,61 H149.45 A1.8,9 0 0 1 149.45,79 H111.45 A1.8,9 0 0 1 111.45,61 Z" Fill="{StaticResource BrushMetalLying}" />
-                  <Path Data="M111.45,61 A1.8,9 0 0 0 111.45,79 M121.45,61 A1.8,9 0 0 0 121.45,79 M131.45,61 A1.8,9 0 0 0 131.45,79 M141.45,61 A1.8,9 0 0 0 141.45,79 M111.45,63.636 H149.45 M111.45,70 H149.45 M111.45,76.364 H149.45" Stroke="#1E232B" StrokeThickness="0.5" />
-                  <Path Data="M149.45,61 A1.8,9 0 1 1 149.45,79 A1.8,9 0 1 1 149.45,61 Z" Fill="{StaticResource BrushMetal}" />
-                  <Path x:Name="PathRingPlasmaFront" Data="M127.45,46 A4.8,24 0 0 0 127.45,94" Stroke="{StaticResource BrushPlasma}" StrokeThickness="14" Opacity="0">
-                    <Path.Effect>
-                      <BlurEffect Radius="4" />
-                    </Path.Effect>
-                  </Path>
-                </Panel>
-                <Button Command="{Binding OpenFormMinerCommand}" Clip="{StaticResource GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                 <Button DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBToken}" x:DataType="models:Blockchain" Command="{Binding OpenFormTXPoolCommand}" Clip="{StaticResource GeometryTXPool}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                 <Canvas Margin="-16.65,26.26,16.65,-26.26" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext)}" x:DataType="vm:MainViewModel">
                   <Canvas Canvas.Left="-75.4" Canvas.Top="-418.44" Clip="{StaticResource GeometryBoxOutbound}">
@@ -1728,54 +1709,81 @@
                   </Canvas>
                 </Canvas>
                 <Panel IsHitTestVisible="False">
-                  <Path Data="M22.4,30 H59.4 A8,40 0 0 0 59.4,110 H22.4 A8,40 0 0 1 22.4,30 Z M105.45,30 H149.45 A8,40 0 0 0 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z" Fill="{StaticResource BrushGlassLying}" />
-                  <Path Data="M29.4,36 H55.4 M111.45,36 H143.45" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0.35">
-                    <Path.Stroke>
-                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
-                        <GradientStop Offset="0" Color="#00FFFFFF" />
-                        <GradientStop Offset="0.7" Color="#FFFFFFFF" />
-                        <GradientStop Offset="1" Color="#00FFFFFF" />
-                      </LinearGradientBrush>
-                    </Path.Stroke>
-                  </Path>
-                  <Path Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
+                  <Path Data="M22.4,30 H59.4 A8,40 0 0 0 59.4,110 H22.4 A8,40 0 0 1 22.4,30 Z" Fill="{StaticResource BrushGlassLying}" />
+                  <Path Data="M29.4,36 H55.4" Stroke="{StaticResource BrushHighlightLying}" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0.35" />
                   <Path Data="{StaticResource GeometryTXPool}" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-                  <Path Data="{StaticResource GeometryMiner}" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-                  <Path Data="{StaticResource GeometryPickaxe}" Fill="{StaticResource BrushSteel}" Opacity="0.7" />
                   <Path Data="M61.8,49 H59.4 A4.2,21 0 0 0 59.4,91 H61.8 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
                   <Path Data="M61.8,49 A4.2,21 0 1 1 61.8,91 A4.2,21 0 1 1 61.8,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
                   <Path Data="M61.5,52 A0.3,1.1 0 1 1 62.1,52 A0.3,1.1 0 1 1 61.5,52 Z M61.5,88 A0.3,1.1 0 1 1 62.1,88 A0.3,1.1 0 1 1 61.5,88 Z M58.95,82.73 A0.3,1.1 0 1 1 59.55,82.73 A0.3,1.1 0 1 1 58.95,82.73 Z M57.9,70 A0.3,1.1 0 1 1 58.5,70 A0.3,1.1 0 1 1 57.9,70 Z M58.95,57.27 A0.3,1.1 0 1 1 59.55,57.27 A0.3,1.1 0 1 1 58.95,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
                   <Path Data="M62.4,49.1 A4.2,21 0 0 1 65.7,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
-                  <Path Data="M64,55 H101.45 V85 H64 Q61.8,85 61.8,86 A3.2,16 0 0 1 61.8,54 Q61.8,55 64,55 Z" Fill="{StaticResource BrushMetalLying}" />
-                  <Path Data="M101.45,55 H64 Q61.8,55 61.8,54 M101.45,85 H64 Q61.8,85 61.8,86" Stroke="#1E232B" StrokeThickness="0.3" />
-                  <Path Data="M63.4,58.4 H101.45" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.35" />
-                  <Path Data="M103.05,49 H105.45 A4.2,21 0 0 0 105.45,91 H103.05 A4.2,21 0 0 1 103.05,49 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                  <Path Data="M149.45,30 A8,40 0 1 1 149.45,110 A8,40 0 1 1 149.45,30 Z" Fill="{StaticResource BrushMetal}" />
-                  <Path Data="M149.45,30 A8,40 0 0 0 149.45,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-                  <Path Data="M146.46,56.84 H147.46 V89.74 H146.46 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                  <Path Data="M146.46,56.84 H147.46 L154.04,50.26 H153.04 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                  <Path Classes="top" Data="M146.46,56.84 H147.46 L154.04,50.26 H153.04 Z" />
-                  <Path Data="M147.46,56.84 L154.04,50.26 V83.16 L147.46,89.74 Z" Fill="{StaticResource BrushMetalTop}" />
-                  <Path Data="M148.573,58.135 A0.217,1.078 0 1 1 149.007,58.135 A0.217,1.078 0 1 1 148.573,58.135 Z M152.493,54.215 A0.217,1.078 0 1 1 152.927,54.215 A0.217,1.078 0 1 1 152.493,54.215 Z M148.573,85.785 A0.217,1.078 0 1 1 149.007,85.785 A0.217,1.078 0 1 1 148.573,85.785 Z M152.493,81.865 A0.217,1.078 0 1 1 152.927,81.865 A0.217,1.078 0 1 1 152.493,81.865 Z M148.573,71.96 A0.217,1.078 0 1 1 149.007,71.96 A0.217,1.078 0 1 1 148.573,71.96 Z" Fill="#1A1E25" />
-                  <Panel x:Name="PortHatch" Width="42.05" Height="22.4" Margin="148.51,61.04,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
-                    <Path Data="M0,0 H42.05 V22.4 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                    <Path Data="M0,0 L4.48,-4.48 H46.53 L42.05,0 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                    <Path Data="M42.05,0 L46.53,-4.48 V17.92 L42.05,22.4 Z" Fill="#05070A" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                    <Path Data="M1,1.26 H41.07" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
-                  </Panel>
                 </Panel>
-                <Path Classes="glow" Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="White" StrokeThickness="4" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False">
-                  <Path.Effect>
-                    <BlurEffect Radius="6" />
-                  </Path.Effect>
-                </Path>
-                <Path Classes="glow" Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="White" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False" />
-                <Path Classes="glow" Data="{StaticResource GeometryPickaxe}" Fill="White" Stroke="White" StrokeThickness="2.5" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
-                  <Path.Effect>
-                    <BlurEffect Radius="6" />
-                  </Path.Effect>
-                </Path>
-                <Path Classes="glow" Data="{StaticResource GeometryPickaxe}" Fill="White" Opacity="0" IsHitTestVisible="False" />
+                <Panel x:Name="PanelMiner" Classes.glowing="{Binding IsMining}" Classes.sos="{Binding LevelSOS, Converter={x:Static ObjectConverters.IsNotNull}}" Classes.red="{Binding LevelSOS, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=red}">
+                  <Path Classes="glow halo" Data="{StaticResource GeometryMinerGlow}" Opacity="0" IsHitTestVisible="False">
+                    <Path.Effect>
+                      <BlurEffect Radius="16" />
+                    </Path.Effect>
+                  </Path>
+                  <Panel IsHitTestVisible="False">
+                    <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
+                    <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
+                    <Path Data="M105.45,49 A4.2,21 0 1 1 105.45,91 A4.2,21 0 1 1 105.45,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
+                    <Path Data="M102.65,70 A2.8,14 0 1 1 108.25,70 A2.8,14 0 1 1 102.65,70 Z" Fill="#05070A" />
+                    <Path Data="M105.15,52 A0.3,1.1 0 1 1 105.75,52 A0.3,1.1 0 1 1 105.15,52 Z M107.70,57.27 A0.3,1.1 0 1 1 108.30,57.27 A0.3,1.1 0 1 1 107.70,57.27 Z M108.75,70 A0.3,1.1 0 1 1 109.35,70 A0.3,1.1 0 1 1 108.75,70 Z M107.70,82.73 A0.3,1.1 0 1 1 108.30,82.73 A0.3,1.1 0 1 1 107.70,82.73 Z M105.15,88 A0.3,1.1 0 1 1 105.75,88 A0.3,1.1 0 1 1 105.15,88 Z M102.60,82.73 A0.3,1.1 0 1 1 103.20,82.73 A0.3,1.1 0 1 1 102.60,82.73 Z M101.55,70 A0.3,1.1 0 1 1 102.15,70 A0.3,1.1 0 1 1 101.55,70 Z M102.60,57.27 A0.3,1.1 0 1 1 103.20,57.27 A0.3,1.1 0 1 1 102.60,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
+                    <Path Data="M106.05,49.1 A4.2,21 0 0 1 109.35,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.4" />
+                  </Panel>
+                  <Panel IsHitTestVisible="False" Clip="{StaticResource GeometryMiner}">
+                    <Path x:Name="PathRingPlasmaBack" Data="M127.45,46 A4.8,24 0 0 1 127.45,94" Stroke="{StaticResource BrushPlasma}" StrokeThickness="14" Opacity="0">
+                      <Path.Effect>
+                        <BlurEffect Radius="4" />
+                      </Path.Effect>
+                    </Path>
+                    <Path Data="M111.45,61 H149.45 A1.8,9 0 0 1 149.45,79 H111.45 A1.8,9 0 0 1 111.45,61 Z" Fill="{StaticResource BrushMetalLying}" />
+                    <Path Data="M111.45,61 A1.8,9 0 0 0 111.45,79 M121.45,61 A1.8,9 0 0 0 121.45,79 M131.45,61 A1.8,9 0 0 0 131.45,79 M141.45,61 A1.8,9 0 0 0 141.45,79 M111.45,63.636 H149.45 M111.45,70 H149.45 M111.45,76.364 H149.45" Stroke="#1E232B" StrokeThickness="0.5" />
+                    <Path Data="M149.45,61 A1.8,9 0 1 1 149.45,79 A1.8,9 0 1 1 149.45,61 Z" Fill="{StaticResource BrushMetal}" />
+                    <Path x:Name="PathRingPlasmaFront" Data="M127.45,46 A4.8,24 0 0 0 127.45,94" Stroke="{StaticResource BrushPlasma}" StrokeThickness="14" Opacity="0">
+                      <Path.Effect>
+                        <BlurEffect Radius="4" />
+                      </Path.Effect>
+                    </Path>
+                  </Panel>
+                  <Button Command="{Binding OpenFormMinerCommand}" Clip="{StaticResource GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                  <Panel IsHitTestVisible="False">
+                    <Path Data="M105.45,30 H149.45 A8,40 0 0 0 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z" Fill="{StaticResource BrushGlassLying}" />
+                    <Path Data="M111.45,36 H143.45" Stroke="{StaticResource BrushHighlightLying}" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0.35" />
+                    <Path Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
+                    <Path Data="{StaticResource GeometryMiner}" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+                    <Path Data="{StaticResource GeometryPickaxe}" Fill="{StaticResource BrushSteel}" Opacity="0.7" />
+                    <Path Data="M64,55 H101.45 V85 H64 Q61.8,85 61.8,86 A3.2,16 0 0 1 61.8,54 Q61.8,55 64,55 Z" Fill="{StaticResource BrushMetalLying}" />
+                    <Path Data="M101.45,55 H64 Q61.8,55 61.8,54 M101.45,85 H64 Q61.8,85 61.8,86" Stroke="#1E232B" StrokeThickness="0.3" />
+                    <Path Data="M63.4,58.4 H101.45" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.35" />
+                    <Path Data="M103.05,49 H105.45 A4.2,21 0 0 0 105.45,91 H103.05 A4.2,21 0 0 1 103.05,49 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
+                    <Path Data="M149.45,30 A8,40 0 1 1 149.45,110 A8,40 0 1 1 149.45,30 Z" Fill="{StaticResource BrushMetal}" />
+                    <Path Data="M149.45,30 A8,40 0 0 0 149.45,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
+                    <Path Data="M146.46,56.84 H147.46 V89.74 H146.46 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                    <Path Data="M146.46,56.84 H147.46 L154.04,50.26 H153.04 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                    <Path Classes="top" Data="M146.46,56.84 H147.46 L154.04,50.26 H153.04 Z" />
+                    <Path Data="M147.46,56.84 L154.04,50.26 V83.16 L147.46,89.74 Z" Fill="{StaticResource BrushMetalTop}" />
+                    <Path Data="M148.573,58.135 A0.217,1.078 0 1 1 149.007,58.135 A0.217,1.078 0 1 1 148.573,58.135 Z M152.493,54.215 A0.217,1.078 0 1 1 152.927,54.215 A0.217,1.078 0 1 1 152.493,54.215 Z M148.573,85.785 A0.217,1.078 0 1 1 149.007,85.785 A0.217,1.078 0 1 1 148.573,85.785 Z M152.493,81.865 A0.217,1.078 0 1 1 152.927,81.865 A0.217,1.078 0 1 1 152.493,81.865 Z M148.573,71.96 A0.217,1.078 0 1 1 149.007,71.96 A0.217,1.078 0 1 1 148.573,71.96 Z" Fill="#1A1E25" />
+                    <Panel x:Name="PortHatch" Width="42.05" Height="22.4" Margin="148.51,61.04,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                      <Path Data="M0,0 H42.05 V22.4 H0 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                      <Path Data="M0,0 L4.48,-4.48 H46.53 L42.05,0 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                      <Path Data="M42.05,0 L46.53,-4.48 V17.92 L42.05,22.4 Z" Fill="#05070A" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
+                      <Path Data="M1,1.26 H41.07" Stroke="White" StrokeThickness="0.6" StrokeLineCap="Round" Opacity="0.6" />
+                    </Panel>
+                  </Panel>
+                  <Path Classes="glow" Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="White" StrokeThickness="4" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False">
+                    <Path.Effect>
+                      <BlurEffect Radius="6" />
+                    </Path.Effect>
+                  </Path>
+                  <Path Classes="glow" Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="White" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False" />
+                  <Path Classes="glow" Data="{StaticResource GeometryPickaxe}" Fill="White" Stroke="White" StrokeThickness="2.5" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
+                    <Path.Effect>
+                      <BlurEffect Radius="6" />
+                    </Path.Effect>
+                  </Path>
+                  <Path Classes="glow" Data="{StaticResource GeometryPickaxe}" Fill="White" Opacity="0" IsHitTestVisible="False" />
+                </Panel>
                 <Panel Margin="52.5,0,-52.5,0" IsHitTestVisible="False">
                   <Path Data="M137.5,59.5 L143.1,53.9 V80.5 L137.5,86.1 Z" Fill="{StaticResource BrushMetalTop}" />
                   <Path Data="M138.06,61.04 L142.54,56.56 V78.96 L138.06,83.44 Z" Fill="#05070A" />
