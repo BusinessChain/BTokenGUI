@@ -12,6 +12,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
 using Avalonia.Data.Converters;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -86,10 +87,15 @@ public partial class MiningView : UserControl
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
   const double WIDTH_DIGITS_DISPLAY = 4;
+  const double WIDTH_FUNCTIONS = 136.44;
+  const double WIDTH_FADE_FUNCTIONS = 24;
+  const double SHARE_SWIPE = 1.0 / 3;
+  const double SPEED_FLICK = 200;
   static readonly Point CenterTXPool = new(40.9, 70);
   static readonly Point FaceTXPool = new(59.4, 70);
   static readonly Point FaceMiner = new(105.45, 70);
   static readonly Point CenterMiner = new(127.45, 70);
+  static readonly Point CenterDuct = new(169.54, 72.24);
   static readonly Point CenterBottomDigits = new(33.35, 9.5);
   static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
   static readonly double SecondsArc = SECONDS_FLICKER * FlickersArc.Length;
@@ -138,6 +144,10 @@ public partial class MiningView : UserControl
     return geometry;
   });
 
+  public static readonly StyledProperty<double> OffsetFunctionProperty = AvaloniaProperty.Register<MiningView, double>(nameof(OffsetFunction));
+
+  Panel PanelFront;
+  Panel PanelCovered;
   bool IsCyclingPlasmaMiner;
 
 
@@ -145,11 +155,67 @@ public partial class MiningView : UserControl
   {
     InitializeComponent();
 
+    PanelFront = PanelMiner;
+    PanelCovered = PanelLocker;
+    PanelFunctions.SwipeGesture += DragFunction;
+    PanelFunctions.SwipeGestureEnded += ReleaseFunction;
     ItemsFlights.ContainerPrepared += StartFlight;
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
     MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, (ControlTheme)Resources["ThemeBeam"]);
     BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
     PanelMachine.LayoutUpdated += ReportMachineLaidOut;
+  }
+
+  public double OffsetFunction
+  {
+    get { return GetValue(OffsetFunctionProperty); }
+    set { SetValue(OffsetFunctionProperty, value); }
+  }
+
+  void DragFunction(object sender, SwipeGestureEventArgs e)
+  {
+    double offset = OffsetFunction + MeasureSwipe(e.Delta);
+
+    Transitions = null;
+    OffsetFunction = Math.Clamp(offset, -WIDTH_FUNCTIONS, WIDTH_FUNCTIONS);
+  }
+
+  void ReleaseFunction(object sender, SwipeGestureEndedEventArgs e)
+  {
+    double offset = OffsetFunction;
+    int direction = Math.Sign(offset);
+
+    if (Math.Abs(offset) > SHARE_SWIPE * WIDTH_FUNCTIONS || direction * MeasureSwipe(e.Velocity) > SPEED_FLICK)
+    {
+      (PanelFront, PanelCovered) = (PanelCovered, PanelFront);
+      OffsetFunction = offset - direction * WIDTH_FUNCTIONS;
+    }
+
+    Transitions = (Transitions)Resources["TransitionsFunction"];
+    OffsetFunction = 0;
+  }
+
+  double MeasureSwipe(Vector swipe)
+  {
+    return TopLevel.GetTopLevel(this).TransformToVisual(PanelFunctions) is Matrix matrix ? -swipe.X * matrix.M11 : 0;
+  }
+
+  protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+  {
+    base.OnPropertyChanged(change);
+
+    if (change.Property != OffsetFunctionProperty)
+      return;
+
+    double distance = Math.Abs(OffsetFunction);
+    double shareFade = Math.Min(WIDTH_FADE_FUNCTIONS, Math.Min(distance, WIDTH_FUNCTIONS - distance)) / WIDTH_FUNCTIONS;
+    LinearGradientBrush brushFade = (LinearGradientBrush)Resources["BrushFadeFunctions"];
+
+    ((TranslateTransform)PanelFront.RenderTransform).X = OffsetFunction;
+    ((TranslateTransform)PanelCovered.RenderTransform).X = OffsetFunction + (OffsetFunction > 0 ? -WIDTH_FUNCTIONS : WIDTH_FUNCTIONS);
+    brushFade.GradientStops[1].Offset = shareFade;
+    brushFade.GradientStops[2].Offset = 1 - shareFade;
+    PanelFunctions.OpacityMask = shareFade > 0 ? brushFade : null;
   }
 
   void ReportMachineLaidOut(object sender, EventArgs e)
@@ -542,7 +608,7 @@ public partial class MiningView : UserControl
     foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights)
       .Append(new Point(pointLiquid.X, pointTube.Y))
       .Concat(routeTube)
-      .Concat(new[] { FindCenter(FindControl(blockchain.BlocksAwaitingInsertion), ItemsFlights), FindCenter(PortHatch, ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights), FindCenter(TXPool, ItemsFlights) }.OfType<Point>()))
+      .Concat(new[] { FindCenter(FindControl(blockchain.BlocksAwaitingInsertion), ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterDuct, ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights), FindCenter(TXPool, ItemsFlights) }.OfType<Point>()))
       ExtendRoute(route, point);
 
     double secondsPool = (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW;
@@ -747,7 +813,7 @@ public partial class MiningView : UserControl
 
   async Task VisitMiner(ContentPresenter container, Blockchain.Neutron neutron)
   {
-    if (FindCenter(FindControl(neutron), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
+    if (PanelCovered == PanelMiner || FindCenter(FindControl(neutron), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
       return;
 
     Point pointMiner = pointPool + (CenterMiner - CenterTXPool);
@@ -977,6 +1043,7 @@ public partial class MiningView : UserControl
     }
 
     bool isOutflow = good.Origin == null;
+    bool isForgingCovered = isOutflow && PanelCovered == PanelMiner;
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
@@ -996,6 +1063,8 @@ public partial class MiningView : UserControl
       ? TraceRoutePath("poolGuard", blockchain, ItemsFlights)
       : good.Origin is Network
       ? TraceRoutePath("pipeBox", blockchain, ItemsFlights)
+      : isForgingCovered
+      ? FindCenter(FindControl(((MainViewModel)DataContext).BlockchainBToken.BlocksAwaitingInsertion), ItemsFlights) is Point pointCanister ? [pointCanister] : []
       : (isOutflow ? PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) : pointMiniature ?? FindCenter(FindControl(good.Origin) ?? ItemsBlocksBitcoin, ItemsFlights)) is Point pointOrigin ? [pointOrigin] : [];
 
     if (route.Count > 0)
@@ -1008,9 +1077,14 @@ public partial class MiningView : UserControl
       {
         await Task.Delay(TimeSpan.FromSeconds(SECONDS_INFLOW));
 
-        _ = CyclePlasmaMiner();
+        if (isForgingCovered)
+          await AnimateCondensation(container, isDissolving: false, SECONDS_SWIRL);
+        else
+        {
+          _ = CyclePlasmaMiner();
 
-        await Convert((ContentPresenter)container);
+          await Convert((ContentPresenter)container);
+        }
 
         int indexForging = good is Blockchain.Block blockForged
           ? blockForged.IndexForging
@@ -1029,7 +1103,7 @@ public partial class MiningView : UserControl
 
       if (isAssembled || isFed)
       {
-        foreach (Point point in new Control[] { PortHatch, FindControl(blockchain.BlocksAwaitingInsertion) }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
+        foreach (Point point in new[] { PanelTXPoolMiner.TranslatePoint(CenterDuct, ItemsFlights), FindCenter(FindControl(blockchain.BlocksAwaitingInsertion), ItemsFlights) }.OfType<Point>())
           ExtendRoute(route, point);
 
         await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
@@ -1048,7 +1122,7 @@ public partial class MiningView : UserControl
       {
         List<Point> routeDuct = isPrinted
           ? FindCenter(printer, ItemsFlights) is Point pointParser ? [pointParser] : []
-          : isMined
+          : isMined || isForgingCovered
           ? []
           : TraceRouteDuct(blockchain, good, isOutflow, ItemsFlights);
 
@@ -1328,7 +1402,7 @@ public partial class MiningView : UserControl
 
   Task FlowIntoTXPool(ContentPresenter container, Blockchain.Neutron neutron, List<Point> route)
   {
-    foreach (Point point in new Control[] { FindControl(neutron.Chain.BlocksAwaitingInsertion), PortHatch, FindControl(neutron) }.Select(control => FindCenter(control, ItemsFlights)).OfType<Point>())
+    foreach (Point point in new[] { FindCenter(FindControl(neutron.Chain.BlocksAwaitingInsertion), ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterDuct, ItemsFlights), FindCenter(FindControl(neutron), ItemsFlights) }.OfType<Point>())
       ExtendRoute(route, point);
 
     return FlowRoute(container, route, isCondensing: true);
@@ -1450,9 +1524,10 @@ public partial class MiningView : UserControl
   {
     if (isOutflow)
     {
-      IEnumerable<Control> controlsDuct = good is Blockchain.Block ? [PortHatch] : [PortHatch, FindControl(((MainViewModel)DataContext).BlockchainBToken.BlocksAwaitingInsertion)];
+      Point? pointDuct = PanelTXPoolMiner.TranslatePoint(CenterDuct, target);
+      IEnumerable<Point?> pointsDuct = good is Blockchain.Block ? [pointDuct] : [pointDuct, FindCenter(FindControl(((MainViewModel)DataContext).BlockchainBToken.BlocksAwaitingInsertion), target)];
 
-      return [.. controlsDuct.Select(control => FindCenter(control, target)).OfType<Point>()];
+      return [.. pointsDuct.OfType<Point>()];
     }
 
     if (good.Origin is string)
