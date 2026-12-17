@@ -36,7 +36,7 @@ public partial class MainViewModel : ObservableObject
   public Wallet Wallet { get; }
 
   const int MILLISECONDS_INTERVAL_POLL_NODE = 1000;
-  public const int SECONDS_AGE_MAX_BLOCKS = 3600;
+  const int SECONDS_AGE_MAX_BLOCKS = 7200;
   const int COUNT_TXS_POOL = 15;
   const int COUNT_MAX_ROLLBACKS_REPLAYED = 6;
 

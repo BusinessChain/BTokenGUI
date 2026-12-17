@@ -19,7 +19,7 @@ public class BoxOutbound : TemplatedControl
   public static readonly StyledProperty<Canvas> ShadowProperty = AvaloniaProperty.Register<BoxOutbound, Canvas>(nameof(Shadow));
   public static readonly StyledProperty<ControlTheme> ThemeBeamProperty = AvaloniaProperty.Register<BoxOutbound, ControlTheme>(nameof(ThemeBeam));
 
-  const double SECONDS_CHARGE = 0.9;
+  internal const double SECONDS_CHARGE = 0.15;
   const double SECONDS_DISCHARGE = 0.12;
 
   Canvas CanvasFace;
@@ -27,7 +27,7 @@ public class BoxOutbound : TemplatedControl
   Canvas CanvasCharge;
   Canvas CanvasPipes;
   (Point Top, Point Bottom)? BorderPeers;
-  List<Path> GlowsBase = [];
+  List<Canvas> GlowsBase = [];
 
 
   public Network Network
@@ -74,7 +74,8 @@ public class BoxOutbound : TemplatedControl
 
     foreach ((Nozzle nozzle, Canvas pipe) in CanvasNozzles.Children.Cast<Nozzle>().Zip(CanvasPipes.Children.Cast<Canvas>()))
     {
-      Path glow = new() { Theme = (ControlTheme)this.FindResource("ThemeGlowNozzle") };
+      ControlTheme themeGlow = (ControlTheme)this.FindResource("ThemeGlowNozzle");
+      Canvas glow = new() { Children = { new Path { Theme = themeGlow }, new Path { Theme = themeGlow } } };
       Path socket = new() { Theme = (ControlTheme)this.FindResource("ThemeChargeSocket") };
       TemplatedControl mouth = new() { Theme = (ControlTheme)this.FindResource("ThemeChargeMouth") };
       Point pointSocket = new(Canvas.GetLeft(nozzle), Canvas.GetTop(nozzle));
@@ -94,7 +95,7 @@ public class BoxOutbound : TemplatedControl
       nozzle.PropertyChanged += (_, args) =>
       {
         if (args.Property == Nozzle.IsLitProperty)
-          glow.Opacity = nozzle.IsLit ? 1 : 0;
+          glow.Children[0].Opacity = nozzle.IsLit ? 1 : 0;
       };
     }
   }
@@ -111,7 +112,7 @@ public class BoxOutbound : TemplatedControl
       MiningView.AimNozzlesBox(CanvasNozzles, CanvasPipes, i => Network.PeersOutbound.ElementAtOrDefault(i)?.IP, pointTop, pointBottom);
   }
 
-  public (Nozzle Nozzle, Canvas Pipe, Path GlowBase)? FindNozzle(string iP)
+  public (Nozzle Nozzle, Canvas Pipe, Canvas GlowBase)? FindNozzle(string iP)
   {
     int index = Network.PeersOutbound.ToList().FindIndex(peer => peer.IP == iP);
 
@@ -123,34 +124,35 @@ public class BoxOutbound : TemplatedControl
     return CanvasFace.TranslatePoint(((Path)CanvasFace.Children[0]).Data.Bounds.Center, target);
   }
 
-  public async Task Charge(Path glowBase, IBrush brush)
+  public Task Charge(Canvas glowBase, IBrush brush, double seconds)
   {
-    double opacityStart = glowBase.Opacity;
+    ((Path)glowBase.Children[1]).Fill = brush;
 
-    glowBase.Fill = brush;
-
-    await Fade(glowBase, SECONDS_CHARGE, progress => opacityStart + (1 - opacityStart) * progress);
-
-    glowBase.Opacity = 1;
+    return Fade(seconds, progress =>
+    {
+      glowBase.Children[0].Opacity = 1 - progress;
+      glowBase.Children[1].Opacity = progress;
+    });
   }
 
-  public async Task Discharge(Nozzle nozzle, Path glowBase)
+  public async Task Discharge(Nozzle nozzle, Canvas glowBase)
   {
-    await Fade(glowBase, SECONDS_DISCHARGE, progress => Math.Pow(1 - progress, 3));
+    await Fade(SECONDS_DISCHARGE, progress => glowBase.Children[1].Opacity = Math.Pow(1 - progress, 3));
 
-    glowBase.ClearValue(Shape.FillProperty);
-    glowBase.Opacity = nozzle.IsLit ? 1 : 0;
+    glowBase.Children[0].Opacity = nozzle.IsLit ? 1 : 0;
   }
 
-  async Task Fade(Path glowBase, double seconds, Func<double, double> opacity)
+  async Task Fade(double seconds, Action<double> show)
   {
     Stopwatch watch = Stopwatch.StartNew();
+    double progress = 0;
 
-    for (double progress = 0; progress < 1; progress = Math.Min(watch.Elapsed.TotalSeconds / seconds, 1))
+    while (progress < 1)
     {
-      glowBase.Opacity = opacity(progress);
-
       await MiningView.WaitFrame(this);
+
+      progress = Math.Min(watch.Elapsed.TotalSeconds / seconds, 1);
+      show(progress);
     }
   }
 }

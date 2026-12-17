@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using BTokenGUI.Models;
-using BTokenGUI.ViewModels;
 
 namespace BTokenGUI.Views;
 
@@ -13,6 +12,7 @@ public class PanelBlocks : Panel
   const double WIDTH_FACE_FRONT = 28;
   const double X_END_FACE_BACK = 47;
   const double GAP_MIN_BLOCKS = 0;
+  const int SECONDS_CROSSING = 3600;
   const int MILLISECONDS_COMPRESSION = 250;
 
   DispatcherTimer TimerCompression = new() { Interval = TimeSpan.FromMilliseconds(MILLISECONDS_COMPRESSION) };
@@ -55,10 +55,6 @@ public class PanelBlocks : Panel
     {
       positions[i] = Math.Round(positions[i] * scale) / scale;
 
-      bool isOffRail = positions[i] <= 0;
-
-      Children[i].Opacity = isOffRail ? 0 : 1;
-      Children[i].IsHitTestVisible = !isOffRail;
       Children[i].Arrange(new Rect(positions[i], 0, Children[i].DesiredSize.Width, finalSize.Height));
     }
 
@@ -91,7 +87,7 @@ public class PanelBlocks : Panel
     double widthHalf = Children[^1].DesiredSize.Width / 2;
     double distanceStart = widthRail - X_END_FACE_BACK + widthHalf;
 
-    return distanceStart - (distanceStart - widthHalf) * age / MainViewModel.SECONDS_AGE_MAX_BLOCKS;
+    return distanceStart - (distanceStart - widthHalf) * age / SECONDS_CROSSING;
   }
 
   double[] GetTimestamps()

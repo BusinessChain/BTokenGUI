@@ -1076,7 +1076,7 @@
             </Border>
             <Border Height="5.6" Margin="0,1.4,0,0" VerticalAlignment="Top">
               <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                <LinearGradientBrush StartPoint="1000,0" EndPoint="100%,0%">
                   <GradientStop Offset="0" Color="#00FFFFFF" />
                   <GradientStop Offset="1" Color="#10FFFFFF" />
                 </LinearGradientBrush>
@@ -1229,7 +1229,7 @@
       <Setter Property="Height" Value="98" />
       <Setter Property="Template">
         <ControlTemplate TargetType="ItemsControl">
-          <Panel>
+          <Panel Margin="-1000,0,0,0">
             <TemplatedControl Classes="rail" Theme="{StaticResource ThemeRail}" />
             <Canvas Classes="pedestal" Width="0" Height="0" Margin="0,0,-1,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="False" IsHitTestVisible="False">
               <Canvas>
@@ -1307,8 +1307,8 @@
               <Path Classes="shine" Data="M-48.75,98.3 H-19.85 V102.7" />
             </Canvas>
             <views:RailLights />
-            <Button Command="{Binding OpenFormRailCommand}" x:DataType="models:Blockchain" Height="30" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
-            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+            <Button Command="{Binding OpenFormRailCommand}" x:DataType="models:Blockchain" Height="30" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Center" RenderTransformOrigin="100%,50%" />
+            <ItemsPresenter Name="PART_ItemsPresenter" Margin="1000,0,0,0" ItemsPanel="{TemplateBinding ItemsPanel}" />
           </Panel>
         </ControlTemplate>
       </Setter>
@@ -1335,8 +1335,8 @@
         <GradientStop Offset="1" Color="#06FFFFFF" />
       </RadialGradientBrush>
     </Border.Background>
-    <Panel>
-      <Viewbox IsVisible="{Binding IsMachineVisible}">
+    <Panel x:Name="PanelInterior" ClipToBounds="True">
+      <Viewbox ClipToBounds="False" IsVisible="{Binding IsMachineVisible}">
         <Panel x:Name="PanelMachine" Width="470">
           <Panel.Styles>
             <Style Selector="Path.aluminum">
@@ -1868,7 +1868,7 @@
             </Path>
             <Path Stroke="White" StrokeThickness="0.8" StrokeJoin="Round" />
           </Canvas>
-          <ItemsControl x:Name="ItemsFlights" Classes="flights" ItemsSource="{Binding Mining.Flights}" />
+          <ItemsControl x:Name="ItemsFlights" Classes="flights" ItemsSource="{Binding Mining.Flights}" ClipToBounds="False" />
           <Canvas IsHitTestVisible="False">
             <TemplatedControl x:Name="LaserBitcoin" Theme="{StaticResource ThemeLaser}" />
             <TemplatedControl x:Name="LaserBToken" Theme="{StaticResource ThemeLaser}" Foreground="#A1FFFFFF" />

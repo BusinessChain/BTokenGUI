@@ -60,6 +60,8 @@ public partial class MiningView : UserControl
   const double HEIGHT_LIQUID = 43.079;
   const double SECONDS_LEVEL = 1.5;
   const double SECONDS_DISSOLVE = 0.6;
+  const double SECONDS_DISSOLVE_COPY = 1.5;
+  const double SHARE_DISSOLVED = 0.7;
   const double SCALE_DISSOLVED = 0.4;
   const double SCALE_FLASH_FUSION = 0.2;
   internal const double OFFSET_CENTER_RING = 3;
@@ -242,10 +244,11 @@ public partial class MiningView : UserControl
 
     if (railTop.TranslatePoint(new Point(), panel) is not Point pointRailTop
       || FindDescendant<Control>(ItemsBlocksBToken, "rail").TranslatePoint(new Point(), panel) is not Point pointRailBottom
-      || PanelMachine.TranslatePoint(new Point(), panel) is not Point pointPanel)
+      || PanelMachine.TranslatePoint(new Point(), panel) is not Point pointPanel
+      || PanelInterior.TranslatePoint(new Point(), panel) is not Point pointInterior)
       return null;
 
-    double xBorder = Math.Min(pointRailTop.X, -DISTANCE_MIN_PEERS);
+    double xBorder = Math.Min(pointInterior.X, -DISTANCE_MIN_PEERS);
     (double yTop, double yBottom) = pointRailTop.Y > 0 ? (pointPanel.Y, pointRailTop.Y) : (pointRailTop.Y + railTop.Bounds.Height, pointRailBottom.Y);
 
     return (new Point(xBorder, yTop), new Point(xBorder, yBottom));
@@ -452,16 +455,16 @@ public partial class MiningView : UserControl
     return null;
   }
 
-  async Task PulsePeers(Network network, List<string> iPsPeers, bool isOutward, IBrush brush)
+  async Task PulsePeers(Network network, List<string> iPsPeers, bool isOutward, IBrush brush, double secondsCharge = BoxOutbound.SECONDS_CHARGE)
   {
     BoxOutbound box = network == BoxOutboundBitcoin.Network ? BoxOutboundBitcoin : BoxOutboundBToken;
     List<Task> pulses = [];
 
     if (isOutward)
     {
-      List<(Nozzle Nozzle, Canvas Pipe, Path GlowBase)> nozzlesCharged = iPsPeers.Distinct().Select(box.FindNozzle).OfType<(Nozzle, Canvas, Path)>().ToList();
+      List<(Nozzle Nozzle, Canvas Pipe, Canvas GlowBase)> nozzlesCharged = iPsPeers.Distinct().Select(box.FindNozzle).OfType<(Nozzle, Canvas, Canvas)>().ToList();
 
-      await Task.WhenAll(nozzlesCharged.Select(nozzleCharged => box.Charge(nozzleCharged.GlowBase, brush ?? nozzleCharged.Nozzle.BrushLit)));
+      await Task.WhenAll(nozzlesCharged.Select(nozzleCharged => box.Charge(nozzleCharged.GlowBase, brush ?? nozzleCharged.Nozzle.BrushLit, secondsCharge)));
 
       pulses.AddRange(nozzlesCharged.Select(nozzleCharged => box.Discharge(nozzleCharged.Nozzle, nozzleCharged.GlowBase)));
     }
@@ -583,14 +586,14 @@ public partial class MiningView : UserControl
     neutrons.ForEach(neutron => block.Chain.TXPool.Remove(neutron));
   }
 
-  async Task SendCopy(ContentPresenter container, Blockchain.Good good)
+  async Task<Task> SendCopy(ContentPresenter container, Blockchain.Good good)
   {
     Blockchain blockchain = good.Chain;
 
     Control controlOrigin = ItemsFlights.ContainerFromItem(good.Origin) ?? FindControl(good.Origin is Tank tank ? tank.Chips : good.Origin);
 
     if (FindCenter(controlOrigin, ItemsFlights) is not Point pointOrigin)
-      return;
+      return Task.CompletedTask;
 
     List<Point> route = [pointOrigin];
 
@@ -607,11 +610,13 @@ public partial class MiningView : UserControl
 
       if (!isWaitOver() && FindControl(anchor)?.FindAncestorOfType<PanelSwirl>() is PanelSwirl swirlAnchorer)
         await Swirl(container, route[^1], swirlAnchorer, isBlendingIn: true, isBlendingOut: true, isWaitOver);
+
+      container.OpacityMask = null;
     }
     else
       await FlowRoute(container, route);
 
-    await AnimateCondensation(container, isDissolving: true);
+    return AnimateCondensation(container, isDissolving: true, SECONDS_DISSOLVE_COPY);
   }
 
   async Task SplitCopy(Control container, Control controlOrigin, List<Point> route)
@@ -855,15 +860,17 @@ public partial class MiningView : UserControl
 
     if (good.Origin is Blockchain.Anchor or Tank || good.Destination is List<string>)
     {
-      if (good.Origin != null)
-        await SendCopy((ContentPresenter)container, good);
+      Task dissolution = good.Origin == null ? Task.CompletedTask : await SendCopy((ContentPresenter)container, good);
 
-      blockchain.Land(good);
+      if (good.Destination == null)
+        await dissolution;
 
       if (good.Destination is List<string> iPsPeers)
-      {
-        await PulsePeers(blockchain.Network, iPsPeers, isOutward: true, good.BrushPair);
-      }
+        await PulsePeers(blockchain.Network, iPsPeers, isOutward: true, good.BrushPair, dissolution.IsCompleted ? BoxOutbound.SECONDS_CHARGE : SHARE_DISSOLVED * SECONDS_DISSOLVE_COPY);
+
+      await dissolution;
+
+      blockchain.Land(good);
 
       return;
     }
