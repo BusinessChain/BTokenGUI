@@ -61,69 +61,81 @@
         </Animation>
       </Style.Animations>
     </Style>
-    <Style Selector="Panel.sos:not(.red) > Path.glow">
+    <Style Selector="views|Flap:mining:not(:sos)">
+      <Style.Animations>
+        <Animation Duration="0:0:1" IterationCount="Infinite" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%">
+            <Setter Property="OpacityGlow" Value="0" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="OpacityGlow" Value="1" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="views|Flap:sos:not(:red)">
       <Style.Animations>
         <Animation Duration="0:0:2" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
           <KeyFrame Cue="0%">
-            <Setter Property="Opacity" Value="0.1" />
+            <Setter Property="OpacityGlow" Value="0.1" />
           </KeyFrame>
           <KeyFrame Cue="100%">
-            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="OpacityGlow" Value="0.6" />
           </KeyFrame>
         </Animation>
       </Style.Animations>
     </Style>
-    <Style Selector="Panel.sos.red > Path.glow">
+    <Style Selector="views|Flap:red">
       <Style.Animations>
         <Animation Duration="0:0:6.8" IterationCount="Infinite">
-          <KeyFrame KeyTime="0:0:0"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.05"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.15"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.2"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.4"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.45"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.55"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.6"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.8"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.85"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:0.95"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:1"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:1.6"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:1.65"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:2.15"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:2.2"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:2.4"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:2.45"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:2.95"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:3"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:3.2"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:3.25"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:3.75"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:3.8"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:4.4"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:4.45"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:4.55"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:4.6"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:4.8"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:4.85"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:4.95"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:5"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:5.2"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:5.25"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:5.35"><Setter Property="Opacity" Value="1" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:5.4"><Setter Property="Opacity" Value="0" /></KeyFrame>
-          <KeyFrame KeyTime="0:0:6.8"><Setter Property="Opacity" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.05"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.15"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.2"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.4"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.45"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.55"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.6"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.8"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.85"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:0.95"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:1"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:1.6"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:1.65"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:2.15"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:2.2"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:2.4"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:2.45"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:2.95"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:3"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:3.2"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:3.25"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:3.75"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:3.8"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:4.4"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:4.45"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:4.55"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:4.6"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:4.8"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:4.85"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:4.95"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:5"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:5.2"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:5.25"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:5.35"><Setter Property="OpacityGlow" Value="1" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:5.4"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
+          <KeyFrame KeyTime="0:0:6.8"><Setter Property="OpacityGlow" Value="0" /></KeyFrame>
         </Animation>
       </Style.Animations>
     </Style>
-    <Style Selector="Path.halo">
-      <Setter Property="Fill" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+    <Style Selector="views|Flap">
+      <Setter Property="BrushGlow" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
     </Style>
-    <Style Selector="Panel.sos > Path.halo">
-      <Setter Property="Fill" Value="#FF8C28" />
+    <Style Selector="views|Flap:sos">
+      <Setter Property="BrushGlow" Value="#FF8C28" />
     </Style>
-    <Style Selector="Panel.sos.red > Path.halo">
-      <Setter Property="Fill" Value="#FF1E1E" />
+    <Style Selector="views|Flap:red">
+      <Setter Property="BrushGlow" Value="#FF1E1E" />
     </Style>
     <Style Selector="Panel.exploding">
       <Style.Animations>
@@ -174,13 +186,7 @@
       <StaticResource ResourceKey="GeometryPipeBoxAxis" />
     </GeometryGroup>
     <StreamGeometry x:Key="GeometryTXPool">M22.4,30 H59.4 A8,40 0 0 1 59.4,110 H22.4 A8,40 0 0 1 22.4,30 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryMiner">M105.45,30 H149.45 A8,40 0 0 1 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryShadowTXPool">F1 M22.4,30 H59.4 A8,40 0 0 1 59.4,110 H22.4 A8,40 0 0 1 22.4,30 Z M59.4,49 H61.8 A4.2,21 0 0 1 61.8,91 H59.4 A4.2,21 0 0 1 59.4,49 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryShadowMiner">F1 M61.8,55 H103.05 V85 H61.8 Z M103.05,49 H105.45 A4.2,21 0 0 1 105.45,91 H103.05 A4.2,21 0 0 1 103.05,49 Z M105.45,30 H149.45 A8,40 0 0 1 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryShadowLocker">F1 M61.8,55 H89 V85 H61.8 Z M89,23 L101,11 H171 V117 L159,129 H89 Z M159,61.04 H163.76 L168.24,56.56 H195.04 V78.96 L190.56,83.44 H159 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryFunctions">M58,0 H195.04 V140 H58 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryMinerGlow">M101.45,26 H153.45 A8.8,44 0 0 1 153.45,114 H101.45 A8.8,44 0 0 1 101.45,26 Z</StreamGeometry>
-    <StreamGeometry x:Key="GeometryPickaxe">F1 M122.71,86.56 L124.51,88.02 L123.10,90.51 L121.74,92.9 L120.40,95.17 L119.10,97.32 L117.83,99.33 L116.58,101.18 L115.36,102.89 A1.34,1.34 0 0 1 112.98,101.7 L114.28,99.92 L115.61,98 L116.97,95.94 L118.35,93.76 L119.77,91.46 L121.22,89.05 Z M112.32,82.79 L114.49,82.46 L116.44,82.5 L118.28,82.76 L120.00,83.22 L121.60,83.85 L123.12,84.68 L124.52,85.69 L125.81,86.9 L126.98,88.29 L128.08,89.83 L129.08,91.49 L130.00,93.28 L130.83,95.18 L131.49,97.26 L130.24,96.12 L129.03,94.87 L127.81,93.63 L126.56,92.41 L125.27,91.24 L123.95,90.12 L122.59,89.03 L121.22,87.98 L119.82,86.97 L118.38,86.04 L116.89,85.17 L115.36,84.38 L113.82,83.62 Z M123.24,84.62 L125.80,86.74 Q126.24,87.1 125.98,87.55 L125.09,89.09 L124.21,90.6 Q123.95,91.03 123.52,90.7 L120.91,88.69 Q120.48,88.34 120.73,87.89 L121.63,86.32 L122.55,84.73 Q122.82,84.25 123.24,84.62 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryCanisterBlocksAwaitingInsertion">M135,90.3 V53.9 L145.6,43.3 H180.4 V79.7 L169.8,90.3 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryNozzle">M1.6,-1.2 H4.2 C5.2,-1.2 5.6,-3.2 6.6,-3.2 H9.6 L14.1,-0.8 V0.8 L9.6,3.2 H6.6 C5.6,3.2 5.2,1.2 4.2,1.2 H1.6 Z</StreamGeometry>
     <StreamGeometry x:Key="GeometryReel">M-43.5,102.7 H-33.75 L-28.75,97.7 V105.2 A7.5,7.5 0 0 1 -30.947,110.503 L-35.947,115.503 A7.5,7.5 0 0 1 -47.745,106.45 Q-45.58,102.7 -43.5,102.7 Z</StreamGeometry>
@@ -199,9 +205,6 @@
     </Transitions>
     <Transitions x:Key="TransitionsRing">
       <DoubleTransition Property="{x:Static Visual.OpacityProperty}" Duration="0:0:0.4" />
-    </Transitions>
-    <Transitions x:Key="TransitionsFunction">
-      <DoubleTransition Property="{x:Static views:MiningView.OffsetFunctionProperty}" Duration="0:0:0.4" Easing="CubicEaseOut" />
     </Transitions>
     <SolidColorBrush x:Key="BrushBitcoin" Color="#F7931A" />
     <SolidColorBrush x:Key="BrushLaser" Color="#FF8C28" />
@@ -257,12 +260,6 @@
       <GradientStop Offset="0" Color="Black" />
       <GradientStop Offset="0.5" Color="Black" />
       <GradientStop Offset="1" Color="#ACACAC" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="BrushFadeFunctions" StartPoint="58.6,0" EndPoint="195.04,0">
-      <GradientStop Offset="0" Color="Transparent" />
-      <GradientStop Offset="0" Color="White" />
-      <GradientStop Offset="1" Color="White" />
-      <GradientStop Offset="1" Color="Transparent" />
     </LinearGradientBrush>
     <SolidColorBrush x:Key="BrushTintGlass" Color="#BFD4E6" />
     <SolidColorBrush x:Key="BrushZinc" Color="#9AA3AC" />
@@ -1075,46 +1072,6 @@
         <Setter Property="IsVisible" Value="True" />
       </Style>
     </ControlTheme>
-    <ControlTheme x:Key="ThemePipeTXPool" TargetType="TemplatedControl">
-      <Setter Property="ClipToBounds" Value="False" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Panel>
-            <Path Data="M64,55 H101.45 V85 H64 Q61.8,85 61.8,86 A3.2,16 0 0 1 61.8,54 Q61.8,55 64,55 Z" Fill="{StaticResource BrushMetalLying}" />
-            <Path Data="M101.45,55 H64 Q61.8,55 61.8,54 M101.45,85 H64 Q61.8,85 61.8,86" Stroke="#1E232B" StrokeThickness="0.3" />
-            <Path Data="M63.4,58.4 H101.45" Stroke="White" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.35" />
-          </Panel>
-        </ControlTemplate>
-      </Setter>
-    </ControlTheme>
-    <ControlTheme x:Key="ThemeDuct" TargetType="TemplatedControl">
-      <Setter Property="Height" Value="22.4" />
-      <Setter Property="HorizontalAlignment" Value="Left" />
-      <Setter Property="VerticalAlignment" Value="Top" />
-      <Setter Property="ClipToBounds" Value="False" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Panel>
-            <Canvas>
-              <Path Data="M-2.05,-4.2 H-1.05 V28.7 H-2.05 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-              <Path Data="M-2.05,-4.2 H-1.05 L5.53,-10.78 H4.53 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-              <Path Classes="top" Data="M-2.05,-4.2 H-1.05 L5.53,-10.78 H4.53 Z" />
-              <Path Data="M-1.05,-4.2 L5.53,-10.78 V22.12 L-1.05,28.7 Z" Fill="{StaticResource BrushMetalTop}" />
-              <Path Data="M0.063,-2.905 A0.217,1.078 0 1 1 0.497,-2.905 A0.217,1.078 0 1 1 0.063,-2.905 Z M3.983,-6.825 A0.217,1.078 0 1 1 4.417,-6.825 A0.217,1.078 0 1 1 3.983,-6.825 Z M0.063,24.745 A0.217,1.078 0 1 1 0.497,24.745 A0.217,1.078 0 1 1 0.063,24.745 Z M3.983,20.825 A0.217,1.078 0 1 1 4.417,20.825 A0.217,1.078 0 1 1 3.983,20.825 Z M0.063,10.92 A0.217,1.078 0 1 1 0.497,10.92 A0.217,1.078 0 1 1 0.063,10.92 Z" Fill="#1A1E25" />
-            </Canvas>
-            <Panel Clip="M0,23 V0 L4.48,-4.48 V-5 H60 V23 Z">
-              <Canvas Width="0" HorizontalAlignment="Right">
-                <Path Data="M-42.05,0 H0 V22.4 H-42.05 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                <Path Data="M-42.05,0 L-37.57,-4.48 H4.48 L0,0 Z" Fill="{StaticResource BrushMetalTop}" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-                <Path Data="M0,0 L4.48,-4.48 V17.92 L0,22.4 Z" Fill="#05070A" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" />
-              </Canvas>
-              <Rectangle Height="0.6" Margin="0.7,0.96,0.68,0" VerticalAlignment="Top" RadiusX="0.3" RadiusY="0.3" Fill="White" Opacity="0.6" />
-            </Panel>
-            <Path Data="M4.48,-4.48 L0,0 V22.4" Stroke="#1E232B" StrokeThickness="0.4" StrokeJoin="Round" StrokeLineCap="Round" />
-          </Panel>
-        </ControlTemplate>
-      </Setter>
-    </ControlTheme>
     <ControlTheme x:Key="ThemeRail" TargetType="TemplatedControl">
       <Setter Property="Height" Value="30" />
       <Setter Property="VerticalAlignment" Value="Center" />
@@ -1464,23 +1421,13 @@
                     <BlurEffect Radius="8" />
                   </Panel.Effect>
                   <Path Data="{StaticResource GeometryShadowTXPool}" Fill="Black" />
-                  <Panel Margin="0,0,-31.04,0" Clip="{StaticResource GeometryFunctions}" OpacityMask="{Binding #PanelFunctions.OpacityMask}">
-                    <Path Data="{StaticResource GeometryShadowMiner}" Fill="Black" RenderTransform="{Binding #PanelMiner.RenderTransform}" />
-                    <Path Data="{StaticResource GeometryShadowLocker}" Fill="Black" RenderTransform="{Binding #PanelLocker.RenderTransform}" />
-                  </Panel>
                 </Panel>
                 <Path Data="{StaticResource GeometryCanisterBlocksAwaitingInsertion}" Margin="42.5,10,-42.5,-10" Fill="Black" Opacity="0.35" IsHitTestVisible="False">
                   <Path.Effect>
                     <BlurEffect Radius="8" />
                   </Path.Effect>
                 </Path>
-                <Panel IsHitTestVisible="False" Classes.sos="{Binding LevelSOS, Converter={x:Static ObjectConverters.IsNotNull}}" Classes.red="{Binding LevelSOS, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=red}">
-                  <Path Classes="glow halo" Data="M73.8,3 H178 A12,12 0 0 1 190,15 V125 A12,12 0 0 1 178,137 H73.8 A12,12 0 0 1 61.8,125 V15 A12,12 0 0 1 73.8,3 Z" Opacity="0">
-                    <Path.Effect>
-                      <BlurEffect Radius="16" />
-                    </Path.Effect>
-                  </Path>
-                </Panel>
+                <views:Flap IsShadow="True" Angle="{Binding #FlapFunctions.Angle}" LevelAlarm="{Binding LevelSOS}" Margin="0,0,-31.04,0" IsHitTestVisible="False" />
                 <Canvas Margin="-16.65,26.26,16.65,-26.26" IsHitTestVisible="False" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).NetworkBToken}" x:DataType="models:Network">
                   <Canvas x:Name="CanvasShadowOutbound" Margin="-10,10,10,-10" Opacity="0.35" />
                   <Canvas x:Name="CanvasShadowOutboundBitcoin" Margin="-10,10,10,-10" Opacity="0.35" />
@@ -1778,117 +1725,9 @@
                   <Path Data="M61.5,52 A0.3,1.1 0 1 1 62.1,52 A0.3,1.1 0 1 1 61.5,52 Z M61.5,88 A0.3,1.1 0 1 1 62.1,88 A0.3,1.1 0 1 1 61.5,88 Z M58.95,82.73 A0.3,1.1 0 1 1 59.55,82.73 A0.3,1.1 0 1 1 58.95,82.73 Z M57.9,70 A0.3,1.1 0 1 1 58.5,70 A0.3,1.1 0 1 1 57.9,70 Z M58.95,57.27 A0.3,1.1 0 1 1 59.55,57.27 A0.3,1.1 0 1 1 58.95,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
                   <Path Data="M62.4,49.1 A4.2,21 0 0 1 65.7,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
                 </Panel>
-                <Panel x:Name="PanelFunctions" Margin="0,0,-31.04,0" Clip="{StaticResource GeometryFunctions}">
-                  <Panel.GestureRecognizers>
-                    <SwipeGestureRecognizer CanHorizontallySwipe="True" IsMouseEnabled="True" />
-                  </Panel.GestureRecognizers>
-                  <Path Data="M59.4,0 V30 A8,40 0 0 1 59.4,110 V140 H195.04 V0 Z" Fill="Transparent" />
-                  <Panel x:Name="PanelMiner" Classes.glowing="{Binding IsMining}" Classes.sos="{Binding LevelSOS, Converter={x:Static ObjectConverters.IsNotNull}}" Classes.red="{Binding LevelSOS, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=red}">
-                    <Panel.RenderTransform>
-                      <TranslateTransform />
-                    </Panel.RenderTransform>
-                    <Path Classes="glow halo" Data="{StaticResource GeometryMinerGlow}" Opacity="0" IsHitTestVisible="False">
-                      <Path.Effect>
-                        <BlurEffect Radius="16" />
-                      </Path.Effect>
-                    </Path>
-                    <Panel IsHitTestVisible="False">
-                      <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushWindowBackground}" Opacity="0.6" />
-                      <Path Data="{StaticResource GeometryMiner}" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
-                      <Path Data="M105.45,49 A4.2,21 0 1 1 105.45,91 A4.2,21 0 1 1 105.45,49 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.3" />
-                      <Path Data="M102.65,70 A2.8,14 0 1 1 108.25,70 A2.8,14 0 1 1 102.65,70 Z" Fill="#05070A" />
-                      <Path Data="M105.15,52 A0.3,1.1 0 1 1 105.75,52 A0.3,1.1 0 1 1 105.15,52 Z M107.70,57.27 A0.3,1.1 0 1 1 108.30,57.27 A0.3,1.1 0 1 1 107.70,57.27 Z M108.75,70 A0.3,1.1 0 1 1 109.35,70 A0.3,1.1 0 1 1 108.75,70 Z M107.70,82.73 A0.3,1.1 0 1 1 108.30,82.73 A0.3,1.1 0 1 1 107.70,82.73 Z M105.15,88 A0.3,1.1 0 1 1 105.75,88 A0.3,1.1 0 1 1 105.15,88 Z M102.60,82.73 A0.3,1.1 0 1 1 103.20,82.73 A0.3,1.1 0 1 1 102.60,82.73 Z M101.55,70 A0.3,1.1 0 1 1 102.15,70 A0.3,1.1 0 1 1 101.55,70 Z M102.60,57.27 A0.3,1.1 0 1 1 103.20,57.27 A0.3,1.1 0 1 1 102.60,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
-                      <Path Data="M106.05,49.1 A4.2,21 0 0 1 109.35,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.4" />
-                    </Panel>
-                    <Panel IsHitTestVisible="False" Clip="{StaticResource GeometryMiner}">
-                      <Path x:Name="PathRingPlasmaBack" Data="M127.45,46 A4.8,24 0 0 1 127.45,94" Stroke="{StaticResource BrushPlasma}" StrokeThickness="14" Opacity="0">
-                        <Path.Effect>
-                          <BlurEffect Radius="4" />
-                        </Path.Effect>
-                      </Path>
-                      <Path Data="M111.45,61 H149.45 A1.8,9 0 0 1 149.45,79 H111.45 A1.8,9 0 0 1 111.45,61 Z" Fill="{StaticResource BrushMetalLying}" />
-                      <Path Data="M111.45,61 A1.8,9 0 0 0 111.45,79 M121.45,61 A1.8,9 0 0 0 121.45,79 M131.45,61 A1.8,9 0 0 0 131.45,79 M141.45,61 A1.8,9 0 0 0 141.45,79 M111.45,63.636 H149.45 M111.45,70 H149.45 M111.45,76.364 H149.45" Stroke="#1E232B" StrokeThickness="0.5" />
-                      <Path Data="M149.45,61 A1.8,9 0 1 1 149.45,79 A1.8,9 0 1 1 149.45,61 Z" Fill="{StaticResource BrushMetal}" />
-                      <Path x:Name="PathRingPlasmaFront" Data="M127.45,46 A4.8,24 0 0 0 127.45,94" Stroke="{StaticResource BrushPlasma}" StrokeThickness="14" Opacity="0">
-                        <Path.Effect>
-                          <BlurEffect Radius="4" />
-                        </Path.Effect>
-                      </Path>
-                    </Panel>
-                    <Button Command="{Binding OpenFormMinerCommand}" Clip="{StaticResource GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                    <Panel IsHitTestVisible="False">
-                      <Path Data="M105.45,30 H149.45 A8,40 0 0 0 149.45,110 H105.45 A8,40 0 0 1 105.45,30 Z" Fill="{StaticResource BrushGlassLying}" />
-                      <Path Data="M111.45,36 H143.45" Stroke="{StaticResource BrushHighlightLying}" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0.35" />
-                      <Path Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="{StaticResource BrushSteel}" StrokeThickness="1.5" Opacity="0.7" />
-                      <Path Data="{StaticResource GeometryMiner}" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-                      <Path Data="{StaticResource GeometryPickaxe}" Fill="{StaticResource BrushSteel}" Opacity="0.7" />
-                      <TemplatedControl Theme="{StaticResource ThemePipeTXPool}" />
-                      <Path Data="M103.05,49 H105.45 A4.2,21 0 0 0 105.45,91 H103.05 A4.2,21 0 0 1 103.05,49 Z" Fill="{StaticResource BrushMetalLying}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                      <Path Data="M149.45,30 A8,40 0 1 1 149.45,110 A8,40 0 1 1 149.45,30 Z" Fill="{StaticResource BrushMetal}" />
-                      <Path Data="M149.45,30 A8,40 0 0 0 149.45,110" Stroke="{StaticResource BrushEdge}" StrokeThickness="0.5" StrokeLineCap="Round" Opacity="0.6" />
-                      <TemplatedControl Theme="{StaticResource ThemeDuct}" Width="42.05" Margin="148.51,61.04,0,0" />
-                    </Panel>
-                    <Path Classes="glow" Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="White" StrokeThickness="4" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False">
-                      <Path.Effect>
-                        <BlurEffect Radius="6" />
-                      </Path.Effect>
-                    </Path>
-                    <Path Classes="glow" Data="M113.45,30 A8,40 0 0 0 113.45,110 M141.45,30 A8,40 0 0 0 141.45,110" Stroke="White" StrokeThickness="1.5" StrokeLineCap="Round" Opacity="0" IsHitTestVisible="False" />
-                    <Path Classes="glow" Data="{StaticResource GeometryPickaxe}" Fill="White" Stroke="White" StrokeThickness="2.5" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
-                      <Path.Effect>
-                        <BlurEffect Radius="6" />
-                      </Path.Effect>
-                    </Path>
-                    <Path Classes="glow" Data="{StaticResource GeometryPickaxe}" Fill="White" Opacity="0" IsHitTestVisible="False" />
-                  </Panel>
-                  <Panel x:Name="PanelLocker" IsHitTestVisible="False">
-                    <Panel.RenderTransform>
-                      <TranslateTransform X="136.44" />
-                    </Panel.RenderTransform>
-                    <TemplatedControl Theme="{StaticResource ThemePipeTXPool}" />
-                    <Path Data="M89,23 H159 V129 H89 Z" Fill="{StaticResource BrushHousing}" Stroke="#05070A" StrokeThickness="0.3" />
-                    <Path Data="M89,23 L101,11 H171 L159,23 Z" Fill="{StaticResource BrushRailLip}" Stroke="#05070A" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M159,23 L171,11 V117 L159,129 Z" Fill="#1A1E24" Stroke="#05070A" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M170.7,11.5 V116.7" Stroke="White" StrokeThickness="0.4" Opacity="0.3" />
-                    <TemplatedControl Theme="{StaticResource ThemeDuct}" Width="26.8" Margin="163.76,61.04,0,0" />
-                    <Path Data="M96,52 H152 V98 H96 Z" Fill="{StaticResource BrushWindowBackground}" />
-                    <Path Data="M92,37 H156 V115 H92 Z M96,52 H152 V98 H96 Z" Fill="{StaticResource BrushSteel}" Stroke="#1E232B" StrokeThickness="0.3" StrokeJoin="Round" />
-                    <Path Data="M95.7,98.3 H152.3 V51.7 M97.1,112 H150.9" Stroke="White" StrokeThickness="0.4" Opacity="0.5" />
-                    <Path Data="M93.6,39.5 A0.9,0.9 0 1 1 95.4,39.5 A0.9,0.9 0 1 1 93.6,39.5 Z M152.6,39.5 A0.9,0.9 0 1 1 154.4,39.5 A0.9,0.9 0 1 1 152.6,39.5 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <Path Data="M143.355,43.54 V41.355 A2.645,2.645 0 0 1 148.645,41.355 V43.54" Stroke="#1E232B" StrokeThickness="1.495" />
-                    <Path Data="M142.78,43.195 H149.22 A0.92,0.92 0 0 1 150.14,44.115 V48.255 A0.92,0.92 0 0 1 149.22,49.175 H142.78 A0.92,0.92 0 0 1 141.86,48.255 V44.115 A0.92,0.92 0 0 1 142.78,43.195 Z" Fill="#1E232B" />
-                    <Path Data="M99,103.3 H149 A4.2,4.2 0 0 1 149,111.7 H99 A4.2,4.2 0 0 1 99,103.3 Z" Fill="#05070A" Stroke="#1E232B" StrokeThickness="0.3" />
-                    <StackPanel Orientation="Horizontal" Spacing="1.6" Margin="97.8,105.6,0,0">
-                      <StackPanel.Styles>
-                        <Style Selector="Ellipse">
-                          <Setter Property="Width" Value="3.8" />
-                          <Setter Property="Height" Value="3.8" />
-                          <Setter Property="VerticalAlignment" Value="Top" />
-                          <Setter Property="Fill">
-                            <RadialGradientBrush Center="62%,34%" GradientOrigin="62%,34%" RadiusX="70%" RadiusY="70%">
-                              <GradientStop Offset="0" Color="#655C45" />
-                              <GradientStop Offset="0.5" Color="#3A2E10" />
-                              <GradientStop Offset="0.75" Color="#463C23" />
-                              <GradientStop Offset="1" Color="#261E0A" />
-                            </RadialGradientBrush>
-                          </Setter>
-                        </Style>
-                      </StackPanel.Styles>
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                      <Ellipse />
-                    </StackPanel>
-                    <Path Data="M96,52 H152 V98 H96 Z" Fill="{StaticResource BrushTintGlass}" Opacity="0.12" />
-                    <Path Data="M96,52 H152 V98 H96 Z" Fill="{StaticResource BrushGlass}" />
-                  </Panel>
-                </Panel>
+                <views:Flap x:Name="FlapFunctions" IsMining="{Binding IsMining}" LevelAlarm="{Binding LevelSOS}" Margin="0,0,-31.04,0">
+                  <Button Command="{Binding OpenFormMinerCommand}" Clip="{Binding #FlapFunctions.GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                </views:Flap>
                 <Panel Margin="52.5,0,-52.5,0" IsHitTestVisible="False">
                   <Path Data="M137.5,59.5 L143.1,53.9 V80.5 L137.5,86.1 Z" Fill="{StaticResource BrushMetalTop}" />
                   <Path Data="M138.06,61.04 L142.54,56.56 V78.96 L138.06,83.44 Z" Fill="#05070A" />

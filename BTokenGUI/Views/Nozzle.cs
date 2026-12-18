@@ -242,7 +242,7 @@ public class Nozzle : Control
     return geometry;
   }
 
-  static List<Point> FindHull(IEnumerable<Point> points)
+  internal static List<Point> FindHull(IEnumerable<Point> points)
   {
     List<Point> sorted = points.OrderBy(point => point.X).ThenBy(point => point.Y).ToList();
     List<Point> hull = [];

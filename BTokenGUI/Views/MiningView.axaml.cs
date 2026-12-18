@@ -12,7 +12,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
 using Avalonia.Data.Converters;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -87,10 +86,6 @@ public partial class MiningView : UserControl
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
   const double WIDTH_DIGITS_DISPLAY = 4;
-  const double WIDTH_FUNCTIONS = 136.44;
-  const double WIDTH_FADE_FUNCTIONS = 24;
-  const double SHARE_SWIPE = 1.0 / 3;
-  const double SPEED_FLICK = 200;
   static readonly Point CenterTXPool = new(40.9, 70);
   static readonly Point FaceTXPool = new(59.4, 70);
   static readonly Point FaceMiner = new(105.45, 70);
@@ -144,10 +139,6 @@ public partial class MiningView : UserControl
     return geometry;
   });
 
-  public static readonly StyledProperty<double> OffsetFunctionProperty = AvaloniaProperty.Register<MiningView, double>(nameof(OffsetFunction));
-
-  Panel PanelFront;
-  Panel PanelCovered;
   bool IsCyclingPlasmaMiner;
 
 
@@ -155,67 +146,11 @@ public partial class MiningView : UserControl
   {
     InitializeComponent();
 
-    PanelFront = PanelMiner;
-    PanelCovered = PanelLocker;
-    PanelFunctions.SwipeGesture += DragFunction;
-    PanelFunctions.SwipeGestureEnded += ReleaseFunction;
     ItemsFlights.ContainerPrepared += StartFlight;
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
     MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, (ControlTheme)Resources["ThemeBeam"]);
     BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
     PanelMachine.LayoutUpdated += ReportMachineLaidOut;
-  }
-
-  public double OffsetFunction
-  {
-    get { return GetValue(OffsetFunctionProperty); }
-    set { SetValue(OffsetFunctionProperty, value); }
-  }
-
-  void DragFunction(object sender, SwipeGestureEventArgs e)
-  {
-    double offset = OffsetFunction + MeasureSwipe(e.Delta);
-
-    Transitions = null;
-    OffsetFunction = Math.Clamp(offset, -WIDTH_FUNCTIONS, WIDTH_FUNCTIONS);
-  }
-
-  void ReleaseFunction(object sender, SwipeGestureEndedEventArgs e)
-  {
-    double offset = OffsetFunction;
-    int direction = Math.Sign(offset);
-
-    if (Math.Abs(offset) > SHARE_SWIPE * WIDTH_FUNCTIONS || direction * MeasureSwipe(e.Velocity) > SPEED_FLICK)
-    {
-      (PanelFront, PanelCovered) = (PanelCovered, PanelFront);
-      OffsetFunction = offset - direction * WIDTH_FUNCTIONS;
-    }
-
-    Transitions = (Transitions)Resources["TransitionsFunction"];
-    OffsetFunction = 0;
-  }
-
-  double MeasureSwipe(Vector swipe)
-  {
-    return TopLevel.GetTopLevel(this).TransformToVisual(PanelFunctions) is Matrix matrix ? -swipe.X * matrix.M11 : 0;
-  }
-
-  protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-  {
-    base.OnPropertyChanged(change);
-
-    if (change.Property != OffsetFunctionProperty)
-      return;
-
-    double distance = Math.Abs(OffsetFunction);
-    double shareFade = Math.Min(WIDTH_FADE_FUNCTIONS, Math.Min(distance, WIDTH_FUNCTIONS - distance)) / WIDTH_FUNCTIONS;
-    LinearGradientBrush brushFade = (LinearGradientBrush)Resources["BrushFadeFunctions"];
-
-    ((TranslateTransform)PanelFront.RenderTransform).X = OffsetFunction;
-    ((TranslateTransform)PanelCovered.RenderTransform).X = OffsetFunction + (OffsetFunction > 0 ? -WIDTH_FUNCTIONS : WIDTH_FUNCTIONS);
-    brushFade.GradientStops[1].Offset = shareFade;
-    brushFade.GradientStops[2].Offset = 1 - shareFade;
-    PanelFunctions.OpacityMask = shareFade > 0 ? brushFade : null;
   }
 
   void ReportMachineLaidOut(object sender, EventArgs e)
@@ -813,7 +748,7 @@ public partial class MiningView : UserControl
 
   async Task VisitMiner(ContentPresenter container, Blockchain.Neutron neutron)
   {
-    if (PanelCovered == PanelMiner || FindCenter(FindControl(neutron), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
+    if (!FlapFunctions.IsMinerInFront() || FindCenter(FindControl(neutron), PanelTXPoolMiner) is not Point pointPool || PanelTXPoolMiner.TransformToVisual(ItemsFlights) is not Matrix matrix)
       return;
 
     Point pointMiner = pointPool + (CenterMiner - CenterTXPool);
@@ -1043,7 +978,7 @@ public partial class MiningView : UserControl
     }
 
     bool isOutflow = good.Origin == null;
-    bool isForgingCovered = isOutflow && PanelCovered == PanelMiner;
+    bool isForgingCovered = isOutflow && !FlapFunctions.IsMinerInFront();
     bool isAssembled = good.Origin is List<string>;
     bool isFed = good.Destination is Blockchain.Block { IsFlying: true };
     List<string> iPsParts = good.Origin as List<string> ?? (good.Origin as Network)?.GetIPsParts(good.Hash);
@@ -1481,7 +1416,7 @@ public partial class MiningView : UserControl
 
   Task AnimatePlasma(double seconds, double[] opacities)
   {
-    return Task.WhenAll(new[] { PathRingPlasmaBack, PathRingPlasmaFront }.Select(path => Animate(path, 0, seconds, new LinearEasing(), (Visual.OpacityProperty, opacities))));
+    return Animate(FlapFunctions, 0, seconds, new LinearEasing(), (Flap.OpacityPlasmaProperty, opacities));
   }
 
   static async Task AimLaser(Printer printer, double seconds, Vector[] aims)
