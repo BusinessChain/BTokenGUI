@@ -57,6 +57,7 @@ public partial class CustomTokens : FormCustomTokens
 
       customToken.Name = customTokenJSON.TryGetProperty("name", out JsonElement name) ? name.GetString() : null;
       customToken.Balance = customTokenJSON.GetProperty("balance").GetInt64();
+      customToken.IsConfirmed = customTokenJSON.GetProperty("isConfirmed").GetBoolean();
     }
 
     if (accountMain.Balance == 0)
@@ -78,13 +79,18 @@ public partial class CustomTokens : FormCustomTokens
   [RelayCommand(CanExecute = nameof(CanAccept))]
   async Task Accept()
   {
-    await SendTXMain("createTXCustomTokenAcceptanceUnsigned", NameOrID, new Dictionary<string, object> { ["isRevocation"] = false });
+    StateLast = await SendAcceptance(NameOrID, Fee);
+  }
+
+  internal async Task<string> SendAcceptance(string nameOrID, long fee)
+  {
+    return await SendTXMain("createTXCustomTokenAcceptanceUnsigned", nameOrID, fee, new Dictionary<string, object> { ["isRevocation"] = false });
   }
 
   [RelayCommand]
   async Task Send()
   {
-    await SendTXMain("createTXCustomTokenUnsigned", Selected.ID, new Dictionary<string, object> { ["address"] = AddressReceiver, ["amount"] = Amount });
+    StateLast = await SendTXMain("createTXCustomTokenUnsigned", Selected.ID, Fee, new Dictionary<string, object> { ["address"] = AddressReceiver, ["amount"] = Amount });
   }
 
   [RelayCommand]
@@ -98,22 +104,19 @@ public partial class CustomTokens : FormCustomTokens
 
     BalanceRevocationWarned = 0;
 
-    await SendTXMain("createTXCustomTokenAcceptanceUnsigned", Selected.ID, new Dictionary<string, object> { ["isRevocation"] = true });
+    StateLast = await SendTXMain("createTXCustomTokenAcceptanceUnsigned", Selected.ID, Fee, new Dictionary<string, object> { ["isRevocation"] = true });
   }
 
-  async Task SendTXMain(string method, string nameOrID, Dictionary<string, object> parameters)
+  async Task<string> SendTXMain(string method, string nameOrID, long fee, Dictionary<string, object> parameters)
   {
     if (Wallet.GetAddressMain() is not string addressMain)
-    {
-      StateLast = Wallet.MESSAGE_ADDRESSES_CHILD_UNKNOWN;
-      return;
-    }
+      return Wallet.MESSAGE_ADDRESSES_CHILD_UNKNOWN;
 
-    await ShowState(async () =>
+    return await DescribeResult(async () =>
     {
       parameters["iDCustomToken"] = await FindID(nameOrID);
 
-      return await SendTX(method, addressMain, parameters);
+      return await SendTX(method, addressMain, fee, parameters);
     });
   }
 
@@ -138,6 +141,8 @@ public partial class CustomTokens : FormCustomTokens
   public partial class CustomToken : ObservableObject
   {
     public string ID { get; }
+
+    public bool IsConfirmed { get; internal set; }
 
     [ObservableProperty]
     public partial string Name { get; set; }

@@ -149,7 +149,7 @@ public partial class Wallet : ObservableObject
   long SumPurchasesPaid(JsonElement atomicSwapsJSON)
   {
     return atomicSwapsJSON.ValueKind != JsonValueKind.Array ? 0 : atomicSwapsJSON.EnumerateArray()
-      .Where(atomicSwapJSON => atomicSwapJSON.GetProperty("isPaid").GetBoolean() && !atomicSwapJSON.GetProperty("isReleased").GetBoolean() && IsPurchase(atomicSwapJSON))
+      .Where(atomicSwapJSON => atomicSwapJSON.GetProperty("isPaid").GetBoolean() && !atomicSwapJSON.GetProperty("isReleased").GetBoolean() && !atomicSwapJSON.TryGetProperty("iDCustomToken", out _) && IsPurchase(atomicSwapJSON))
       .Sum(atomicSwapJSON => atomicSwapJSON.GetProperty("value").GetInt64());
   }
 
@@ -324,22 +324,33 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  internal async Task<string> SellAtomicSwap(string addressSource, long value, long amountBitcoin, int countBlocksReservationExpires, long fee)
+  internal async Task<string> SellAtomicSwap(string addressSource, string iDCustomToken, long value, long amountBitcoin, int countBlocksReservationExpires, long fee)
   {
-    await Node.SendRequest("importKeysMiner", new Dictionary<string, object> { ["bitcoin"] = new[] { KeysPrivateChild[addressSource] } });
+    await Node.SendRequest("importKeysMiner", new Dictionary<string, object> { ["bitcoin"] = new[] { GetKeyPrivateChild(addressSource) } });
 
-    return await SendTX("createTXAtomicSwapUnsigned", addressSource, fee, new Dictionary<string, object>
+    Dictionary<string, object> parameters = new()
     {
       ["value"] = value,
       ["amountBitcoin"] = amountBitcoin,
       ["countBlocksReservationExpires"] = countBlocksReservationExpires
-    }, []);
+    };
+
+    if (iDCustomToken != null)
+      parameters["iDCustomToken"] = iDCustomToken;
+
+    return await SendTX("createTXAtomicSwapUnsigned", addressSource, fee, parameters, []);
+  }
+
+  string GetKeyPrivateChild(string address)
+  {
+    return KeysPrivateChild.TryGetValue(address, out string keyPrivate)
+      ? keyPrivate
+      : throw new InvalidOperationException($"The wallet does not hold the key of the address {address}.");
   }
 
   internal async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters, BsonArray outputs)
   {
-    if (!KeysPrivateChild.TryGetValue(addressSource, out string keyPrivate))
-      throw new InvalidOperationException($"The wallet does not hold the key of the address {addressSource}.");
+    string keyPrivate = GetKeyPrivateChild(addressSource);
 
     parameters["keyPublic"] = Convert.ToHexString(Crypto.GetKeyPublic(keyPrivate));
     parameters["fee"] = fee;

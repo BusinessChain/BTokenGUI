@@ -25,6 +25,8 @@ public partial class Blockchain
 
     public Anchor Anchor { get; }
 
+    public bool IsCustomToken { get; }
+
     string NameBlockchain;
     bool IsLoadingTX;
 
@@ -44,6 +46,7 @@ public partial class Blockchain
       Hash = atomicSwap.ID;
       HashBlock = block.Hash;
       Value = atomicSwap.Value;
+      IsCustomToken = atomicSwap.IDCustomToken != null;
       BrushPair = atomicSwap.BrushPair;
     }
 

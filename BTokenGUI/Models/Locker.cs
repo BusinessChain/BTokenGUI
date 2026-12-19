@@ -41,9 +41,10 @@ public partial class Locker : ObservableObject
     foreach (JsonElement atomicSwapJSON in atomicSwapsJSON.ValueKind == JsonValueKind.Array ? atomicSwapsJSON.EnumerateArray().ToList() : [])
     {
       bool isSale = Wallet.OwnsAddress(atomicSwapJSON.GetProperty("address").GetString());
-      bool isPurchase = Wallet.IsPurchase(atomicSwapJSON);
-      bool isOwn = isSale || isPurchase || atomicSwapJSON.GetProperty("isPaymentCancelled").GetBoolean();
       string iD = atomicSwapJSON.GetProperty("iDAtomicSwap").GetString();
+      bool isPurchase = Wallet.IsPurchase(atomicSwapJSON)
+        || atomicSwapJSON.GetProperty("isDeleted").GetBoolean() && AtomicSwaps.Any(atomicSwapListed => atomicSwapListed.ID == iD && atomicSwapListed.IsPurchase);
+      bool isOwn = isSale || isPurchase || atomicSwapJSON.GetProperty("isPaymentCancelled").GetBoolean();
       int heightCreated = atomicSwapJSON.GetProperty("heightCreated").GetInt32();
       AtomicSwap atomicSwap = (isOwn ? AtomicSwaps : AtomicSwapsForeign).FirstOrDefault(atomicSwapListed => atomicSwapListed.ID == iD && atomicSwapListed.HeightCreated == heightCreated) ?? new(atomicSwapJSON, isSale);
 
@@ -58,6 +59,8 @@ public partial class Locker : ObservableObject
 
     AtomicSwaps = [.. atomicSwaps.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
     AtomicSwapsForeign = [.. atomicSwapsForeign.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
+
+    Wallet.CustomTokensIssued.UpdateAtomicSwaps([.. AtomicSwaps, .. AtomicSwapsForeign]);
   }
 
   internal void Show()

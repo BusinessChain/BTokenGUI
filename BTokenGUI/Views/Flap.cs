@@ -357,11 +357,15 @@ public class Flap : Decorator
         AtomicSwap.StateAtomicSwap.Paid => ("paid", "Bitcoin", BrushDisplayPaid),
         AtomicSwap.StateAtomicSwap.Released => ("released", null, BrushDisplayPaid),
         AtomicSwap.StateAtomicSwap.Refunded => ("refunded", null, BrushDisplay),
+        AtomicSwap.StateAtomicSwap.Deleted => ("deleted", null, BrushDisplay),
         _ => ("refund in", "BToken", BrushDisplayWaiting)
       };
 
-      WriteDisplay($"{atomicSwap.Value / TankBToken.UNITS_PER_COIN:0.########} BTK", LEFT_DISPLAY, 60, 8, FontWeight.Bold, BrushDisplay);
-      WriteDisplay($"{atomicSwap.AmountBitcoin / TankBToken.UNITS_PER_COIN:0.########} BTC", LEFT_DISPLAY, 68.2, 8, FontWeight.Bold, BrushDisplay);
+      string iD = atomicSwap.IDCustomToken;
+      string textValue = iD == null ? atomicSwap.TextValue : atomicSwap.TextValue.Replace(iD, $"{iD[..4]}...{iD[^4..]}");
+
+      WriteDisplay(textValue, LEFT_DISPLAY, 60, 8, FontWeight.Bold, BrushDisplay);
+      WriteDisplay($"{Locker.FormatCoins(atomicSwap.AmountBitcoin)} BTC", LEFT_DISPLAY, 68.2, 8, FontWeight.Bold, BrushDisplay);
       WriteDisplay($"block {atomicSwap.HeightCreated}", LEFT_DISPLAY, 75, 6, FontWeight.Normal, BrushDisplayDim);
       WriteDisplay(caption, LEFT_DISPLAY, 83.2, 6, FontWeight.Normal, brush);
 

@@ -22,20 +22,20 @@ public abstract partial class FormCustomTokens : ObservableObject
     Wallet = wallet;
   }
 
-  protected async Task<string> SendTX(string method, string addressSource, Dictionary<string, object> parameters)
+  protected async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters)
   {
-    return $"Sent TX {await Wallet.SendTX(method, addressSource, Fee, parameters, [])}.";
+    return $"Sent TX {await Wallet.SendTX(method, addressSource, fee, parameters, [])}.";
   }
 
-  protected async Task ShowState(Func<Task<string>> request)
+  protected static async Task<string> DescribeResult(Func<Task<string>> request)
   {
     try
     {
-      StateLast = await request();
+      return await request();
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
     {
-      StateLast = exception.Message;
+      return exception.Message;
     }
   }
 }

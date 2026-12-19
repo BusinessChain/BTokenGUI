@@ -449,7 +449,7 @@ public partial class Blockchain : ObservableObject
       await blockAnchoring.Landing.Task;
 
     List<Chip> chipsReleased = [.. Locker.AtomicSwaps
-      .Where(atomicSwap => atomicSwap.IsSale && atomicSwap.BlockFinishing == block)
+      .Where(atomicSwap => atomicSwap.IsSale && !atomicSwap.IsDeleted && atomicSwap.BlockFinishing == block)
       .Select(atomicSwap => new Chip(atomicSwap, block) { Origin = Locker, Destination = block, Chain = this, IsFlying = true })];
 
     chipsReleased.ForEach(Flights.Add);
@@ -658,7 +658,7 @@ public partial class Blockchain : ObservableObject
       if (atomicSwap.IsSale && atomicSwap.HeightCreated == block.Height)
         Flights.Add(new Chip(atomicSwap, block) { Origin = block, Destination = Locker, Chain = this, IsFlying = true });
 
-      if (atomicSwap.BlockFinishing == block && (atomicSwap.IsSale && atomicSwap.IsRefunded || atomicSwap.IsPurchase))
+      if (atomicSwap.IDCustomToken == null && atomicSwap.BlockFinishing == block && (atomicSwap.IsSale && atomicSwap.IsRefunded || atomicSwap.IsPurchase))
         Move(new Chip(atomicSwap, block), block, Tank.Chips, Tank.Chips.Count);
     }
   }

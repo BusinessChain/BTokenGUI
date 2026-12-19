@@ -22,12 +22,53 @@ public partial class Locker
   [ObservableProperty]
   public partial decimal? FeeReservation { get; set; }
 
+  [ObservableProperty]
+  [NotifyCanExecuteChangedFor(nameof(ReserveCommand))]
+  public partial bool IsAcceptanceMissing { get; set; }
+
+  [ObservableProperty]
+  [NotifyCanExecuteChangedFor(nameof(ReserveCommand))]
+  public partial bool IsAcceptanceWaiting { get; set; }
+
+  [ObservableProperty]
+  [NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
+  public partial decimal? FeeAcceptance { get; set; }
+
+  [ObservableProperty]
+  public partial string StateAcceptanceLast { get; set; }
+
   HashSet<string> IDsReservationSent = [];
 
 
+  partial void OnAtomicSwapSelectedChanged(AtomicSwap value)
+  {
+    StateAcceptanceLast = null;
+    ShowAcceptance();
+  }
+
+  void ShowAcceptance()
+  {
+    bool isNeeded = AtomicSwapSelected is { State: AtomicSwap.StateAtomicSwap.Open, IDCustomToken: not null };
+    CustomTokens.CustomToken customToken = Wallet.CustomTokens.Accepted.FirstOrDefault(customToken => customToken.ID == AtomicSwapSelected?.IDCustomToken);
+
+    IsAcceptanceMissing = isNeeded && customToken == null;
+    IsAcceptanceWaiting = isNeeded && customToken is { IsConfirmed: false };
+  }
+
+  bool CanAccept()
+  {
+    return FeeAcceptance != null;
+  }
+
+  [RelayCommand(CanExecute = nameof(CanAccept))]
+  async Task Accept()
+  {
+    StateAcceptanceLast = await Wallet.CustomTokens.SendAcceptance(AtomicSwapSelected.IDCustomToken, ConvertToUnits(FeeAcceptance.Value));
+  }
+
   bool CanReserve()
   {
-    return AtomicSwapSelected is { IsReservationSent: false, State: AtomicSwap.StateAtomicSwap.Open };
+    return !IsAcceptanceMissing && !IsAcceptanceWaiting && AtomicSwapSelected is { IsReservationSent: false, State: AtomicSwap.StateAtomicSwap.Open };
   }
 
   [RelayCommand(CanExecute = nameof(CanReserve))]
@@ -94,6 +135,7 @@ public partial class Locker
     if (!BlockchainBitcoin.Blocks[^1].IsFlying)
       PlaceItems(AtomicSwapsForeign.Where(atomicSwap => atomicSwap.State == AtomicSwap.StateAtomicSwap.Open || atomicSwap.AddressReceive != null && !atomicSwap.IsReleased && !atomicSwap.IsRefunded), AtomicSwapsOpen);
 
+    ShowAcceptance();
     ReserveCommand.NotifyCanExecuteChanged();
   }
 

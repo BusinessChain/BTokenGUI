@@ -1161,7 +1161,7 @@
           <Panel>
             <Path Data="{StaticResource GeometryLogoBitcoin}" Width="6.8" Height="9" Stretch="Uniform" Fill="White" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNull}}" />
             <Viewbox Width="6.8" Height="9" ClipToBounds="False" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <TemplatedControl Theme="{StaticResource ThemeLogoBTokenOneT}" />
+              <TemplatedControl Theme="{StaticResource ThemeLogoBTokenOneT}" IsVisible="{Binding !IsCustomToken}" />
             </Viewbox>
           </Panel>
         </ContentControl>

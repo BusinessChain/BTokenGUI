@@ -6,10 +6,18 @@
              x:Class="BTokenGUI.Views.LockerSellView"
              x:DataType="models:Locker">
   <StackPanel Spacing="6">
-    <SelectableTextBlock Text="Sell BToken" FontWeight="Bold" Margin="0,0,0,4" />
-    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
-      <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Account" VerticalAlignment="Center" />
-      <ComboBox Grid.Row="0" Grid.Column="0" ItemsSource="{Binding $parent[views:LockerView].((vm:MainViewModel)DataContext).Wallet.Accounts}" SelectedItem="{Binding AccountSale}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+    <SelectableTextBlock Text="Sell" FontWeight="Bold" Margin="0,0,0,4" />
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+      <ComboBox Grid.Row="0" Grid.Column="0" ItemsSource="{Binding GoodsSale}" SelectedItem="{Binding GoodSaleSelected}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="models:Locker+GoodSale">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Token" VerticalAlignment="Center" />
+      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Account" VerticalAlignment="Center" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}" />
+      <ComboBox Grid.Row="1" Grid.Column="0" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}" ItemsSource="{Binding $parent[views:LockerView].((vm:MainViewModel)DataContext).Wallet.Accounts}" SelectedItem="{Binding AccountSale}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="models:Wallet+Account">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
@@ -19,14 +27,15 @@
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Value in BTK" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="1" Grid.Column="0" Value="{Binding ValueSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
-      <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Price in BTC" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="2" Grid.Column="0" Value="{Binding PriceSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
-      <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Bitcoin blocks to pay" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="3" Grid.Column="0" Value="{Binding CountBlocksPaymentSale}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="1" Maximum="24" ClipValueToMinMax="True" />
-      <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Fee in BTK" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="4" Grid.Column="0" Value="{Binding FeeSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
+      <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Value in BTK" VerticalAlignment="Center" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}" />
+      <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Amount" VerticalAlignment="Center" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <NumericUpDown Grid.Row="2" Grid.Column="0" Value="{Binding ValueSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
+      <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Price in BTC" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="3" Grid.Column="0" Value="{Binding PriceSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
+      <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Bitcoin blocks to pay" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="4" Grid.Column="0" Value="{Binding CountBlocksPaymentSale}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="1" Maximum="24" ClipValueToMinMax="True" />
+      <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="Fee in BTK" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="5" Grid.Column="0" Value="{Binding FeeSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
     </Grid>
     <StackPanel Orientation="Horizontal" Spacing="6">
       <Button Content="Sell" Command="{Binding SellCommand}" />
@@ -42,11 +51,11 @@
         <DataTemplate x:DataType="models:AtomicSwap">
           <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
             <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{Binding BrushPair}" Background="{Binding BrushPair}">
-              <Viewbox Width="6.8" Height="9" ClipToBounds="False">
+              <Viewbox Width="6.8" Height="9" ClipToBounds="False" IsVisible="{Binding IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}">
                 <TemplatedControl Theme="{StaticResource ThemeLogoBTokenOneT}" />
               </Viewbox>
             </ContentControl>
-            <TextBlock Text="{Binding Value, Converter={x:Static views:LockerView.ConverterCoins}, StringFormat='{}{0} BTK'}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding TextValue}" VerticalAlignment="Center" />
           </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

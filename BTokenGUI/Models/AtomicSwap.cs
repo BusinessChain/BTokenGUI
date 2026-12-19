@@ -9,11 +9,13 @@ namespace BTokenGUI.Models;
 
 public partial class AtomicSwap : ObservableObject
 {
-  public enum StateAtomicSwap { Open, Reserved, Paid, AwaitingRefund, Released, Refunded }
+  public enum StateAtomicSwap { Open, Reserved, Paid, AwaitingRefund, Released, Refunded, Deleted }
 
   public string ID { get; }
 
   public long Value { get; }
+
+  public string IDCustomToken { get; }
 
   public long AmountBitcoin { get; }
 
@@ -37,13 +39,19 @@ public partial class AtomicSwap : ObservableObject
 
   public bool IsPaymentCancelled { get; private set; }
 
-  public bool IsPaid { get; private set; }
-
   public bool IsReleased { get; private set; }
 
   public bool IsRefunded { get; private set; }
 
+  public bool IsDeleted { get; private set; }
+
   public Blockchain.Block BlockFinishing { get; private set; }
+
+  [ObservableProperty]
+  public partial string TextValue { get; private set; }
+
+  [ObservableProperty]
+  public partial bool IsPaid { get; private set; }
 
   [ObservableProperty]
   public partial StateAtomicSwap? State { get; private set; }
@@ -86,6 +94,7 @@ public partial class AtomicSwap : ObservableObject
   {
     ID = listed.GetProperty("iDAtomicSwap").GetString();
     Value = listed.GetProperty("value").GetInt64();
+    IDCustomToken = listed.TryGetProperty("iDCustomToken", out JsonElement iDCustomToken) ? iDCustomToken.GetString() : null;
     AmountBitcoin = listed.GetProperty("amountBitcoin").GetInt64();
     HeightCreated = listed.GetProperty("heightCreated").GetInt32();
     CountBlocksReservationExpires = listed.GetProperty("countBlocksReservationExpires").GetInt32();
@@ -103,14 +112,25 @@ public partial class AtomicSwap : ObservableObject
     IsPaid = listed.GetProperty("isPaid").GetBoolean();
     IsReleased = listed.GetProperty("isReleased").GetBoolean();
     IsRefunded = listed.GetProperty("isRefunded").GetBoolean();
+    IsDeleted = listed.GetProperty("isDeleted").GetBoolean();
 
-    if (IsPurchase)
-      AddressReceive = listed.GetProperty("addressReceive").GetString();
+    if (IDCustomToken == null)
+      TextValue = $"{Locker.FormatCoins(Value)} BTK";
+    else
+      TextValue = $"{Value} {(listed.TryGetProperty("name", out JsonElement name) ? name.GetString() : IDCustomToken)}";
+
+    if (IsPurchase && listed.TryGetProperty("addressReceive", out JsonElement addressReceive))
+      AddressReceive = addressReceive.GetString();
+  }
+
+  internal bool IsFinished()
+  {
+    return IsReleased || IsRefunded || IsDeleted;
   }
 
   internal void Finish(Blockchain.Block block)
   {
-    if ((IsReleased || IsRefunded) && WasUnfinished && BlockFinishing is null or { IsRolledBack: true })
+    if (IsFinished() && WasUnfinished && BlockFinishing is null or { IsRolledBack: true })
       BlockFinishing = block;
   }
 
@@ -123,12 +143,12 @@ public partial class AtomicSwap : ObservableObject
     if (HeightCreated > heightBToken)
       return;
 
-    if (!IsReleased && !IsRefunded)
+    if (!IsFinished())
       WasUnfinished = true;
 
-    if ((IsReleased || IsRefunded) && (!WasUnfinished || BlockFinishing is { IsFlying: false }))
+    if (IsFinished() && (!WasUnfinished || BlockFinishing is { IsFlying: false }))
     {
-      State = IsReleased ? StateAtomicSwap.Released : StateAtomicSwap.Refunded;
+      State = IsDeleted ? StateAtomicSwap.Deleted : IsReleased ? StateAtomicSwap.Released : StateAtomicSwap.Refunded;
       HeightRefundShown = null;
     }
     else if (!blocksBitcoin[^1].IsFlying)
@@ -169,7 +189,9 @@ public partial class AtomicSwap : ObservableObject
     IsPayable = IsPurchase && State == StateAtomicSwap.Reserved && !IsPaymentSent && !IsPaid;
     StatePurchase = State switch
     {
-      _ when IsPaymentCancelled => "Your payment was cancelled because no Bitcoin block contained it in time\nThe node returns the bitcoin to its Bitcoin wallet",
+      _ when IsPaymentCancelled => $"Your payment was cancelled because {(IsDeleted ? "the creator deleted the custom tokens" : "no Bitcoin block contained it in time")}\nThe node returns the bitcoin to its Bitcoin wallet",
+      StateAtomicSwap.Deleted when IsPurchase && IsPaid => "The creator deleted the custom tokens although you have paid",
+      StateAtomicSwap.Deleted => "The creator deleted the custom tokens",
       StateAtomicSwap.Open when IsReservationSent => "Your reservation has been sent",
       StateAtomicSwap.Open => $"Bitcoin blocks to pay: {CountBlocksReservationExpires}\nBToken blocks until the refund: {Countdown}",
       StateAtomicSwap.AwaitingRefund => "No longer open",

@@ -35,6 +35,16 @@ public partial class CustomTokensIssued : FormCustomTokens
   [ObservableProperty]
   public partial bool IsReleaseWarned { get; set; }
 
+  public ObservableCollection<AtomicSwap> AtomicSwapsLocking { get; } = [];
+
+  [ObservableProperty]
+  public partial AtomicSwap AtomicSwapSelected { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsDeletionAtomicSwapWarned { get; set; }
+
+  List<AtomicSwap> AtomicSwaps = [];
+
 
   public CustomTokensIssued(Wallet wallet)
     : base(wallet)
@@ -45,10 +55,27 @@ public partial class CustomTokensIssued : FormCustomTokens
     Locker.PlaceItems(Wallet.Accounts.Where(account => account.Name != null), AccountsIssuing);
   }
 
+  internal void UpdateAtomicSwaps(List<AtomicSwap> atomicSwaps)
+  {
+    AtomicSwaps = atomicSwaps;
+    ShowAtomicSwaps();
+  }
+
+  void ShowAtomicSwaps()
+  {
+    Locker.PlaceItems(AtomicSwaps.Where(atomicSwap => Selected != null && atomicSwap.IDCustomToken == Selected.Address && !atomicSwap.IsFinished()), AtomicSwapsLocking);
+  }
+
   partial void OnSelectedChanged(Wallet.Account value)
   {
     BalanceDeletionWarned = 0;
     IsReleaseWarned = false;
+    ShowAtomicSwaps();
+  }
+
+  partial void OnAtomicSwapSelectedChanged(AtomicSwap value)
+  {
+    IsDeletionAtomicSwapWarned = false;
   }
 
   partial void OnAddressChanged(string value)
@@ -83,13 +110,13 @@ public partial class CustomTokensIssued : FormCustomTokens
 
   async Task SendTXName(string addressSource, string name, bool isRevocation)
   {
-    await ShowState(() => SendTX("createTXCustomTokenNameUnsigned", addressSource, new Dictionary<string, object> { ["name"] = name, ["isRevocation"] = isRevocation }));
+    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenNameUnsigned", addressSource, Fee, new Dictionary<string, object> { ["name"] = name, ["isRevocation"] = isRevocation }));
   }
 
   [RelayCommand]
   async Task Mint()
   {
-    await ShowState(() => SendTX("createTXCustomTokenUnsigned", Selected.Address, new Dictionary<string, object>
+    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenUnsigned", Selected.Address, Fee, new Dictionary<string, object>
     {
       ["iDCustomToken"] = Selected.Address,
       ["address"] = Address,
@@ -102,13 +129,32 @@ public partial class CustomTokensIssued : FormCustomTokens
   {
     if (BalanceDeletionWarned == 0)
     {
-      await ShowState(WarnDeletion);
+      StateLast = await DescribeResult(WarnDeletion);
       return;
     }
 
     BalanceDeletionWarned = 0;
 
-    await ShowState(() => SendTX("createTXCustomTokenDeletionUnsigned", Selected.Address, new Dictionary<string, object> { ["address"] = Address }));
+    await SendTXDeletion("address", Address);
+  }
+
+  [RelayCommand]
+  async Task DeleteAtomicSwap()
+  {
+    if (!IsDeletionAtomicSwapWarned)
+    {
+      IsDeletionAtomicSwapWarned = true;
+      return;
+    }
+
+    IsDeletionAtomicSwapWarned = false;
+
+    await SendTXDeletion("iDAtomicSwap", AtomicSwapSelected.ID);
+  }
+
+  async Task SendTXDeletion(string nameParameter, string value)
+  {
+    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenDeletionUnsigned", Selected.Address, Fee, new Dictionary<string, object> { [nameParameter] = value }));
   }
 
   async Task<string> WarnDeletion()
