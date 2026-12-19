@@ -546,12 +546,12 @@ public partial class MiningView : UserControl
       .Concat(new[] { FindCenter(FindControl(blockchain.BlocksAwaitingInsertion), ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterDuct, ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights), FindCenter(TXPool, ItemsFlights) }.OfType<Point>()))
       ExtendRoute(route, point);
 
-    double secondsPool = (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW;
+    double secondsPool = (route.Count - 1) * SPACING_ROUTE / SPEED_COPY;
 
     foreach (Point point in TraceRoutePath("poolGuard", blockchain, ItemsFlights).AsEnumerable().Reverse())
       ExtendRoute(route, point);
 
-    Task flow = FlowRoute(container, route);
+    Task flow = FlowRoute(container, route, speed: SPEED_COPY);
 
     await Task.Delay(TimeSpan.FromSeconds(secondsPool - SecondsArc / 2));
 
@@ -788,7 +788,7 @@ public partial class MiningView : UserControl
     return SampleRoute(geometry).Select(point => point * matrix).ToList();
   }
 
-  static async Task FlowRoute(Control container, List<Point> route, bool isCondensing = false)
+  static async Task FlowRoute(Control container, List<Point> route, bool isCondensing = false, double speed = SPEED_OUTFLOW)
   {
     Canvas.SetLeft(container, route[0].X - OFFSET_CENTER_GEM);
     Canvas.SetTop(container, route[0].Y - OFFSET_CENTER_GEM);
@@ -798,7 +798,7 @@ public partial class MiningView : UserControl
       await AnimateCondensation(container, isDissolving: false);
 
     if (route.Count > 1)
-      await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / SPEED_OUTFLOW, new LinearEasing());
+      await AnimateRoute(container, route, OFFSET_CENTER_GEM, (route.Count - 1) * SPACING_ROUTE / speed, new LinearEasing());
   }
 
   protected override void OnDataContextChanged(EventArgs e)
