@@ -1,14 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Vector3 = System.Numerics.Vector3;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
+using BTokenGUI.Models;
 
 namespace BTokenGUI.Views;
 
@@ -53,9 +56,11 @@ public class Flap : Decorator
   const double CENTER_PLASMA = 127.45;
   const double THICKNESS_PLASMA = 14;
   const double LEFT_LOCKER = 91.25;
-  const double RIGHT_LOCKER = 161.25;
+  internal const double RIGHT_LOCKER = 161.25;
   const double HALF_HEIGHT_LOCKER = 42;
   const double DEPTH_LOCKER = 21;
+  const double LEFT_DISPLAY = 99;
+  const double RIGHT_DISPLAY = 149;
   const double RIGHT_DUCT = 176.5;
   const double HALF_HEIGHT_FLANGE = 16.45;
   const double HALF_HEIGHT_DUCT = 11.2;
@@ -103,14 +108,11 @@ public class Flap : Decorator
     EndPoint = new RelativePoint(181, 0, RelativeUnit.Absolute),
     GradientStops = { new GradientStop(Color.Parse("#2A3038"), 0), new GradientStop(Color.Parse("#3C434D"), 0.35), new GradientStop(Color.Parse("#57606C"), 0.7), new GradientStop(Color.Parse("#343A43"), 1) }
   };
-  static readonly IBrush BrushLed = new RadialGradientBrush
-  {
-    Center = new RelativePoint(0.62, 0.34, RelativeUnit.Relative),
-    GradientOrigin = new RelativePoint(0.62, 0.34, RelativeUnit.Relative),
-    RadiusX = new RelativeScalar(0.7, RelativeUnit.Relative),
-    RadiusY = new RelativeScalar(0.7, RelativeUnit.Relative),
-    GradientStops = { new GradientStop(Color.Parse("#655C45"), 0), new GradientStop(Color.Parse("#3A2E10"), 0.5), new GradientStop(Color.Parse("#463C23"), 0.75), new GradientStop(Color.Parse("#261E0A"), 1) }
-  };
+  static readonly IBrush BrushButtonDisabled = new SolidColorBrush(ColorStroke, 0.25);
+  static readonly IBrush BrushDisplay = new SolidColorBrush(Color.Parse("#F4F7FA"));
+  static readonly IBrush BrushDisplayDim = new SolidColorBrush(Color.Parse("#AEB7C3"));
+  static readonly IBrush BrushDisplayWaiting = new SolidColorBrush(Color.Parse("#FFC83D"));
+  static readonly IBrush BrushDisplayPaid = new SolidColorBrush(Color.Parse("#3DDC84"));
   static readonly IBrush BrushFadeStub = new LinearGradientBrush
   {
     StartPoint = new RelativePoint(80.25, 0, RelativeUnit.Absolute),
@@ -135,6 +137,8 @@ public class Flap : Decorator
   static readonly Geometry GeometryEdgePipeTXPool = StreamGeometry.Parse("M101.45,55 H64 Q61.8,55 61.8,54 M101.45,85 H64 Q61.8,85 61.8,86");
   static readonly Geometry GeometryStubLeft = StreamGeometry.Parse("M82.25,55 H76.5 A3,15 0 0 0 76.5,85 H82.25 Z");
   static readonly Geometry GeometryEdgeStubLeft = StreamGeometry.Parse("M82.25,55 H76.5 A3,15 0 0 0 76.5,85 H82.25");
+  static readonly Geometry GeometryButtonOlder = StreamGeometry.Parse("M112.9,102.3 V110.7 A1.9,1.9 0 0 1 110.05,112.35 L102.85,108.15 A1.9,1.9 0 0 1 102.85,104.85 L110.05,100.65 A1.9,1.9 0 0 1 112.9,102.3 Z");
+  static readonly Geometry GeometryButtonNewer = StreamGeometry.Parse("M135.1,102.3 V110.7 A1.9,1.9 0 0 0 137.95,112.35 L145.15,108.15 A1.9,1.9 0 0 0 145.15,104.85 L137.95,100.65 A1.9,1.9 0 0 0 135.1,102.3 Z");
   static readonly List<Point> RectStubRight = [new(176, 55), new(191, 55), new(191, 85), new(176, 85)];
 
   public static readonly StyledProperty<double> AngleProperty = AvaloniaProperty.Register<Flap, double>(nameof(Angle));
@@ -144,7 +148,9 @@ public class Flap : Decorator
   public static readonly StyledProperty<double> OpacityPlasmaProperty = AvaloniaProperty.Register<Flap, double>(nameof(OpacityPlasma));
   public static readonly StyledProperty<IBrush> BrushGlowProperty = AvaloniaProperty.Register<Flap, IBrush>(nameof(BrushGlow));
   public static readonly StyledProperty<bool> IsShadowProperty = AvaloniaProperty.Register<Flap, bool>(nameof(IsShadow));
+  public static readonly StyledProperty<Locker> LockerProperty = AvaloniaProperty.Register<Flap, Locker>(nameof(Locker));
   public static readonly DirectProperty<Flap, Geometry> GeometryMinerProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryMiner), flap => flap.GeometryMiner);
+  public static readonly DirectProperty<Flap, Geometry> GeometryButtonsLockerProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryButtonsLocker), flap => flap.GeometryButtonsLocker);
 
   static (double X, double Angle)[][] PartsPickaxe;
 
@@ -156,6 +162,7 @@ public class Flap : Decorator
   bool IsDragging;
   List<(ulong Time, double Y)> SamplesPointer = [];
   Geometry geometryMiner;
+  Geometry geometryButtonsLocker = new StreamGeometry();
   IBrush BrushMetal;
   IBrush BrushMetalLying;
   IBrush BrushMetalTop;
@@ -173,6 +180,7 @@ public class Flap : Decorator
   Boss BossLeft;
   Boss BossRight;
   DrawingGroup FaceLocker;
+  DrawingGroup DisplayLocker = new();
 
 
   static Flap()
@@ -235,10 +243,22 @@ public class Flap : Decorator
     set { SetValue(IsShadowProperty, value); }
   }
 
+  public Locker Locker
+  {
+    get { return GetValue(LockerProperty); }
+    set { SetValue(LockerProperty, value); }
+  }
+
   public Geometry GeometryMiner
   {
     get { return geometryMiner; }
     private set { SetAndRaise(GeometryMinerProperty, ref geometryMiner, value); }
+  }
+
+  public Geometry GeometryButtonsLocker
+  {
+    get { return geometryButtonsLocker; }
+    private set { SetAndRaise(GeometryButtonsLockerProperty, ref geometryButtonsLocker, value); }
   }
 
   public bool IsMinerInFront()
@@ -257,8 +277,16 @@ public class Flap : Decorator
       PseudoClasses.Set(":sos", LevelAlarm != null);
       PseudoClasses.Set(":red", LevelAlarm == "red");
     }
+    else if (change.Property == LockerProperty)
+    {
+      Locker.ShiftAtomicSwapCommand.CanExecuteChanged += (_, _) => UpdateDisplay();
+      UpdateDisplay();
+    }
     else if (change.Property == AngleProperty)
+    {
       GeometryMiner = IsMinerInFront() ? CreatePolygon([FindGlass(CreateProjection(NormalizeAngle(Angle), SLANT, 0, SLANT, 0))]) : new StreamGeometry();
+      GeometryButtonsLocker = IsMinerInFront() ? new StreamGeometry() : CreatePolygon([FindAreaButtons(CreateProjection(NormalizeAngle(Angle - 180), SLANT, 0, SLANT_LOCKER, SLANT_LOCKER))]);
+    }
   }
 
   protected override void OnAttachedToLogicalTree(LogicalTreeAttachmentEventArgs e)
@@ -291,19 +319,62 @@ public class Flap : Decorator
         new GeometryDrawing { Geometry = StreamGeometry.Parse("M89,34 H159 V118 H89 Z"), Brush = (IBrush)this.FindResource("BrushHousing"), Pen = new Pen(BrushOpening, 0.3) },
         new GeometryDrawing { Geometry = window, Brush = BrushWindow },
         new GeometryDrawing { Geometry = StreamGeometry.Parse("M92,37 H156 V115 H92 Z M96,52 H152 V98 H96 Z"), Brush = BrushSteel, Pen = PenStrokeRound },
-        new GeometryDrawing { Geometry = StreamGeometry.Parse("M95.7,98.3 H152.3 V51.7 M97.1,112 H150.9"), Pen = new Pen(new SolidColorBrush(Colors.White, 0.5), 0.4) },
+        new GeometryDrawing { Geometry = StreamGeometry.Parse("M95.7,98.3 H152.3 V51.7"), Pen = new Pen(new SolidColorBrush(Colors.White, 0.5), 0.4) },
         new GeometryDrawing { Geometry = StreamGeometry.Parse("M93.6,39.5 A0.9,0.9 0 1 1 95.4,39.5 A0.9,0.9 0 1 1 93.6,39.5 Z M152.6,39.5 A0.9,0.9 0 1 1 154.4,39.5 A0.9,0.9 0 1 1 152.6,39.5 Z"), Brush = BrushBolt, Pen = PenStrokeThin },
         new GeometryDrawing { Geometry = StreamGeometry.Parse("M143.355,43.54 V41.355 A2.645,2.645 0 0 1 148.645,41.355 V43.54"), Pen = new Pen(BrushStroke, 1.495) },
         new GeometryDrawing { Geometry = StreamGeometry.Parse("M142.78,43.195 H149.22 A0.92,0.92 0 0 1 150.14,44.115 V48.255 A0.92,0.92 0 0 1 149.22,49.175 H142.78 A0.92,0.92 0 0 1 141.86,48.255 V44.115 A0.92,0.92 0 0 1 142.78,43.195 Z"), Brush = BrushStroke },
-        new GeometryDrawing { Geometry = StreamGeometry.Parse("M99,103.3 H149 A4.2,4.2 0 0 1 149,111.7 H99 A4.2,4.2 0 0 1 99,103.3 Z"), Brush = BrushOpening, Pen = PenStrokeThin }
+        DisplayLocker,
+        new GeometryDrawing { Geometry = window, Brush = new SolidColorBrush(((ISolidColorBrush)BrushTintGlass).Color, 0.12) },
+        new GeometryDrawing { Geometry = window, Brush = (IBrush)this.FindResource("BrushGlass") }
       }
     };
+  }
 
-    for (int i = 0; i < 10; i++)
-      FaceLocker.Children.Add(new GeometryDrawing { Geometry = new EllipseGeometry(new Rect(97.8 + i * 5.4, 105.6, 3.8, 3.8)), Brush = BrushLed });
+  void UpdateDisplay()
+  {
+    DisplayLocker.Children.Clear();
 
-    FaceLocker.Children.Add(new GeometryDrawing { Geometry = window, Brush = new SolidColorBrush(((ISolidColorBrush)BrushTintGlass).Color, 0.12) });
-    FaceLocker.Children.Add(new GeometryDrawing { Geometry = window, Brush = (IBrush)this.FindResource("BrushGlass") });
+    foreach ((Geometry geometry, int step) in new[] { (GeometryButtonOlder, -1), (GeometryButtonNewer, 1) })
+      DisplayLocker.Children.Add(new GeometryDrawing { Geometry = geometry, Brush = Locker.ShiftAtomicSwapCommand.CanExecute(step) ? BrushStroke : BrushButtonDisabled });
+
+    if (Locker.AtomicSwapShown is AtomicSwap atomicSwap)
+    {
+      (string caption, string unit, IBrush brush) = atomicSwap.State switch
+      {
+        AtomicSwap.StateAtomicSwap.Reserved => ("payment within", "Bitcoin", BrushDisplayWaiting),
+        AtomicSwap.StateAtomicSwap.Paid => ("paid", "Bitcoin", BrushDisplayPaid),
+        AtomicSwap.StateAtomicSwap.Released => ("released", null, BrushDisplayPaid),
+        AtomicSwap.StateAtomicSwap.Refunded => ("refunded", null, BrushDisplay),
+        _ => ("refund in", "BToken", BrushDisplayWaiting)
+      };
+
+      WriteDisplay($"{atomicSwap.Value / TankBToken.UNITS_PER_COIN:0.########} BTK", LEFT_DISPLAY, 60, 8, FontWeight.Bold, BrushDisplay);
+      WriteDisplay($"{atomicSwap.AmountBitcoin / TankBToken.UNITS_PER_COIN:0.########} BTC", LEFT_DISPLAY, 68.2, 8, FontWeight.Bold, BrushDisplay);
+      WriteDisplay($"block {atomicSwap.HeightCreated}", LEFT_DISPLAY, 75, 6, FontWeight.Normal, BrushDisplayDim);
+      WriteDisplay(caption, LEFT_DISPLAY, 83.2, 6, FontWeight.Normal, brush);
+
+      if (atomicSwap.Countdown is int countdown)
+      {
+        double right = WriteDisplay(countdown.ToString(), LEFT_DISPLAY, 95.6, 13.5, FontWeight.Bold, brush);
+
+        WriteDisplay(unit, right + 2, 89.8, 5.8, FontWeight.Normal, brush);
+        WriteDisplay((countdown == 1 ? "block" : "blocks") + (atomicSwap.State == AtomicSwap.StateAtomicSwap.Paid ? " left" : ""), right + 2, 95.6, 5.8, FontWeight.Normal, brush);
+      }
+    }
+
+    InvalidateVisual();
+  }
+
+  double WriteDisplay(string text, double x, double yBaseline, double size, FontWeight weight, IBrush brush)
+  {
+    FormattedText formattedText = new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(TextElement.GetFontFamily(this), weight: weight), size, brush);
+
+    if (formattedText.Width > RIGHT_DISPLAY - x)
+      formattedText.SetFontSize(size * (RIGHT_DISPLAY - x) / formattedText.Width);
+
+    DisplayLocker.Children.Add(new GeometryDrawing { Geometry = formattedText.BuildGeometry(new Point(x, yBaseline - formattedText.Baseline)), Brush = brush });
+
+    return x + formattedText.Width;
   }
 
   IBrush CreateBrushAlong(string keyPattern, Point start, Point end)
@@ -604,6 +675,11 @@ public class Flap : Decorator
   static IEnumerable<Face> FindFacesLocker(Projection projection)
   {
     return FindFacesBox(LEFT_LOCKER, RIGHT_LOCKER, -HALF_HEIGHT_LOCKER, HALF_HEIGHT_LOCKER, 0, DEPTH_LOCKER, projection);
+  }
+
+  static List<Point> FindAreaButtons(Projection projection)
+  {
+    return [.. new[] { new Point(77.25, 9), new Point(175.25, 9), new Point(175.25, 58), new Point(77.25, 58) }.Select(point => Project(point.X, point.Y, DEPTH_LOCKER, projection))];
   }
 
   static (List<Point> Outer, List<Point> Inner) FindRing(Projection projection, double depth, double depthInner)

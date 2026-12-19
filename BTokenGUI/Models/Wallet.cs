@@ -129,6 +129,11 @@ public partial class Wallet : ObservableObject
     IsFormWalletOpen = false;
   }
 
+  internal bool OwnsAddress(string address)
+  {
+    return KeysPrivateChild.ContainsKey(address);
+  }
+
   string DeriveAddressChild(uint index)
   {
     if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, index) is not string keyPrivateChild)

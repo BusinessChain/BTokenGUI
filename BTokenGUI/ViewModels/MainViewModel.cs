@@ -35,6 +35,8 @@ public partial class MainViewModel : ObservableObject
 
   public Wallet Wallet { get; }
 
+  public Locker Locker { get; }
+
   const int MILLISECONDS_INTERVAL_POLL_NODE = 1000;
   const int SECONDS_AGE_MAX_BLOCKS = 7200;
   const int COUNT_TXS_POOL = 15;
@@ -49,6 +51,7 @@ public partial class MainViewModel : ObservableObject
     BlockchainBitcoin = new("Bitcoin", blockchainParent: null, tank: Mining.AnchorerBitcoin, flights: Mining.Flights);
     BlockchainBToken = new("BToken", blockchainParent: BlockchainBitcoin, tank: Mining.TankBToken, flights: Mining.Flights);
     Wallet = new(Mining.TankBToken);
+    Locker = new(BlockchainBitcoin, BlockchainBToken, Wallet);
 
     _ = PollNode();
   }
@@ -71,6 +74,7 @@ public partial class MainViewModel : ObservableObject
         JsonElement tXsSentBitcoinJSON = snapshotState.GetProperty("tXsSentBitcoin");
         JsonElement tXsSentBTokenJSON = snapshotState.GetProperty("tXsSentBToken");
         JsonElement blocksServedBTokenJSON = snapshotState.GetProperty("blocksServedBToken");
+        JsonElement atomicSwapsJSON = await Node.SendRequest("getAtomicSwaps", null).ConfigureAwait(false);
 
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
@@ -106,6 +110,8 @@ public partial class MainViewModel : ObservableObject
           NetworkBToken?.UpdateTXsSent(tXsSentBTokenJSON);
           NetworkBToken?.UpdateBlocksServed(blocksServedBTokenJSON);
 
+          Locker.Update(atomicSwapsJSON);
+
           JsonElement snapshotBitcoin = blockchainsJSON.GetProperty("Bitcoin");
           JsonElement snapshotBToken = blockchainsJSON.GetProperty("BToken");
           JsonElement reorg = blockchainsJSON.GetProperty("reorg");
@@ -134,6 +140,7 @@ public partial class MainViewModel : ObservableObject
           Mining.Update(snapshotBitcoin.GetProperty("anchorer"), snapshotBToken.GetProperty("miner"));
           BlockchainBitcoin.Update(snapshotBitcoin);
           BlockchainBToken.Update(snapshotBToken);
+          Locker.Show();
 
           if (IsMachineLaidOut)
           {

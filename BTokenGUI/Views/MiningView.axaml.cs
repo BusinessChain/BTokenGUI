@@ -139,6 +139,8 @@ public partial class MiningView : UserControl
     return geometry;
   });
 
+  public static readonly FuncMultiValueConverter<object, bool> ConverterEqual = new(values => values.Distinct().Count() == 1);
+
   bool IsCyclingPlasmaMiner;
 
 
@@ -533,17 +535,12 @@ public partial class MiningView : UserControl
 
     await Task.WhenAll(blockchain.Tank.Chips.Where(chip => chip.IsFlying && chip.HashBlock == blockPrinted.Hash).Select(chip => chip.Arrival.Task));
 
-    if (FindCenter(FindControl(blockPrinted), ItemsFlights) is not Point pointBlock
-      || FindCenter(ItemsLiquid, ItemsFlights) is not Point pointLiquid
-      || TraceRoutePath("tubePayment", blockchain, ItemsFlights) is not [Point pointTube, ..] routeTube)
+    List<Point> route = TraceRouteReturn(blockPrinted);
+
+    if (route.Count == 0)
       return;
 
-    List<Point> route = [pointBlock];
-
-    foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights)
-      .Append(new Point(pointLiquid.X, pointTube.Y))
-      .Concat(routeTube)
-      .Concat(new[] { FindCenter(FindControl(blockchain.BlocksAwaitingInsertion), ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterDuct, ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights), FindCenter(TXPool, ItemsFlights) }.OfType<Point>()))
+    foreach (Point point in new[] { PanelTXPoolMiner.TranslatePoint(CenterDuct, ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights), FindCenter(TXPool, ItemsFlights) }.OfType<Point>())
       ExtendRoute(route, point);
 
     double secondsPool = (route.Count - 1) * SPACING_ROUTE / SPEED_COPY;
@@ -560,6 +557,73 @@ public partial class MiningView : UserControl
 
     await flow;
     await AnimateCondensation(container, isDissolving: true);
+  }
+
+  List<Point> TraceRouteReturn(Blockchain.Block blockPrinted)
+  {
+    Blockchain blockchain = blockPrinted.Chain;
+
+    if (FindCenter(FindControl(blockPrinted), ItemsFlights) is not Point pointBlock
+      || FindCenter(ItemsLiquid, ItemsFlights) is not Point pointLiquid
+      || FindCenter(FindControl(blockchain.BlocksAwaitingInsertion), ItemsFlights) is not Point pointCanister
+      || TraceRoutePath("tubePayment", blockchain, ItemsFlights) is not [Point pointTube, ..] routeTube)
+      return [];
+
+    List<Point> route = [pointBlock];
+
+    foreach (Point point in TraceRoutePath("cable", blockchain, ItemsFlights).Append(new Point(pointLiquid.X, pointTube.Y)).Concat(routeTube).Append(pointCanister))
+      ExtendRoute(route, point);
+
+    return route;
+  }
+
+  async Task StoreInLocker(Control container, Blockchain.Block blockPrinted)
+  {
+    if (TraceRouteReturn(blockPrinted) is not [.., Point pointCanister] route)
+      return;
+
+    await FlowRoute(container, route, speed: SPEED_COPY);
+
+    if (FlapFunctions.IsMinerInFront())
+      await AnimateCondensation(container, isDissolving: true);
+    else
+      await FlowThroughWall(container, TraceRouteLocker(pointCanister), SPEED_COPY);
+  }
+
+  async Task ReleaseFromLocker(Control container, Blockchain.Block blockFed)
+  {
+    if (FindCenter(ItemsFlights.ContainerFromItem(blockFed), ItemsFlights) is not Point pointMiniature)
+      return;
+
+    if (FlapFunctions.IsMinerInFront())
+      await FlowRoute(container, [pointMiniature], isCondensing: true);
+    else
+      await FlowThroughWall(container, TraceRouteLocker(pointMiniature).AsEnumerable().Reverse().ToList(), SPEED_OUTFLOW);
+
+    await AnimateCondensation(container, isDissolving: true);
+  }
+
+  List<Point> TraceRouteLocker(Point pointCanister)
+  {
+    List<Point> route = [pointCanister];
+
+    foreach (Point point in new[] { PanelTXPoolMiner.TranslatePoint(CenterDuct, ItemsFlights), PanelTXPoolMiner.TranslatePoint(CenterMiner, ItemsFlights) }.OfType<Point>())
+      ExtendRoute(route, point);
+
+    return route;
+  }
+
+  Task FlowThroughWall(Control container, List<Point> route, double speed)
+  {
+    double xWall = PanelTXPoolMiner.TranslatePoint(new Point(Flap.RIGHT_LOCKER, 0), ItemsFlights)?.X ?? 0;
+
+    container.PropertyChanged += (_, args) =>
+    {
+      if (args.Property == Canvas.LeftProperty)
+        container.Clip = new RectangleGeometry(new Rect(xWall - Canvas.GetLeft(container), -OFFSET_CENTER_GEM, 6 * OFFSET_CENTER_GEM, 4 * OFFSET_CENTER_GEM));
+    };
+
+    return FlowRoute(container, route, speed: speed);
   }
 
   async Task Discharge(Control container, Blockchain.Block block, List<Blockchain.Neutron> neutrons)
@@ -841,6 +905,25 @@ public partial class MiningView : UserControl
     container.Opacity = 0;
 
     await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+
+    if (good is Blockchain.Chip chip && blockchain.Tank is TankBToken)
+    {
+      int countChipsEarlier = ((MainViewModel)DataContext).Mining.Flights.TakeWhile(flight => flight != good).OfType<Blockchain.Chip>().Count(chipEarlier => chipEarlier.HashBlock == chip.HashBlock);
+
+      await Task.Delay(TimeSpan.FromSeconds(countChipsEarlier * SECONDS_STAGGER_RETURN));
+    }
+
+    if (good.Origin is Locker || good.Destination is Locker)
+    {
+      if (good.Destination is Blockchain.Block blockFed)
+        await ReleaseFromLocker(container, blockFed);
+      else
+        await StoreInLocker(container, (Blockchain.Block)good.Origin);
+
+      blockchain.Land(good);
+
+      return;
+    }
 
     if (good.Origin is TankBToken)
     {

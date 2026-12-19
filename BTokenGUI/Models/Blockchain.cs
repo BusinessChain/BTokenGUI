@@ -27,6 +27,7 @@ public partial class Blockchain : ObservableObject
   public ObservableCollection<Neutron> TXPool { get; } = [];
   public Tank Tank { get; }
   public Network Network { get; set; }
+  public Locker Locker { get; set; }
   [ObservableProperty]
   public partial bool IsPlaced { get; set; }
   [ObservableProperty]
@@ -446,6 +447,14 @@ public partial class Blockchain : ObservableObject
 
     if (blockAnchoring != null && blockAnchoring.IsFlying)
       await blockAnchoring.Landing.Task;
+
+    List<Chip> chipsReleased = [.. Locker.AtomicSwaps
+      .Where(atomicSwap => atomicSwap.IsSale && atomicSwap.BlockFinishing == block)
+      .Select(atomicSwap => new Chip(atomicSwap, block) { Origin = Locker, Destination = block, Chain = this, IsFlying = true })];
+
+    chipsReleased.ForEach(Flights.Add);
+
+    await Task.WhenAll(chipsReleased.Select(chip => chip.Arrival.Task));
   }
 
   internal async Task<List<Neutron>> LoadNeutronsBlock(Block block)
@@ -567,6 +576,9 @@ public partial class Blockchain : ObservableObject
     else
       Blocks.Insert(index, block);
 
+    if (BlockchainParent != null)
+      Locker.AtomicSwaps.ForEach(atomicSwap => atomicSwap.Finish(block));
+
     if (BlockchainParent != null && block.IsFlying)
       block.Departure = FeedPrinter(block);
   }
@@ -639,6 +651,18 @@ public partial class Blockchain : ObservableObject
       Move(chip, Blocks.FirstOrDefault(block => block.Hash == chip.HashBlock) ?? Blocks[^1], Tank.Chips, Tank.Chips.Count);
   }
 
+  void SendChipsAtomicSwap(Block block)
+  {
+    foreach (AtomicSwap atomicSwap in Locker.AtomicSwaps)
+    {
+      if (atomicSwap.IsSale && atomicSwap.HeightCreated == block.Height)
+        Flights.Add(new Chip(atomicSwap, block) { Origin = block, Destination = Locker, Chain = this, IsFlying = true });
+
+      if (atomicSwap.BlockFinishing == block && (atomicSwap.IsRefunded || atomicSwap.IsPurchase))
+        Move(new Chip(atomicSwap, block), block, Tank.Chips, Tank.Chips.Count);
+    }
+  }
+
   static async Task<List<JsonElement>> LoadTXsBlock(string nameBlockchain, string hashBlock)
   {
     try
@@ -699,7 +723,13 @@ public partial class Blockchain : ObservableObject
     good.Landing.TrySetResult();
 
     if (good == Blocks.LastOrDefault())
+    {
       PlaceChips(SnapshotState);
+      Locker.Show();
+    }
+
+    if (BlockchainParent != null && Blocks.Contains(good))
+      SendChipsAtomicSwap((Block)good);
 
     if (isMined)
       Flights.Add(new Block((Block)good) { Origin = good, Destination = Network, Chain = this, IsFlying = true });

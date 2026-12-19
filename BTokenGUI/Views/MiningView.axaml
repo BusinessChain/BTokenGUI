@@ -37,6 +37,34 @@
     <Style Selector="ItemsControl.flights :is(Control).flying, ItemsControl.anchors :is(Control).flying">
       <Setter Property="Opacity" Value="1" />
     </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="Foreground" Value="#AEB7C3" />
+      <Setter Property="Effect">
+        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="3" Color="Black" Opacity="1" />
+      </Setter>
+    </Style>
+    <Style Selector="Canvas.win > TextBlock">
+      <Setter Property="Canvas.Left" Value="-26" />
+      <Setter Property="Width" Value="100" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Canvas.win.expired > ContentControl">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Canvas.win[IsVisible=True]:not(.expired) > Ellipse.flash">
+      <Style.Animations>
+        <Animation Duration="0:0:1.6" PlaybackBehavior="Always">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.95" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
     <Style Selector="Panel.fading">
       <Style.Animations>
         <Animation Duration="0:0:1" FillMode="Forward">
@@ -768,6 +796,7 @@
               <Path Data="M1,97 L19,79 L47,79 L29,97 Z" Fill="{TemplateBinding BorderBrush}" Opacity="0.81" />
             </Panel>
             <ItemsControl Classes="anchors" ItemsSource="{Binding Anchors}" ItemTemplate="{StaticResource TemplateNeutronAnchor}" ItemsPanel="{StaticResource PanelAnchorsBlock}" Width="28" Height="78" Margin="2,18,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <ContentPresenter Content="{TemplateBinding Inside}" IsHitTestVisible="False" />
             <Panel IsHitTestVisible="False">
               <Path Data="M1,19 L19,1 L47,1 L29,19 Z" Fill="{StaticResource BrushWindowBackground}" />
               <Path Data="M1,19 L19,1 L47,1 L29,19 Z" Fill="{TemplateBinding BorderBrush}" Opacity="1" />
@@ -1111,6 +1140,40 @@
         </ControlTemplate>
       </Setter>
     </ControlTheme>
+    <ControlTheme x:Key="ThemeLampSignal" TargetType="TemplatedControl">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Ellipse Width="10.4" Height="10.4" Fill="#05070A" />
+            <Ellipse Width="8.2" Height="8.2" Fill="{TemplateBinding Background}" />
+            <Panel Classes="light" IsVisible="False">
+              <Ellipse Width="20" Height="20" Fill="{TemplateBinding Foreground}" Opacity="0.9">
+                <Ellipse.Effect>
+                  <BlurEffect Radius="4.7" />
+                </Ellipse.Effect>
+              </Ellipse>
+              <Ellipse Width="8.2" Height="8.2" Fill="{TemplateBinding Foreground}" />
+            </Panel>
+            <Ellipse Width="8.2" Height="8.2">
+              <Ellipse.Fill>
+                <RadialGradientBrush Center="62%,34%" GradientOrigin="62%,34%" RadiusX="70%" RadiusY="70%">
+                  <GradientStop Offset="0" Color="#38FFFFFF" />
+                  <GradientStop Offset="0.5" Color="#00FFFFFF" />
+                  <GradientStop Offset="1" Color="#59000000" />
+                </RadialGradientBrush>
+              </Ellipse.Fill>
+            </Ellipse>
+            <Path Data="M4.6,8.4 A5.6,5.6 0 0 1 15.4,8.4" Stroke="#0B0D11" StrokeThickness="1.5" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^.lit /template/ Panel.light">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ControlTheme>
     <DataTemplate x:Key="TemplateAnchor" x:DataType="models:Blockchain+Anchor">
       <Panel Width="72" Height="72" Margin="-20" IsHitTestVisible="False" Classes.glowing="{Binding ReasonForNotGlowing, Converter={x:Static ObjectConverters.IsNull}}" Classes.flying="{Binding IsFlying}">
         <Path Classes="glow" Data="M30,30 L42,30 L42,42 L30,42 Z" Fill="{Binding BrushPair}" Stroke="{Binding BrushPair}" StrokeThickness="5" StrokeJoin="Round" Opacity="0">
@@ -1389,7 +1452,32 @@
             <ItemsControl x:Name="ItemsBlocksBitcoin" Classes="pedestal reel" ZIndex="1" Theme="{StaticResource ThemeBlockchain}" DataContext="{Binding BlockchainBitcoin}" ItemsSource="{Binding Blocks}" x:DataType="models:Blockchain" Margin="-44.48,217.52,40.6,10">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="models:Blockchain+Block">
-                  <views:BlockBitcoin />
+                  <views:BlockBitcoin>
+                    <views:BlockBitcoin.Inside>
+                      <Canvas Classes="win" Classes.expired="{Binding IsReservationExpired}" DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Locker.AtomicSwapShown}" x:DataType="models:AtomicSwap">
+                        <Canvas.IsVisible>
+                          <MultiBinding Converter="{x:Static views:MiningView.ConverterEqual}">
+                            <Binding Path="HeightBitcoinReservation" />
+                            <Binding Path="$parent[views:BlockBitcoin].((models:Blockchain+Block)DataContext).Height" />
+                          </MultiBinding>
+                        </Canvas.IsVisible>
+                        <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="#B98CFF" Background="#B98CFF" Canvas.Top="62">
+                          <Canvas Width="0" Height="0" RenderTransform="rotate(-45deg)">
+                            <Path Data="F1 M-4.05,-5.2 H2.35 A0.7,0.7 0 0 1 3.05,-4.5 V-2.2 A0.7,0.7 0 0 1 2.35,-1.5 H-4.05 A0.7,0.7 0 0 1 -4.75,-2.2 V-4.5 A0.7,0.7 0 0 1 -4.05,-5.2 Z M-1.55,-1.8 H-0.15 V4.7 A0.5,0.5 0 0 1 -0.65,5.2 H-1.05 A0.5,0.5 0 0 1 -1.55,4.7 Z" Fill="White" />
+                          </Canvas>
+                        </ContentControl>
+                        <Ellipse Classes="flash" Width="22.4" Height="22.4" Canvas.Left="4.8" Canvas.Top="66.8" Stroke="#F4F7FA" StrokeThickness="1.6" Opacity="0">
+                          <Ellipse.Effect>
+                            <BlurEffect Radius="1.5" />
+                          </Ellipse.Effect>
+                        </Ellipse>
+                        <Path Data="M8.5,85.5 L23.5,70.5" Stroke="#C9D1DC" StrokeThickness="1.6" StrokeLineCap="Round" IsVisible="{Binding IsReservationExpired}" />
+                        <TextBlock Classes="caption" Text="reservation" Foreground="#B98CFF" Canvas.Top="-32" />
+                        <TextBlock Classes="caption" Text="wins" Foreground="#F4F7FA" Canvas.Top="-19" IsVisible="{Binding !IsReservationExpired}" />
+                        <TextBlock Classes="caption" Text="expired" Canvas.Top="-19" IsVisible="{Binding IsReservationExpired}" />
+                      </Canvas>
+                    </views:BlockBitcoin.Inside>
+                  </views:BlockBitcoin>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -1725,8 +1813,34 @@
                   <Path Data="M61.5,52 A0.3,1.1 0 1 1 62.1,52 A0.3,1.1 0 1 1 61.5,52 Z M61.5,88 A0.3,1.1 0 1 1 62.1,88 A0.3,1.1 0 1 1 61.5,88 Z M58.95,82.73 A0.3,1.1 0 1 1 59.55,82.73 A0.3,1.1 0 1 1 58.95,82.73 Z M57.9,70 A0.3,1.1 0 1 1 58.5,70 A0.3,1.1 0 1 1 57.9,70 Z M58.95,57.27 A0.3,1.1 0 1 1 59.55,57.27 A0.3,1.1 0 1 1 58.95,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
                   <Path Data="M62.4,49.1 A4.2,21 0 0 1 65.7,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
                 </Panel>
-                <views:Flap x:Name="FlapFunctions" IsMining="{Binding IsMining}" LevelAlarm="{Binding LevelSOS}" Margin="0,0,-31.04,0">
-                  <Button Command="{Binding OpenFormMinerCommand}" Clip="{Binding #FlapFunctions.GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                <views:Flap x:Name="FlapFunctions" IsMining="{Binding IsMining}" LevelAlarm="{Binding LevelSOS}" Locker="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Locker}" Margin="0,0,-31.04,0">
+                  <Panel>
+                    <Button Command="{Binding OpenFormMinerCommand}" Clip="{Binding #FlapFunctions.GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                    <Grid DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Locker}" x:DataType="models:Locker" ColumnDefinitions="117.25,*" Clip="{Binding #FlapFunctions.GeometryButtonsLocker}">
+                      <Grid.Styles>
+                        <Style Selector="Button">
+                          <Setter Property="Command" Value="{Binding ShiftAtomicSwapCommand}" />
+                          <Setter Property="HorizontalAlignment" Value="Stretch" />
+                          <Setter Property="VerticalAlignment" Value="Stretch" />
+                          <Setter Property="Template">
+                            <ControlTemplate>
+                              <Border Background="Transparent" />
+                            </ControlTemplate>
+                          </Setter>
+                        </Style>
+                      </Grid.Styles>
+                      <Button Grid.Column="0">
+                        <Button.CommandParameter>
+                          <x:Int32>-1</x:Int32>
+                        </Button.CommandParameter>
+                      </Button>
+                      <Button Grid.Column="1">
+                        <Button.CommandParameter>
+                          <x:Int32>1</x:Int32>
+                        </Button.CommandParameter>
+                      </Button>
+                    </Grid>
+                  </Panel>
                 </views:Flap>
                 <Panel Margin="52.5,0,-52.5,0" IsHitTestVisible="False">
                   <Path Data="M137.5,59.5 L143.1,53.9 V80.5 L137.5,86.1 Z" Fill="{StaticResource BrushMetalTop}" />
@@ -1761,6 +1875,26 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Canvas Width="0" Height="0" Margin="0,-88,115.6,88" ZIndex="1" HorizontalAlignment="Right" IsHitTestVisible="False" DataContext="{Binding Locker.AtomicSwapShown}" x:DataType="models:AtomicSwap" IsVisible="{Binding IsSale, FallbackValue=False}">
+              <Path Data="M-24,70 H24 V86 H1.8 V91 H13 V125 L8,130 H1.8 V158 H-1.8 V130 H-8 V96 L-2.5,91 H-1.8 V86 H-24 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                <Path.Effect>
+                  <BlurEffect Radius="8" />
+                </Path.Effect>
+              </Path>
+              <Path Data="M-1.8,86 H1.8 V158 H-1.8 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
+              <Border Canvas.Left="-24" Canvas.Top="70" Width="48" Height="16" CornerRadius="1.5" Background="#D6DCE4" BorderBrush="#1E232B" BorderThickness="0.3">
+                <TextBlock Text="{Binding HeightRefundShown}" FontSize="10.5" FontWeight="Bold" Foreground="#0B0D11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Path Data="M24,71 V85" Stroke="White" StrokeThickness="0.5" Opacity="0.6" />
+              <TextBlock Classes="caption" Text="refund" Canvas.Left="-24" Canvas.Top="54" Width="48" TextAlignment="Center" />
+              <Path Data="M-7.5,96 L-2.5,91 H13 L8,96 Z" Fill="#3A414B" Stroke="#1E232B" StrokeThickness="0.25" />
+              <Path Data="M8,96 L13,91 V125 L8,130 Z" Fill="#23282F" Stroke="#1E232B" StrokeThickness="0.25" />
+              <Path Data="M13,91.5 V125" Stroke="White" StrokeThickness="0.4" Opacity="0.3" />
+              <Border Canvas.Left="-8" Canvas.Top="96" Width="16" Height="34" CornerRadius="2.5" Background="#14181E" BorderBrush="#1E232B" BorderThickness="0.3" />
+              <TemplatedControl Theme="{StaticResource ThemeLampSignal}" Classes.lit="{Binding EventNext, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#3A2E10" Foreground="#FFC83D" Canvas.Left="-10" Canvas.Top="96" />
+              <TemplatedControl Theme="{StaticResource ThemeLampSignal}" Classes.lit="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:AtomicSwap+StateAtomicSwap.Released}}" Background="#123A22" Foreground="#3DDC84" Canvas.Left="-10" Canvas.Top="110" />
+              <TextBlock Classes="caption" Text="{Binding EventNext}" LineHeight="13" TextAlignment="Right" Canvas.Right="14" Canvas.Top="100" />
+            </Canvas>
             <Panel Margin="0,-13.4054,105.5,0" DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain">
               <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,2.328,-71.92,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Panel>
