@@ -12,6 +12,7 @@
     <views:WalletView />
     <views:WithdrawalView />
     <views:MinerView />
+    <views:LockerView />
     <views:TXPoolView />
     <views:InboundView />
     <views:NetworkView DataContext="{Binding NetworkBitcoin}" />

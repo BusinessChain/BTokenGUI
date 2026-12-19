@@ -150,6 +150,7 @@ public class Flap : Decorator
   public static readonly StyledProperty<bool> IsShadowProperty = AvaloniaProperty.Register<Flap, bool>(nameof(IsShadow));
   public static readonly StyledProperty<Locker> LockerProperty = AvaloniaProperty.Register<Flap, Locker>(nameof(Locker));
   public static readonly DirectProperty<Flap, Geometry> GeometryMinerProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryMiner), flap => flap.GeometryMiner);
+  public static readonly DirectProperty<Flap, Geometry> GeometryLockerProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryLocker), flap => flap.GeometryLocker);
   public static readonly DirectProperty<Flap, Geometry> GeometryButtonsLockerProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryButtonsLocker), flap => flap.GeometryButtonsLocker);
 
   static (double X, double Angle)[][] PartsPickaxe;
@@ -162,6 +163,7 @@ public class Flap : Decorator
   bool IsDragging;
   List<(ulong Time, double Y)> SamplesPointer = [];
   Geometry geometryMiner;
+  Geometry geometryLocker = new StreamGeometry();
   Geometry geometryButtonsLocker = new StreamGeometry();
   IBrush BrushMetal;
   IBrush BrushMetalLying;
@@ -255,6 +257,12 @@ public class Flap : Decorator
     private set { SetAndRaise(GeometryMinerProperty, ref geometryMiner, value); }
   }
 
+  public Geometry GeometryLocker
+  {
+    get { return geometryLocker; }
+    private set { SetAndRaise(GeometryLockerProperty, ref geometryLocker, value); }
+  }
+
   public Geometry GeometryButtonsLocker
   {
     get { return geometryButtonsLocker; }
@@ -285,7 +293,11 @@ public class Flap : Decorator
     else if (change.Property == AngleProperty)
     {
       GeometryMiner = IsMinerInFront() ? CreatePolygon([FindGlass(CreateProjection(NormalizeAngle(Angle), SLANT, 0, SLANT, 0))]) : new StreamGeometry();
-      GeometryButtonsLocker = IsMinerInFront() ? new StreamGeometry() : CreatePolygon([FindAreaButtons(CreateProjection(NormalizeAngle(Angle - 180), SLANT, 0, SLANT_LOCKER, SLANT_LOCKER))]);
+
+      Projection projectionLocker = CreateProjection(NormalizeAngle(Angle - 180), SLANT, 0, SLANT_LOCKER, SLANT_LOCKER);
+
+      GeometryLocker = IsMinerInFront() ? new StreamGeometry() : CreatePolygon(FindFacesLocker(projectionLocker).Select(face => face.Points));
+      GeometryButtonsLocker = IsMinerInFront() ? new StreamGeometry() : CreatePolygon([FindAreaButtons(projectionLocker)]);
     }
   }
 

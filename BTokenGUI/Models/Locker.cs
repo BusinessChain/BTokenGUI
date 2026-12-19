@@ -13,10 +13,14 @@ public partial class Locker : ObservableObject
   [ObservableProperty]
   public partial AtomicSwap AtomicSwapShown { get; set; }
 
+  [ObservableProperty]
+  public partial bool IsFormLockerOpen { get; set; }
+
   Blockchain BlockchainBitcoin;
   Blockchain BlockchainBToken;
   Wallet Wallet;
   List<AtomicSwap> AtomicSwapsLanded = [];
+  List<AtomicSwap> AtomicSwapsForeign = [];
   AtomicSwap AtomicSwapChosen;
 
 
@@ -32,24 +36,24 @@ public partial class Locker : ObservableObject
   internal void Update(JsonElement atomicSwapsJSON)
   {
     List<AtomicSwap> atomicSwaps = [];
+    List<AtomicSwap> atomicSwapsForeign = [];
 
     foreach (JsonElement atomicSwapJSON in atomicSwapsJSON.ValueKind == JsonValueKind.Array ? atomicSwapsJSON.EnumerateArray().ToList() : [])
     {
       bool isSale = Wallet.OwnsAddress(atomicSwapJSON.GetProperty("address").GetString());
-      bool isPurchase = atomicSwapJSON.TryGetProperty("addressReceive", out JsonElement addressReceive) && Wallet.OwnsAddress(addressReceive.GetString());
-
-      if (!isSale && !isPurchase)
-        continue;
-
+      bool isPurchase = Wallet.IsPurchase(atomicSwapJSON);
+      bool isOwn = isSale || isPurchase;
       string iD = atomicSwapJSON.GetProperty("iDAtomicSwap").GetString();
       int heightCreated = atomicSwapJSON.GetProperty("heightCreated").GetInt32();
-      AtomicSwap atomicSwap = AtomicSwaps.FirstOrDefault(atomicSwapListed => atomicSwapListed.ID == iD && atomicSwapListed.HeightCreated == heightCreated) ?? new(atomicSwapJSON, isSale);
+      AtomicSwap atomicSwap = (isOwn ? AtomicSwaps : AtomicSwapsForeign).FirstOrDefault(atomicSwapListed => atomicSwapListed.ID == iD && atomicSwapListed.HeightCreated == heightCreated) ?? new(atomicSwapJSON, isSale);
 
       atomicSwap.Update(atomicSwapJSON, isPurchase);
-      atomicSwaps.Add(atomicSwap);
+      atomicSwap.IsReservationSent = IDsReservationSent.Contains(iD);
+      (isOwn ? atomicSwaps : atomicSwapsForeign).Add(atomicSwap);
     }
 
     AtomicSwaps = [.. atomicSwaps.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
+    AtomicSwapsForeign = [.. atomicSwapsForeign.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
   }
 
   internal void Show()
@@ -65,6 +69,20 @@ public partial class Locker : ObservableObject
 
     AtomicSwapShown = AtomicSwapChosen ?? AtomicSwapsLanded.LastOrDefault();
     ShiftAtomicSwapCommand.NotifyCanExecuteChanged();
+    ShowSales();
+    ShowPurchases();
+  }
+
+  [RelayCommand]
+  void OpenFormLocker()
+  {
+    IsFormLockerOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormLocker()
+  {
+    IsFormLockerOpen = false;
   }
 
   [RelayCommand(CanExecute = nameof(CanShiftAtomicSwap))]

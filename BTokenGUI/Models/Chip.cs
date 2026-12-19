@@ -44,7 +44,7 @@ public partial class Blockchain
       Hash = atomicSwap.ID;
       HashBlock = block.Hash;
       Value = atomicSwap.Value;
-      BrushPair = CreateBrushPair(atomicSwap.ID);
+      BrushPair = atomicSwap.BrushPair;
     }
 
     public Chip(JsonElement output, string nameBlockchain, bool isPaired)

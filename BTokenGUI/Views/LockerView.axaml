@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BTokenGUI.ViewModels"
+             xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
+             x:Class="BTokenGUI.Views.LockerView"
+             x:DataType="vm:MainViewModel">
+  <Grid DataContext="{Binding Locker}" x:DataType="models:Locker" IsVisible="{Binding IsFormLockerOpen}">
+    <Border Background="#99000000" />
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+      <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="16">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+          <SelectableTextBlock Grid.Column="0" Text="Atomic swaps" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormLockerCommand}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1">
+          <StackPanel Spacing="6">
+            <views:LockerSellView />
+            <views:LockerBuyView />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

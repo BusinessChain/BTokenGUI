@@ -134,6 +134,18 @@ public partial class Wallet : ObservableObject
     return KeysPrivateChild.ContainsKey(address);
   }
 
+  internal bool IsPurchase(JsonElement atomicSwapJSON)
+  {
+    return atomicSwapJSON.TryGetProperty("addressReceive", out JsonElement addressReceive) && OwnsAddress(addressReceive.GetString());
+  }
+
+  long SumPurchasesPaid(JsonElement atomicSwapsJSON)
+  {
+    return atomicSwapsJSON.ValueKind != JsonValueKind.Array ? 0 : atomicSwapsJSON.EnumerateArray()
+      .Where(atomicSwapJSON => atomicSwapJSON.GetProperty("isPaid").GetBoolean() && !atomicSwapJSON.GetProperty("isReleased").GetBoolean() && IsPurchase(atomicSwapJSON))
+      .Sum(atomicSwapJSON => atomicSwapJSON.GetProperty("value").GetInt64());
+  }
+
   string DeriveAddressChild(uint index)
   {
     if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, index) is not string keyPrivateChild)
@@ -163,21 +175,27 @@ public partial class Wallet : ObservableObject
   [RelayCommand]
   void CreateInboundPayment()
   {
+    if (IssueInboundPayment(ValueRequested > 0 ? ValueRequested : null) is InboundPayment payment)
+      InboundPaymentSelected = payment;
+  }
+
+  internal InboundPayment IssueInboundPayment(long? valueRequested)
+  {
     if (CountSegments == 0)
     {
       StateInboundPaymentLast = "The child addresses are unknown until the node answers.";
-      return;
+      return null;
     }
 
     for (uint index = InboundPayments.Select(payment => payment.Index + 1).Append(CountSegments).Max(); index <= INDEX_CHILD_MAX; index++)
       if (DeriveAddressChild(index) is string address)
       {
-        InboundPaymentSelected = AddInboundPayment(index, address, ValueRequested > 0 ? ValueRequested : null);
         StateInboundPaymentLast = null;
-        return;
+        return AddInboundPayment(index, address, valueRequested);
       }
 
     StateInboundPaymentLast = "All child addresses for inbound payments are issued.";
+    return null;
   }
 
   List<string> LoadKeysPrivate()
@@ -272,39 +290,13 @@ public partial class Wallet : ObservableObject
     {
       for (int i = 0; i < accountsPaying.Count && valueOpen > 0; i++)
       {
-        string addressSource = accountsPaying[i].Address;
-        string keyPrivate = KeysPrivateChild[addressSource];
         long fee = FeePayment / accountsPaying.Count + (i == 0 ? FeePayment % accountsPaying.Count : 0);
         long value = Math.Min(valueOpen, accountsPaying[i].Balance - fee);
 
-        JsonElement tXUnsigned = await Node.SendRequest("createTXBTokenUnsigned", new Dictionary<string, object>
+        hashesSent.Add(await SendTX("createTXBTokenUnsigned", accountsPaying[i].Address, fee, new Dictionary<string, object>
         {
-          ["keyPublic"] = Convert.ToHexString(Crypto.GetKeyPublic(keyPrivate)),
-          ["fee"] = fee,
           ["outputs"] = new[] { new Dictionary<string, object> { ["address"] = AddressPayee, ["value"] = value } }
-        });
-
-        string hash = tXUnsigned.GetProperty("hash").GetString();
-        string signature = Convert.ToHexString(Crypto.GetSignature(keyPrivate, Convert.FromHexString(tXUnsigned.GetProperty("dataToBeSigned").GetString())));
-
-        Tank.HashesPayment.Add(hash);
-
-        await SubmitPayment(tXUnsigned.GetProperty("tXUnsigned").GetString(), signature);
-
-        TXsStored.Insert(new BsonDocument
-        {
-          ["_id"] = hash,
-          ["addressSource"] = addressSource,
-          ["fee"] = fee,
-          ["outputs"] = new BsonArray { new BsonDocument { ["address"] = AddressPayee, ["value"] = value } },
-          ["height"] = 0,
-          ["tXUnsigned"] = tXUnsigned.GetProperty("tXUnsigned").GetString(),
-          ["signature"] = signature,
-          ["nonce"] = tXUnsigned.GetProperty("nonce").GetInt32(),
-          ["heightAccountCreated"] = tXUnsigned.GetProperty("heightAccountCreated").GetInt32()
-        });
-
-        hashesSent.Add(hash);
+        }, [new BsonDocument { ["address"] = AddressPayee, ["value"] = value }]));
         valueOpen -= value;
       }
 
@@ -316,6 +308,50 @@ public partial class Wallet : ObservableObject
         ? exception.Message
         : $"Sent {string.Join(", ", hashesSent)}, then failed: {exception.Message}";
     }
+  }
+
+  internal async Task<string> SellAtomicSwap(string addressSource, long value, long amountBitcoin, int countBlocksReservationExpires, long fee)
+  {
+    await Node.SendRequest("importKeysMiner", new Dictionary<string, object> { ["bitcoin"] = new[] { KeysPrivateChild[addressSource] } });
+
+    return await SendTX("createTXAtomicSwapUnsigned", addressSource, fee, new Dictionary<string, object>
+    {
+      ["value"] = value,
+      ["amountBitcoin"] = amountBitcoin,
+      ["countBlocksReservationExpires"] = countBlocksReservationExpires
+    }, []);
+  }
+
+  async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters, BsonArray outputs)
+  {
+    string keyPrivate = KeysPrivateChild[addressSource];
+
+    parameters["keyPublic"] = Convert.ToHexString(Crypto.GetKeyPublic(keyPrivate));
+    parameters["fee"] = fee;
+
+    JsonElement tXUnsigned = await Node.SendRequest(method, parameters);
+
+    string hash = tXUnsigned.GetProperty("hash").GetString();
+    string signature = Convert.ToHexString(Crypto.GetSignature(keyPrivate, Convert.FromHexString(tXUnsigned.GetProperty("dataToBeSigned").GetString())));
+
+    Tank.HashesPayment.Add(hash);
+
+    await SubmitPayment(tXUnsigned.GetProperty("tXUnsigned").GetString(), signature);
+
+    TXsStored.Insert(new BsonDocument
+    {
+      ["_id"] = hash,
+      ["addressSource"] = addressSource,
+      ["fee"] = fee,
+      ["outputs"] = outputs,
+      ["height"] = 0,
+      ["tXUnsigned"] = tXUnsigned.GetProperty("tXUnsigned").GetString(),
+      ["signature"] = signature,
+      ["nonce"] = tXUnsigned.GetProperty("nonce").GetInt32(),
+      ["heightAccountCreated"] = tXUnsigned.GetProperty("heightAccountCreated").GetInt32()
+    });
+
+    return hash;
   }
 
   internal async Task WriteBackup(Stream stream, string nameFile)
@@ -430,7 +466,7 @@ public partial class Wallet : ObservableObject
     StateStored.Delete(ID_RESTORE_PENDING);
   }
 
-  internal async Task UpdateBalance(JsonElement miner)
+  internal async Task UpdateBalance(JsonElement miner, JsonElement atomicSwapsJSON)
   {
     if (CountSegments > 0 && StateStored.FindById(ID_RESTORE_PENDING) != null)
       await RestoreInboundPayments().ConfigureAwait(false);
@@ -488,7 +524,7 @@ public partial class Wallet : ObservableObject
       Tank.Level = (double)funds / (funds + 10 * Tank.BlockReward);
 
       Balance = funds.ToString();
-      ValueIncomingPending = balancesAccount.Sum(b => b.Balance.GetProperty("valueIncomingPending").GetInt64()).ToString();
+      ValueIncomingPending = (balancesAccount.Sum(b => b.Balance.GetProperty("valueIncomingPending").GetInt64()) + SumPurchasesPaid(atomicSwapsJSON)).ToString();
       RentCharged = balancesAccount.Sum(b => b.Balance.GetProperty("rentCharged").GetInt64()).ToString();
 
       if (balancesAccount.Count == 0)

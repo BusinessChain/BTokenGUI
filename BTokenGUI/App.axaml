@@ -6,6 +6,40 @@
 
   <Application.Resources>
     <SolidColorBrush x:Key="BrushWindowBackground" Color="#090E1A" />
+    <StreamGeometry x:Key="GeometryLogoBitcoin">m241.91 70.689c0.637-4.258-2.605-6.547-7.038-8.074l1.438-5.768-3.511-0.875-1.4 5.616c-0.923-0.23-1.871-0.447-2.813-0.662l1.41-5.653-3.509-0.875-1.439 5.766c-0.764-0.174-1.514-0.346-2.242-0.527l0.004-0.018-4.842-1.209-0.934 3.75c0 0 2.605 0.597 2.55 0.634 1.422 0.355 1.679 1.296 1.636 2.042l-1.638 6.571c0.098 0.025 0.225 0.061 0.365 0.117-0.117-0.029-0.242-0.061-0.371-0.092l-2.296 9.205c-0.174 0.432-0.615 1.08-1.609 0.834 0.035 0.051-2.552-0.637-2.552-0.637l-1.743 4.019 4.569 1.139c0.85 0.213 1.683 0.436 2.503 0.646l-1.453 5.834 3.507 0.875 1.439-5.772c0.958 0.26 1.888 0.5 2.798 0.726l-1.434 5.745 3.511 0.875 1.453-5.823c5.987 1.133 10.489 0.676 12.384-4.739 1.527-4.36-0.076-6.875-3.226-8.515 2.294-0.529 4.022-2.038 4.483-5.155zm-8.022 11.249c-1.085 4.36-8.426 2.003-10.806 1.412l1.928-7.729c2.38 0.594 10.012 1.77 8.878 6.317zm1.086-11.312c-0.99 3.966-7.1 1.951-9.082 1.457l1.748-7.01c1.982 0.494 8.365 1.416 7.334 5.553z</StreamGeometry>
+    <ControlTheme x:Key="ThemeLogoBTokenOneT" TargetType="TemplatedControl">
+      <Setter Property="Width" Value="26.59" />
+      <Setter Property="Height" Value="35.2" />
+      <Setter Property="ClipToBounds" Value="False" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Path Data="{StaticResource GeometryLogoBitcoin}" Stretch="Uniform" Fill="{TemplateBinding Foreground}" />
+            <Path Data="M13.732,-2.434 L22.264,-0.307 L21.657,2.129 L18.607,1.369 L17.391,6.247 L14.948,5.672 L16.173,0.762 L13.125,0.002 Z" Fill="Black" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="ThemeChip" TargetType="ContentControl">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Ellipse Width="25.2" Height="25.2" Fill="{TemplateBinding BorderBrush}" Opacity="0.9">
+              <Ellipse.Effect>
+                <BlurEffect Radius="6" />
+              </Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="18" Height="18" Fill="{TemplateBinding Background}" Stroke="White" StrokeThickness="0.75" />
+            <Ellipse Width="16.65" Height="16.65" Stroke="White" StrokeThickness="1.35" StrokeDashArray="2,2.67" Opacity="0.85" />
+            <Ellipse Width="14.7" Height="14.7" Stroke="White" StrokeThickness="0.6" Opacity="0.7" />
+            <ContentPresenter Content="{TemplateBinding Content}" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
     <DataTemplate x:Key="TemplateField" x:DataType="models:Blockchain+Block+Field">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,2">
         <SelectableTextBlock Grid.Column="0" Text="{Binding Value}" TextWrapping="Wrap" />

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text.Json;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace BTokenGUI.Models;
@@ -17,9 +19,23 @@ public partial class AtomicSwap : ObservableObject
 
   public int HeightCreated { get; }
 
+  public int CountBlocksReservationExpires { get; }
+
+  public string Address { get; }
+
+  public string AddressReceive { get; internal set; }
+
   public bool IsSale { get; }
 
+  public IBrush BrushPair { get; }
+
   public bool IsPurchase { get; private set; }
+
+  public bool IsReservationSent { get; internal set; }
+
+  public bool IsPaymentSent { get; internal set; }
+
+  public bool IsPaid { get; private set; }
 
   public bool IsReleased { get; private set; }
 
@@ -48,6 +64,18 @@ public partial class AtomicSwap : ObservableObject
   [ObservableProperty]
   public partial bool IsReservationExpired { get; private set; }
 
+  [ObservableProperty]
+  public partial string StatePurchase { get; private set; }
+
+  [ObservableProperty]
+  public partial bool IsPayable { get; private set; }
+
+  [ObservableProperty]
+  public partial decimal? FeePayment { get; set; }
+
+  [ObservableProperty]
+  public partial string ErrorPurchase { get; set; }
+
   JsonElement Listed;
   bool WasUnfinished;
 
@@ -58,15 +86,23 @@ public partial class AtomicSwap : ObservableObject
     Value = listed.GetProperty("value").GetInt64();
     AmountBitcoin = listed.GetProperty("amountBitcoin").GetInt64();
     HeightCreated = listed.GetProperty("heightCreated").GetInt32();
+    CountBlocksReservationExpires = listed.GetProperty("countBlocksReservationExpires").GetInt32();
+    Address = listed.GetProperty("address").GetString();
     IsSale = isSale;
+    BrushPair = Blockchain.Good.CreateBrushPair(ID);
   }
 
   internal void Update(JsonElement listed, bool isPurchase)
   {
     Listed = listed;
     IsPurchase = isPurchase;
+    IsPaymentSent |= listed.GetProperty("isPaymentSent").GetBoolean();
+    IsPaid = listed.GetProperty("isPaid").GetBoolean();
     IsReleased = listed.GetProperty("isReleased").GetBoolean();
     IsRefunded = listed.GetProperty("isRefunded").GetBoolean();
+
+    if (IsPurchase)
+      AddressReceive = listed.GetProperty("addressReceive").GetString();
   }
 
   internal void Finish(Blockchain.Block block)
@@ -127,6 +163,29 @@ public partial class AtomicSwap : ObservableObject
       _ => null
     };
     IsReservationExpired = HeightBitcoinReservation != null && State is StateAtomicSwap.Open or StateAtomicSwap.AwaitingRefund or StateAtomicSwap.Refunded;
+    IsPayable = IsPurchase && State == StateAtomicSwap.Reserved && !IsPaymentSent && !IsPaid;
+    StatePurchase = State switch
+    {
+      StateAtomicSwap.Open when IsReservationSent => "Your reservation has been sent",
+      StateAtomicSwap.Open => $"Bitcoin blocks to pay: {CountBlocksReservationExpires}\nBToken blocks until the refund: {Countdown}",
+      StateAtomicSwap.AwaitingRefund => "No longer open",
+      _ when !IsPurchase => "Reserved by another buyer",
+      StateAtomicSwap.Reserved when !IsPayable => "Your payment has been sent",
+      StateAtomicSwap.Reserved => DescribeBurial(blocksBitcoin, blocksBToken, heightBToken),
+      StateAtomicSwap.Paid => "Paid",
+      _ => "Released"
+    };
+  }
+
+  string DescribeBurial(ObservableCollection<Blockchain.Block> blocksBitcoin, ObservableCollection<Blockchain.Block> blocksBToken, int heightBToken)
+  {
+    int? heightAnchored = blocksBitcoin
+      .Where(block => block.Height >= HeightBitcoinReservation)
+      .SelectMany(block => blocksBToken.Where(blockAnchored => block.HashesAnchorWinner.Contains(blockAnchored.Hash)))
+      .FirstOrDefault()?.Height;
+    int depth = Math.Max(0, heightBToken - heightAnchored ?? 0);
+
+    return $"Your reservation is buried by {(blocksBitcoin[0].Height > HeightBitcoinReservation ? "at least " : "")}{depth} BToken {(depth == 1 ? "block" : "blocks")}";
   }
 
   int? GetHeightListed(string name)
