@@ -658,7 +658,7 @@ public partial class Blockchain : ObservableObject
       if (atomicSwap.IsSale && atomicSwap.HeightCreated == block.Height)
         Flights.Add(new Chip(atomicSwap, block) { Origin = block, Destination = Locker, Chain = this, IsFlying = true });
 
-      if (atomicSwap.BlockFinishing == block && (atomicSwap.IsRefunded || atomicSwap.IsPurchase))
+      if (atomicSwap.BlockFinishing == block && (atomicSwap.IsSale && atomicSwap.IsRefunded || atomicSwap.IsPurchase))
         Move(new Chip(atomicSwap, block), block, Tank.Chips, Tank.Chips.Count);
     }
   }

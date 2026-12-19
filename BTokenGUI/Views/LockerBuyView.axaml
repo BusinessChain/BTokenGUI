@@ -37,9 +37,9 @@
             <StackPanel Spacing="6" Margin="8">
               <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplatePurchase}" />
               <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" IsVisible="{Binding IsPayable}">
-                <NumericUpDown Grid.Column="0" Value="{Binding FeePayment}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="0" />
-                <SelectableTextBlock Grid.Column="1" Text="Fee in satoshis" VerticalAlignment="Center" />
-                <Button Grid.Column="2" Content="Pay" Command="{Binding $parent[views:LockerView].((vm:MainViewModel)DataContext).Locker.PayCommand}" CommandParameter="{Binding}" />
+                <NumericUpDown Grid.Column="0" Value="{Binding FeeMax}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="0" />
+                <SelectableTextBlock Grid.Column="1" Text="Highest fee in satoshis" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="Pay" IsEnabled="{Binding FeeMax, Converter={x:Static views:LockerView.ConverterPositive}}" Command="{Binding $parent[views:LockerView].((vm:MainViewModel)DataContext).Locker.PayCommand}" CommandParameter="{Binding}" />
               </Grid>
               <SelectableTextBlock Text="{Binding ErrorPurchase}" IsVisible="{Binding ErrorPurchase, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
             </StackPanel>

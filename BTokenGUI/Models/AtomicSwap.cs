@@ -35,6 +35,8 @@ public partial class AtomicSwap : ObservableObject
 
   public bool IsPaymentSent { get; internal set; }
 
+  public bool IsPaymentCancelled { get; private set; }
+
   public bool IsPaid { get; private set; }
 
   public bool IsReleased { get; private set; }
@@ -71,7 +73,7 @@ public partial class AtomicSwap : ObservableObject
   public partial bool IsPayable { get; private set; }
 
   [ObservableProperty]
-  public partial decimal? FeePayment { get; set; }
+  public partial decimal? FeeMax { get; set; }
 
   [ObservableProperty]
   public partial string ErrorPurchase { get; set; }
@@ -96,7 +98,8 @@ public partial class AtomicSwap : ObservableObject
   {
     Listed = listed;
     IsPurchase = isPurchase;
-    IsPaymentSent |= listed.GetProperty("isPaymentSent").GetBoolean();
+    IsPaymentSent = listed.GetProperty("isPaymentSent").GetBoolean();
+    IsPaymentCancelled = listed.GetProperty("isPaymentCancelled").GetBoolean();
     IsPaid = listed.GetProperty("isPaid").GetBoolean();
     IsReleased = listed.GetProperty("isReleased").GetBoolean();
     IsRefunded = listed.GetProperty("isRefunded").GetBoolean();
@@ -166,15 +169,28 @@ public partial class AtomicSwap : ObservableObject
     IsPayable = IsPurchase && State == StateAtomicSwap.Reserved && !IsPaymentSent && !IsPaid;
     StatePurchase = State switch
     {
+      _ when IsPaymentCancelled => "Your payment was cancelled because no Bitcoin block contained it in time\nThe node returns the bitcoin to its Bitcoin wallet",
       StateAtomicSwap.Open when IsReservationSent => "Your reservation has been sent",
       StateAtomicSwap.Open => $"Bitcoin blocks to pay: {CountBlocksReservationExpires}\nBToken blocks until the refund: {Countdown}",
       StateAtomicSwap.AwaitingRefund => "No longer open",
       _ when !IsPurchase => "Reserved by another buyer",
-      StateAtomicSwap.Reserved when !IsPayable => "Your payment has been sent",
+      StateAtomicSwap.Reserved when !IsPayable => DescribePayment(),
       StateAtomicSwap.Reserved => DescribeBurial(blocksBitcoin, blocksBToken, heightBToken),
       StateAtomicSwap.Paid => "Paid",
       _ => "Released"
     };
+  }
+
+  string DescribePayment()
+  {
+    if (!Listed.TryGetProperty("feePayment", out JsonElement feePayment))
+      return "Your payment has been sent";
+
+    string eventNext = Listed.TryGetProperty("feePaymentNext", out JsonElement feePaymentNext)
+      ? $"If the next Bitcoin block does not contain it: {feePaymentNext}"
+      : $"The node cancels the payment if Bitcoin block {HeightBitcoinDeadline} does not contain it";
+
+    return $"Your payment has been sent, its fee in satoshis:\nNow: {feePayment}\nHighest: {Listed.GetProperty("feePaymentMax")}\n{eventNext}";
   }
 
   string DescribeBurial(ObservableCollection<Blockchain.Block> blocksBitcoin, ObservableCollection<Blockchain.Block> blocksBToken, int heightBToken)

@@ -61,7 +61,7 @@ public partial class Locker
       ["addressReceive"] = atomicSwap.AddressReceive,
       ["address"] = atomicSwap.Address,
       ["amountBitcoin"] = atomicSwap.AmountBitcoin,
-      ["fee"] = atomicSwap.FeePayment
+      ["feeMax"] = atomicSwap.FeeMax
     }))
     {
       atomicSwap.IsPaymentSent = true;
@@ -89,7 +89,7 @@ public partial class Locker
   {
     AtomicSwapsForeign.ForEach(atomicSwap => atomicSwap.Show(BlockchainBitcoin.Blocks, BlockchainBToken.Blocks));
 
-    PlaceAtomicSwaps(AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsPurchase), Purchases);
+    PlaceAtomicSwaps(AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsPurchase || atomicSwap.IsPaymentCancelled), Purchases);
 
     if (!BlockchainBitcoin.Blocks[^1].IsFlying)
       PlaceAtomicSwaps(AtomicSwapsForeign.Where(atomicSwap => atomicSwap.State == AtomicSwap.StateAtomicSwap.Open || atomicSwap.IsReservationSent && !atomicSwap.IsReleased && !atomicSwap.IsRefunded), AtomicSwapsOpen);
