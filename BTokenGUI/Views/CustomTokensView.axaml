@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="using:BTokenGUI.Models"
+             x:Class="BTokenGUI.Views.CustomTokensView"
+             x:DataType="models:CustomTokens">
+  <StackPanel Spacing="6">
+    <SelectableTextBlock Text="Custom tokens" FontWeight="Bold" Margin="0,10,0,4" />
+    <SelectableTextBlock Text="{Binding WarningRent}" IsVisible="{Binding WarningRent, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+    <ListBox ItemsSource="{Binding Accepted}" SelectedItem="{Binding Selected}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="models:CustomTokens+CustomToken">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Grid.Column="0" Margin="0,0,12,0" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Grid.Column="1" Text="{Binding ID}" TextTrimming="PrefixCharacterEllipsis" />
+            <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Balance}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+      <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding NameOrID}" />
+      <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Name or ID" VerticalAlignment="Center" />
+      <Button Grid.Row="0" Grid.Column="2" Content="Accept" Command="{Binding AcceptCommand}" />
+      <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Fee}" />
+      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+    </Grid>
+    <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+        <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding AddressReceiver}" />
+        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Amount}" />
+        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Amount" VerticalAlignment="Center" />
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Content="Send" Command="{Binding SendCommand}" />
+        <Button Content="Revoke" Command="{Binding RevokeCommand}" />
+      </StackPanel>
+      <SelectableTextBlock Text="{Binding BalanceRevocationWarned, StringFormat='Revoking destroys the balance of {0}. Press Revoke again to confirm.'}" IsVisible="{Binding BalanceRevocationWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+    </StackPanel>
+    <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

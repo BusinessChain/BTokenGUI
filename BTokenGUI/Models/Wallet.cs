@@ -20,6 +20,8 @@ public partial class Wallet : ObservableObject
 {
   public ObservableCollection<Account> Accounts { get; } = [];
 
+  public CustomTokens CustomTokens { get; }
+
   [ObservableProperty]
   public partial string Balance { get; set; }
 
@@ -89,6 +91,7 @@ public partial class Wallet : ObservableObject
   public Wallet(TankBToken tank)
   {
     Tank = tank;
+    CustomTokens = new(this);
     PathKey = Path.Combine(DirectoryWallet, "key");
 
     Directory.CreateDirectory(DirectoryWallet);
@@ -274,18 +277,19 @@ public partial class Wallet : ObservableObject
     List<Account> accountsPaying = [];
     long valueCovered = 0;
 
-    foreach (Account account in Accounts.Where(account => account.Balance > 0).OrderByDescending(account => account.Balance))
+    foreach (Account account in Accounts.Where(account => GetBalanceSpendable(account) > 0).OrderByDescending(GetBalanceSpendable))
     {
       if (valueCovered >= ValuePayment + FeePayment)
         break;
 
       accountsPaying.Add(account);
-      valueCovered += account.Balance;
+      valueCovered += GetBalanceSpendable(account);
     }
 
     if (valueCovered < ValuePayment + FeePayment)
     {
-      StatePaymentLast = $"The balances of all accounts, {valueCovered}, do not cover the payment of {ValuePayment} plus the fee of {FeePayment}.";
+      string reserve = CustomTokens.ReserveRent > 0 ? $" without the reserve of {CustomTokens.ReserveRent} for the rent of the custom tokens" : "";
+      StatePaymentLast = $"The balances of all accounts{reserve}, {valueCovered}, do not cover the payment of {ValuePayment} plus the fee of {FeePayment}.";
       return;
     }
 
@@ -297,7 +301,7 @@ public partial class Wallet : ObservableObject
       for (int i = 0; i < accountsPaying.Count && valueOpen > 0; i++)
       {
         long fee = FeePayment / accountsPaying.Count + (i == 0 ? FeePayment % accountsPaying.Count : 0);
-        long value = Math.Min(valueOpen, accountsPaying[i].Balance - fee);
+        long value = Math.Min(valueOpen, GetBalanceSpendable(accountsPaying[i]) - fee);
 
         hashesSent.Add(await SendTX("createTXBTokenUnsigned", accountsPaying[i].Address, fee, new Dictionary<string, object>
         {
@@ -316,6 +320,11 @@ public partial class Wallet : ObservableObject
     }
   }
 
+  long GetBalanceSpendable(Account account)
+  {
+    return account.Address == GetAddressMain() ? account.Balance - CustomTokens.ReserveRent : account.Balance;
+  }
+
   internal async Task<string> SellAtomicSwap(string addressSource, long value, long amountBitcoin, int countBlocksReservationExpires, long fee)
   {
     await Node.SendRequest("importKeysMiner", new Dictionary<string, object> { ["bitcoin"] = new[] { KeysPrivateChild[addressSource] } });
@@ -328,7 +337,7 @@ public partial class Wallet : ObservableObject
     }, []);
   }
 
-  async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters, BsonArray outputs)
+  internal async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters, BsonArray outputs)
   {
     string keyPrivate = KeysPrivateChild[addressSource];
 
@@ -531,6 +540,9 @@ public partial class Wallet : ObservableObject
         }
 
         account.Balance = balance.GetProperty("balance").GetInt64();
+
+        if (address == GetAddressMain())
+          CustomTokens.Update(balance);
       }
 
       long funds = balancesAccount.Sum(b => b.Balance.GetProperty("balance").GetInt64());
