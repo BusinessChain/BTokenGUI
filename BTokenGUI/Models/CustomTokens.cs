@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using BTokenSigner;
@@ -11,7 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace BTokenGUI.Models;
 
-public partial class CustomTokens : ObservableObject
+public partial class CustomTokens : FormCustomTokens
 {
   public ObservableCollection<CustomToken> Accepted { get; } = [];
 
@@ -21,9 +20,6 @@ public partial class CustomTokens : ObservableObject
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
   public partial string NameOrID { get; set; }
-
-  [ObservableProperty]
-  public partial long Fee { get; set; }
 
   [ObservableProperty]
   public partial string AddressReceiver { get; set; }
@@ -37,24 +33,14 @@ public partial class CustomTokens : ObservableObject
   [ObservableProperty]
   public partial string WarningRent { get; set; }
 
-  [ObservableProperty]
-  public partial string StateLast { get; set; }
-
-  internal long ReserveRent { get; private set; }
-
-  Wallet Wallet;
-
-  const int COUNT_SWEEPS_RESERVED = 6;
-
 
   public CustomTokens(Wallet wallet)
-  {
-    Wallet = wallet;
-  }
+    : base(wallet)
+  { }
 
-  internal void Update(JsonElement balanceMain)
+  internal void Update(JsonElement customTokens, Wallet.Account accountMain)
   {
-    List<JsonElement> customTokensJSON = balanceMain.GetProperty("customTokens").EnumerateArray().ToList();
+    List<JsonElement> customTokensJSON = customTokens.EnumerateArray().ToList();
 
     foreach (CustomToken customToken in Accepted.Where(customToken => !customTokensJSON.Any(c => c.GetProperty("iDCustomToken").GetString() == customToken.ID)).ToList())
       Accepted.Remove(customToken);
@@ -73,17 +59,10 @@ public partial class CustomTokens : ObservableObject
       customToken.Balance = customTokenJSON.GetProperty("balance").GetInt64();
     }
 
-    long balance = balanceMain.GetProperty("balance").GetInt64();
-    long rentSweepNext = balanceMain.GetProperty("rentSweepNext").GetInt64();
-
-    ReserveRent = Accepted.Count == 0 ? 0 : COUNT_SWEEPS_RESERVED * rentSweepNext;
-
-    if (balance == 0)
+    if (accountMain.Balance == 0)
       WarningRent = "The main address needs BToken before it can accept a custom token.";
-    else if (balance < ReserveRent)
-      WarningRent = $"The BToken of the main address runs out soon. Sweeps of the rent it still covers: {(balance - 1) / rentSweepNext}. Once it has run out, the custom tokens are lost.";
     else
-      WarningRent = null;
+      WarningRent = Accepted.Count == 0 ? null : accountMain.CreateWarningRent("the main address", "the custom tokens are");
   }
 
   partial void OnSelectedChanged(CustomToken value)
@@ -99,13 +78,13 @@ public partial class CustomTokens : ObservableObject
   [RelayCommand(CanExecute = nameof(CanAccept))]
   async Task Accept()
   {
-    await SendTX("createTXCustomTokenAcceptanceUnsigned", NameOrID, new Dictionary<string, object> { ["isRevocation"] = false });
+    await SendTXMain("createTXCustomTokenAcceptanceUnsigned", NameOrID, new Dictionary<string, object> { ["isRevocation"] = false });
   }
 
   [RelayCommand]
   async Task Send()
   {
-    await SendTX("createTXCustomTokenUnsigned", Selected.ID, new Dictionary<string, object> { ["address"] = AddressReceiver, ["amount"] = Amount });
+    await SendTXMain("createTXCustomTokenUnsigned", Selected.ID, new Dictionary<string, object> { ["address"] = AddressReceiver, ["amount"] = Amount });
   }
 
   [RelayCommand]
@@ -119,10 +98,10 @@ public partial class CustomTokens : ObservableObject
 
     BalanceRevocationWarned = 0;
 
-    await SendTX("createTXCustomTokenAcceptanceUnsigned", Selected.ID, new Dictionary<string, object> { ["isRevocation"] = true });
+    await SendTXMain("createTXCustomTokenAcceptanceUnsigned", Selected.ID, new Dictionary<string, object> { ["isRevocation"] = true });
   }
 
-  async Task SendTX(string method, string nameOrID, Dictionary<string, object> parameters)
+  async Task SendTXMain(string method, string nameOrID, Dictionary<string, object> parameters)
   {
     if (Wallet.GetAddressMain() is not string addressMain)
     {
@@ -130,16 +109,12 @@ public partial class CustomTokens : ObservableObject
       return;
     }
 
-    try
+    await ShowState(async () =>
     {
       parameters["iDCustomToken"] = await FindID(nameOrID);
 
-      StateLast = $"Sent TX {await Wallet.SendTX(method, addressMain, Fee, parameters, [])}.";
-    }
-    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
-    {
-      StateLast = exception.Message;
-    }
+      return await SendTX(method, addressMain, parameters);
+    });
   }
 
   static async Task<string> FindID(string nameOrID)

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BTokenGUI.ViewModels"
+             xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
+             x:Class="BTokenGUI.Views.CustomTokensIssuedView"
+             x:DataType="models:CustomTokensIssued">
+  <StackPanel Spacing="6">
+    <SelectableTextBlock Text="Issued tokens" FontWeight="Bold" Margin="0,10,0,4" />
+    <ListBox ItemsSource="{Binding AccountsIssuing}" SelectedItem="{Binding Selected}">
+      <ListBox.Styles>
+        <Style Selector="TextBlock.Warning">
+          <Setter Property="Foreground" Value="#AC7045" />
+        </Style>
+        <Style Selector="ListBoxItem:selected TextBlock.Warning">
+          <Setter Property="Foreground" Value="White" />
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="models:Wallet+Account">
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <TextBlock Grid.Column="0" Text="{Binding Name}" />
+              <TextBlock Grid.Column="1" Text="{Binding Address}" TextTrimming="PrefixCharacterEllipsis" />
+            </Grid>
+            <TextBlock Classes="Warning" Text="{Binding WarningName}" IsVisible="{Binding WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+      <ComboBox Grid.Row="0" Grid.Column="0" ItemsSource="{Binding $parent[views:WalletView].((vm:MainViewModel)DataContext).Wallet.Accounts}" SelectedItem="{Binding AccountNew}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="models:Wallet+Account">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Grid.Column="0" Text="{Binding Address}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding Balance}" />
+            </Grid>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Account" VerticalAlignment="Center" />
+      <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding NameNew}" />
+      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Name" VerticalAlignment="Center" />
+      <Button Grid.Row="1" Grid.Column="2" Content="Create" Command="{Binding CreateCommand}" />
+      <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Fee}" />
+      <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+    </Grid>
+    <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+        <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding Address}" />
+        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Amount}" />
+        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Amount to mint" VerticalAlignment="Center" />
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Content="Mint" Command="{Binding MintCommand}" />
+        <Button Content="Delete" Command="{Binding DeleteCommand}" />
+        <Button Content="Release name" Command="{Binding ReleaseCommand}" />
+      </StackPanel>
+      <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address. Press Delete again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+      <SelectableTextBlock Text="Releasing makes the name free for anybody. Press Release name again to confirm." IsVisible="{Binding IsReleaseWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+    </StackPanel>
+    <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

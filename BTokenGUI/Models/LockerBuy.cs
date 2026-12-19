@@ -89,20 +89,20 @@ public partial class Locker
   {
     AtomicSwapsForeign.ForEach(atomicSwap => atomicSwap.Show(BlockchainBitcoin.Blocks, BlockchainBToken.Blocks));
 
-    PlaceAtomicSwaps(AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsPurchase || atomicSwap.IsPaymentCancelled), Purchases);
+    PlaceItems(AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsPurchase || atomicSwap.IsPaymentCancelled), Purchases);
 
     if (!BlockchainBitcoin.Blocks[^1].IsFlying)
-      PlaceAtomicSwaps(AtomicSwapsForeign.Where(atomicSwap => atomicSwap.State == AtomicSwap.StateAtomicSwap.Open || atomicSwap.AddressReceive != null && !atomicSwap.IsReleased && !atomicSwap.IsRefunded), AtomicSwapsOpen);
+      PlaceItems(AtomicSwapsForeign.Where(atomicSwap => atomicSwap.State == AtomicSwap.StateAtomicSwap.Open || atomicSwap.AddressReceive != null && !atomicSwap.IsReleased && !atomicSwap.IsRefunded), AtomicSwapsOpen);
 
     ReserveCommand.NotifyCanExecuteChanged();
   }
 
-  static void PlaceAtomicSwaps(IEnumerable<AtomicSwap> atomicSwapsListed, ObservableCollection<AtomicSwap> atomicSwaps)
+  internal static void PlaceItems<T>(IEnumerable<T> itemsListed, ObservableCollection<T> items)
   {
-    foreach (AtomicSwap atomicSwap in atomicSwaps.Except(atomicSwapsListed).ToList())
-      atomicSwaps.Remove(atomicSwap);
+    foreach (T item in items.Except(itemsListed).ToList())
+      items.Remove(item);
 
-    foreach (AtomicSwap atomicSwap in atomicSwapsListed.Except(atomicSwaps).ToList())
-      atomicSwaps.Add(atomicSwap);
+    foreach (T item in itemsListed.Except(items).ToList())
+      items.Add(item);
   }
 }

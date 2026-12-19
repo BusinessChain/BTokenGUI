@@ -22,6 +22,8 @@ public partial class Wallet : ObservableObject
 
   public CustomTokens CustomTokens { get; }
 
+  public CustomTokensIssued CustomTokensIssued { get; }
+
   [ObservableProperty]
   public partial string Balance { get; set; }
 
@@ -92,6 +94,7 @@ public partial class Wallet : ObservableObject
   {
     Tank = tank;
     CustomTokens = new(this);
+    CustomTokensIssued = new(this);
     PathKey = Path.Combine(DirectoryWallet, "key");
 
     Directory.CreateDirectory(DirectoryWallet);
@@ -277,18 +280,19 @@ public partial class Wallet : ObservableObject
     List<Account> accountsPaying = [];
     long valueCovered = 0;
 
-    foreach (Account account in Accounts.Where(account => GetBalanceSpendable(account) > 0).OrderByDescending(GetBalanceSpendable))
+    foreach (Account account in Accounts.Where(account => account.GetBalanceSpendable() > 0).OrderByDescending(account => account.GetBalanceSpendable()))
     {
       if (valueCovered >= ValuePayment + FeePayment)
         break;
 
       accountsPaying.Add(account);
-      valueCovered += GetBalanceSpendable(account);
+      valueCovered += account.GetBalanceSpendable();
     }
 
     if (valueCovered < ValuePayment + FeePayment)
     {
-      string reserve = CustomTokens.ReserveRent > 0 ? $" without the reserve of {CustomTokens.ReserveRent} for the rent of the custom tokens" : "";
+      long reserveRent = Accounts.Sum(account => account.ReserveRent);
+      string reserve = reserveRent > 0 ? $" without the reserve of {reserveRent} for the rent of names and custom tokens" : "";
       StatePaymentLast = $"The balances of all accounts{reserve}, {valueCovered}, do not cover the payment of {ValuePayment} plus the fee of {FeePayment}.";
       return;
     }
@@ -301,7 +305,7 @@ public partial class Wallet : ObservableObject
       for (int i = 0; i < accountsPaying.Count && valueOpen > 0; i++)
       {
         long fee = FeePayment / accountsPaying.Count + (i == 0 ? FeePayment % accountsPaying.Count : 0);
-        long value = Math.Min(valueOpen, GetBalanceSpendable(accountsPaying[i]) - fee);
+        long value = Math.Min(valueOpen, accountsPaying[i].GetBalanceSpendable() - fee);
 
         hashesSent.Add(await SendTX("createTXBTokenUnsigned", accountsPaying[i].Address, fee, new Dictionary<string, object>
         {
@@ -320,11 +324,6 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  long GetBalanceSpendable(Account account)
-  {
-    return account.Address == GetAddressMain() ? account.Balance - CustomTokens.ReserveRent : account.Balance;
-  }
-
   internal async Task<string> SellAtomicSwap(string addressSource, long value, long amountBitcoin, int countBlocksReservationExpires, long fee)
   {
     await Node.SendRequest("importKeysMiner", new Dictionary<string, object> { ["bitcoin"] = new[] { KeysPrivateChild[addressSource] } });
@@ -339,7 +338,8 @@ public partial class Wallet : ObservableObject
 
   internal async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters, BsonArray outputs)
   {
-    string keyPrivate = KeysPrivateChild[addressSource];
+    if (!KeysPrivateChild.TryGetValue(addressSource, out string keyPrivate))
+      throw new InvalidOperationException($"The wallet does not hold the key of the address {addressSource}.");
 
     parameters["keyPublic"] = Convert.ToHexString(Crypto.GetKeyPublic(keyPrivate));
     parameters["fee"] = fee;
@@ -539,11 +539,13 @@ public partial class Wallet : ObservableObject
           Accounts.Add(account);
         }
 
-        account.Balance = balance.GetProperty("balance").GetInt64();
+        account.Update(balance);
 
         if (address == GetAddressMain())
-          CustomTokens.Update(balance);
+          CustomTokens.Update(balance.GetProperty("customTokens"), account);
       }
+
+      CustomTokensIssued.Update();
 
       long funds = balancesAccount.Sum(b => b.Balance.GetProperty("balance").GetInt64());
       Tank.Funds = funds;
@@ -680,20 +682,6 @@ public partial class Wallet : ObservableObject
       ["tXUnsigned"] = tXUnsigned,
       ["signature"] = signature
     });
-  }
-
-  public partial class Account : ObservableObject
-  {
-    public string Address { get; }
-
-    [ObservableProperty]
-    public partial long Balance { get; set; }
-
-
-    public Account(string address)
-    {
-      Address = address;
-    }
   }
 
   public partial class InboundPayment : ObservableObject
