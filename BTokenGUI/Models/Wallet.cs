@@ -79,6 +79,7 @@ public partial class Wallet : ObservableObject
   const string ID_HEIGHT_SCANNED_LAST = "heightScannedLast";
   const string ID_RESTORE_PENDING = "restorePending";
   const string NAME_FIELD_VALUE = "value";
+  internal const string MESSAGE_ADDRESSES_CHILD_UNKNOWN = "The child addresses are unknown until the node answers.";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
   const string PARAMETER_AMOUNT = "?amount=";
   public static Func<Task<string>> ScanCode { get; set; }
@@ -179,15 +180,20 @@ public partial class Wallet : ObservableObject
       InboundPaymentSelected = payment;
   }
 
-  internal InboundPayment IssueInboundPayment(long? valueRequested)
+  internal string GetAddressMain()
   {
-    if (CountSegments == 0)
+    return InboundPayments.FirstOrDefault(payment => payment.IsMain)?.Address;
+  }
+
+  InboundPayment IssueInboundPayment(long? valueRequested)
+  {
+    if (GetAddressMain() == null)
     {
-      StateInboundPaymentLast = "The child addresses are unknown until the node answers.";
+      StateInboundPaymentLast = MESSAGE_ADDRESSES_CHILD_UNKNOWN;
       return null;
     }
 
-    for (uint index = InboundPayments.Select(payment => payment.Index + 1).Append(CountSegments).Max(); index <= INDEX_CHILD_MAX; index++)
+    for (uint index = InboundPayments.Max(payment => payment.Index) + 1; index <= INDEX_CHILD_MAX; index++)
       if (DeriveAddressChild(index) is string address)
       {
         StateInboundPaymentLast = null;
@@ -419,11 +425,19 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  internal void DeriveKeysPrivateChild(JsonElement miner)
+  internal async Task DeriveKeysPrivateChild(JsonElement miner)
   {
     JsonElement accountsRevenue = miner.GetProperty("accountsRevenue");
 
     CountSegments = miner.GetProperty("countSegments").GetUInt32();
+
+    await Dispatcher.UIThread.InvokeAsync(() =>
+    {
+      InboundPayment paymentMain = InboundPayments.FirstOrDefault(payment => payment.Index == CountSegments)
+        ?? AddInboundPayment(CountSegments, DeriveAddressChild(CountSegments), null);
+
+      paymentMain.IsMain = true;
+    });
 
     if (accountsRevenue.ValueKind != JsonValueKind.Array)
       return;
@@ -679,6 +693,9 @@ public partial class Wallet : ObservableObject
     public long? ValueRequested { get; }
 
     public string PaymentRequest { get; }
+
+    [ObservableProperty]
+    public partial bool IsMain { get; set; }
 
     [ObservableProperty]
     public partial long ValueReceived { get; set; }

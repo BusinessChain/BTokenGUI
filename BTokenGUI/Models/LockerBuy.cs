@@ -35,10 +35,10 @@ public partial class Locker
   {
     AtomicSwap atomicSwap = AtomicSwapSelected;
 
-    atomicSwap.AddressReceive ??= Wallet.IssueInboundPayment(atomicSwap.Value)?.Address;
+    atomicSwap.AddressReceive = Wallet.GetAddressMain();
 
     if (atomicSwap.AddressReceive == null)
-      atomicSwap.ErrorPurchase = Wallet.StateInboundPaymentLast;
+      atomicSwap.ErrorPurchase = Wallet.MESSAGE_ADDRESSES_CHILD_UNKNOWN;
     else if (await SendRequestPurchase(atomicSwap, "reserveAtomicSwap", new Dictionary<string, object>
     {
       ["iDAtomicSwap"] = atomicSwap.ID,

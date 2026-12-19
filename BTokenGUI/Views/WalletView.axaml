@@ -45,6 +45,7 @@
                   <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                     <TextBlock Grid.Column="0" Text="{Binding Address}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="1" Text="{Binding ValueRequested, StringFormat='requested {0}'}" IsVisible="{Binding ValueRequested, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Grid.Column="1" Text="main address" IsVisible="{Binding IsMain}" />
                     <TextBlock Grid.Column="2" Text="{Binding ValueReceived, StringFormat='received {0}'}" />
                   </Grid>
                 </DataTemplate>
