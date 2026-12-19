@@ -27,7 +27,7 @@ public partial class Locker
 
   bool CanReserve()
   {
-    return AtomicSwapSelected is { IsReservationSent: false };
+    return AtomicSwapSelected is { IsReservationSent: false, State: AtomicSwap.StateAtomicSwap.Open };
   }
 
   [RelayCommand(CanExecute = nameof(CanReserve))]
@@ -92,7 +92,9 @@ public partial class Locker
     PlaceAtomicSwaps(AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsPurchase || atomicSwap.IsPaymentCancelled), Purchases);
 
     if (!BlockchainBitcoin.Blocks[^1].IsFlying)
-      PlaceAtomicSwaps(AtomicSwapsForeign.Where(atomicSwap => atomicSwap.State == AtomicSwap.StateAtomicSwap.Open || atomicSwap.IsReservationSent && !atomicSwap.IsReleased && !atomicSwap.IsRefunded), AtomicSwapsOpen);
+      PlaceAtomicSwaps(AtomicSwapsForeign.Where(atomicSwap => atomicSwap.State == AtomicSwap.StateAtomicSwap.Open || atomicSwap.AddressReceive != null && !atomicSwap.IsReleased && !atomicSwap.IsRefunded), AtomicSwapsOpen);
+
+    ReserveCommand.NotifyCanExecuteChanged();
   }
 
   static void PlaceAtomicSwaps(IEnumerable<AtomicSwap> atomicSwapsListed, ObservableCollection<AtomicSwap> atomicSwaps)
