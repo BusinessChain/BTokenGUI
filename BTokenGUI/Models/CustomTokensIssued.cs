@@ -33,9 +33,6 @@ public partial class CustomTokensIssued : FormCustomTokens
   [ObservableProperty]
   public partial long BalanceDeletionWarned { get; set; }
 
-  [ObservableProperty]
-  public partial bool IsReleaseWarned { get; set; }
-
   public ObservableCollection<AtomicSwap> AtomicSwapsLocking { get; } = [];
 
   [ObservableProperty]
@@ -73,7 +70,6 @@ public partial class CustomTokensIssued : FormCustomTokens
   partial void OnSelectedChanged(Wallet.Account value)
   {
     BalanceDeletionWarned = 0;
-    IsReleaseWarned = false;
     ShowAtomicSwaps();
   }
 
@@ -121,20 +117,6 @@ public partial class CustomTokensIssued : FormCustomTokens
   internal static string DescribeContract(string hashContract)
   {
     return hashContract == HashContractEmpty ? "no contract" : hashContract;
-  }
-
-  [RelayCommand]
-  async Task Release()
-  {
-    if (!IsReleaseWarned)
-    {
-      IsReleaseWarned = true;
-      return;
-    }
-
-    IsReleaseWarned = false;
-
-    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenAcceptanceUnsigned", Selected.Address, Fee, new Dictionary<string, object> { ["iDCustomToken"] = Selected.IDCustomToken, ["isRevocation"] = true }));
   }
 
   [RelayCommand]

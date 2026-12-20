@@ -52,10 +52,8 @@
       <StackPanel Orientation="Horizontal" Spacing="6">
         <Button Content="Mint" Command="{Binding MintCommand}" />
         <Button Content="Delete" Command="{Binding DeleteCommand}" />
-        <Button Content="Release name" Command="{Binding ReleaseCommand}" />
       </StackPanel>
       <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address. Press Delete again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
-      <SelectableTextBlock Text="Releasing makes the name free for anybody. This custom token can then no longer be minted or deleted, unless the same account creates it again with the same name and contract. Press Release name again to confirm." IsVisible="{Binding IsReleaseWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
       <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
         <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
         <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">

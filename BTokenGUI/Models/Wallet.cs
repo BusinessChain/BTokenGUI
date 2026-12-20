@@ -91,7 +91,6 @@ public partial class Wallet : ObservableObject
   public Wallet(TankBToken tank)
   {
     Tank = tank;
-    CustomTokens = new(this);
     CustomTokensIssued = new(this);
     PathKey = Path.Combine(DirectoryWallet, "key");
 
@@ -107,6 +106,7 @@ public partial class Wallet : ObservableObject
 
     TXsStored = liteDatabase.GetCollection<BsonDocument>("transactions");
     StateStored = liteDatabase.GetCollection<BsonDocument>("state");
+    CustomTokens = new(this, liteDatabase);
 
     DeriveAddressesChild((uint)(StateStored.FindById(ID_INDEX_DERIVATION_NEXT)?[NAME_FIELD_VALUE].AsInt32 ?? 1));
 
@@ -504,6 +504,9 @@ public partial class Wallet : ObservableObject
       }
 
       balancesAccount.Add((address, balance));
+
+      if (address == GetAddressMain())
+        await CustomTokens.StoreIssuances(balance.GetProperty("customTokens")).ConfigureAwait(false);
 
       if (addressReceive == null && balance.GetProperty("canReceive").GetBoolean())
         addressReceive = address;

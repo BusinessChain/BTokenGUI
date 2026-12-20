@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using BTokenSigner;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LiteDB;
 
 namespace BTokenGUI.Models;
 
@@ -36,10 +37,40 @@ public partial class CustomTokens : FormCustomTokens
   [ObservableProperty]
   public partial string StateContractLast { get; set; }
 
+  ILiteCollection<BsonDocument> IssuancesStored;
 
-  public CustomTokens(Wallet wallet)
+  const string NAME_FIELD_NAME = "name";
+  const string NAME_FIELD_HASH_CONTRACT = "hashContract";
+  const string NAME_FIELD_ADDRESS = "address";
+
+
+  public CustomTokens(Wallet wallet, LiteDatabase liteDatabase)
     : base(wallet)
-  { }
+  {
+    IssuancesStored = liteDatabase.GetCollection<BsonDocument>("issuances");
+  }
+
+  internal async Task StoreIssuances(JsonElement customTokens)
+  {
+    foreach (JsonElement customTokenJSON in customTokens.EnumerateArray())
+    {
+      string iD = customTokenJSON.GetProperty("iDCustomToken").GetString();
+
+      if (!customTokenJSON.TryGetProperty(NAME_FIELD_NAME, out _) || IssuancesStored.FindById(iD) != null)
+        continue;
+
+      JsonElement issuance = await Node.SendRequest("getNameCustomToken", new Dictionary<string, object> { ["iDCustomToken"] = iD }).ConfigureAwait(false);
+
+      if (issuance.ValueKind != JsonValueKind.Null)
+        IssuancesStored.Upsert(new BsonDocument
+        {
+          ["_id"] = iD,
+          [NAME_FIELD_NAME] = issuance.GetProperty(NAME_FIELD_NAME).GetString(),
+          [NAME_FIELD_HASH_CONTRACT] = issuance.GetProperty(NAME_FIELD_HASH_CONTRACT).GetString(),
+          [NAME_FIELD_ADDRESS] = issuance.GetProperty(NAME_FIELD_ADDRESS).GetString()
+        });
+    }
+  }
 
   internal void Update(JsonElement customTokens, Wallet.Account accountMain)
   {
@@ -58,10 +89,9 @@ public partial class CustomTokens : FormCustomTokens
         Accepted.Add(customToken);
       }
 
-      customToken.Name = customTokenJSON.TryGetProperty("name", out JsonElement name) ? name.GetString() : null;
       customToken.Balance = customTokenJSON.GetProperty("balance").GetInt64();
       customToken.IsConfirmed = customTokenJSON.GetProperty("isConfirmed").GetBoolean();
-      customToken.UpdateContract(customTokenJSON.TryGetProperty("hashContract", out JsonElement hashContract) ? hashContract.GetString() : null);
+      customToken.UpdateIssuance(IssuancesStored.FindById(iD), customTokenJSON.TryGetProperty(NAME_FIELD_NAME, out _));
     }
 
     if (accountMain.Balance == 0)
@@ -164,16 +194,30 @@ public partial class CustomTokens : FormCustomTokens
     [ObservableProperty]
     public partial bool IsContractCheckable { get; set; }
 
+    [ObservableProperty]
+    public partial string AddressIssuing { get; set; }
+
 
     public CustomToken(string iD)
     {
       ID = iD;
     }
 
-    internal void UpdateContract(string hashContract)
+    internal void UpdateIssuance(BsonDocument issuance, bool isIssued)
     {
-      Contract = hashContract == null ? "unknown, because no account issues this custom token at present" : CustomTokensIssued.DescribeContract(hashContract);
-      IsContractCheckable = hashContract != null && Contract == hashContract;
+      if (issuance == null)
+      {
+        Contract = "unknown, because no account issues this custom token at present";
+        return;
+      }
+
+      string name = issuance[NAME_FIELD_NAME].AsString;
+      string hashContract = issuance[NAME_FIELD_HASH_CONTRACT].AsString;
+
+      Name = isIssued ? name : $"{name}, issuer expired";
+      Contract = CustomTokensIssued.DescribeContract(hashContract);
+      IsContractCheckable = Contract == hashContract;
+      AddressIssuing = issuance[NAME_FIELD_ADDRESS].AsString;
     }
   }
 }
