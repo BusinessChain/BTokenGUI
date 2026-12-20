@@ -37,6 +37,8 @@ public partial class MainViewModel : ObservableObject
 
   public Locker Locker { get; }
 
+  public Mint Mint { get; }
+
   const int MILLISECONDS_INTERVAL_POLL_NODE = 1000;
   const int SECONDS_AGE_MAX_BLOCKS = 7200;
   const int COUNT_TXS_POOL = 15;
@@ -52,6 +54,7 @@ public partial class MainViewModel : ObservableObject
     BlockchainBToken = new("BToken", blockchainParent: BlockchainBitcoin, tank: Mining.TankBToken, flights: Mining.Flights);
     Wallet = new(Mining.TankBToken);
     Locker = new(BlockchainBitcoin, BlockchainBToken, Wallet);
+    Mint = new(Wallet);
 
     _ = PollNode();
   }

@@ -22,7 +22,7 @@ public partial class Wallet : ObservableObject
 
   public CustomTokens CustomTokens { get; }
 
-  public CustomTokensIssued CustomTokensIssued { get; }
+  public Mint Mint { get; set; }
 
   [ObservableProperty]
   public partial string Balance { get; set; }
@@ -91,7 +91,6 @@ public partial class Wallet : ObservableObject
   public Wallet(TankBToken tank)
   {
     Tank = tank;
-    CustomTokensIssued = new(this);
     PathKey = Path.Combine(DirectoryWallet, "key");
 
     Directory.CreateDirectory(DirectoryWallet);
@@ -544,7 +543,7 @@ public partial class Wallet : ObservableObject
           CustomTokens.Update(balance.GetProperty("customTokens"), account);
       }
 
-      CustomTokensIssued.Update();
+      Mint.Update();
 
       long funds = balancesAccount.Sum(b => b.Balance.GetProperty("balance").GetInt64());
       Tank.Funds = funds;

@@ -60,7 +60,7 @@ public partial class Locker : ObservableObject
     AtomicSwaps = [.. atomicSwaps.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
     AtomicSwapsForeign = [.. atomicSwapsForeign.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
 
-    Wallet.CustomTokensIssued.UpdateAtomicSwaps([.. AtomicSwaps, .. AtomicSwapsForeign]);
+    Wallet.Mint.UpdateAtomicSwaps([.. AtomicSwaps, .. AtomicSwapsForeign]);
   }
 
   internal void Show()

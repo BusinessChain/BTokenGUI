@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace BTokenGUI.Models;
 
-public partial class CustomTokensIssued : FormCustomTokens
+public partial class Mint : FormCustomTokens
 {
   public ObservableCollection<Wallet.Account> AccountsIssuing { get; } = [];
 
@@ -41,15 +41,32 @@ public partial class CustomTokensIssued : FormCustomTokens
   [ObservableProperty]
   public partial bool IsDeletionAtomicSwapWarned { get; set; }
 
+  [ObservableProperty]
+  public partial bool IsFormMintOpen { get; set; }
+
   List<AtomicSwap> AtomicSwaps = [];
   string HashContract = HashContractEmpty;
 
   static readonly string HashContractEmpty = Convert.ToHexString(SHA256.HashData([]));
 
 
-  public CustomTokensIssued(Wallet wallet)
+  public Mint(Wallet wallet)
     : base(wallet)
-  { }
+  {
+    Wallet.Mint = this;
+  }
+
+  [RelayCommand]
+  void OpenFormMint()
+  {
+    IsFormMintOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormMint()
+  {
+    IsFormMintOpen = false;
+  }
 
   internal void Update()
   {
@@ -120,7 +137,7 @@ public partial class CustomTokensIssued : FormCustomTokens
   }
 
   [RelayCommand]
-  async Task Mint()
+  async Task MintCustomTokens()
   {
     StateLast = await DescribeResult(() => SendTX("createTXCustomTokenUnsigned", Selected.Address, Fee, new Dictionary<string, object>
     {

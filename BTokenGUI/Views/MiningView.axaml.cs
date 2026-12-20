@@ -577,7 +577,7 @@ public partial class MiningView : UserControl
     return route;
   }
 
-  async Task StoreInLocker(Control container, Blockchain.Block blockPrinted)
+  async Task StoreInFunction(Control container, Blockchain.Block blockPrinted)
   {
     if (TraceRouteReturn(blockPrinted) is not [.., Point pointCanister] route)
       return;
@@ -587,10 +587,10 @@ public partial class MiningView : UserControl
     if (FlapFunctions.IsMinerInFront())
       await AnimateCondensation(container, isDissolving: true);
     else
-      await FlowThroughWall(container, TraceRouteLocker(pointCanister), SPEED_COPY);
+      await FlowThroughWall(container, TraceRouteFunction(pointCanister), SPEED_COPY);
   }
 
-  async Task ReleaseFromLocker(Control container, Blockchain.Block blockFed)
+  async Task ReleaseFromFunction(Control container, Blockchain.Block blockFed)
   {
     if (FindCenter(ItemsFlights.ContainerFromItem(blockFed), ItemsFlights) is not Point pointMiniature)
       return;
@@ -598,12 +598,12 @@ public partial class MiningView : UserControl
     if (FlapFunctions.IsMinerInFront())
       await FlowRoute(container, [pointMiniature], isCondensing: true);
     else
-      await FlowThroughWall(container, TraceRouteLocker(pointMiniature).AsEnumerable().Reverse().ToList(), SPEED_OUTFLOW);
+      await FlowThroughWall(container, TraceRouteFunction(pointMiniature).AsEnumerable().Reverse().ToList(), SPEED_OUTFLOW);
 
     await AnimateCondensation(container, isDissolving: true);
   }
 
-  List<Point> TraceRouteLocker(Point pointCanister)
+  List<Point> TraceRouteFunction(Point pointCanister)
   {
     List<Point> route = [pointCanister];
 
@@ -916,9 +916,9 @@ public partial class MiningView : UserControl
     if (good.Origin is Locker || good.Destination is Locker)
     {
       if (good.Destination is Blockchain.Block blockFed)
-        await ReleaseFromLocker(container, blockFed);
+        await ReleaseFromFunction(container, blockFed);
       else
-        await StoreInLocker(container, (Blockchain.Block)good.Origin);
+        await StoreInFunction(container, (Blockchain.Block)good.Origin);
 
       blockchain.Land(good);
 

@@ -45,7 +45,6 @@
             </StackPanel>
             <SelectableTextBlock Text="{Binding StateReceiveLast}" TextWrapping="Wrap" />
             <views:CustomTokensView DataContext="{Binding CustomTokens}" />
-            <views:CustomTokensIssuedView DataContext="{Binding CustomTokensIssued}" />
             <SelectableTextBlock Text="Keys" FontWeight="Bold" Margin="0,10,0,4" />
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Button Content="Backup" Click="BackupKeys" />

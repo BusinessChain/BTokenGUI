@@ -40,7 +40,7 @@ public partial class Wallet
     {
       Balance = balance.GetProperty("balance").GetInt64();
       IDCustomToken = balance.GetProperty("iDCustomToken").GetString();
-      Contract = CustomTokensIssued.DescribeContract(balance.GetProperty("hashContract").GetString());
+      Contract = Mint.DescribeContract(balance.GetProperty("hashContract").GetString());
       Name = balance.GetProperty("name").GetString();
       RentSweepNext = balance.GetProperty("rentSweepNext").GetInt64();
       ReserveRent = Name != null || balance.GetProperty("customTokens").GetArrayLength() > 0 ? COUNT_SWEEPS_RESERVED * RentSweepNext : 0;

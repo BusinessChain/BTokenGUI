@@ -215,7 +215,7 @@ public partial class CustomTokens : FormCustomTokens
       string hashContract = issuance[NAME_FIELD_HASH_CONTRACT].AsString;
 
       Name = isIssued ? name : $"{name}, issuer expired";
-      Contract = CustomTokensIssued.DescribeContract(hashContract);
+      Contract = Mint.DescribeContract(hashContract);
       IsContractCheckable = Contract == hashContract;
       AddressIssuing = issuance[NAME_FIELD_ADDRESS].AsString;
     }
