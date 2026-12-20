@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Vector3 = System.Numerics.Vector3;
 using Avalonia;
 using Avalonia.Animation;
@@ -154,6 +155,8 @@ public partial class Flap : Decorator
   public static readonly StyledProperty<IBrush> BrushGlowProperty = AvaloniaProperty.Register<Flap, IBrush>(nameof(BrushGlow));
   public static readonly StyledProperty<bool> IsShadowProperty = AvaloniaProperty.Register<Flap, bool>(nameof(IsShadow));
   public static readonly StyledProperty<Locker> LockerProperty = AvaloniaProperty.Register<Flap, Locker>(nameof(Locker));
+  public static readonly StyledProperty<Mint> MintProperty = AvaloniaProperty.Register<Flap, Mint>(nameof(Mint));
+  public static readonly StyledProperty<double> LoweringStampProperty = AvaloniaProperty.Register<Flap, double>(nameof(LoweringStamp));
   public static readonly DirectProperty<Flap, Geometry> GeometryMinerProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryMiner), flap => flap.GeometryMiner);
   public static readonly DirectProperty<Flap, Geometry> GeometryLockerProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryLocker), flap => flap.GeometryLocker);
   public static readonly DirectProperty<Flap, Geometry> GeometryMintProperty = AvaloniaProperty.RegisterDirect<Flap, Geometry>(nameof(GeometryMint), flap => flap.GeometryMint);
@@ -193,11 +196,13 @@ public partial class Flap : Decorator
   DrawingGroup DisplayLocker = new();
   Geometry GeometryLogoB;
   Geometry GeometryLogoT;
+  Mint.Coin CoinShown;
+  Task StrikeLast = Task.CompletedTask;
 
 
   static Flap()
   {
-    AffectsRender<Flap>(AngleProperty, LevelAlarmProperty, OpacityGlowProperty, OpacityPlasmaProperty, BrushGlowProperty, IsShadowProperty);
+    AffectsRender<Flap>(AngleProperty, LevelAlarmProperty, OpacityGlowProperty, OpacityPlasmaProperty, BrushGlowProperty, IsShadowProperty, LoweringStampProperty);
   }
 
   public Flap()
@@ -261,6 +266,18 @@ public partial class Flap : Decorator
     set { SetValue(LockerProperty, value); }
   }
 
+  public Mint Mint
+  {
+    get { return GetValue(MintProperty); }
+    set { SetValue(MintProperty, value); }
+  }
+
+  public double LoweringStamp
+  {
+    get { return GetValue(LoweringStampProperty); }
+    set { SetValue(LoweringStampProperty, value); }
+  }
+
   public Geometry GeometryMiner
   {
     get { return geometryMiner; }
@@ -315,6 +332,15 @@ public partial class Flap : Decorator
     {
       Locker.ShiftAtomicSwapCommand.CanExecuteChanged += (_, _) => UpdateDisplay();
       UpdateDisplay();
+    }
+    else if (change.Property == MintProperty)
+    {
+      CoinShown = Mint.CoinStruck;
+      Mint.PropertyChanged += (_, e) =>
+      {
+        if (e.PropertyName == nameof(Mint.CoinStruck))
+          StrikeLast = StrikeCoin(Mint.CoinStruck, StrikeLast);
+      };
     }
     else if (change.Property == AngleProperty)
     {
@@ -455,7 +481,7 @@ public partial class Flap : Decorator
 
     if (IsDragging)
     {
-      Angle = AngleStart - (y - YStart) * DEGREES_PER_UNIT;
+      Angle = Math.Clamp(AngleStart - (y - YStart) * DEGREES_PER_UNIT, AngleRest - 180, AngleRest + 180);
       return;
     }
 
@@ -484,14 +510,11 @@ public partial class Flap : Decorator
     (ulong timeLast, double yLast) = SamplesPointer[^1];
     double speed = timeLast > timeFirst ? (yFirst - yLast) * 1000 / (timeLast - timeFirst) : 0;
     double offset = Angle - AngleRest;
-    double steps = Math.Truncate(offset / 180);
-    double remainder = offset - steps * 180;
-    int direction = Math.Sign(remainder);
+    int direction = Math.Sign(offset);
 
     IsDragging = false;
-    AngleRest += steps * 180;
 
-    if (Math.Abs(remainder) > SHARE_SWIPE * 180 || direction * speed > SPEED_FLICK)
+    if (Math.Abs(offset) > SHARE_SWIPE * 180 || direction * speed > SPEED_FLICK)
       AngleRest += direction * 180;
 
     Transitions = TransitionsSettle;

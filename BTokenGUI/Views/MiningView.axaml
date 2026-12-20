@@ -1757,7 +1757,7 @@
                   <Path Data="M61.5,52 A0.3,1.1 0 1 1 62.1,52 A0.3,1.1 0 1 1 61.5,52 Z M61.5,88 A0.3,1.1 0 1 1 62.1,88 A0.3,1.1 0 1 1 61.5,88 Z M58.95,82.73 A0.3,1.1 0 1 1 59.55,82.73 A0.3,1.1 0 1 1 58.95,82.73 Z M57.9,70 A0.3,1.1 0 1 1 58.5,70 A0.3,1.1 0 1 1 57.9,70 Z M58.95,57.27 A0.3,1.1 0 1 1 59.55,57.27 A0.3,1.1 0 1 1 58.95,57.27 Z" Fill="#9AA4B2" Stroke="#1E232B" StrokeThickness="0.15" />
                   <Path Data="M62.4,49.1 A4.2,21 0 0 1 65.7,62" Stroke="White" StrokeThickness="0.4" StrokeLineCap="Round" Opacity="0.5" />
                 </Panel>
-                <views:Flap x:Name="FlapFunctions" IsMining="{Binding IsMining}" LevelAlarm="{Binding LevelSOS}" Locker="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Locker}" Margin="0,0,-31.04,0">
+                <views:Flap x:Name="FlapFunctions" IsMining="{Binding IsMining}" LevelAlarm="{Binding LevelSOS}" Locker="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Locker}" Mint="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Mint}" Margin="0,0,-31.04,0">
                   <Panel>
                     <Button Command="{Binding OpenFormMinerCommand}" Clip="{Binding #FlapFunctions.GeometryMiner}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
                     <Button Command="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).Locker.OpenFormLockerCommand}" Clip="{Binding #FlapFunctions.GeometryLocker}" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />

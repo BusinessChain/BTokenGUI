@@ -12,6 +12,11 @@ namespace BTokenGUI.Models;
 
 public partial class Mint : FormCustomTokens
 {
+  public class Coin(Logos.Logo logo)
+  {
+    public Logos.Logo Logo { get; } = logo;
+  }
+
   public ObservableCollection<Wallet.Account> AccountsIssuing { get; } = [];
 
   [ObservableProperty]
@@ -46,6 +51,9 @@ public partial class Mint : FormCustomTokens
 
   [ObservableProperty]
   public partial bool IsFormMintOpen { get; set; }
+
+  [ObservableProperty]
+  public partial Coin CoinStruck { get; set; }
 
   List<AtomicSwap> AtomicSwaps = [];
   string HashContract = HashContractEmpty;
@@ -148,12 +156,22 @@ public partial class Mint : FormCustomTokens
   [RelayCommand]
   async Task MintCustomTokens()
   {
-    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenUnsigned", Selected.Address, Fee, new Dictionary<string, object>
+    StateLast = await DescribeResult(async () =>
     {
-      ["iDCustomToken"] = Selected.IDCustomToken,
-      ["address"] = Address,
-      ["amount"] = Amount
-    }));
+      Logos.Logo logo = Selected.Logo;
+
+      string state = await SendTX("createTXCustomTokenUnsigned", Selected.Address, Fee, new Dictionary<string, object>
+      {
+        ["iDCustomToken"] = Selected.IDCustomToken,
+        ["address"] = Address,
+        ["amount"] = Amount
+      });
+
+      CoinStruck = new(logo);
+      IsFormMintOpen = false;
+
+      return state;
+    });
   }
 
   [RelayCommand]

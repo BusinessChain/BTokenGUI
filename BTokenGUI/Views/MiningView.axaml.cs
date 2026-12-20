@@ -1590,7 +1590,7 @@ public partial class MiningView : UserControl
     return points;
   }
 
-  static Task Animate(Animatable target, double secondsDelay, double seconds, Easing easing, params (AvaloniaProperty Property, double[] Values)[] tracks)
+  internal static Task Animate(Animatable target, double secondsDelay, double seconds, Easing easing, params (AvaloniaProperty Property, double[] Values)[] tracks)
   {
     Animation animation = new()
     {
