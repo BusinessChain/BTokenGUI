@@ -151,15 +151,11 @@ public partial class MainViewModel : ObservableObject
           IsMachineVisible = true;
         }).ConfigureAwait(false);
 
-        JsonElement miner = blockchainsJSON.GetProperty("BToken").GetProperty("miner");
+        Wallet.DeriveKeysPrivateChild(blockchainsJSON.GetProperty("BToken").GetProperty("miner"));
 
-        await Wallet.DeriveKeysPrivateChild(miner).ConfigureAwait(false);
+        await Wallet.UpdateBalance(atomicSwapsJSON).ConfigureAwait(false);
 
-        await Wallet.UpdateBalance(miner, atomicSwapsJSON).ConfigureAwait(false);
-
-        JsonElement tipBToken = blockchainsJSON.GetProperty("BToken").GetProperty("tip");
-
-        await Wallet.ProcessTip(tipBToken.GetProperty("hash").GetString(), tipBToken.GetProperty("height").GetInt32()).ConfigureAwait(false);
+        await Wallet.ProcessTip(blockchainsJSON.GetProperty("BToken").GetProperty("tip").GetProperty("hash").GetString()).ConfigureAwait(false);
       }
       catch (Exception exception)
       {

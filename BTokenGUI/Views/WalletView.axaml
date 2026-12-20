@@ -37,25 +37,13 @@
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
               <TextBox Grid.Column="0" Text="{Binding ValueRequested}" />
               <SelectableTextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" />
-              <Button Grid.Column="2" Content="Receive" Command="{Binding CreateInboundPaymentCommand}" />
+              <Button Grid.Column="2" Content="Receive" Command="{Binding ReceiveCommand}" />
             </Grid>
-            <ListBox ItemsSource="{Binding InboundPayments}" SelectedItem="{Binding InboundPaymentSelected}">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="models:Wallet+InboundPayment">
-                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-                    <TextBlock Grid.Column="0" Text="{Binding Address}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{Binding ValueRequested, StringFormat='requested {0}'}" IsVisible="{Binding ValueRequested, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock Grid.Column="1" Text="main address" IsVisible="{Binding IsMain}" />
-                    <TextBlock Grid.Column="2" Text="{Binding ValueReceived, StringFormat='received {0}'}" />
-                  </Grid>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-            <StackPanel Spacing="6" IsVisible="{Binding InboundPaymentSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <views:QRCode Text="{Binding InboundPaymentSelected.PaymentRequest}" Width="200" Height="200" HorizontalAlignment="Left" />
-              <SelectableTextBlock Text="{Binding InboundPaymentSelected.PaymentRequest}" TextWrapping="Wrap" />
+            <StackPanel Spacing="6" IsVisible="{Binding PaymentRequest, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <views:QRCode Text="{Binding PaymentRequest}" Width="200" Height="200" HorizontalAlignment="Left" />
+              <SelectableTextBlock Text="{Binding PaymentRequest}" TextWrapping="Wrap" />
             </StackPanel>
-            <SelectableTextBlock Text="{Binding StateInboundPaymentLast}" TextWrapping="Wrap" />
+            <SelectableTextBlock Text="{Binding StateReceiveLast}" TextWrapping="Wrap" />
             <views:CustomTokensView DataContext="{Binding CustomTokens}" />
             <views:CustomTokensIssuedView DataContext="{Binding CustomTokensIssued}" />
             <SelectableTextBlock Text="Keys" FontWeight="Bold" Margin="0,10,0,4" />

@@ -109,14 +109,11 @@ public partial class CustomTokens : FormCustomTokens
 
   async Task<string> SendTXMain(string method, string nameOrID, long fee, Dictionary<string, object> parameters)
   {
-    if (Wallet.GetAddressMain() is not string addressMain)
-      return Wallet.MESSAGE_ADDRESSES_CHILD_UNKNOWN;
-
     return await DescribeResult(async () =>
     {
       parameters["iDCustomToken"] = await FindID(nameOrID);
 
-      return await SendTX(method, addressMain, fee, parameters);
+      return await SendTX(method, Wallet.GetAddressMain(), fee, parameters);
     });
   }
 

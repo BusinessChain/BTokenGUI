@@ -78,9 +78,7 @@ public partial class Locker
 
     atomicSwap.AddressReceive = Wallet.GetAddressMain();
 
-    if (atomicSwap.AddressReceive == null)
-      atomicSwap.ErrorPurchase = Wallet.MESSAGE_ADDRESSES_CHILD_UNKNOWN;
-    else if (await SendRequestPurchase(atomicSwap, "reserveAtomicSwap", new Dictionary<string, object>
+    if (await SendRequestPurchase(atomicSwap, "reserveAtomicSwap", new Dictionary<string, object>
     {
       ["iDAtomicSwap"] = atomicSwap.ID,
       ["addressReceive"] = atomicSwap.AddressReceive,
