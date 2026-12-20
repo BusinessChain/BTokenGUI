@@ -33,6 +33,9 @@ public partial class CustomTokens : FormCustomTokens
   [ObservableProperty]
   public partial string WarningRent { get; set; }
 
+  [ObservableProperty]
+  public partial string StateContractLast { get; set; }
+
 
   public CustomTokens(Wallet wallet)
     : base(wallet)
@@ -58,6 +61,7 @@ public partial class CustomTokens : FormCustomTokens
       customToken.Name = customTokenJSON.TryGetProperty("name", out JsonElement name) ? name.GetString() : null;
       customToken.Balance = customTokenJSON.GetProperty("balance").GetInt64();
       customToken.IsConfirmed = customTokenJSON.GetProperty("isConfirmed").GetBoolean();
+      customToken.UpdateContract(customTokenJSON.TryGetProperty("hashContract", out JsonElement hashContract) ? hashContract.GetString() : null);
     }
 
     if (accountMain.Balance == 0)
@@ -69,6 +73,13 @@ public partial class CustomTokens : FormCustomTokens
   partial void OnSelectedChanged(CustomToken value)
   {
     BalanceRevocationWarned = 0;
+    StateContractLast = null;
+  }
+
+  protected override void TakeContract(string nameFile, string hashContract)
+  {
+    if (Selected != null)
+      StateContractLast = $"The file {nameFile} is {(hashContract == Selected.Contract ? "" : "not ")}the contract of the custom token {Selected.Name ?? Selected.ID}.";
   }
 
   bool CanAccept()
@@ -121,7 +132,7 @@ public partial class CustomTokens : FormCustomTokens
   {
     try
     {
-      nameOrID.Base58CheckToBinary();
+      Crypto.DecodeIDCustomToken(nameOrID);
       return nameOrID;
     }
     catch (FormatException)
@@ -147,10 +158,22 @@ public partial class CustomTokens : FormCustomTokens
     [ObservableProperty]
     public partial long Balance { get; set; }
 
+    [ObservableProperty]
+    public partial string Contract { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsContractCheckable { get; set; }
+
 
     public CustomToken(string iD)
     {
       ID = iD;
+    }
+
+    internal void UpdateContract(string hashContract)
+    {
+      Contract = hashContract == null ? "unknown, because no account issues this custom token at present" : CustomTokensIssued.DescribeContract(hashContract);
+      IsContractCheckable = hashContract != null && Contract == hashContract;
     }
   }
 }

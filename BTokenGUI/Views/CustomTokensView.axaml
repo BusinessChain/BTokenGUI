@@ -25,6 +25,12 @@
       <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
     </Grid>
     <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+        <SelectableTextBlock Grid.Column="0" Text="{Binding Selected.Contract}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <SelectableTextBlock Grid.Column="1" Text="Contract" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Content="Check" Click="CheckContract" IsVisible="{Binding Selected.IsContractCheckable}" />
+      </Grid>
+      <SelectableTextBlock Text="{Binding StateContractLast}" IsVisible="{Binding StateContractLast, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
       <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
         <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding AddressReceiver}" />
         <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />

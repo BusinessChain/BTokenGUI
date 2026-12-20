@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -106,9 +105,9 @@ public partial class CustomTokensIssued : FormCustomTokens
     });
   }
 
-  internal async Task LoadContract(Stream stream, string nameFile)
+  protected override void TakeContract(string nameFile, string hashContract)
   {
-    HashContract = Convert.ToHexString(await SHA256.HashDataAsync(stream));
+    HashContract = hashContract;
     NameFileContract = nameFile;
   }
 
