@@ -6,15 +6,42 @@
   <StackPanel Spacing="6">
     <SelectableTextBlock Text="Custom tokens" FontWeight="Bold" Margin="0,10,0,4" />
     <SelectableTextBlock Text="{Binding WarningRent}" IsVisible="{Binding WarningRent, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
-    <ListBox ItemsSource="{Binding Accepted}" SelectedItem="{Binding Selected}">
+    <ListBox Classes="Unfolding" SelectionMode="Single,Toggle" ItemsSource="{Binding Accepted}" SelectedItem="{Binding Selected}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="models:CustomTokens+CustomToken">
-          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-            <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
-            <TextBlock Grid.Column="1" Margin="0,0,12,0" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="{Binding ID}" TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="3" Margin="12,0,0,0" Text="{Binding Balance}" VerticalAlignment="Center" />
-          </Grid>
+          <StackPanel>
+            <Border Classes="Row">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding ID}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNull}}" TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" />
+                <Path Grid.Column="2" Classes="Unfold" />
+              </Grid>
+            </Border>
+            <StackPanel Classes="Unfolded" PointerPressed="KeepUnfolded" PointerReleased="KeepUnfolded" DataContext="{Binding $parent[ListBox].DataContext}" x:DataType="models:CustomTokens">
+              <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+                <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.ID}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="ID" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Selected.Balance}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Balance" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Selected.Contract}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Contract" VerticalAlignment="Center" />
+                <Button Grid.Row="2" Grid.Column="2" Content="Check" Click="CheckContract" IsVisible="{Binding Selected.IsContractCheckable}" />
+                <SelectableTextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding StateContractLast}" IsVisible="{Binding StateContractLast, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+                <SelectableTextBlock Grid.Row="4" Grid.Column="0" Text="{Binding Selected.AddressIssuing}" IsVisible="{Binding Selected.AddressIssuing, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Issuing account" IsVisible="{Binding Selected.AddressIssuing, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" />
+                <TextBox Grid.Row="5" Grid.Column="0" Text="{Binding AddressReceiver}" />
+                <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+                <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding Amount}" />
+                <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Amount" VerticalAlignment="Center" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Content="Send" Command="{Binding SendCommand}" />
+                <Button Content="Revoke" Command="{Binding RevokeCommand}" />
+              </StackPanel>
+              <SelectableTextBlock Text="{Binding BalanceRevocationWarned, StringFormat='Revoking destroys the balance of {0}. Press Revoke again to confirm.'}" IsVisible="{Binding BalanceRevocationWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
@@ -25,29 +52,6 @@
       <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Fee}" />
       <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
     </Grid>
-    <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-        <SelectableTextBlock Grid.Column="0" Text="{Binding Selected.Contract}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <SelectableTextBlock Grid.Column="1" Text="Contract" VerticalAlignment="Center" />
-        <Button Grid.Column="2" Content="Check" Click="CheckContract" IsVisible="{Binding Selected.IsContractCheckable}" />
-      </Grid>
-      <SelectableTextBlock Text="{Binding StateContractLast}" IsVisible="{Binding StateContractLast, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding Selected.AddressIssuing, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <SelectableTextBlock Grid.Column="0" Text="{Binding Selected.AddressIssuing}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <SelectableTextBlock Grid.Column="1" Text="Issuing account" VerticalAlignment="Center" />
-      </Grid>
-      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
-        <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding AddressReceiver}" />
-        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
-        <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Amount}" />
-        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Amount" VerticalAlignment="Center" />
-      </Grid>
-      <StackPanel Orientation="Horizontal" Spacing="6">
-        <Button Content="Send" Command="{Binding SendCommand}" />
-        <Button Content="Revoke" Command="{Binding RevokeCommand}" />
-      </StackPanel>
-      <SelectableTextBlock Text="{Binding BalanceRevocationWarned, StringFormat='Revoking destroys the balance of {0}. Press Revoke again to confirm.'}" IsVisible="{Binding BalanceRevocationWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
-    </StackPanel>
     <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>

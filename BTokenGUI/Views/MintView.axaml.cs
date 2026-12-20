@@ -15,4 +15,9 @@ public partial class MintView : UserControl
   {
     await ((MainViewModel)DataContext).Mint.PickContract(TopLevel.GetTopLevel(this).StorageProvider);
   }
+
+  void KeepUnfolded(object sender, RoutedEventArgs e)
+  {
+    e.Handled = true;
+  }
 }

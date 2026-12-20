@@ -15,4 +15,9 @@ public partial class CustomTokensView : UserControl
   {
     await ((FormCustomTokens)DataContext).PickContract(TopLevel.GetTopLevel(this).StorageProvider);
   }
+
+  void KeepUnfolded(object sender, RoutedEventArgs e)
+  {
+    e.Handled = true;
+  }
 }
