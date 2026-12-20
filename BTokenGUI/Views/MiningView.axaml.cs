@@ -86,10 +86,10 @@ public partial class MiningView : UserControl
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
   const double WIDTH_DIGITS_DISPLAY = 4;
-  static readonly Point CenterTXPool = new(40.9, 70);
-  static readonly Point FaceTXPool = new(59.4, 70);
-  static readonly Point FaceMiner = new(105.45, 70);
-  static readonly Point CenterMiner = new(127.45, 70);
+  static readonly Point CenterTXPool = new(34.9, 70);
+  static readonly Point FaceTXPool = new(53.4, 70);
+  static readonly Point FaceMiner = new(Flap.LEFT_FUNCTION, 70);
+  static readonly Point CenterMiner = new(Flap.CENTER_FUNCTION, 70);
   static readonly Point CenterDuct = new(169.54, 72.24);
   static readonly Point CenterBottomDigits = new(33.35, 9.5);
   static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
@@ -615,7 +615,7 @@ public partial class MiningView : UserControl
 
   Task FlowThroughWall(Control container, List<Point> route, double speed)
   {
-    double xWall = PanelTXPoolMiner.TranslatePoint(new Point(Flap.RIGHT_LOCKER, 0), ItemsFlights)?.X ?? 0;
+    double xWall = PanelTXPoolMiner.TranslatePoint(new Point(Flap.RIGHT_FUNCTION, 0), ItemsFlights)?.X ?? 0;
 
     container.PropertyChanged += (_, args) =>
     {
