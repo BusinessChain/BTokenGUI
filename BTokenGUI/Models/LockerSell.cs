@@ -100,7 +100,7 @@ public partial class Locker
     [
       GoodSaleBToken,
       .. Wallet.CustomTokens.Accepted.Where(customToken => customToken.Balance > 0).Select(customToken => new GoodSale($"{customToken.Name ?? customToken.ID}, held", customToken.ID, accountMain)),
-      .. Wallet.CustomTokensIssued.AccountsIssuing.Select(account => new GoodSale($"{account.Name}, issued", account.Address, account))
+      .. Wallet.CustomTokensIssued.AccountsIssuing.Select(account => new GoodSale($"{account.Name}, issued", account.IDCustomToken, account))
     ], GoodsSale);
 
     List<AtomicSwap> sales = [.. AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsSale && atomicSwap.State is not (AtomicSwap.StateAtomicSwap.Released or AtomicSwap.StateAtomicSwap.Refunded or AtomicSwap.StateAtomicSwap.Deleted))];

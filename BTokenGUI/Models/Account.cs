@@ -16,6 +16,12 @@ public partial class Wallet
     public partial string Name { get; set; }
 
     [ObservableProperty]
+    public partial string IDCustomToken { get; set; }
+
+    [ObservableProperty]
+    public partial string Contract { get; set; }
+
+    [ObservableProperty]
     public partial string WarningName { get; set; }
 
     internal long ReserveRent { get; private set; }
@@ -33,6 +39,8 @@ public partial class Wallet
     internal void Update(JsonElement balance)
     {
       Balance = balance.GetProperty("balance").GetInt64();
+      IDCustomToken = balance.GetProperty("iDCustomToken").GetString();
+      Contract = CustomTokensIssued.DescribeContract(balance.GetProperty("hashContract").GetString());
       Name = balance.GetProperty("name").GetString();
       RentSweepNext = balance.GetProperty("rentSweepNext").GetInt64();
       ReserveRent = Name != null || balance.GetProperty("customTokens").GetArrayLength() > 0 ? COUNT_SWEEPS_RESERVED * RentSweepNext : 0;

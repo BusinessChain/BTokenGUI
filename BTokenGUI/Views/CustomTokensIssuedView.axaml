@@ -1,6 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:BTokenGUI.ViewModels"
              xmlns:models="using:BTokenGUI.Models"
              xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.CustomTokensIssuedView"
@@ -21,30 +20,27 @@
           <StackPanel Spacing="2">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
               <TextBlock Grid.Column="0" Text="{Binding Name}" />
-              <TextBlock Grid.Column="1" Text="{Binding Address}" TextTrimming="PrefixCharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding IDCustomToken}" TextTrimming="PrefixCharacterEllipsis" />
             </Grid>
+            <TextBlock Text="{Binding Address, StringFormat='Address: {0}'}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Contract, StringFormat='Contract: {0}'}" TextWrapping="Wrap" />
             <TextBlock Classes="Warning" Text="{Binding WarningName}" IsVisible="{Binding WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
           </StackPanel>
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
     <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
-      <ComboBox Grid.Row="0" Grid.Column="0" ItemsSource="{Binding $parent[views:WalletView].((vm:MainViewModel)DataContext).Wallet.Accounts}" SelectedItem="{Binding AccountNew}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-        <ComboBox.ItemTemplate>
-          <DataTemplate x:DataType="models:Wallet+Account">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock Grid.Column="0" Text="{Binding Address}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Grid.Column="1" Text="{Binding Balance}" />
-            </Grid>
-          </DataTemplate>
-        </ComboBox.ItemTemplate>
-      </ComboBox>
-      <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Account" VerticalAlignment="Center" />
-      <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding NameNew}" />
-      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Name" VerticalAlignment="Center" />
-      <Button Grid.Row="1" Grid.Column="2" Content="Create" Command="{Binding CreateCommand}" />
+      <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding NameNew}" />
+      <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Name" VerticalAlignment="Center" />
+      <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding NameFileContract, TargetNullValue='no contract'}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Contract" VerticalAlignment="Center" />
+      <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="6">
+        <Button Content="Choose" Click="ChooseContract" />
+        <Button Content="Remove" Command="{Binding RemoveContractCommand}" IsVisible="{Binding NameFileContract, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
       <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Fee}" />
       <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+      <Button Grid.Row="2" Grid.Column="2" Content="Create" Command="{Binding CreateCommand}" />
     </Grid>
     <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
       <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
@@ -59,7 +55,7 @@
         <Button Content="Release name" Command="{Binding ReleaseCommand}" />
       </StackPanel>
       <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address. Press Delete again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
-      <SelectableTextBlock Text="Releasing makes the name free for anybody. Press Release name again to confirm." IsVisible="{Binding IsReleaseWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+      <SelectableTextBlock Text="Releasing makes the name free for anybody. This custom token can then no longer be minted or deleted, unless the same account creates it again with the same name and contract. Press Release name again to confirm." IsVisible="{Binding IsReleaseWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
       <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
         <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
         <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">

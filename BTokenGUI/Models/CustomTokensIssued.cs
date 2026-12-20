@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -17,11 +20,10 @@ public partial class CustomTokensIssued : FormCustomTokens
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-  public partial Wallet.Account AccountNew { get; set; }
+  public partial string NameNew { get; set; }
 
   [ObservableProperty]
-  [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-  public partial string NameNew { get; set; }
+  public partial string NameFileContract { get; set; }
 
   [ObservableProperty]
   public partial string Address { get; set; }
@@ -44,6 +46,9 @@ public partial class CustomTokensIssued : FormCustomTokens
   public partial bool IsDeletionAtomicSwapWarned { get; set; }
 
   List<AtomicSwap> AtomicSwaps = [];
+  string HashContract = HashContractEmpty;
+
+  static readonly string HashContractEmpty = Convert.ToHexString(SHA256.HashData([]));
 
 
   public CustomTokensIssued(Wallet wallet)
@@ -63,7 +68,7 @@ public partial class CustomTokensIssued : FormCustomTokens
 
   void ShowAtomicSwaps()
   {
-    Locker.PlaceItems(AtomicSwaps.Where(atomicSwap => Selected != null && atomicSwap.IDCustomToken == Selected.Address && !atomicSwap.IsFinished()), AtomicSwapsLocking);
+    Locker.PlaceItems(AtomicSwaps.Where(atomicSwap => Selected != null && atomicSwap.IDCustomToken == Selected.IDCustomToken && !atomicSwap.IsFinished()), AtomicSwapsLocking);
   }
 
   partial void OnSelectedChanged(Wallet.Account value)
@@ -85,13 +90,38 @@ public partial class CustomTokensIssued : FormCustomTokens
 
   bool CanCreate()
   {
-    return AccountNew != null && !string.IsNullOrEmpty(NameNew);
+    return !string.IsNullOrEmpty(NameNew);
   }
 
   [RelayCommand(CanExecute = nameof(CanCreate))]
   async Task Create()
   {
-    await SendTXName(AccountNew.Address, NameNew, isRevocation: false);
+    StateLast = await DescribeResult(async () =>
+    {
+      string state = await SendTX("createTXCustomTokenCreationUnsigned", await Wallet.FindAddressIssuing(), Fee, new Dictionary<string, object> { ["name"] = NameNew, ["hashContract"] = HashContract });
+
+      RemoveContract();
+
+      return state;
+    });
+  }
+
+  internal async Task LoadContract(Stream stream, string nameFile)
+  {
+    HashContract = Convert.ToHexString(await SHA256.HashDataAsync(stream));
+    NameFileContract = nameFile;
+  }
+
+  [RelayCommand]
+  void RemoveContract()
+  {
+    HashContract = HashContractEmpty;
+    NameFileContract = null;
+  }
+
+  internal static string DescribeContract(string hashContract)
+  {
+    return hashContract == HashContractEmpty ? "no contract" : hashContract;
   }
 
   [RelayCommand]
@@ -105,12 +135,7 @@ public partial class CustomTokensIssued : FormCustomTokens
 
     IsReleaseWarned = false;
 
-    await SendTXName(Selected.Address, Selected.Name, isRevocation: true);
-  }
-
-  async Task SendTXName(string addressSource, string name, bool isRevocation)
-  {
-    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenNameUnsigned", addressSource, Fee, new Dictionary<string, object> { ["name"] = name, ["isRevocation"] = isRevocation }));
+    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenAcceptanceUnsigned", Selected.Address, Fee, new Dictionary<string, object> { ["iDCustomToken"] = Selected.IDCustomToken, ["isRevocation"] = true }));
   }
 
   [RelayCommand]
@@ -118,7 +143,7 @@ public partial class CustomTokensIssued : FormCustomTokens
   {
     StateLast = await DescribeResult(() => SendTX("createTXCustomTokenUnsigned", Selected.Address, Fee, new Dictionary<string, object>
     {
-      ["iDCustomToken"] = Selected.Address,
+      ["iDCustomToken"] = Selected.IDCustomToken,
       ["address"] = Address,
       ["amount"] = Amount
     }));
@@ -154,7 +179,7 @@ public partial class CustomTokensIssued : FormCustomTokens
 
   async Task SendTXDeletion(string nameParameter, string value)
   {
-    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenDeletionUnsigned", Selected.Address, Fee, new Dictionary<string, object> { [nameParameter] = value }));
+    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenDeletionUnsigned", Selected.Address, Fee, new Dictionary<string, object> { ["iDCustomToken"] = Selected.IDCustomToken, [nameParameter] = value }));
   }
 
   async Task<string> WarnDeletion()
@@ -168,7 +193,7 @@ public partial class CustomTokensIssued : FormCustomTokens
       return "The balance is unknown while the accounts synchronize.";
 
     long balanceDeletion = balance.GetProperty("customTokens").EnumerateArray()
-      .Where(customToken => customToken.GetProperty("iDCustomToken").GetString() == accountIssuing.Address)
+      .Where(customToken => customToken.GetProperty("iDCustomToken").GetString() == accountIssuing.IDCustomToken)
       .Sum(customToken => customToken.GetProperty("balance").GetInt64());
 
     if (balanceDeletion == 0)

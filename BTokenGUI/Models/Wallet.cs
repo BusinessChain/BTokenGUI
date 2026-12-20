@@ -167,6 +167,30 @@ public partial class Wallet : ObservableObject
     return AddressesChild[0];
   }
 
+  internal async Task<string> FindAddressIssuing()
+  {
+    for (int i = 0; ; i++)
+    {
+      while (i == AddressesChild.Count)
+        if (IndexDerivationNext < CountSegments)
+          DeriveAddressesChild(IndexDerivationNext + 1);
+        else
+          throw new InvalidOperationException("The wallet has no child address left that can create a custom token.");
+
+      JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = AddressesChild[i] });
+
+      if (balance.ValueKind == JsonValueKind.Null)
+        throw new InvalidOperationException("The accounts synchronize. Create the custom token once they are synchronized.");
+
+      if (balance.GetProperty("name").GetString() != null || !balance.GetProperty("canReceive").GetBoolean())
+        continue;
+
+      return balance.GetProperty("balance").GetInt64() > 0
+        ? AddressesChild[i]
+        : throw new InvalidOperationException($"A custom token can only be created from an account that holds BToken. Transfer BToken to the address {AddressesChild[i]} first, then press Create again.");
+    }
+  }
+
   [RelayCommand]
   void Receive()
   {
