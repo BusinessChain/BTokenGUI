@@ -25,6 +25,8 @@ public partial class Blockchain
 
     public Anchor Anchor { get; }
 
+    public AtomicSwap AtomicSwap { get; }
+
     public bool IsCustomToken { get; }
 
     string NameBlockchain;
@@ -43,8 +45,9 @@ public partial class Blockchain
 
     public Chip(AtomicSwap atomicSwap, Block block)
     {
+      AtomicSwap = atomicSwap;
       Hash = atomicSwap.ID;
-      HashBlock = block.Hash;
+      HashBlock = block?.Hash;
       Value = atomicSwap.Value;
       IsCustomToken = atomicSwap.IDCustomToken != null;
       BrushPair = atomicSwap.BrushPair;

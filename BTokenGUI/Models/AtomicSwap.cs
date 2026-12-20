@@ -51,6 +51,9 @@ public partial class AtomicSwap : ObservableObject
   public partial string TextValue { get; private set; }
 
   [ObservableProperty]
+  public partial Logos.Logo Logo { get; private set; }
+
+  [ObservableProperty]
   public partial bool IsPaid { get; private set; }
 
   [ObservableProperty]
@@ -103,7 +106,7 @@ public partial class AtomicSwap : ObservableObject
     BrushPair = Blockchain.Good.CreateBrushPair(ID);
   }
 
-  internal void Update(JsonElement listed, bool isPurchase)
+  internal void Update(JsonElement listed, bool isPurchase, Logos logos)
   {
     Listed = listed;
     IsPurchase = isPurchase;
@@ -118,6 +121,9 @@ public partial class AtomicSwap : ObservableObject
       TextValue = $"{Locker.FormatCoins(Value)} BTK";
     else
       TextValue = $"{Value} {(listed.TryGetProperty("name", out JsonElement name) ? name.GetString() : IDCustomToken)}";
+
+    if (listed.TryGetProperty("hashContract", out JsonElement hashContract))
+      Logo ??= logos.Get(hashContract.GetString());
 
     if (IsPurchase && listed.TryGetProperty("addressReceive", out JsonElement addressReceive))
       AddressReceive = addressReceive.GetString();

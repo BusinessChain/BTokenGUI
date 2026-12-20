@@ -22,6 +22,9 @@ public partial class Wallet
     public partial string Contract { get; set; }
 
     [ObservableProperty]
+    public partial Logos.Logo Logo { get; set; }
+
+    [ObservableProperty]
     public partial string WarningName { get; set; }
 
     internal long ReserveRent { get; private set; }
@@ -36,11 +39,13 @@ public partial class Wallet
       Address = address;
     }
 
-    internal void Update(JsonElement balance)
+    internal void Update(JsonElement balance, Logos logos)
     {
       Balance = balance.GetProperty("balance").GetInt64();
       IDCustomToken = balance.GetProperty("iDCustomToken").GetString();
-      Contract = Mint.DescribeContract(balance.GetProperty("hashContract").GetString());
+      string hashContract = balance.GetProperty("hashContract").GetString();
+      Contract = Mint.DescribeContract(hashContract);
+      Logo = logos.Get(hashContract);
       Name = balance.GetProperty("name").GetString();
       RentSweepNext = balance.GetProperty("rentSweepNext").GetInt64();
       ReserveRent = Name != null || balance.GetProperty("customTokens").GetArrayLength() > 0 ? COUNT_SWEEPS_RESERVED * RentSweepNext : 0;

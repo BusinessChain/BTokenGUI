@@ -38,10 +38,14 @@ public abstract partial class FormCustomTokens : ObservableObject
 
     await using Stream stream = await files[0].OpenReadAsync();
 
-    TakeContract(files[0].Name, Convert.ToHexString(await SHA256.HashDataAsync(stream)));
+    using MemoryStream streamContract = new();
+    await stream.CopyToAsync(streamContract);
+    byte[] contract = streamContract.ToArray();
+
+    TakeContract(files[0].Name, Convert.ToHexString(SHA256.HashData(contract)), Logos.Find(contract));
   }
 
-  protected abstract void TakeContract(string nameFile, string hashContract);
+  protected abstract void TakeContract(string nameFile, string hashContract, Logos.Logo logo);
 
   protected async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters)
   {

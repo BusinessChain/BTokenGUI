@@ -48,7 +48,7 @@ public partial class Locker : ObservableObject
       int heightCreated = atomicSwapJSON.GetProperty("heightCreated").GetInt32();
       AtomicSwap atomicSwap = (isOwn ? AtomicSwaps : AtomicSwapsForeign).FirstOrDefault(atomicSwapListed => atomicSwapListed.ID == iD && atomicSwapListed.HeightCreated == heightCreated) ?? new(atomicSwapJSON, isSale);
 
-      atomicSwap.Update(atomicSwapJSON, isPurchase);
+      atomicSwap.Update(atomicSwapJSON, isPurchase, Wallet.Logos);
 
       if (atomicSwapJSON.TryGetProperty("heightBitcoinReservation", out _))
         IDsReservationSent.Remove(iD);

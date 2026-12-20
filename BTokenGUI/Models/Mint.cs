@@ -25,6 +25,9 @@ public partial class Mint : FormCustomTokens
   public partial string NameFileContract { get; set; }
 
   [ObservableProperty]
+  public partial Logos.Logo LogoContract { get; set; }
+
+  [ObservableProperty]
   public partial string Address { get; set; }
 
   [ObservableProperty]
@@ -110,18 +113,23 @@ public partial class Mint : FormCustomTokens
   {
     StateLast = await DescribeResult(async () =>
     {
-      string state = await SendTX("createTXCustomTokenCreationUnsigned", await Wallet.FindAddressIssuing(), Fee, new Dictionary<string, object> { ["name"] = NameNew, ["hashContract"] = HashContract });
+      string hashContract = HashContract;
+      Logos.Logo logo = LogoContract;
 
+      string state = await SendTX("createTXCustomTokenCreationUnsigned", await Wallet.FindAddressIssuing(), Fee, new Dictionary<string, object> { ["name"] = NameNew, ["hashContract"] = hashContract });
+
+      Wallet.Logos.Store(hashContract, logo);
       RemoveContract();
 
       return state;
     });
   }
 
-  protected override void TakeContract(string nameFile, string hashContract)
+  protected override void TakeContract(string nameFile, string hashContract, Logos.Logo logo)
   {
     HashContract = hashContract;
     NameFileContract = nameFile;
+    LogoContract = logo;
   }
 
   [RelayCommand]
@@ -129,6 +137,7 @@ public partial class Mint : FormCustomTokens
   {
     HashContract = HashContractEmpty;
     NameFileContract = null;
+    LogoContract = null;
   }
 
   internal static string DescribeContract(string hashContract)

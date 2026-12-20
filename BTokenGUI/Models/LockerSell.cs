@@ -45,7 +45,7 @@ public partial class Locker
   public partial string StateSaleLast { get; set; }
 
   [ObservableProperty]
-  public partial List<AtomicSwap> SalesInLocker { get; set; } = [];
+  public partial List<Blockchain.Chip> SalesInLocker { get; set; } = [];
 
 
   bool CanSell()
@@ -105,7 +105,7 @@ public partial class Locker
 
     List<AtomicSwap> sales = [.. AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsSale && atomicSwap.State is not (AtomicSwap.StateAtomicSwap.Released or AtomicSwap.StateAtomicSwap.Refunded or AtomicSwap.StateAtomicSwap.Deleted))];
 
-    if (!sales.SequenceEqual(SalesInLocker))
-      SalesInLocker = sales;
+    if (!sales.SequenceEqual(SalesInLocker.Select(chip => chip.AtomicSwap)))
+      SalesInLocker = [.. sales.Select(atomicSwap => new Blockchain.Chip(atomicSwap, block: null))];
   }
 }

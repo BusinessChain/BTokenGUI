@@ -28,9 +28,10 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:Wallet+Account">
                   <StackPanel Spacing="2">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                      <TextBlock Grid.Column="0" Text="{Binding Name}" />
-                      <TextBlock Grid.Column="1" Text="{Binding IDCustomToken}" TextTrimming="PrefixCharacterEllipsis" />
+                    <Grid ColumnDefinitions="Auto,Auto,*">
+                      <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
+                      <TextBlock Grid.Column="1" Margin="0,0,12,0" Text="{Binding Name}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding IDCustomToken}" TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" />
                     </Grid>
                     <TextBlock Text="{Binding Address, StringFormat='Address: {0}'}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Contract, StringFormat='Contract: {0}'}" TextWrapping="Wrap" />
@@ -42,7 +43,10 @@
             <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
               <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding NameNew}" />
               <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Name" VerticalAlignment="Center" />
-              <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding NameFileContract, TargetNullValue='no contract'}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <Grid Grid.Row="1" Grid.Column="0" ColumnDefinitions="Auto,*">
+                <Image Grid.Column="0" Classes="Logo" Source="{Binding LogoContract.Picture}" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding NameFileContract, TargetNullValue='no contract'}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </Grid>
               <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Contract" VerticalAlignment="Center" />
               <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="6">
                 <Button Content="Choose" Click="ChooseContract" />

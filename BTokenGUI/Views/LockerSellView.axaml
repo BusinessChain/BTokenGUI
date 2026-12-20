@@ -48,14 +48,10 @@
         </ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="models:AtomicSwap">
+        <DataTemplate x:DataType="models:Blockchain+Chip">
           <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
-            <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{Binding BrushPair}" Background="{Binding BrushPair}">
-              <Viewbox Width="6.8" Height="9" ClipToBounds="False" IsVisible="{Binding IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}">
-                <TemplatedControl Theme="{StaticResource ThemeLogoBTokenOneT}" />
-              </Viewbox>
-            </ContentControl>
-            <TextBlock Text="{Binding TextValue}" VerticalAlignment="Center" />
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateChip}" />
+            <TextBlock Text="{Binding AtomicSwap.TextValue}" VerticalAlignment="Center" />
           </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

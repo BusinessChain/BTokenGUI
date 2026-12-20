@@ -91,7 +91,7 @@ public partial class CustomTokens : FormCustomTokens
 
       customToken.Balance = customTokenJSON.GetProperty("balance").GetInt64();
       customToken.IsConfirmed = customTokenJSON.GetProperty("isConfirmed").GetBoolean();
-      customToken.UpdateIssuance(IssuancesStored.FindById(iD), customTokenJSON.TryGetProperty(NAME_FIELD_NAME, out _));
+      customToken.UpdateIssuance(IssuancesStored.FindById(iD), customTokenJSON.TryGetProperty(NAME_FIELD_NAME, out _), Wallet.Logos);
     }
 
     if (accountMain.Balance == 0)
@@ -106,10 +106,17 @@ public partial class CustomTokens : FormCustomTokens
     StateContractLast = null;
   }
 
-  protected override void TakeContract(string nameFile, string hashContract)
+  protected override void TakeContract(string nameFile, string hashContract, Logos.Logo logo)
   {
-    if (Selected != null)
-      StateContractLast = $"The file {nameFile} is {(hashContract == Selected.Contract ? "" : "not ")}the contract of the custom token {Selected.Name ?? Selected.ID}.";
+    if (Selected == null)
+      return;
+
+    bool isContract = hashContract == Selected.Contract;
+
+    if (isContract)
+      Wallet.Logos.Store(hashContract, logo);
+
+    StateContractLast = $"The file {nameFile} is {(isContract ? "" : "not ")}the contract of the custom token {Selected.Name ?? Selected.ID}.";
   }
 
   bool CanAccept()
@@ -195,6 +202,9 @@ public partial class CustomTokens : FormCustomTokens
     public partial bool IsContractCheckable { get; set; }
 
     [ObservableProperty]
+    public partial Logos.Logo Logo { get; set; }
+
+    [ObservableProperty]
     public partial string AddressIssuing { get; set; }
 
 
@@ -203,7 +213,7 @@ public partial class CustomTokens : FormCustomTokens
       ID = iD;
     }
 
-    internal void UpdateIssuance(BsonDocument issuance, bool isIssued)
+    internal void UpdateIssuance(BsonDocument issuance, bool isIssued, Logos logos)
     {
       if (issuance == null)
       {
@@ -217,6 +227,7 @@ public partial class CustomTokens : FormCustomTokens
       Name = isIssued ? name : $"{name}, issuer expired";
       Contract = Mint.DescribeContract(hashContract);
       IsContractCheckable = Contract == hashContract;
+      Logo = logos.Get(hashContract);
       AddressIssuing = issuance[NAME_FIELD_ADDRESS].AsString;
     }
   }

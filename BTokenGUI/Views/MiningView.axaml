@@ -233,7 +233,6 @@
     <Transitions x:Key="TransitionsRing">
       <DoubleTransition Property="{x:Static Visual.OpacityProperty}" Duration="0:0:0.4" />
     </Transitions>
-    <SolidColorBrush x:Key="BrushBitcoin" Color="#F7931A" />
     <SolidColorBrush x:Key="BrushLaser" Color="#FF8C28" />
     <SolidColorBrush x:Key="BrushAluminum" Color="#4A525C" />
     <LinearGradientBrush x:Key="BrushGlass" StartPoint="100%,0%" EndPoint="0%,0%">
@@ -1146,26 +1145,6 @@
         <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{Binding BrushPair}" Background="{Binding BrushPair}" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Path Width="7.2" Height="8.5" Stretch="Uniform" Data="M50,0 A12,12 0 0 0 44.5,22.67 Q44.5,26 40.5,26 L35.5,26 C33.8,26 33.8,22.5 32,22.5 L27.5,22.5 Q25.5,22.5 25.5,24.5 L25.5,35 Q25.5,37 27.5,37 L32,37 C33.8,37 33.8,33.5 35.5,33.5 L42,33.5 Q44.5,33.5 44.5,36 L44,74 Q44,80.56 39,78.51 A44,44 0 0 1 23,67.24 L27,67.8 L13.5,51.5 L10.5,74 L15.6,70.65 A43.2,43.2 0 0 0 41.5,93.6 Q44.6,94.6 50,100 Q55.4,94.6 58.5,93.6 A43.2,43.2 0 0 0 84.4,70.65 L89.5,74 L86.5,51.5 L73,67.8 L77,67.24 A44,44 0 0 1 61,78.51 Q56,80.56 56,74 L55.5,36 Q55.5,33.5 58,33.5 L64.5,33.5 C66.2,33.5 66.2,37 68,37 L72.5,37 Q74.5,37 74.5,35 L74.5,24.5 Q74.5,22.5 72.5,22.5 L68,22.5 C66.2,22.5 66.2,26 64.5,26 L59.5,26 Q55.5,26 55.5,22.67 A12,12 0 0 0 50,0Z M50,5.8 A6.2,6.2 0 1 1 50,18.2 A6.2,6.2 0 1 1 50,5.8 Z" Fill="#FFF6DC" />
         </ContentControl>
-      </Panel>
-    </DataTemplate>
-    <DataTemplate x:Key="TemplateChip" x:DataType="models:Blockchain+Chip">
-      <Panel Width="32" Height="32" Classes.flying="{Binding IsFlying}" Classes.exploding="{Binding IsExploding}" RenderTransformOrigin="50%,50%">
-        <Panel.RenderTransform>
-          <ScaleTransform />
-        </Panel.RenderTransform>
-        <ContentControl Theme="{StaticResource ThemeChip}" BorderBrush="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" Background="{Binding BrushPair, TargetNullValue={StaticResource BrushBitcoin}}" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Panel>
-            <Path Data="{StaticResource GeometryLogoBitcoin}" Width="6.8" Height="9" Stretch="Uniform" Fill="White" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNull}}" />
-            <Viewbox Width="6.8" Height="9" ClipToBounds="False" IsVisible="{Binding BrushPair, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <TemplatedControl Theme="{StaticResource ThemeLogoBTokenOneT}" IsVisible="{Binding !IsCustomToken}" />
-            </Viewbox>
-          </Panel>
-        </ContentControl>
-        <Path Classes="flash" Data="M10,10 L22,10 L22,22 L10,22 Z" Fill="White" Opacity="0">
-          <Path.Effect>
-            <BlurEffect Radius="6" />
-          </Path.Effect>
-        </Path>
       </Panel>
     </DataTemplate>
     <DataTemplate x:Key="TemplateNeutron" x:DataType="models:Blockchain+Neutron">

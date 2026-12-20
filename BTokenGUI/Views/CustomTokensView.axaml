@@ -9,10 +9,11 @@
     <ListBox ItemsSource="{Binding Accepted}" SelectedItem="{Binding Selected}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="models:CustomTokens+CustomToken">
-          <Grid ColumnDefinitions="Auto,*,Auto">
-            <TextBlock Grid.Column="0" Margin="0,0,12,0" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <TextBlock Grid.Column="1" Text="{Binding ID}" TextTrimming="PrefixCharacterEllipsis" />
-            <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Balance}" />
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+            <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
+            <TextBlock Grid.Column="1" Margin="0,0,12,0" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{Binding ID}" TextTrimming="PrefixCharacterEllipsis" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="3" Margin="12,0,0,0" Text="{Binding Balance}" VerticalAlignment="Center" />
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>

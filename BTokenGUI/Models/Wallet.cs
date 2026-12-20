@@ -22,6 +22,8 @@ public partial class Wallet : ObservableObject
 
   public CustomTokens CustomTokens { get; }
 
+  internal Logos Logos { get; }
+
   public Mint Mint { get; set; }
 
   [ObservableProperty]
@@ -106,6 +108,7 @@ public partial class Wallet : ObservableObject
     TXsStored = liteDatabase.GetCollection<BsonDocument>("transactions");
     StateStored = liteDatabase.GetCollection<BsonDocument>("state");
     CustomTokens = new(this, liteDatabase);
+    Logos = new(liteDatabase);
 
     DeriveAddressesChild((uint)(StateStored.FindById(ID_INDEX_DERIVATION_NEXT)?[NAME_FIELD_VALUE].AsInt32 ?? 1));
 
@@ -537,7 +540,7 @@ public partial class Wallet : ObservableObject
           Accounts.Add(account);
         }
 
-        account.Update(balance);
+        account.Update(balance, Logos);
 
         if (address == GetAddressMain())
           CustomTokens.Update(balance.GetProperty("customTokens"), account);
