@@ -485,7 +485,7 @@ public partial class Wallet : ObservableObject
     StateStored.Delete(ID_RESTORE_PENDING);
   }
 
-  internal async Task UpdateBalance(JsonElement atomicSwapsJSON)
+  internal async Task UpdateBalance(JsonElement atomicSwapsJSON, int heightTip)
   {
     if (StateStored.FindById(ID_RESTORE_PENDING) != null)
       await RestoreAddressesChild().ConfigureAwait(false);
@@ -543,7 +543,10 @@ public partial class Wallet : ObservableObject
         account.Update(balance, Logos);
 
         if (address == GetAddressMain())
+        {
           CustomTokens.Update(balance.GetProperty("customTokens"), account);
+          CustomTokens.UpdateDeletions(balance.GetProperty("deletions"), address, heightTip);
+        }
       }
 
       Mint.Update();

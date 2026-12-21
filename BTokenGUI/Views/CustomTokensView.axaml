@@ -45,6 +45,26 @@
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
+    <StackPanel Spacing="6" IsVisible="{Binding Deletions.Count}">
+      <SelectableTextBlock Text="Deleted by the issuer" FontWeight="SemiBold" />
+      <ItemsControl ItemsSource="{Binding Deletions}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:CustomTokens+Deletion">
+            <StackPanel Spacing="2" Margin="12,0,12,6">
+              <SelectableTextBlock TextWrapping="Wrap">
+                <SelectableTextBlock.Text>
+                  <MultiBinding StringFormat="{}{0} {1}">
+                    <Binding Path="Amount" />
+                    <Binding Path="Name" />
+                  </MultiBinding>
+                </SelectableTextBlock.Text>
+              </SelectableTextBlock>
+              <SelectableTextBlock Text="{Binding Reason, TargetNullValue='no reason given'}" TextWrapping="Wrap" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
     <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
       <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding NameOrID}" />
       <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Name or ID" VerticalAlignment="Center" />

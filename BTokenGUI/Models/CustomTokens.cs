@@ -16,6 +16,9 @@ public partial class CustomTokens : FormCustomTokens
   public ObservableCollection<CustomToken> Accepted { get; } = [];
 
   [ObservableProperty]
+  public partial List<Deletion> Deletions { get; set; } = [];
+
+  [ObservableProperty]
   public partial CustomToken Selected { get; set; }
 
   [ObservableProperty]
@@ -38,16 +41,22 @@ public partial class CustomTokens : FormCustomTokens
   public partial string StateContractLast { get; set; }
 
   ILiteCollection<BsonDocument> IssuancesStored;
+  ILiteCollection<BsonDocument> DeletionsStored;
 
   const string NAME_FIELD_NAME = "name";
   const string NAME_FIELD_HASH_CONTRACT = "hashContract";
   const string NAME_FIELD_ADDRESS = "address";
+  const string NAME_FIELD_HEIGHT = "height";
+  const string NAME_FIELD_AMOUNT = "amount";
+  const string NAME_FIELD_REASON = "reason";
+  const int COUNT_BLOCKS_DELETION_FINAL = 100;
 
 
   public CustomTokens(Wallet wallet, LiteDatabase liteDatabase)
     : base(wallet)
   {
     IssuancesStored = liteDatabase.GetCollection<BsonDocument>("issuances");
+    DeletionsStored = liteDatabase.GetCollection<BsonDocument>("deletions");
   }
 
   internal async Task StoreIssuances(JsonElement customTokens)
@@ -98,6 +107,43 @@ public partial class CustomTokens : FormCustomTokens
       WarningRent = "The main address needs BToken before it can accept a custom token.";
     else
       WarningRent = Accepted.Count == 0 ? null : accountMain.CreateWarningRent("the main address", "the custom tokens are");
+  }
+
+  internal void UpdateDeletions(JsonElement deletionsJSON, string addressMain, int heightTip)
+  {
+    List<BsonDocument> deletions = DeletionsStored.Find(Query.EQ(NAME_FIELD_ADDRESS, addressMain)).ToList();
+
+    foreach (JsonElement deletionJSON in deletionsJSON.EnumerateArray())
+    {
+      string iD = deletionJSON.GetProperty("iDCustomToken").GetString();
+      int height = deletionJSON.GetProperty(NAME_FIELD_HEIGHT).GetInt32();
+
+      if (deletions.Any(d => d["iDCustomToken"].AsString == iD && d[NAME_FIELD_HEIGHT].AsInt32 == height))
+        continue;
+
+      BsonDocument deletion = new()
+      {
+        [NAME_FIELD_ADDRESS] = addressMain,
+        ["iDCustomToken"] = iD,
+        [NAME_FIELD_HEIGHT] = height,
+        [NAME_FIELD_AMOUNT] = deletionJSON.GetProperty(NAME_FIELD_AMOUNT).GetInt64(),
+        [NAME_FIELD_REASON] = deletionJSON.GetProperty(NAME_FIELD_REASON).GetString(),
+        [NAME_FIELD_NAME] = deletionJSON.TryGetProperty(NAME_FIELD_NAME, out JsonElement name) ? name.GetString() : IssuancesStored.FindById(iD)?[NAME_FIELD_NAME].AsString ?? iD
+      };
+
+      deletions.Add(deletion);
+
+      if (heightTip - height >= COUNT_BLOCKS_DELETION_FINAL)
+        DeletionsStored.Insert(deletion);
+    }
+
+    List<Deletion> deletionsNewestFirst = deletions
+      .OrderByDescending(d => d[NAME_FIELD_HEIGHT].AsInt32)
+      .Select(d => new Deletion(d[NAME_FIELD_AMOUNT].AsInt64, d[NAME_FIELD_NAME].AsString, d[NAME_FIELD_REASON].AsString))
+      .ToList();
+
+    if (!deletionsNewestFirst.SequenceEqual(Deletions))
+      Deletions = deletionsNewestFirst;
   }
 
   partial void OnSelectedChanged(CustomToken value)
@@ -182,6 +228,8 @@ public partial class CustomTokens : FormCustomTokens
 
     return customToken.GetProperty("iDCustomToken").GetString();
   }
+
+  public record Deletion(long Amount, string Name, string Reason);
 
   public partial class CustomToken : ObservableObject
   {
