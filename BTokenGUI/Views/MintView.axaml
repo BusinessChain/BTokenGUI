@@ -7,7 +7,7 @@
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding Mint}" x:DataType="models:Mint" IsVisible="{Binding IsFormMintOpen}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding !IsFormCreationOpen}">
       <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="16">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="Mint" FontWeight="Bold" VerticalAlignment="Center" />
@@ -15,31 +15,38 @@
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel Spacing="6">
-            <SelectableTextBlock Text="Issued tokens" FontWeight="Bold" Margin="0,0,0,4" />
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+              <SelectableTextBlock Grid.Column="0" Text="Created tokens" FontWeight="Bold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="Create New" Command="{Binding OpenFormCreationCommand}" />
+            </Grid>
             <ListBox Classes="Unfolding" SelectionMode="Single,Toggle" ItemsSource="{Binding AccountsIssuing}" SelectedItem="{Binding Selected}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:Wallet+Account">
                   <StackPanel>
                     <Border Classes="Row">
-                      <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                         <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
                         <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <Path Grid.Column="2" Classes="Unfold" />
+                        <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Circulation, StringFormat='{}{0} in circulation'}" IsVisible="{Binding IsCustomTokenConfirmed}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="unconfirmed" IsVisible="{Binding !IsCustomTokenConfirmed}" Foreground="#AC7045" VerticalAlignment="Center" />
+                        <Path Grid.Column="3" Classes="Unfold" />
                       </Grid>
                     </Border>
                     <StackPanel Classes="Unfolded" PointerPressed="KeepUnfolded" PointerReleased="KeepUnfolded" DataContext="{Binding $parent[ListBox].DataContext}" x:DataType="models:Mint">
-                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
                         <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.IDCustomToken}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="ID" VerticalAlignment="Center" />
                         <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Selected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Issuing account" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="2" Grid.Column="0" Text="{Binding Selected.Contract}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Contract" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
-                        <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding Address}" />
-                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="5" Grid.Column="0" Text="{Binding Amount}" />
-                        <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="Amount to mint" VerticalAlignment="Center" />
+                        <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+                        <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Address}" />
+                        <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding Amount}" />
+                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Amount to mint" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="5" Grid.Column="0" Text="{Binding Fee}" />
+                        <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding ReasonDeletion}" MaxLength="80" />
+                        <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Reason for deletion" VerticalAlignment="Center" />
                       </Grid>
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <Button Content="Mint" Command="{Binding MintCustomTokensCommand}" />
@@ -79,26 +86,11 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
-              <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding NameNew}" />
-              <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Name" VerticalAlignment="Center" />
-              <Grid Grid.Row="1" Grid.Column="0" ColumnDefinitions="Auto,*">
-                <Image Grid.Column="0" Classes="Logo" Source="{Binding LogoContract.Picture}" />
-                <SelectableTextBlock Grid.Column="1" Text="{Binding NameFileContract, TargetNullValue='no contract'}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-              </Grid>
-              <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Contract" VerticalAlignment="Center" />
-              <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                <Button Content="Choose" Click="ChooseContract" />
-                <Button Content="Remove" Command="{Binding RemoveContractCommand}" IsVisible="{Binding NameFileContract, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              </StackPanel>
-              <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Fee}" />
-              <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
-              <Button Grid.Row="2" Grid.Column="2" Content="Create" Command="{Binding CreateCommand}" />
-            </Grid>
             <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />
           </StackPanel>
         </ScrollViewer>
       </Grid>
     </Border>
+    <views:MintCreationView IsVisible="{Binding IsFormCreationOpen}" />
   </Grid>
 </UserControl>

@@ -19,7 +19,10 @@ public partial class Wallet
     public partial string IDCustomToken { get; set; }
 
     [ObservableProperty]
-    public partial string Contract { get; set; }
+    public partial decimal Circulation { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsCustomTokenConfirmed { get; set; }
 
     [ObservableProperty]
     public partial Logos.Logo Logo { get; set; }
@@ -43,10 +46,10 @@ public partial class Wallet
     {
       Balance = balance.GetProperty("balance").GetInt64();
       IDCustomToken = balance.GetProperty("iDCustomToken").GetString();
-      string hashContract = balance.GetProperty("hashContract").GetString();
-      Contract = Mint.DescribeContract(hashContract);
-      Logo = logos.Get(hashContract);
+      Logo = logos.Get(balance.GetProperty("hashContract").GetString());
       Name = balance.GetProperty("name").GetString();
+      Circulation = Name == null ? 0 : balance.GetProperty("circulation").GetDecimal();
+      IsCustomTokenConfirmed = Name != null && balance.GetProperty("isCustomTokenConfirmed").GetBoolean();
       RentSweepNext = balance.GetProperty("rentSweepNext").GetInt64();
       ReserveRent = Name != null || balance.GetProperty("customTokens").GetArrayLength() > 0 ? COUNT_SWEEPS_RESERVED * RentSweepNext : 0;
       WarningName = Name == null ? null : CreateWarningRent("this account", "the name is");

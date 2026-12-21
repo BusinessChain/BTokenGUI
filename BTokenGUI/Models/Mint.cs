@@ -33,10 +33,16 @@ public partial class Mint : FormCustomTokens
   public partial Logos.Logo LogoContract { get; set; }
 
   [ObservableProperty]
+  public partial long FeeCreation { get; set; }
+
+  [ObservableProperty]
   public partial string Address { get; set; }
 
   [ObservableProperty]
   public partial long Amount { get; set; }
+
+  [ObservableProperty]
+  public partial string ReasonDeletion { get; set; }
 
   [ObservableProperty]
   public partial long BalanceDeletionWarned { get; set; }
@@ -51,6 +57,9 @@ public partial class Mint : FormCustomTokens
 
   [ObservableProperty]
   public partial bool IsFormMintOpen { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsFormCreationOpen { get; set; }
 
   [ObservableProperty]
   public partial Coin CoinStruck { get; set; }
@@ -77,6 +86,19 @@ public partial class Mint : FormCustomTokens
   void CloseFormMint()
   {
     IsFormMintOpen = false;
+  }
+
+  [RelayCommand]
+  void OpenFormCreation()
+  {
+    StateLast = null;
+    IsFormCreationOpen = true;
+  }
+
+  [RelayCommand]
+  void CloseFormCreation()
+  {
+    IsFormCreationOpen = false;
   }
 
   internal void Update()
@@ -124,10 +146,14 @@ public partial class Mint : FormCustomTokens
       string hashContract = HashContract;
       Logos.Logo logo = LogoContract;
 
-      string state = await SendTX("createTXCustomTokenCreationUnsigned", await Wallet.FindAddressIssuing(), Fee, new Dictionary<string, object> { ["name"] = NameNew, ["hashContract"] = hashContract });
+      string state = await SendTX("createTXCustomTokenCreationUnsigned", await Wallet.FindAddressIssuing(), FeeCreation, new Dictionary<string, object> { ["name"] = NameNew, ["hashContract"] = hashContract });
 
       Wallet.Logos.Store(hashContract, logo);
+
+      NameNew = null;
+      FeeCreation = 0;
       RemoveContract();
+      IsFormCreationOpen = false;
 
       return state;
     });
@@ -204,7 +230,19 @@ public partial class Mint : FormCustomTokens
 
   async Task SendTXDeletion(string nameParameter, string value)
   {
-    StateLast = await DescribeResult(() => SendTX("createTXCustomTokenDeletionUnsigned", Selected.Address, Fee, new Dictionary<string, object> { ["iDCustomToken"] = Selected.IDCustomToken, [nameParameter] = value }));
+    StateLast = await DescribeResult(async () =>
+    {
+      Dictionary<string, object> parameters = new() { ["iDCustomToken"] = Selected.IDCustomToken, [nameParameter] = value };
+
+      if (!string.IsNullOrWhiteSpace(ReasonDeletion))
+        parameters["reason"] = ReasonDeletion;
+
+      string state = await SendTX("createTXCustomTokenDeletionUnsigned", Selected.Address, Fee, parameters);
+
+      ReasonDeletion = null;
+
+      return state;
+    });
   }
 
   async Task<string> WarnDeletion()
