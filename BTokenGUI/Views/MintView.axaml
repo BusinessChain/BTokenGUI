@@ -41,44 +41,56 @@
                         <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
                         <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Address}" />
                         <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding Amount}" />
-                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Amount to mint" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="5" Grid.Column="0" Text="{Binding Fee}" />
-                        <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding ReasonDeletion}" MaxLength="80" />
-                        <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Reason for deletion" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding Fee}" />
+                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+                        <TabStrip Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2">
+                          <TabStrip.Styles>
+                            <Style Selector="TabStripItem">
+                              <Setter Property="FontSize" Value="14" />
+                              <Setter Property="MinHeight" Value="32" />
+                              <Setter Property="Padding" Value="0" />
+                              <Setter Property="Margin" Value="0,0,16,0" />
+                            </Style>
+                          </TabStrip.Styles>
+                          <TabStripItem x:Name="TabMint" Content="Mint" />
+                          <TabStripItem x:Name="TabDelete" Content="Delete" />
+                        </TabStrip>
+                        <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding Amount}" IsVisible="{Binding #TabMint.IsSelected}" />
+                        <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Amount" IsVisible="{Binding #TabMint.IsSelected}" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding ReasonDeletion}" MaxLength="80" IsVisible="{Binding #TabDelete.IsSelected}" />
+                        <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Reason" IsVisible="{Binding #TabDelete.IsSelected}" VerticalAlignment="Center" />
                       </Grid>
-                      <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Button Content="Mint" Command="{Binding MintCustomTokensCommand}" />
-                        <Button Content="Delete" Command="{Binding DeleteCommand}" />
-                      </StackPanel>
-                      <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address. Press Delete again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
-                      <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
-                        <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
-                        <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">
-                          <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:AtomicSwap">
-                              <StackPanel Spacing="2">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                  <TextBlock Grid.Column="0" TextWrapping="Wrap">
-                                    <TextBlock.Text>
-                                      <MultiBinding StringFormat="{}{0} for {1} BTC">
-                                        <Binding Path="TextValue" />
-                                        <Binding Path="AmountBitcoin" Converter="{x:Static views:LockerView.ConverterCoins}" />
-                                      </MultiBinding>
-                                    </TextBlock.Text>
-                                  </TextBlock>
-                                  <TextBlock Grid.Column="1" Text="paid" IsVisible="{Binding IsPaid}" />
-                                  <TextBlock Grid.Column="1" Text="not paid" IsVisible="{Binding !IsPaid}" />
-                                </Grid>
-                                <TextBlock Text="{Binding Address, StringFormat='Seller: {0}'}" TextTrimming="CharacterEllipsis" />
-                              </StackPanel>
-                            </DataTemplate>
-                          </ListBox.ItemTemplate>
-                        </ListBox>
-                        <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
-                          <Button Content="Delete from atomic swap" Command="{Binding DeleteAtomicSwapCommand}" />
-                          <SelectableTextBlock Text="Deleting destroys the custom tokens locked in this atomic swap, even if the buyer has paid. Press Delete from atomic swap again to confirm." IsVisible="{Binding IsDeletionAtomicSwapWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+                      <Button Content="Go" Command="{Binding MintCustomTokensCommand}" IsVisible="{Binding #TabMint.IsSelected}" />
+                      <StackPanel Spacing="6" IsVisible="{Binding #TabDelete.IsSelected}">
+                        <Button Content="Go" Command="{Binding DeleteCommand}" />
+                        <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address. Press Go again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+                        <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
+                          <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
+                          <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">
+                            <ListBox.ItemTemplate>
+                              <DataTemplate x:DataType="models:AtomicSwap">
+                                <StackPanel Spacing="2">
+                                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <TextBlock Grid.Column="0" TextWrapping="Wrap">
+                                      <TextBlock.Text>
+                                        <MultiBinding StringFormat="{}{0} for {1} BTC">
+                                          <Binding Path="TextValue" />
+                                          <Binding Path="AmountBitcoin" Converter="{x:Static views:LockerView.ConverterCoins}" />
+                                        </MultiBinding>
+                                      </TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="1" Text="paid" IsVisible="{Binding IsPaid}" />
+                                    <TextBlock Grid.Column="1" Text="not paid" IsVisible="{Binding !IsPaid}" />
+                                  </Grid>
+                                  <TextBlock Text="{Binding Address, StringFormat='Seller: {0}'}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                              </DataTemplate>
+                            </ListBox.ItemTemplate>
+                          </ListBox>
+                          <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Button Content="Delete from atomic swap" Command="{Binding DeleteAtomicSwapCommand}" />
+                            <SelectableTextBlock Text="Deleting destroys the custom tokens locked in this atomic swap, even if the buyer has paid. Press Delete from atomic swap again to confirm." IsVisible="{Binding IsDeletionAtomicSwapWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+                          </StackPanel>
                         </StackPanel>
                       </StackPanel>
                     </StackPanel>
