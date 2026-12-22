@@ -99,6 +99,13 @@
         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateFlyoutAnchor}" Margin="8" />
       </Border>
     </DataTemplate>
+    <DataTemplate x:Key="TemplateOffer" x:DataType="models:FormCustomTokens+Offer">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2" ColumnSpacing="12" Margin="0,0,0,6">
+        <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Amount}" TextWrapping="Wrap" />
+        <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Address, StringFormat='Receiver: {0}'}" TextWrapping="Wrap" />
+        <Button Grid.Row="0" Grid.Column="1" Grid.RowSpan="2" Content="Retract" Command="{Binding $parent[ItemsControl].((models:FormCustomTokens)DataContext).RetractCommand}" CommandParameter="{Binding}" />
+      </Grid>
+    </DataTemplate>
     <Flyout x:Key="FlyoutBlock" Opening="OpenFlyoutBlock">
       <ScrollViewer MaxHeight="600" x:DataType="models:Blockchain+Block">
         <StackPanel Spacing="12" MaxWidth="420">

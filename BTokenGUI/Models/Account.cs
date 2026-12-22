@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -32,6 +33,8 @@ public partial class Wallet
 
     internal long ReserveRent { get; private set; }
 
+    internal List<FormCustomTokens.Offer> Offers { get; private set; }
+
     long RentSweepNext;
 
     const int COUNT_SWEEPS_RESERVED = 6;
@@ -51,7 +54,8 @@ public partial class Wallet
       Circulation = Name == null ? 0 : balance.GetProperty("circulation").GetDecimal();
       IsCustomTokenConfirmed = Name != null && balance.GetProperty("isCustomTokenConfirmed").GetBoolean();
       RentSweepNext = balance.GetProperty("rentSweepNext").GetInt64();
-      ReserveRent = Name != null || balance.GetProperty("customTokens").GetArrayLength() > 0 ? COUNT_SWEEPS_RESERVED * RentSweepNext : 0;
+      Offers = FormCustomTokens.ReadOffers(balance.GetProperty("offers"), logos);
+      ReserveRent = Name != null || balance.GetProperty("customTokens").GetArrayLength() > 0 || Offers.Count > 0 ? COUNT_SWEEPS_RESERVED * RentSweepNext : 0;
       WarningName = Name == null ? null : CreateWarningRent("this account", "the name is");
     }
 

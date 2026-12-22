@@ -45,7 +45,7 @@ public partial class Mint : FormCustomTokens
   public partial string ReasonDeletion { get; set; }
 
   [ObservableProperty]
-  public partial long BalanceDeletionWarned { get; set; }
+  public partial decimal BalanceDeletionWarned { get; set; }
 
   public ObservableCollection<AtomicSwap> AtomicSwapsLocking { get; } = [];
 
@@ -104,6 +104,12 @@ public partial class Mint : FormCustomTokens
   internal void Update()
   {
     Locker.PlaceItems(Wallet.Accounts.Where(account => account.Name != null), AccountsIssuing);
+    ShowOffers();
+  }
+
+  void ShowOffers()
+  {
+    Locker.PlaceItems(Selected == null ? [] : Selected.Offers.Where(offer => offer.IDCustomToken == Selected.IDCustomToken), Offers);
   }
 
   internal void UpdateAtomicSwaps(List<AtomicSwap> atomicSwaps)
@@ -120,6 +126,7 @@ public partial class Mint : FormCustomTokens
   partial void OnSelectedChanged(Wallet.Account value)
   {
     BalanceDeletionWarned = 0;
+    ShowOffers();
     ShowAtomicSwaps();
   }
 
@@ -179,6 +186,11 @@ public partial class Mint : FormCustomTokens
     return hashContract == HashContractEmpty ? "no contract" : hashContract;
   }
 
+  protected override string GetAddressSource()
+  {
+    return Selected.Address;
+  }
+
   [RelayCommand]
   async Task MintCustomTokens()
   {
@@ -186,12 +198,7 @@ public partial class Mint : FormCustomTokens
     {
       Logos.Logo logo = Selected.Logo;
 
-      string state = await SendTX("createTXCustomTokenUnsigned", Selected.Address, Fee, new Dictionary<string, object>
-      {
-        ["iDCustomToken"] = Selected.IDCustomToken,
-        ["address"] = Address,
-        ["amount"] = Amount
-      });
+      string state = await SendCustomTokens(Selected.IDCustomToken, Address, Amount);
 
       CoinStruck = new(logo);
       IsFormMintOpen = false;
@@ -255,9 +262,12 @@ public partial class Mint : FormCustomTokens
     if (balance.ValueKind == JsonValueKind.Null)
       return "The balance is unknown while the accounts synchronize.";
 
-    long balanceDeletion = balance.GetProperty("customTokens").EnumerateArray()
+    decimal balanceDeletion = balance.GetProperty("customTokens").EnumerateArray()
       .Where(customToken => customToken.GetProperty("iDCustomToken").GetString() == accountIssuing.IDCustomToken)
-      .Sum(customToken => customToken.GetProperty("balance").GetInt64());
+      .Sum(customToken => customToken.GetProperty("balance").GetDecimal())
+      + ReadOffers(balance.GetProperty("offers"), Wallet.Logos)
+      .Where(offer => offer.IDCustomToken == accountIssuing.IDCustomToken)
+      .Sum(offer => (decimal)offer.Amount);
 
     if (balanceDeletion == 0)
       return $"The address {address} does not hold the custom token {accountIssuing.Name}.";

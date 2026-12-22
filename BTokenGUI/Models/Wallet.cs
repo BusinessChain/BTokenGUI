@@ -544,7 +544,7 @@ public partial class Wallet : ObservableObject
 
         if (address == GetAddressMain())
         {
-          CustomTokens.Update(balance.GetProperty("customTokens"), account);
+          CustomTokens.Update(balance, account);
           CustomTokens.UpdateDeletions(balance.GetProperty("deletions"), address, heightTip);
         }
       }

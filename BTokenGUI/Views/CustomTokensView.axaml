@@ -6,6 +6,29 @@
   <StackPanel Spacing="6">
     <SelectableTextBlock Text="Custom tokens" FontWeight="Bold" Margin="0,10,0,4" />
     <SelectableTextBlock Text="{Binding WarningRent}" IsVisible="{Binding WarningRent, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+    <StackPanel Spacing="6" IsVisible="{Binding OffersReceived.Count}">
+      <SelectableTextBlock Text="Offered to you" FontWeight="SemiBold" />
+      <ItemsControl ItemsSource="{Binding OffersReceived}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:FormCustomTokens+Offer">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="2" Margin="12,0,12,6">
+              <Image Grid.Row="0" Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
+              <SelectableTextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" TextWrapping="Wrap" VerticalAlignment="Center">
+                <SelectableTextBlock.Text>
+                  <MultiBinding StringFormat="{}{0} {1}">
+                    <Binding Path="Name" />
+                    <Binding Path="IDCustomToken" />
+                  </MultiBinding>
+                </SelectableTextBlock.Text>
+              </SelectableTextBlock>
+              <SelectableTextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Amount}" TextWrapping="Wrap" />
+              <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Address, StringFormat='Sender: {0}'}" TextWrapping="Wrap" />
+              <Button Grid.Row="1" Grid.Column="2" Grid.RowSpan="2" Margin="12,0,0,0" Content="Accept" Command="{Binding $parent[ItemsControl].((models:CustomTokens)DataContext).AcceptOfferCommand}" CommandParameter="{Binding}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
     <ListBox Classes="Unfolding" SelectionMode="Single,Toggle" ItemsSource="{Binding Accepted}" SelectedItem="{Binding Selected}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="models:CustomTokens+CustomToken">
@@ -45,6 +68,23 @@
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
+    <StackPanel Spacing="6" IsVisible="{Binding Offers.Count}">
+      <SelectableTextBlock Text="Offered to others" FontWeight="SemiBold" />
+      <ItemsControl ItemsSource="{Binding Offers}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:FormCustomTokens+Offer">
+            <StackPanel Spacing="2" Margin="12,0">
+              <Grid ColumnDefinitions="Auto,*">
+                <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Name}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding IDCustomToken}" IsVisible="{Binding Name, Converter={x:Static ObjectConverters.IsNull}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </Grid>
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateOffer}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
     <StackPanel Spacing="6" IsVisible="{Binding Deletions.Count}">
       <SelectableTextBlock Text="Deleted by the issuer" FontWeight="SemiBold" />
       <ItemsControl ItemsSource="{Binding Deletions}">

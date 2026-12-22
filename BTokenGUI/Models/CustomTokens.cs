@@ -15,6 +15,8 @@ public partial class CustomTokens : FormCustomTokens
 {
   public ObservableCollection<CustomToken> Accepted { get; } = [];
 
+  public ObservableCollection<Offer> OffersReceived { get; } = [];
+
   [ObservableProperty]
   public partial List<Deletion> Deletions { get; set; } = [];
 
@@ -81,9 +83,9 @@ public partial class CustomTokens : FormCustomTokens
     }
   }
 
-  internal void Update(JsonElement customTokens, Wallet.Account accountMain)
+  internal void Update(JsonElement balance, Wallet.Account accountMain)
   {
-    List<JsonElement> customTokensJSON = customTokens.EnumerateArray().ToList();
+    List<JsonElement> customTokensJSON = balance.GetProperty("customTokens").EnumerateArray().ToList();
 
     foreach (CustomToken customToken in Accepted.Where(customToken => !customTokensJSON.Any(c => c.GetProperty("iDCustomToken").GetString() == customToken.ID)).ToList())
       Accepted.Remove(customToken);
@@ -103,10 +105,13 @@ public partial class CustomTokens : FormCustomTokens
       customToken.UpdateIssuance(IssuancesStored.FindById(iD), customTokenJSON.TryGetProperty(NAME_FIELD_NAME, out _), Wallet.Logos);
     }
 
+    Locker.PlaceItems(accountMain.Offers.Where(offer => offer.IDCustomToken != accountMain.IDCustomToken), Offers);
+    Locker.PlaceItems(ReadOffers(balance.GetProperty("offersReceived"), Wallet.Logos), OffersReceived);
+
     if (accountMain.Balance == 0)
       WarningRent = "The main address needs BToken before it can accept a custom token.";
     else
-      WarningRent = Accepted.Count == 0 ? null : accountMain.CreateWarningRent("the main address", "the custom tokens are");
+      WarningRent = Accepted.Count == 0 && accountMain.Offers.Count == 0 ? null : accountMain.CreateWarningRent("the main address", "the custom tokens are");
   }
 
   internal void UpdateDeletions(JsonElement deletionsJSON, string addressMain, int heightTip)
@@ -182,9 +187,20 @@ public partial class CustomTokens : FormCustomTokens
   }
 
   [RelayCommand]
+  async Task AcceptOffer(Offer offer)
+  {
+    StateLast = await SendTXMain("createTXCustomTokenAcceptanceUnsigned", offer.IDCustomToken, Fee, new Dictionary<string, object> { ["isRevocation"] = false, ["address"] = offer.Address, ["amount"] = offer.Amount });
+  }
+
+  protected override string GetAddressSource()
+  {
+    return Wallet.GetAddressMain();
+  }
+
+  [RelayCommand]
   async Task Send()
   {
-    StateLast = await SendTXMain("createTXCustomTokenUnsigned", Selected.ID, Fee, new Dictionary<string, object> { ["address"] = AddressReceiver, ["amount"] = Amount });
+    StateLast = await DescribeResult(() => SendCustomTokens(Selected.ID, AddressReceiver, Amount));
   }
 
   [RelayCommand]

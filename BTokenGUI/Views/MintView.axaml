@@ -60,10 +60,16 @@
                         <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding ReasonDeletion}" MaxLength="80" IsVisible="{Binding #TabDelete.IsSelected}" />
                         <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Reason" IsVisible="{Binding #TabDelete.IsSelected}" VerticalAlignment="Center" />
                       </Grid>
-                      <Button Content="Go" Command="{Binding MintCustomTokensCommand}" IsVisible="{Binding #TabMint.IsSelected}" />
+                      <StackPanel Spacing="6" IsVisible="{Binding #TabMint.IsSelected}">
+                        <Button Content="Go" Command="{Binding MintCustomTokensCommand}" />
+                        <StackPanel Spacing="6" IsVisible="{Binding Offers.Count}">
+                          <SelectableTextBlock Text="Offered to others" FontWeight="SemiBold" />
+                          <ItemsControl ItemsSource="{Binding Offers}" ItemTemplate="{StaticResource TemplateOffer}" />
+                        </StackPanel>
+                      </StackPanel>
                       <StackPanel Spacing="6" IsVisible="{Binding #TabDelete.IsSelected}">
                         <Button Content="Go" Command="{Binding DeleteCommand}" />
-                        <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address. Press Go again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+                        <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address, including what it offers to others. Press Go again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
                         <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
                           <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
                           <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">
