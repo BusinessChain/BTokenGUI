@@ -40,6 +40,9 @@ public partial class Wallet : ObservableObject
   public partial string StateSwitchLast { get; set; }
 
   [ObservableProperty]
+  public partial string ReasonForNotLoading { get; set; }
+
+  [ObservableProperty]
   public partial string Balance { get; set; }
 
   [ObservableProperty]
@@ -121,17 +124,20 @@ public partial class Wallet : ObservableObject
     CustomTokens = new(this, liteDatabase);
     Logos = new(liteDatabase);
 
-    if (StateStored.FindById(ID_WALLET_ACTIVE)?[NAME_FIELD_VALUE].AsString is string nameWallet && File.Exists(GetPathWallet(nameWallet)))
+    string nameRecorded = StateStored.FindById(ID_WALLET_ACTIVE)?[NAME_FIELD_VALUE].AsString;
+    string damageRecorded = nameRecorded == null ? null : FindDamage(nameRecorded);
+
+    if (nameRecorded != null && damageRecorded == null)
     {
-      LoadWallet(nameWallet);
+      LoadWallet(nameRecorded);
       DeriveAddressesChild((uint)StateStored.FindById(ID_INDEX_DERIVATION_NEXT)[NAME_FIELD_VALUE].AsInt32);
     }
     else
     {
-      if (GetNamesWallet().Count == 0)
-        File.WriteAllText(GetPathWallet(NAME_WALLET_NEW), SerializeWallet(Crypto.GenerateKeyPrivate(), RandomNumberGenerator.GetBytes(Crypto.LENGTH_HASH256), Array.Empty<string>()));
+      ActivateWallet(GetNamesWallet().FirstOrDefault(name => FindDamage(name) == null) ?? CreateWallet());
 
-      ActivateWallet(GetNamesWallet()[0]);
+      if (damageRecorded != null)
+        StateSwitchLast = $"{damageRecorded} The wallet {NameActive} is open instead.";
     }
 
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
@@ -202,7 +208,7 @@ public partial class Wallet : ObservableObject
         else
           throw new InvalidOperationException("The wallet has no child address left that can create a custom token.");
 
-      JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = AddressesChild[i] });
+      JsonElement balance = await GetBalanceAccount(AddressesChild[i]);
 
       if (balance.ValueKind == JsonValueKind.Null)
         throw new InvalidOperationException("The accounts synchronize. Create the custom token once they are synchronized.");
@@ -270,7 +276,45 @@ public partial class Wallet : ObservableObject
     if (chainCode.Length != Crypto.LENGTH_HASH256)
       throw new FormatException($"The chain code {Convert.ToHexString(chainCode)} does not have {Crypto.LENGTH_HASH256} bytes.");
 
+    if (document.RootElement.GetProperty("minerBitcoin").ValueKind != JsonValueKind.Array)
+      throw new FormatException("The miner's Bitcoin keys are no list.");
+
     return (keyPrivate, chainCode, Crypto.GetKeyPublic(keyPrivate));
+  }
+
+  static string FindDamage(string nameWallet)
+  {
+    try
+    {
+      ParseKeys(File.ReadAllText(GetPathWallet(nameWallet)));
+      return null;
+    }
+    catch (Exception exception)
+    {
+      return $"The wallet {nameWallet} could not be opened, because its file {DescribeDamage(exception)}.";
+    }
+  }
+
+  static string DescribeDamage(Exception exception)
+  {
+    return exception switch
+    {
+      FileNotFoundException or DirectoryNotFoundException => "is missing",
+      IOException or UnauthorizedAccessException => "cannot be accessed",
+      _ => "is damaged"
+    };
+  }
+
+  static string CreateWallet()
+  {
+    string nameWallet = NAME_WALLET_NEW;
+
+    for (int number = 2; Path.Exists(GetPathWallet(nameWallet)); number++)
+      nameWallet = $"{NAME_WALLET_NEW} {number}";
+
+    File.WriteAllText(GetPathWallet(nameWallet), SerializeWallet(Crypto.GenerateKeyPrivate(), RandomNumberGenerator.GetBytes(Crypto.LENGTH_HASH256), Array.Empty<string>()));
+
+    return nameWallet;
   }
 
   void LoadWallet(string nameWallet)
@@ -299,14 +343,21 @@ public partial class Wallet : ObservableObject
     PaymentRequest = null;
     Accounts.Clear();
     CustomTokens.Clear();
-    ShowBalanceUnknown("unknown until the wallet's addresses are searched");
+    ShowBalanceUnknown();
   }
 
-  void ShowBalanceUnknown(string reason)
+  void ShowBalanceUnknown()
   {
     Tank.Funds = null;
     Tank.Level = null;
-    Balance = ValueIncomingPending = RentCharged = RentSweepNext = reason;
+    ReasonForNotLoading = Balance = ValueIncomingPending = RentCharged = RentSweepNext = null;
+  }
+
+  internal void ShowReasonForNotLoading(Exception exception)
+  {
+    Dispatcher.UIThread.Post(() => ReasonForNotLoading = exception is HttpRequestException or TaskCanceledException
+      ? "The node does not answer."
+      : $"The wallet cannot be loaded: {exception.Message}");
   }
 
   partial void OnAddressPayeeChanged(string value)
@@ -464,17 +515,31 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  internal async Task ImportBackup(string backup, string nameFile)
+  internal async Task ImportBackup(IStorageFile file)
   {
     StateBackupLast = await DescribeSwitch(async () =>
     {
-      string keyPrivate = ParseKeys(backup).KeyPrivate;
-      string nameWallet = GetNamesWallet().FirstOrDefault(name => ParseKeys(File.ReadAllText(GetPathWallet(name))).KeyPrivate == keyPrivate);
+      string backup;
+      string keyPrivate;
+
+      try
+      {
+        using StreamReader reader = new(await file.OpenReadAsync());
+
+        backup = await reader.ReadToEndAsync();
+        keyPrivate = ParseKeys(backup).KeyPrivate;
+      }
+      catch (Exception exception)
+      {
+        return $"Imported nothing, because the file {file.Name} {DescribeDamage(exception)}.";
+      }
+
+      string nameWallet = GetNamesWallet().FirstOrDefault(name => FindDamage(name) == null && ParseKeys(File.ReadAllText(GetPathWallet(name))).KeyPrivate == keyPrivate);
       bool isWalletNew = nameWallet == null;
 
       if (isWalletNew)
       {
-        nameWallet = Path.GetFileNameWithoutExtension(nameFile);
+        nameWallet = Path.GetFileNameWithoutExtension(file.Name);
 
         if (File.Exists(GetPathWallet(nameWallet)))
           return $"Imported nothing, because another wallet already has the name {nameWallet}. Rename the file, then import it again.";
@@ -483,14 +548,14 @@ public partial class Wallet : ObservableObject
       await ImportKeysMiner(backup);
 
       if (nameWallet == NameActive && !isWalletNew)
-        return $"Imported the Miner's keys from {nameFile}.";
+        return $"Imported the Miner's keys from {file.Name}.";
 
       if (isWalletNew)
         File.WriteAllText(GetPathWallet(nameWallet), backup);
 
       ActivateWallet(nameWallet);
 
-      return $"Imported all keys from {nameFile}.";
+      return $"Imported all keys from {file.Name}.";
     });
   }
 
@@ -505,6 +570,9 @@ public partial class Wallet : ObservableObject
     if (value != null && value != NameActive)
       Dispatcher.UIThread.Post(async () => StateSwitchLast = await DescribeSwitch(async () =>
       {
+        if (FindDamage(value) is string damage)
+          return damage;
+
         await ImportKeysMiner(File.ReadAllText(GetPathWallet(value)));
         ActivateWallet(value);
 
@@ -560,6 +628,16 @@ public partial class Wallet : ObservableObject
     }
   }
 
+  async Task<JsonElement> GetBalanceAccount(string address)
+  {
+    JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = address }).ConfigureAwait(false);
+
+    if (ReasonForNotLoading != null)
+      Dispatcher.UIThread.Post(() => ReasonForNotLoading = null);
+
+    return balance;
+  }
+
   async Task RestoreAddressesChild(List<string> addressesChild)
   {
     byte[] chainCode;
@@ -584,7 +662,7 @@ public partial class Wallet : ObservableObject
       if (Crypto.DeriveKeyPrivateChild(chainCode, keyPrivate, index) is not string keyPrivateChild)
         continue;
 
-      JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = ComputeAddress(keyPrivateChild) }).ConfigureAwait(false);
+      JsonElement balance = await GetBalanceAccount(ComputeAddress(keyPrivateChild)).ConfigureAwait(false);
 
       if (balance.ValueKind == JsonValueKind.Null)
         return;
@@ -616,7 +694,7 @@ public partial class Wallet : ObservableObject
     for (int i = 0; i < addressesChild.Count; i++)
     {
       string address = addressesChild[i];
-      JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = address }).ConfigureAwait(false);
+      JsonElement balance = await GetBalanceAccount(address).ConfigureAwait(false);
 
       if (balance.ValueKind == JsonValueKind.Null)
       {
@@ -652,7 +730,7 @@ public partial class Wallet : ObservableObject
 
       if (balancesAccount == null)
       {
-        ShowBalanceUnknown("unknown while the accounts synchronize");
+        ShowBalanceUnknown();
         return;
       }
 

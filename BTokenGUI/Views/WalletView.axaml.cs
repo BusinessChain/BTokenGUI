@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -46,12 +45,7 @@ public partial class WalletView : UserControl
       AllowMultiple = false
     });
 
-    if (files.Count == 0)
-      return;
-
-    await using Stream stream = await files[0].OpenReadAsync();
-    using StreamReader reader = new(stream);
-
-    await ((MainViewModel)DataContext).Wallet.ImportBackup(await reader.ReadToEndAsync(), files[0].Name);
+    if (files.Count > 0)
+      await ((MainViewModel)DataContext).Wallet.ImportBackup(files[0]);
   }
 }

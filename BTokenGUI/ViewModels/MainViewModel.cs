@@ -164,6 +164,8 @@ public partial class MainViewModel : ObservableObject
       }
       catch (Exception exception)
       {
+        Wallet.ShowReasonForNotLoading(exception);
+
         if (exception is not (HttpRequestException or TaskCanceledException or InvalidOperationException))
           Trace.WriteLine($"PollNode failed with {exception.GetType().Name}: {exception.Message}");
       }
