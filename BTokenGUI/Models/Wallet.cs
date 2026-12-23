@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using BTokenSigner;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -68,7 +69,7 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial bool IsFormWalletOpen { get; set; }
 
-  string PathKey;
+  string NameActive;
   string KeyPrivate;
   byte[] ChainCode;
   byte[] KeyPublic;
@@ -81,26 +82,23 @@ public partial class Wallet : ObservableObject
   string HashTipLast;
   TankBToken Tank;
 
+  const string EXTENSION_FILE_WALLET = ".json";
+  const string NAME_WALLET_NEW = "Wallet";
+  const string ID_WALLET_ACTIVE = "walletActive";
   const string ID_INDEX_DERIVATION_NEXT = "indexDerivationNext";
   const string ID_RESTORE_PENDING = "restorePending";
   const string NAME_FIELD_VALUE = "value";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
   const string PARAMETER_AMOUNT = "?amount=";
   public static Func<Task<string>> ScanCode { get; set; }
-  public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "WalletGUI");
+  public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "BToken Wallets");
 
 
   public Wallet(TankBToken tank)
   {
     Tank = tank;
-    PathKey = Path.Combine(DirectoryWallet, "key");
 
     Directory.CreateDirectory(DirectoryWallet);
-
-    if (!File.Exists(PathKey))
-      File.WriteAllText(PathKey, Crypto.GenerateKeyPrivate() + Environment.NewLine);
-
-    SetKeyPrivate(LoadKeysPrivate().Last());
 
     LiteDatabase liteDatabase = new(Path.Combine(DirectoryWallet, "wallet.db"));
     AppDomain.CurrentDomain.ProcessExit += (s, e) => { liteDatabase.Dispose(); };
@@ -110,7 +108,18 @@ public partial class Wallet : ObservableObject
     CustomTokens = new(this, liteDatabase);
     Logos = new(liteDatabase);
 
-    DeriveAddressesChild((uint)(StateStored.FindById(ID_INDEX_DERIVATION_NEXT)?[NAME_FIELD_VALUE].AsInt32 ?? 1));
+    if (StateStored.FindById(ID_WALLET_ACTIVE)?[NAME_FIELD_VALUE].AsString is string nameWallet && File.Exists(GetPathWallet(nameWallet)))
+    {
+      LoadWallet(nameWallet);
+      DeriveAddressesChild((uint)StateStored.FindById(ID_INDEX_DERIVATION_NEXT)[NAME_FIELD_VALUE].AsInt32);
+    }
+    else
+    {
+      if (GetNamesWallet().Count == 0)
+        File.WriteAllText(GetPathWallet(NAME_WALLET_NEW), SerializeWallet(Crypto.GenerateKeyPrivate(), RandomNumberGenerator.GetBytes(Crypto.LENGTH_HASH256), Array.Empty<string>()));
+
+      ActivateWallet(GetNamesWallet()[0]);
+    }
 
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
       Tank.HashesPayment.Add(payment["_id"].AsString);
@@ -212,36 +221,63 @@ public partial class Wallet : ObservableObject
       Receive();
   }
 
-  List<string> LoadKeysPrivate()
+  static string GetPathWallet(string nameWallet)
   {
-    List<string> keysPrivate = File.ReadAllLines(PathKey).Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
-
-    if (keysPrivate.Any(k => !k.Contains(' ')))
-    {
-      keysPrivate = keysPrivate.Select(k => k.Contains(' ') ? k : $"{k} {Convert.ToHexString(RandomNumberGenerator.GetBytes(32))}").ToList();
-      File.WriteAllLines(PathKey, keysPrivate);
-    }
-
-    return keysPrivate;
+    return Path.Combine(DirectoryWallet, nameWallet + EXTENSION_FILE_WALLET);
   }
 
-  void SetKeyPrivate(string lineKey)
+  static List<string> GetNamesWallet()
   {
-    string[] parts = lineKey.Split(' ');
-    byte[] chainCode = Convert.FromHexString(parts[1]);
+    return Directory.GetFiles(DirectoryWallet, "*" + EXTENSION_FILE_WALLET).Select(Path.GetFileNameWithoutExtension).Order().ToList();
+  }
+
+  internal string GetNameFileActive()
+  {
+    return NameActive + EXTENSION_FILE_WALLET;
+  }
+
+  static string SerializeWallet(string keyPrivate, byte[] chainCode, object keysMiner)
+  {
+    return JsonSerializer.Serialize(new Dictionary<string, object>
+    {
+      ["wallet"] = keyPrivate,
+      ["chainCode"] = Convert.ToHexString(chainCode),
+      ["minerBitcoin"] = keysMiner
+    }, new JsonSerializerOptions { WriteIndented = true });
+  }
+
+  static (string KeyPrivate, byte[] ChainCode, byte[] KeyPublic) ParseKeys(string wallet)
+  {
+    using JsonDocument document = JsonDocument.Parse(wallet);
+
+    string keyPrivate = document.RootElement.GetProperty("wallet").GetString();
+    byte[] chainCode = Convert.FromHexString(document.RootElement.GetProperty("chainCode").GetString());
 
     if (chainCode.Length != Crypto.LENGTH_HASH256)
-      throw new FormatException($"The chain code {parts[1]} does not have {Crypto.LENGTH_HASH256} bytes.");
+      throw new FormatException($"The chain code {Convert.ToHexString(chainCode)} does not have {Crypto.LENGTH_HASH256} bytes.");
 
-    byte[] keyPublic = Crypto.GetKeyPublic(parts[0]);
+    return (keyPrivate, chainCode, Crypto.GetKeyPublic(keyPrivate));
+  }
 
-    KeyPrivate = parts[0];
-    ChainCode = chainCode;
-    KeyPublic = keyPublic;
+  void LoadWallet(string nameWallet)
+  {
+    (KeyPrivate, ChainCode, KeyPublic) = ParseKeys(File.ReadAllText(GetPathWallet(nameWallet)));
+
+    NameActive = nameWallet;
     AddressesChild = [];
     KeysPrivateChild = [];
     IndexDerivationNext = 0;
     Tank.KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, KeyPublic);
+  }
+
+  void ActivateWallet(string nameWallet)
+  {
+    LoadWallet(nameWallet);
+    DeriveAddressesChild(1);
+
+    AddressReceive = null;
+    StateStored.Upsert(new BsonDocument { ["_id"] = ID_RESTORE_PENDING, [NAME_FIELD_VALUE] = true });
+    StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = nameWallet });
   }
 
   partial void OnAddressPayeeChanged(string value)
@@ -382,20 +418,16 @@ public partial class Wallet : ObservableObject
     return hash;
   }
 
-  internal async Task WriteBackup(Stream stream, string nameFile)
+  internal async Task WriteBackup(IStorageFile file)
   {
     try
     {
       JsonElement keysMiner = await Node.SendRequest("getKeysMiner", null);
 
-      await JsonSerializer.SerializeAsync(stream, new Dictionary<string, object>
-      {
-        ["wallet"] = KeyPrivate,
-        ["chainCode"] = Convert.ToHexString(ChainCode),
-        ["minerBitcoin"] = keysMiner.GetProperty("bitcoin")
-      }, new JsonSerializerOptions { WriteIndented = true });
+      await using StreamWriter writer = new(await file.OpenWriteAsync());
+      await writer.WriteAsync(SerializeWallet(KeyPrivate, ChainCode, keysMiner.GetProperty("bitcoin")));
 
-      StateBackupLast = $"Wrote the backup of all keys to {nameFile}.";
+      StateBackupLast = $"Wrote the backup of all keys to {file.Name}.";
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or IOException)
     {
@@ -407,34 +439,38 @@ public partial class Wallet : ObservableObject
   {
     try
     {
+      string keyPrivate = ParseKeys(backup).KeyPrivate;
+      string nameWallet = GetNamesWallet().FirstOrDefault(name => ParseKeys(File.ReadAllText(GetPathWallet(name))).KeyPrivate == keyPrivate);
+      bool isWalletNew = nameWallet == null;
+
+      if (isWalletNew)
+      {
+        nameWallet = Path.GetFileNameWithoutExtension(nameFile);
+
+        if (File.Exists(GetPathWallet(nameWallet)))
+        {
+          StateBackupLast = $"Imported nothing, because another wallet already has the name {nameWallet}. Rename the file, then import it again.";
+          return;
+        }
+      }
+
       using JsonDocument document = JsonDocument.Parse(backup);
-      JsonElement root = document.RootElement;
 
       await Node.SendRequest("importKeysMiner", new Dictionary<string, object>
       {
-        ["bitcoin"] = root.GetProperty("minerBitcoin")
+        ["bitcoin"] = document.RootElement.GetProperty("minerBitcoin")
       });
 
-      string keyWallet = root.GetProperty("wallet").GetString();
-
-      if (keyWallet == KeyPrivate)
+      if (nameWallet == NameActive && !isWalletNew)
       {
         StateBackupLast = $"Imported the Miner's keys from {nameFile}.";
         return;
       }
 
-      string lineKey = $"{keyWallet} {root.GetProperty("chainCode").GetString()}";
-      SetKeyPrivate(lineKey);
-      DeriveAddressesChild(1);
+      if (isWalletNew)
+        File.WriteAllText(GetPathWallet(nameWallet), backup);
 
-      List<string> keysPrivate = LoadKeysPrivate();
-      keysPrivate.RemoveAll(k => k.Split(' ')[0] == keyWallet);
-      keysPrivate.Add(lineKey);
-
-      File.WriteAllLines(PathKey, keysPrivate);
-
-      AddressReceive = null;
-      StateStored.Upsert(new BsonDocument { ["_id"] = ID_RESTORE_PENDING, [NAME_FIELD_VALUE] = true });
+      ActivateWallet(nameWallet);
 
       StateBackupLast = $"Imported all keys from {nameFile}.";
     }
