@@ -874,7 +874,7 @@ public partial class Flap : Decorator
 
     DrawFunction(functionBack, degreesBack);
     DrawBossBody(context, BossLeft, Rest, SectionBoss);
-    DrawPlate(context, body, level, colorGlow);
+    DrawPlate(context, body, functionFront == Function.Miner ? level : 0, colorGlow);
     frame.Draw(context);
     DrawFunction(functionFront, degreesFront);
 
