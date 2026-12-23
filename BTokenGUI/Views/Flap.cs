@@ -31,7 +31,7 @@ public partial class Flap : Decorator
   const double AXIS = 70;
   const double SLANT = 0.2;
   const double SLANT_HOUSING = 12.0 / 28;
-  const double DEGREES_PER_UNIT = 180.0 / 124;
+  const double DEGREES_PER_UNIT = 180.0 / (BOTTOM_OPENING - TOP_OPENING);
   const double SHARE_SWIPE = 1.0 / 3;
   const double SPEED_FLICK = 200;
   const double DISTANCE_DRAG = 2;
@@ -44,9 +44,10 @@ public partial class Flap : Decorator
   const int COUNT_STEPS_FLARE = 8;
   const double LEFT_OPENING = 76.5;
   const double RIGHT_OPENING = 176;
-  const double TOP_OPENING = 8 - AXIS;
-  const double BOTTOM_OPENING = 132 - AXIS;
+  const double TOP_OPENING = -BOTTOM_OPENING;
+  const double BOTTOM_OPENING = RADIUS_MINER + RIGHT_OPENING - DEPTH_FRAME - RIGHT_FUNCTION;
   const double RADIUS_OPENING = 6.5;
+  const double WIDTH_FRAME = 3.5;
   const double DEPTH_FRAME = 1.5;
   const double THICKNESS_PLATE = 1.2;
   const double RADIUS_BOSS = 18;
@@ -85,9 +86,9 @@ public partial class Flap : Decorator
 
   static readonly Vector3 TowardLight = Vector3.Normalize(new Vector3(0.45f, -0.55f, 0.7f));
   static readonly Projection Rest = CreateProjection(0, SLANT, 0, SLANT, 0);
-  static readonly List<Point> OutlineFrame = CreateRoundedRect(73, 4.5 - AXIS, 179.5, 135.5 - AXIS, 10, 8);
+  static readonly List<Point> OutlineFrame = CreateRoundedRect(73, TOP_OPENING - WIDTH_FRAME, 179.5, BOTTOM_OPENING + WIDTH_FRAME, 10, 8);
   static readonly List<Point> OutlineOpening = CreateRoundedRect(LEFT_OPENING, TOP_OPENING, RIGHT_OPENING, BOTTOM_OPENING, RADIUS_OPENING, 8);
-  static readonly List<Point> OutlinePlate = CreateRoundedRect(LEFT_OPENING, 8.8 - AXIS, RIGHT_OPENING, 131.2 - AXIS, 5.7, 6);
+  static readonly List<Point> OutlinePlate = CreateRoundedRect(LEFT_OPENING, TOP_OPENING + 0.8, RIGHT_OPENING, BOTTOM_OPENING - 0.8, 5.7, 6);
   static readonly List<Point> OutlineCast = CreateRoundedRect(LEFT_OPENING - 0.75, TOP_OPENING - 0.75, RIGHT_OPENING + 0.75, BOTTOM_OPENING + 0.75, RADIUS_OPENING + 0.75, 6);
   static readonly List<Point> OutlineButton = CreateRoundedRect(-7.5, -5, 7.5, 5, 2, 6);
   static readonly (double Y, double Z)[] SectionPipe = CreateSection(RADIUS_PIPE, 0, COUNT_POINTS_SECTION);
@@ -139,13 +140,13 @@ public partial class Flap : Decorator
   static readonly IPen PenGlowBlurred = new Pen(Brushes.White, 4, lineCap: PenLineCap.Round);
   static readonly IPen PenGlow = new Pen(Brushes.White, 1.5, lineCap: PenLineCap.Round);
   static readonly IPen PenGlowPickaxe = new Pen(Brushes.White, 2.5, lineJoin: PenLineJoin.Round);
-  static readonly Geometry GeometryHit = StreamGeometry.Parse("M64,1 H189 V139 H64 Z");
-  static readonly Geometry GeometryPipeTXPool = StreamGeometry.Parse("M58,55 H101.45 V85 H58 Q55.8,85 55.8,86 A3.2,16 0 0 1 55.8,54 Q55.8,55 58,55 Z");
-  static readonly Geometry GeometryEdgePipeTXPool = StreamGeometry.Parse("M101.45,55 H58 Q55.8,55 55.8,54 M101.45,85 H58 Q55.8,85 55.8,86");
+  static readonly Geometry GeometryHit = StreamGeometry.Parse("M64,5.25 H189 V131.75 H64 Z");
+  static readonly Geometry GeometryPipeTXPool = StreamGeometry.Parse("M43.562,55 H101.45 V85 H43.562 Q41.362,85 41.362,86 A3.2,16 0 0 1 41.362,54 Q41.362,55 43.562,55 Z");
+  static readonly Geometry GeometryEdgePipeTXPool = StreamGeometry.Parse("M101.45,55 H43.562 Q41.362,55 41.362,54 M101.45,85 H43.562 Q41.362,85 41.362,86");
   static readonly Geometry GeometryStubLeft = StreamGeometry.Parse("M82.25,55 H76.5 A3,15 0 0 0 76.5,85 H82.25 Z");
   static readonly Geometry GeometryEdgeStubLeft = StreamGeometry.Parse("M82.25,55 H76.5 A3,15 0 0 0 76.5,85 H82.25");
   static readonly Geometry GeometryArrow = StreamGeometry.Parse("M-2.75,-2.6 A1,1 0 0 1 -1.25,-3.45 L3.25,-0.87 A1,1 0 0 1 3.25,0.87 L-1.25,3.45 A1,1 0 0 1 -2.75,2.6 Z");
-  static readonly List<Point> RectStubRight = [new(176, 55), new(191, 55), new(191, 85), new(176, 85)];
+  static readonly List<Point> RectStubRight = [new(176, 55), new(209.7, 55), new(209.7, 85), new(176, 85)];
 
   public static readonly StyledProperty<double> AngleProperty = AvaloniaProperty.Register<Flap, double>(nameof(Angle));
   public static readonly StyledProperty<bool> IsMiningProperty = AvaloniaProperty.Register<Flap, bool>(nameof(IsMining));
@@ -542,7 +543,7 @@ public partial class Flap : Decorator
   {
     return new Point(
       x - projection.SlantX * y * projection.Sin - depth * projection.Cos,
-      AXIS + y * projection.Cos + projection.SlantY * y * projection.Sin + depth * (projection.Cos - projection.Sin));
+      AXIS + y * projection.Cos + projection.SlantY * y * projection.Sin + depth * (projection.Cos - projection.Sin) - DEPTH_FRAME * Math.Abs(projection.Cos));
   }
 
   static Point ProjectCylinder(double x, double radius, double angle, Projection projection)
@@ -864,11 +865,11 @@ public partial class Flap : Decorator
 
     context.DrawGeometry(Brushes.Transparent, null, GeometryHit);
 
-    using (context.PushClip(new Rect(49, 40, 25, 60)))
+    using (context.PushClip(new Rect(34.562, 40, 39.438, 60)))
     {
       context.DrawGeometry(BrushPipe, null, GeometryPipeTXPool);
       context.DrawGeometry(null, PenStrokeThin, GeometryEdgePipeTXPool);
-      context.DrawLine(PenShinePipe, new Point(57.4, 58.4), new Point(101.45, 58.4));
+      context.DrawLine(PenShinePipe, new Point(42.962, 58.4), new Point(101.45, 58.4));
     }
 
     DrawFunction(functionBack, degreesBack);
@@ -911,7 +912,7 @@ public partial class Flap : Decorator
       context.DrawLine(PenShinePipe, new Point(77.5, 58.4), new Point(82.25, 58.4));
     }
 
-    DrawBoxMetal(context, 179.25, 192.8, HALF_HEIGHT_DUCT, 1, CreateProjection(0, SLANT, SLANT, SLANT, SLANT));
+    DrawBoxMetal(context, 179.25, 211.5, HALF_HEIGHT_DUCT, 1, CreateProjection(0, SLANT, SLANT, SLANT, SLANT));
   }
 
   void RenderShadow(DrawingContext context, Projection body, IEnumerable<List<Point>> outlines, double level, Color colorGlow)
@@ -968,7 +969,7 @@ public partial class Flap : Decorator
 
     frame.Children.Add(new GeometryDrawing
     {
-      Geometry = CreatePolyline([CreateLine(179.5 - 0.3, 4.5 + 10 - AXIS, 135.5 - 10 - AXIS), CreateLine(LEFT_OPENING + 0.3, TOP_OPENING + RADIUS_OPENING, BOTTOM_OPENING - RADIUS_OPENING)]),
+      Geometry = CreatePolyline([CreateLine(179.5 - 0.3, TOP_OPENING - WIDTH_FRAME + 10, BOTTOM_OPENING + WIDTH_FRAME - 10), CreateLine(LEFT_OPENING + 0.3, TOP_OPENING + RADIUS_OPENING, BOTTOM_OPENING - RADIUS_OPENING)]),
       Pen = new Pen(new SolidColorBrush(Colors.White, 0.3 * Math.Abs(projection.Cos)), 0.4, lineCap: PenLineCap.Round)
     });
 
@@ -1330,14 +1331,14 @@ public partial class Flap : Decorator
 
     Point F(double x, double y)
     {
-      return ProjectBody(x + DEPTH_FRAME, y - AXIS - DEPTH_FRAME * shareTurn, DEPTH_FRAME * shareTurn, body);
+      return ProjectBody(x + DEPTH_FRAME, y - AXIS, DEPTH_FRAME * shareTurn, body);
     }
 
     Point S(double x, double y)
     {
       double depth = shareTurn * (boss.FaceRight - x);
 
-      return ProjectBody(boss.FaceRight, y - AXIS - depth, depth, body);
+      return ProjectBody(boss.FaceRight, y - AXIS + DEPTH_FRAME * shareTurn - depth, depth, body);
     }
 
     Point B(double x, double y)

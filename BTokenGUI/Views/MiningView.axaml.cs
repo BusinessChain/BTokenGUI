@@ -86,11 +86,11 @@ public partial class MiningView : UserControl
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
   const double WIDTH_DIGITS_DISPLAY = 4;
-  static readonly Point CenterTXPool = new(34.9, 70);
-  static readonly Point FaceTXPool = new(53.4, 70);
+  static readonly Point CenterTXPool = new(20.462, 70);
+  static readonly Point FaceTXPool = new(38.962, 70);
   static readonly Point FaceMiner = new(Flap.LEFT_FUNCTION, 70);
   static readonly Point CenterMiner = new(Flap.CENTER_FUNCTION, 70);
-  static readonly Point CenterDuct = new(169.54, 72.24);
+  static readonly Point CenterDuct = new(178.89, 72.24);
   static readonly Point CenterBottomDigits = new(33.35, 9.5);
   static readonly double[] FlickersArc = [1, 0.25, 0.95, 0.1, 0.65, 0, 0.35, 0];
   static readonly double SecondsArc = SECONDS_FLICKER * FlickersArc.Length;
@@ -620,7 +620,7 @@ public partial class MiningView : UserControl
     container.PropertyChanged += (_, args) =>
     {
       if (args.Property == Canvas.LeftProperty)
-        container.Clip = new RectangleGeometry(new Rect(xWall - Canvas.GetLeft(container), -OFFSET_CENTER_GEM, 6 * OFFSET_CENTER_GEM, 4 * OFFSET_CENTER_GEM));
+        container.Clip = new RectangleGeometry(new Rect(xWall - Canvas.GetLeft(container), -OFFSET_CENTER_GEM, 8 * OFFSET_CENTER_GEM, 4 * OFFSET_CENTER_GEM));
     };
 
     return FlowRoute(container, route, speed: speed);
