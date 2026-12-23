@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -14,6 +15,13 @@ public partial class WalletView : UserControl
   public WalletView()
   {
     InitializeComponent();
+
+    ListWallets.AddHandler(PointerWheelChangedEvent, BlockWheel, RoutingStrategies.Tunnel);
+  }
+
+  void BlockWheel(object sender, PointerWheelEventArgs e)
+  {
+    e.Handled = ListWallets.IsFocused && !ListWallets.IsDropDownOpen;
   }
 
   async void BackupKeys(object sender, RoutedEventArgs e)

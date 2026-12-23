@@ -16,7 +16,7 @@
         <ScrollViewer Grid.Row="1">
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <ComboBox Grid.Column="0" ItemsSource="{Binding NamesWallet}" SelectedItem="{Binding NameSelected}" IsEnabled="{Binding !IsSwitching}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
+              <ComboBox x:Name="ListWallets" Grid.Column="0" ItemsSource="{Binding NamesWallet}" SelectedItem="{Binding NameSelected}" IsEnabled="{Binding !IsSwitching}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
               <SelectableTextBlock Grid.Column="1" Text="Active wallet" VerticalAlignment="Center" />
             </Grid>
             <SelectableTextBlock Text="{Binding StateSwitchLast}" TextWrapping="Wrap" />
