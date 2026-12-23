@@ -505,8 +505,8 @@
             <Path Data="{TemplateBinding Content}" Stroke="#4E5660" StrokeThickness="1.8" RenderTransform="translate(-1.6px,1.6px)" />
             <Path Data="{TemplateBinding Content}" Stroke="#DCE2E8" StrokeThickness="3" RenderTransform="translate(0.7px,-0.7px)" />
             <Path Data="{TemplateBinding Content}" Stroke="White" StrokeThickness="1.1" RenderTransform="translate(1.4px,-1.4px)" />
-            <Path Data="{TemplateBinding Content}" Stroke="#262B33" StrokeThickness="7.2" StrokeDashArray="0.05,0.144" Opacity="0.6" />
-            <Path Data="{TemplateBinding Content}" Stroke="White" StrokeThickness="7.2" StrokeDashArray="0.035,0.159" StrokeDashOffset="-0.085" Opacity="0.55" />
+            <Path Data="{TemplateBinding Content, Converter={x:Static views:MiningView.ConverterChevrons}, ConverterParameter=0}" Stroke="#262B33" StrokeThickness="0.42" Opacity="0.9" />
+            <Path Data="{TemplateBinding Content, Converter={x:Static views:MiningView.ConverterChevrons}, ConverterParameter=0.555}" Stroke="White" StrokeThickness="0.25" Opacity="0.6" />
           </Canvas>
         </ControlTemplate>
       </Setter>

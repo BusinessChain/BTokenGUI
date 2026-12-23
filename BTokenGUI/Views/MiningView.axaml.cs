@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -86,6 +87,9 @@ public partial class MiningView : UserControl
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
   const double WIDTH_DIGITS_DISPLAY = 4;
+  const double PITCH_CHEVRONS = 1.4;
+  const double HEIGHT_CHEVRON = 2.5;
+  const double RADIUS_HOSE = 3.5;
   static readonly Point CenterTXPool = new(20.462, 70);
   static readonly Point FaceTXPool = new(38.962, 70);
   static readonly Point FaceMiner = new(Flap.LEFT_FUNCTION, 70);
@@ -135,6 +139,25 @@ public partial class MiningView : UserControl
               Stroke(dot, dot);
             }
     }
+
+    return geometry;
+  });
+
+  public static readonly FuncValueConverter<Geometry, string, Geometry> ConverterChevrons = new((axis, start) =>
+  {
+    StreamGeometry geometry = new();
+
+    using (StreamGeometryContext context = geometry.Open())
+      for (double distance = double.Parse(start, CultureInfo.InvariantCulture); distance < axis.ContourLength + HEIGHT_CHEVRON; distance += PITCH_CHEVRONS)
+      {
+        axis.TryGetPointAtDistance(distance, out Point tip);
+        axis.TryGetPointAndTangentAtDistance(distance - HEIGHT_CHEVRON, out Point center, out Point tangent);
+        Vector arm = new Vector(-tangent.Y, tangent.X) * RADIUS_HOSE;
+        context.BeginFigure(center - arm, false);
+        context.LineTo(tip);
+        context.LineTo(center + arm);
+        context.EndFigure(false);
+      }
 
     return geometry;
   });
