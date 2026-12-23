@@ -83,6 +83,16 @@ public partial class CustomTokens : FormCustomTokens
     }
   }
 
+  internal void Clear()
+  {
+    Selected = null;
+    Accepted.Clear();
+    Offers.Clear();
+    OffersReceived.Clear();
+    Deletions = [];
+    WarningRent = null;
+  }
+
   internal void Update(JsonElement balance, Wallet.Account accountMain)
   {
     List<JsonElement> customTokensJSON = balance.GetProperty("customTokens").EnumerateArray().ToList();

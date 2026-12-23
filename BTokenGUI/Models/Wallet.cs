@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -26,6 +27,17 @@ public partial class Wallet : ObservableObject
   internal Logos Logos { get; }
 
   public Mint Mint { get; set; }
+
+  public ObservableCollection<string> NamesWallet { get; } = [];
+
+  [ObservableProperty]
+  public partial string NameSelected { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsSwitching { get; set; }
+
+  [ObservableProperty]
+  public partial string StateSwitchLast { get; set; }
 
   [ObservableProperty]
   public partial string Balance { get; set; }
@@ -77,6 +89,7 @@ public partial class Wallet : ObservableObject
   Dictionary<string, string> KeysPrivateChild;
   uint IndexDerivationNext;
   uint CountSegments;
+  readonly Lock LockActive = new();
   ILiteCollection<BsonDocument> TXsStored;
   ILiteCollection<BsonDocument> StateStored;
   string HashTipLast;
@@ -128,6 +141,7 @@ public partial class Wallet : ObservableObject
   [RelayCommand]
   void OpenFormWallet()
   {
+    ShowNamesWallet();
     IsFormWalletOpen = true;
   }
 
@@ -272,12 +286,27 @@ public partial class Wallet : ObservableObject
 
   void ActivateWallet(string nameWallet)
   {
-    LoadWallet(nameWallet);
-    DeriveAddressesChild(1);
+    lock (LockActive)
+    {
+      LoadWallet(nameWallet);
+      DeriveAddressesChild(1);
+
+      StateStored.Upsert(new BsonDocument { ["_id"] = ID_RESTORE_PENDING, [NAME_FIELD_VALUE] = true });
+      StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = nameWallet });
+    }
 
     AddressReceive = null;
-    StateStored.Upsert(new BsonDocument { ["_id"] = ID_RESTORE_PENDING, [NAME_FIELD_VALUE] = true });
-    StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = nameWallet });
+    PaymentRequest = null;
+    Accounts.Clear();
+    CustomTokens.Clear();
+    ShowBalanceUnknown("unknown until the wallet's addresses are searched");
+  }
+
+  void ShowBalanceUnknown(string reason)
+  {
+    Tank.Funds = null;
+    Tank.Level = null;
+    Balance = ValueIncomingPending = RentCharged = RentSweepNext = reason;
   }
 
   partial void OnAddressPayeeChanged(string value)
@@ -437,7 +466,7 @@ public partial class Wallet : ObservableObject
 
   internal async Task ImportBackup(string backup, string nameFile)
   {
-    try
+    StateBackupLast = await DescribeSwitch(async () =>
     {
       string keyPrivate = ParseKeys(backup).KeyPrivate;
       string nameWallet = GetNamesWallet().FirstOrDefault(name => ParseKeys(File.ReadAllText(GetPathWallet(name))).KeyPrivate == keyPrivate);
@@ -448,36 +477,66 @@ public partial class Wallet : ObservableObject
         nameWallet = Path.GetFileNameWithoutExtension(nameFile);
 
         if (File.Exists(GetPathWallet(nameWallet)))
-        {
-          StateBackupLast = $"Imported nothing, because another wallet already has the name {nameWallet}. Rename the file, then import it again.";
-          return;
-        }
+          return $"Imported nothing, because another wallet already has the name {nameWallet}. Rename the file, then import it again.";
       }
 
-      using JsonDocument document = JsonDocument.Parse(backup);
-
-      await Node.SendRequest("importKeysMiner", new Dictionary<string, object>
-      {
-        ["bitcoin"] = document.RootElement.GetProperty("minerBitcoin")
-      });
+      await ImportKeysMiner(backup);
 
       if (nameWallet == NameActive && !isWalletNew)
-      {
-        StateBackupLast = $"Imported the Miner's keys from {nameFile}.";
-        return;
-      }
+        return $"Imported the Miner's keys from {nameFile}.";
 
       if (isWalletNew)
         File.WriteAllText(GetPathWallet(nameWallet), backup);
 
       ActivateWallet(nameWallet);
 
-      StateBackupLast = $"Imported all keys from {nameFile}.";
-    }
-    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or JsonException or KeyNotFoundException or IOException or FormatException)
+      return $"Imported all keys from {nameFile}.";
+    });
+  }
+
+  void ShowNamesWallet()
+  {
+    Locker.PlaceItems(GetNamesWallet(), NamesWallet);
+    NameSelected = NamesWallet.Contains(NameActive) ? NameActive : null;
+  }
+
+  partial void OnNameSelectedChanged(string value)
+  {
+    if (value != null && value != NameActive)
+      Dispatcher.UIThread.Post(async () => StateSwitchLast = await DescribeSwitch(async () =>
+      {
+        await ImportKeysMiner(File.ReadAllText(GetPathWallet(value)));
+        ActivateWallet(value);
+
+        return null;
+      }));
+  }
+
+  async Task<string> DescribeSwitch(Func<Task<string>> switchWallet)
+  {
+    IsSwitching = true;
+    StateSwitchLast = null;
+
+    try
     {
-      StateBackupLast = exception.Message;
+      return await switchWallet();
     }
+    catch (Exception exception)
+    {
+      return exception.Message;
+    }
+    finally
+    {
+      ShowNamesWallet();
+      IsSwitching = false;
+    }
+  }
+
+  static async Task ImportKeysMiner(string wallet)
+  {
+    using JsonDocument document = JsonDocument.Parse(wallet);
+
+    await Node.SendRequest("importKeysMiner", new Dictionary<string, object> { ["bitcoin"] = document.RootElement.GetProperty("minerBitcoin") });
   }
 
   internal void DeriveKeysPrivateChild(JsonElement miner)
@@ -486,25 +545,43 @@ public partial class Wallet : ObservableObject
 
     CountSegments = miner.GetProperty("countSegments").GetUInt32();
 
-    if (accountsRevenue.ValueKind != JsonValueKind.Array || miner.GetProperty("keyPublicExtended").GetString() != Tank.KeyPublicExtended)
-      return;
-
-    foreach (JsonElement account in accountsRevenue.EnumerateArray())
+    lock (LockActive)
     {
-      string address = account.GetProperty("address").GetString();
+      if (accountsRevenue.ValueKind != JsonValueKind.Array || miner.GetProperty("keyPublicExtended").GetString() != Tank.KeyPublicExtended)
+        return;
 
-      while (!KeysPrivateChild.ContainsKey(address) && IndexDerivationNext < CountSegments)
-        DeriveAddressesChild(IndexDerivationNext + 1);
+      foreach (JsonElement account in accountsRevenue.EnumerateArray())
+      {
+        string address = account.GetProperty("address").GetString();
+
+        while (!KeysPrivateChild.ContainsKey(address) && IndexDerivationNext < CountSegments)
+          DeriveAddressesChild(IndexDerivationNext + 1);
+      }
     }
   }
 
-  async Task RestoreAddressesChild()
+  async Task RestoreAddressesChild(List<string> addressesChild)
   {
-    uint countRestored = IndexDerivationNext;
+    byte[] chainCode;
+    string keyPrivate;
+    uint countRestored;
 
-    for (uint index = IndexDerivationNext; index < CountSegments; index++)
+    lock (LockActive)
     {
-      if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, index) is not string keyPrivateChild)
+      if (AddressesChild != addressesChild || StateStored.FindById(ID_RESTORE_PENDING) == null)
+        return;
+
+      chainCode = ChainCode;
+      keyPrivate = KeyPrivate;
+      countRestored = IndexDerivationNext;
+    }
+
+    for (uint index = countRestored; index < CountSegments; index++)
+    {
+      if (AddressesChild != addressesChild)
+        return;
+
+      if (Crypto.DeriveKeyPrivateChild(chainCode, keyPrivate, index) is not string keyPrivateChild)
         continue;
 
       JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = ComputeAddress(keyPrivateChild) }).ConfigureAwait(false);
@@ -516,22 +593,29 @@ public partial class Wallet : ObservableObject
         countRestored = index + 1;
     }
 
-    DeriveAddressesChild(countRestored);
+    lock (LockActive)
+    {
+      if (AddressesChild != addressesChild)
+        return;
 
-    StateStored.Delete(ID_RESTORE_PENDING);
+      DeriveAddressesChild(countRestored);
+
+      StateStored.Delete(ID_RESTORE_PENDING);
+    }
   }
 
   internal async Task UpdateBalance(JsonElement atomicSwapsJSON, int heightTip)
   {
-    if (StateStored.FindById(ID_RESTORE_PENDING) != null)
-      await RestoreAddressesChild().ConfigureAwait(false);
+    List<string> addressesChild = AddressesChild;
+
+    await RestoreAddressesChild(addressesChild).ConfigureAwait(false);
 
     List<(string Address, JsonElement Balance)> balancesAccount = [];
     string addressReceive = null;
 
-    for (int i = 0; i < AddressesChild.Count; i++)
+    for (int i = 0; i < addressesChild.Count; i++)
     {
-      string address = AddressesChild[i];
+      string address = addressesChild[i];
       JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = address }).ConfigureAwait(false);
 
       if (balance.ValueKind == JsonValueKind.Null)
@@ -543,25 +627,32 @@ public partial class Wallet : ObservableObject
 
       balancesAccount.Add((address, balance));
 
-      if (address == GetAddressMain())
+      if (i == 0)
         await CustomTokens.StoreIssuances(balance.GetProperty("customTokens")).ConfigureAwait(false);
 
       if (addressReceive == null && balance.GetProperty("canReceive").GetBoolean())
         addressReceive = address;
 
-      if (addressReceive == null && i == AddressesChild.Count - 1 && IndexDerivationNext < CountSegments)
-        DeriveAddressesChild(IndexDerivationNext + 1);
+      lock (LockActive)
+      {
+        if (AddressesChild != addressesChild)
+          return;
+
+        if (addressReceive == null && i == addressesChild.Count - 1 && IndexDerivationNext < CountSegments)
+          DeriveAddressesChild(IndexDerivationNext + 1);
+      }
     }
 
     Dispatcher.UIThread.Post(() =>
     {
+      if (AddressesChild != addressesChild)
+        return;
+
       AddressReceive = addressReceive;
 
       if (balancesAccount == null)
       {
-        Tank.Funds = null;
-        Tank.Level = null;
-        Balance = ValueIncomingPending = RentCharged = RentSweepNext = "unknown while the accounts synchronize";
+        ShowBalanceUnknown("unknown while the accounts synchronize");
         return;
       }
 
