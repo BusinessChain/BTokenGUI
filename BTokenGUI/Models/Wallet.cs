@@ -443,15 +443,14 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  internal async Task<string> SellAtomicSwap(string addressSource, string iDCustomToken, long value, long amountBitcoin, int countBlocksReservationExpires, long fee)
+  internal async Task<string> SellAtomicSwap(string addressSource, string iDCustomToken, long value, long amountBitcoin, long fee)
   {
     await Node.SendRequest("importKeysMiner", new Dictionary<string, object> { ["bitcoin"] = new[] { GetKeyPrivateChild(addressSource) } });
 
     Dictionary<string, object> parameters = new()
     {
       ["value"] = value,
-      ["amountBitcoin"] = amountBitcoin,
-      ["countBlocksReservationExpires"] = countBlocksReservationExpires
+      ["amountBitcoin"] = amountBitcoin
     };
 
     if (iDCustomToken != null)

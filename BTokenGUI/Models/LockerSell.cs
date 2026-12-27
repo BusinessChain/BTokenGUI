@@ -35,10 +35,6 @@ public partial class Locker
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(SellCommand))]
-  public partial decimal? CountBlocksPaymentSale { get; set; }
-
-  [ObservableProperty]
-  [NotifyCanExecuteChangedFor(nameof(SellCommand))]
   public partial decimal? FeeSale { get; set; }
 
   [ObservableProperty]
@@ -52,7 +48,7 @@ public partial class Locker
   {
     return GoodSaleSelected != null
       && (GoodSaleSelected == GoodSaleBToken ? AccountSale != null : ValueSale % 1 == 0)
-      && ValueSale > 0 && PriceSale > 0 && CountBlocksPaymentSale != null && FeeSale != null;
+      && ValueSale > 0 && PriceSale > 0 && FeeSale != null;
   }
 
   [RelayCommand(CanExecute = nameof(CanSell))]
@@ -72,7 +68,7 @@ public partial class Locker
         return;
       }
 
-      string hash = await Wallet.SellAtomicSwap(account.Address, GoodSaleSelected.IDCustomToken, value, ConvertToUnits(PriceSale.Value), (int)CountBlocksPaymentSale, fee);
+      string hash = await Wallet.SellAtomicSwap(account.Address, GoodSaleSelected.IDCustomToken, value, ConvertToUnits(PriceSale.Value), fee);
 
       StateSaleLast = $"Sent atomic swap {hash}.";
     }

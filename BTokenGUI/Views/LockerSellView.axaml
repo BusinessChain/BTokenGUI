@@ -7,7 +7,7 @@
              x:DataType="models:Locker">
   <StackPanel Spacing="6">
     <SelectableTextBlock Text="Sell" FontWeight="Bold" Margin="0,0,0,4" />
-    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
       <ComboBox Grid.Row="0" Grid.Column="0" ItemsSource="{Binding GoodsSale}" SelectedItem="{Binding GoodSaleSelected}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="models:Locker+GoodSale">
@@ -32,10 +32,8 @@
       <NumericUpDown Grid.Row="2" Grid.Column="0" Value="{Binding ValueSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
       <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Price in BTC" VerticalAlignment="Center" />
       <NumericUpDown Grid.Row="3" Grid.Column="0" Value="{Binding PriceSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
-      <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Bitcoin blocks to pay" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="4" Grid.Column="0" Value="{Binding CountBlocksPaymentSale}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="1" Maximum="24" ClipValueToMinMax="True" />
-      <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="Fee in BTK" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="5" Grid.Column="0" Value="{Binding FeeSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
+      <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Fee in BTK" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Row="4" Grid.Column="0" Value="{Binding FeeSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
     </Grid>
     <StackPanel Orientation="Horizontal" Spacing="6">
       <Button Content="Sell" Command="{Binding SellCommand}" />
