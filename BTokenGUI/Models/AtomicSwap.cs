@@ -45,6 +45,8 @@ public partial class AtomicSwap : ObservableObject
 
   public bool IsDeleted { get; private set; }
 
+  public bool IsUnlisted { get; internal set; }
+
   public Blockchain.Block BlockFinishing { get; private set; }
 
   [ObservableProperty]
@@ -89,7 +91,21 @@ public partial class AtomicSwap : ObservableObject
   [ObservableProperty]
   public partial string ErrorPurchase { get; set; }
 
+  [ObservableProperty]
+  public partial string WarningBurial { get; private set; }
+
+  [ObservableProperty]
+  public partial string WarningDeadline { get; private set; }
+
+  [ObservableProperty]
+  public partial string WarningFeeMax { get; private set; }
+
+  const int COUNT_BLOCKS_BURIAL_SAFE = 6;
+  const int COUNT_BLOCKS_DEADLINE_NEAR = 2;
+
   JsonElement Listed;
+  Blockchain.Block BlockCreated;
+  int? HeightCredit;
   bool WasUnfinished;
 
 
@@ -109,6 +125,7 @@ public partial class AtomicSwap : ObservableObject
   internal void Update(JsonElement listed, bool isPurchase, Logos logos)
   {
     Listed = listed;
+    IsUnlisted = false;
     IsPurchase = isPurchase;
     IsPaymentSent = listed.GetProperty("isPaymentSent").GetBoolean();
     IsPaymentCancelled = listed.GetProperty("isPaymentCancelled").GetBoolean();
@@ -134,6 +151,16 @@ public partial class AtomicSwap : ObservableObject
     return IsReleased || IsRefunded || IsDeleted;
   }
 
+  internal bool IsPaymentKnown()
+  {
+    return IsPaymentSent || IsPaymentCancelled || IsPurchase && IsPaid;
+  }
+
+  internal bool IsReplacedBy(AtomicSwap listed)
+  {
+    return listed.ID == ID && (!IsPaid || listed.IsPaymentKnown() || IsUnlisted && BlockCreated is not { IsRolledBack: true });
+  }
+
   internal void Finish(Blockchain.Block block)
   {
     if (IsFinished() && WasUnfinished && BlockFinishing is null or { IsRolledBack: true })
@@ -149,6 +176,8 @@ public partial class AtomicSwap : ObservableObject
     if (HeightCreated > heightBToken)
       return;
 
+    BlockCreated = blocksBToken.FirstOrDefault(block => block.Height == HeightCreated) ?? BlockCreated;
+
     if (!IsFinished())
       WasUnfinished = true;
 
@@ -160,8 +189,10 @@ public partial class AtomicSwap : ObservableObject
     else if (!blocksBitcoin[^1].IsFlying)
     {
       int? heightBitcoinReservation = GetHeightListed("heightBitcoinReservation");
+      int? heightBitcoinOpenLast = GetHeightListed("heightBitcoinOpenLast");
+      bool isOpen = Listed.GetProperty("isOpen").GetBoolean();
 
-      if (heightBitcoinReservation > heightBitcoin || heightBitcoinPayment > heightBitcoin)
+      if (heightBitcoinReservation > heightBitcoin || heightBitcoinPayment > heightBitcoin || !isOpen && heightBitcoinReservation == null && heightBitcoinOpenLast > heightBitcoin)
         return;
 
       if (heightBitcoinReservation != null || heightBitcoinPayment == null && HeightBitcoinDeadline > heightBitcoin)
@@ -172,40 +203,99 @@ public partial class AtomicSwap : ObservableObject
 
       State = heightBitcoinPayment != null ? StateAtomicSwap.Paid
         : heightBitcoinReservation != null ? StateAtomicSwap.Reserved
-        : Listed.GetProperty("isOpen").GetBoolean() ? StateAtomicSwap.Open
+        : isOpen ? StateAtomicSwap.Open
         : StateAtomicSwap.AwaitingRefund;
-      HeightRefundShown = State == StateAtomicSwap.Paid ? null : GetHeightListed("heightRefund") ?? HeightRefundShown;
+      HeightRefundShown = State == StateAtomicSwap.Paid ? null
+        : heightBitcoinOpenLast != null ? Math.Max(heightBitcoinOpenLast.Value, HeightBitcoinDeadline ?? 0)
+        : HeightRefundShown;
+      HeightCredit = IsFinished() ? HeightCredit ?? BlockFinishing?.Height : GetHeightListed("heightCredit");
     }
 
     Countdown = State switch
     {
+      StateAtomicSwap.Open => HeightRefundShown - heightBitcoin,
       StateAtomicSwap.Reserved => HeightBitcoinDeadline - heightBitcoin,
       StateAtomicSwap.Paid => HeightBitcoinDeadline - heightBitcoinPayment,
-      _ => HeightRefundShown - heightBToken
+      StateAtomicSwap.AwaitingRefund => HeightCredit - heightBToken,
+      _ => null
     };
     EventNext = State switch
     {
-      StateAtomicSwap.Open => $"waiting for a reservation\nuntil BToken block {HeightRefundShown}",
+      StateAtomicSwap.Open => $"waiting for a reservation\nuntil Bitcoin block {HeightRefundShown}",
       StateAtomicSwap.Reserved => $"waiting for the buyer's payment\nuntil Bitcoin block {HeightBitcoinDeadline}",
-      StateAtomicSwap.Paid => $"waiting for the release\nwith BToken block {heightBToken + 1}",
-      StateAtomicSwap.AwaitingRefund => $"waiting for the refund\nwith BToken block {HeightRefundShown}",
+      StateAtomicSwap.Paid => $"waiting for the release\nwith BToken block {HeightCredit}",
+      StateAtomicSwap.AwaitingRefund => $"waiting for the refund\nwith BToken block {HeightCredit}",
       _ => null
     };
     IsReservationExpired = HeightBitcoinReservation != null && State is StateAtomicSwap.Open or StateAtomicSwap.AwaitingRefund or StateAtomicSwap.Refunded;
     IsPayable = IsPurchase && State == StateAtomicSwap.Reserved && !IsPaymentSent && !IsPaid;
     StatePurchase = State switch
     {
-      _ when IsPaymentCancelled => $"Your payment was cancelled because {(IsDeleted ? "the creator deleted the custom tokens" : "no Bitcoin block contained it in time")}\nThe node returns the bitcoin to its Bitcoin wallet",
+      _ when IsPaymentCancelled => $"Your payment was cancelled because {DescribeReasonCancelled()}\nThe node returns the bitcoin to its Bitcoin wallet",
       StateAtomicSwap.Deleted when IsPurchase && IsPaid => "The creator deleted the custom tokens although you have paid",
       StateAtomicSwap.Deleted => "The creator deleted the custom tokens",
       StateAtomicSwap.Open when IsReservationSent => "Your reservation has been sent",
-      StateAtomicSwap.Open => $"Bitcoin blocks to pay: {CountBlocksReservationExpires}\nBToken blocks until the refund: {Countdown}",
+      StateAtomicSwap.Open => $"Bitcoin blocks to pay: {CountBlocksReservationExpires}\nBitcoin blocks left to reserve: {Countdown}",
       StateAtomicSwap.AwaitingRefund => "No longer open",
       _ when !IsPurchase => "Reserved by another buyer",
       StateAtomicSwap.Reserved when !IsPayable => DescribePayment(),
       StateAtomicSwap.Reserved => DescribeBurial(blocksBitcoin, blocksBToken, heightBToken),
       StateAtomicSwap.Paid => "Paid",
       _ => "Released"
+    };
+    WarningBurial = IsPayable && GetDepthReservation(blocksBitcoin, blocksBToken, heightBToken) < COUNT_BLOCKS_BURIAL_SAFE
+      ? $"Better wait until your reservation is buried by {COUNT_BLOCKS_BURIAL_SAFE} BToken blocks. Before that, a reorg can cost you the bitcoin."
+      : State == StateAtomicSwap.Open && !IsReservationSent && !IsPaymentCancelled && heightBToken - HeightCreated < COUNT_BLOCKS_BURIAL_SAFE
+      ? $"Better wait until this atomic swap is buried by {COUNT_BLOCKS_BURIAL_SAFE} BToken blocks. Before that, a reorg can remove it."
+      : null;
+    WarningDeadline = IsPayable && Countdown <= COUNT_BLOCKS_DEADLINE_NEAR
+      ? $"Only {Countdown} Bitcoin {(Countdown == 1 ? "block is" : "blocks are")} left to pay. If your payment comes later, you lose the bitcoin."
+      : null;
+    ShowWarningFeeMax();
+  }
+
+  internal bool IsOutdated(ObservableCollection<Blockchain.Block> blocksBToken)
+  {
+    return IsUnlisted && BlockCreated is not { IsRolledBack: true } && !blocksBToken.Contains(BlockCreated);
+  }
+
+  internal void ShowRemoval()
+  {
+    if (!IsUnlisted || BlockCreated is not { IsRolledBack: true, IsFlying: false })
+      return;
+
+    State = null;
+    StatePurchase = IsPaid
+      ? "A reorg cancelled this atomic swap after your payment. The seller has the bitcoin, and only the seller can return it."
+      : "A reorg cancelled this atomic swap. The node is trying to recover your bitcoin payment, so keep it running.";
+  }
+
+  partial void OnFeeMaxChanged(decimal? value)
+  {
+    ShowWarningFeeMax();
+  }
+
+  void ShowWarningFeeMax()
+  {
+    WarningFeeMax = !IsPayable ? null
+      : Listed.TryGetProperty("feePaymentLow", out JsonElement feeLow) && FeeMax < feeLow.GetInt64() ? $"This fee is probably too low to pay in time. Enter at least {feeLow} satoshis."
+      : CreateWarningFeeHigh(FeeMax, "feePaymentHigh");
+  }
+
+  internal string CreateWarningFeeHigh(decimal? fee, string nameFeeHigh)
+  {
+    return Listed.TryGetProperty(nameFeeHigh, out JsonElement feeHigh) && fee > feeHigh.GetInt64()
+      ? $"This fee is unusually high. {feeHigh} satoshis are enough."
+      : null;
+  }
+
+  string DescribeReasonCancelled()
+  {
+    return Listed.GetProperty("reasonPaymentCancelled").GetString() switch
+    {
+      "deleted" => "the creator deleted the custom tokens",
+      "unreserved" => "your reservation no longer counts",
+      _ => "no Bitcoin block contained it in time"
     };
   }
 
@@ -223,13 +313,19 @@ public partial class AtomicSwap : ObservableObject
 
   string DescribeBurial(ObservableCollection<Blockchain.Block> blocksBitcoin, ObservableCollection<Blockchain.Block> blocksBToken, int heightBToken)
   {
+    int depth = GetDepthReservation(blocksBitcoin, blocksBToken, heightBToken);
+
+    return $"Your reservation is buried by {(blocksBitcoin[0].Height > HeightBitcoinReservation ? "at least " : "")}{depth} BToken {(depth == 1 ? "block" : "blocks")}";
+  }
+
+  int GetDepthReservation(ObservableCollection<Blockchain.Block> blocksBitcoin, ObservableCollection<Blockchain.Block> blocksBToken, int heightBToken)
+  {
     int? heightAnchored = blocksBitcoin
       .Where(block => block.Height >= HeightBitcoinReservation)
       .SelectMany(block => blocksBToken.Where(blockAnchored => block.HashesAnchorWinner.Contains(blockAnchored.Hash)))
       .FirstOrDefault()?.Height;
-    int depth = Math.Max(0, heightBToken - heightAnchored ?? 0);
 
-    return $"Your reservation is buried by {(blocksBitcoin[0].Height > HeightBitcoinReservation ? "at least " : "")}{depth} BToken {(depth == 1 ? "block" : "blocks")}";
+    return Math.Max(0, heightBToken - heightAnchored ?? 0);
   }
 
   int? GetHeightListed(string name)

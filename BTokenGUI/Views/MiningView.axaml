@@ -1422,6 +1422,28 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Canvas Width="0" Height="0" Margin="0,-60,124,60" HorizontalAlignment="Right" IsHitTestVisible="False" DataContext="{Binding Locker.AtomicSwapShown}" x:DataType="models:AtomicSwap" IsVisible="{Binding IsSale, FallbackValue=False}">
+              <Path Data="M-24,70 H24 V86 H1.8 V91 H13 V125 L8,130 H1.8 V158 H-1.8 V130 H-8 V96 L-2.5,91 H-1.8 V86 H-24 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
+                <Path.Effect>
+                  <BlurEffect Radius="8" />
+                </Path.Effect>
+              </Path>
+              <Path Data="M-1.8,86 H1.8 V158 H-1.8 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
+              <Border Canvas.Left="-24" Canvas.Top="70" Width="48" Height="16" CornerRadius="1.5" Background="#D6DCE4" BorderBrush="#1E232B" BorderThickness="0.3">
+                <Viewbox Margin="2,0" HorizontalAlignment="Center" VerticalAlignment="Center" StretchDirection="DownOnly">
+                  <TextBlock Text="{Binding HeightRefundShown}" FontSize="10.5" FontWeight="Bold" Foreground="#0B0D11" />
+                </Viewbox>
+              </Border>
+              <Path Data="M24,71 V85" Stroke="White" StrokeThickness="0.5" Opacity="0.6" />
+              <TextBlock Classes="caption" Text="refund" Canvas.Left="-24" Canvas.Top="54" Width="48" TextAlignment="Center" />
+              <Path Data="M-7.5,96 L-2.5,91 H13 L8,96 Z" Fill="#3A414B" Stroke="#1E232B" StrokeThickness="0.25" />
+              <Path Data="M8,96 L13,91 V125 L8,130 Z" Fill="#23282F" Stroke="#1E232B" StrokeThickness="0.25" />
+              <Path Data="M13,91.5 V125" Stroke="White" StrokeThickness="0.4" Opacity="0.3" />
+              <Border Canvas.Left="-8" Canvas.Top="96" Width="16" Height="34" CornerRadius="2.5" Background="#14181E" BorderBrush="#1E232B" BorderThickness="0.3" />
+              <TemplatedControl Theme="{StaticResource ThemeLampSignal}" Classes.lit="{Binding EventNext, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#3A2E10" Foreground="#FFC83D" Canvas.Left="-10" Canvas.Top="96" />
+              <TemplatedControl Theme="{StaticResource ThemeLampSignal}" Classes.lit="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:AtomicSwap+StateAtomicSwap.Released}}" Background="#123A22" Foreground="#3DDC84" Canvas.Left="-10" Canvas.Top="110" />
+              <TextBlock Classes="caption" Text="{Binding EventNext}" LineHeight="13" TextAlignment="Right" Canvas.Right="14" Canvas.Top="100" />
+            </Canvas>
             <Grid x:Name="GridMining" Margin="0,-13.4054,105.5,0" DataContext="{Binding Mining}" x:DataType="models:Mining">
               <Panel DataContext="{Binding $parent[views:MiningView].((vm:MainViewModel)DataContext).BlockchainBitcoin}" x:DataType="models:Blockchain" ZIndex="1">
                 <ContentControl Classes="latched" Theme="{StaticResource ThemeTank}" Margin="0,64.797,-77.9,0" HorizontalAlignment="Right" VerticalAlignment="Top">
@@ -1821,26 +1843,6 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Canvas Width="0" Height="0" Margin="0,-88,115.6,88" ZIndex="1" HorizontalAlignment="Right" IsHitTestVisible="False" DataContext="{Binding Locker.AtomicSwapShown}" x:DataType="models:AtomicSwap" IsVisible="{Binding IsSale, FallbackValue=False}">
-              <Path Data="M-24,70 H24 V86 H1.8 V91 H13 V125 L8,130 H1.8 V158 H-1.8 V130 H-8 V96 L-2.5,91 H-1.8 V86 H-24 Z" Margin="-10,10,10,-10" Fill="Black" Opacity="0.35">
-                <Path.Effect>
-                  <BlurEffect Radius="8" />
-                </Path.Effect>
-              </Path>
-              <Path Data="M-1.8,86 H1.8 V158 H-1.8 Z" Fill="{StaticResource BrushMetal}" Stroke="#1E232B" StrokeThickness="0.25" />
-              <Border Canvas.Left="-24" Canvas.Top="70" Width="48" Height="16" CornerRadius="1.5" Background="#D6DCE4" BorderBrush="#1E232B" BorderThickness="0.3">
-                <TextBlock Text="{Binding HeightRefundShown}" FontSize="10.5" FontWeight="Bold" Foreground="#0B0D11" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </Border>
-              <Path Data="M24,71 V85" Stroke="White" StrokeThickness="0.5" Opacity="0.6" />
-              <TextBlock Classes="caption" Text="refund" Canvas.Left="-24" Canvas.Top="54" Width="48" TextAlignment="Center" />
-              <Path Data="M-7.5,96 L-2.5,91 H13 L8,96 Z" Fill="#3A414B" Stroke="#1E232B" StrokeThickness="0.25" />
-              <Path Data="M8,96 L13,91 V125 L8,130 Z" Fill="#23282F" Stroke="#1E232B" StrokeThickness="0.25" />
-              <Path Data="M13,91.5 V125" Stroke="White" StrokeThickness="0.4" Opacity="0.3" />
-              <Border Canvas.Left="-8" Canvas.Top="96" Width="16" Height="34" CornerRadius="2.5" Background="#14181E" BorderBrush="#1E232B" BorderThickness="0.3" />
-              <TemplatedControl Theme="{StaticResource ThemeLampSignal}" Classes.lit="{Binding EventNext, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#3A2E10" Foreground="#FFC83D" Canvas.Left="-10" Canvas.Top="96" />
-              <TemplatedControl Theme="{StaticResource ThemeLampSignal}" Classes.lit="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static models:AtomicSwap+StateAtomicSwap.Released}}" Background="#123A22" Foreground="#3DDC84" Canvas.Left="-10" Canvas.Top="110" />
-              <TextBlock Classes="caption" Text="{Binding EventNext}" LineHeight="13" TextAlignment="Right" Canvas.Right="14" Canvas.Top="100" />
-            </Canvas>
             <Panel Margin="0,-13.4054,105.5,0" DataContext="{Binding BlockchainBToken}" x:DataType="models:Blockchain">
               <ContentControl Theme="{StaticResource ThemeTank}" Margin="0,2.328,-71.92,0" HorizontalAlignment="Right" VerticalAlignment="Top">
                 <Panel>

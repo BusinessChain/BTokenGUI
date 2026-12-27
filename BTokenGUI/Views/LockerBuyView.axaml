@@ -29,6 +29,8 @@
       <SelectableTextBlock Grid.Column="1" Text="Fee in satoshis" VerticalAlignment="Center" />
       <Button Grid.Column="2" Content="Reserve" Command="{Binding ReserveCommand}" />
     </Grid>
+    <SelectableTextBlock Text="{Binding AtomicSwapSelected.WarningBurial}" IsVisible="{Binding AtomicSwapSelected.WarningBurial, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" Foreground="#AC7045" TextWrapping="Wrap" />
+    <SelectableTextBlock Text="{Binding WarningFeeReservation}" IsVisible="{Binding WarningFeeReservation, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
     <StackPanel Spacing="6" IsVisible="{Binding IsAcceptanceMissing}">
       <SelectableTextBlock Text="Your main address does not accept this custom token yet, so a purchase would be lost. Accept it first, then you can reserve." Foreground="#AC7045" TextWrapping="Wrap" />
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
@@ -51,8 +53,20 @@
                 <SelectableTextBlock Grid.Column="1" Text="Highest fee in satoshis" VerticalAlignment="Center" />
                 <Button Grid.Column="2" Content="Pay" IsEnabled="{Binding FeeMax, Converter={x:Static views:LockerView.ConverterPositive}}" Command="{Binding $parent[views:LockerView].((vm:MainViewModel)DataContext).Locker.PayCommand}" CommandParameter="{Binding}" />
               </Grid>
+              <SelectableTextBlock Text="{Binding WarningBurial}" IsVisible="{Binding WarningBurial, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding WarningDeadline}" IsVisible="{Binding WarningDeadline, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding WarningFeeMax}" IsVisible="{Binding WarningFeeMax, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
               <SelectableTextBlock Text="{Binding ErrorPurchase}" IsVisible="{Binding ErrorPurchase, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
             </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <ItemsControl ItemsSource="{Binding PurchasesRemoved}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="models:AtomicSwap">
+          <Border Classes="Panel" Margin="0,0,0,6">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplatePurchase}" Margin="8" />
           </Border>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

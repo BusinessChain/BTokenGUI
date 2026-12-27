@@ -15,12 +15,17 @@ public partial class Locker
 
   public ObservableCollection<AtomicSwap> Purchases { get; } = [];
 
+  public ObservableCollection<AtomicSwap> PurchasesRemoved { get; } = [];
+
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(ReserveCommand))]
   public partial AtomicSwap AtomicSwapSelected { get; set; }
 
   [ObservableProperty]
   public partial decimal? FeeReservation { get; set; }
+
+  [ObservableProperty]
+  public partial string WarningFeeReservation { get; private set; }
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(ReserveCommand))]
@@ -38,21 +43,28 @@ public partial class Locker
   public partial string StateAcceptanceLast { get; set; }
 
   HashSet<string> IDsReservationSent = [];
+  List<AtomicSwap> PurchasesUnlisted = [];
 
 
   partial void OnAtomicSwapSelectedChanged(AtomicSwap value)
   {
     StateAcceptanceLast = null;
-    ShowAcceptance();
+    ShowHintsReservation();
   }
 
-  void ShowAcceptance()
+  partial void OnFeeReservationChanged(decimal? value)
+  {
+    ShowHintsReservation();
+  }
+
+  void ShowHintsReservation()
   {
     bool isNeeded = AtomicSwapSelected is { State: AtomicSwap.StateAtomicSwap.Open, IDCustomToken: not null };
     CustomTokens.CustomToken customToken = Wallet.CustomTokens.Accepted.FirstOrDefault(customToken => customToken.ID == AtomicSwapSelected?.IDCustomToken);
 
     IsAcceptanceMissing = isNeeded && customToken == null;
     IsAcceptanceWaiting = isNeeded && customToken is { IsConfirmed: false };
+    WarningFeeReservation = AtomicSwapSelected?.CreateWarningFeeHigh(FeeReservation, "feeReservationHigh");
   }
 
   bool CanAccept()
@@ -128,12 +140,16 @@ public partial class Locker
   {
     AtomicSwapsForeign.ForEach(atomicSwap => atomicSwap.Show(BlockchainBitcoin.Blocks, BlockchainBToken.Blocks));
 
-    PlaceItems(AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsPurchase || atomicSwap.IsPaymentCancelled), Purchases);
+    PurchasesUnlisted.RemoveAll(atomicSwap => atomicSwap.IsOutdated(BlockchainBToken.Blocks));
+    PurchasesUnlisted.ForEach(atomicSwap => atomicSwap.ShowRemoval());
+
+    PlaceItems(AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsPurchase || atomicSwap.IsPaymentCancelled).Concat(PurchasesUnlisted.Where(atomicSwap => atomicSwap.State != null)), Purchases);
+    PlaceItems(PurchasesUnlisted.Where(atomicSwap => atomicSwap.State == null), PurchasesRemoved);
 
     if (!BlockchainBitcoin.Blocks[^1].IsFlying)
       PlaceItems(AtomicSwapsForeign.Where(atomicSwap => atomicSwap.State == AtomicSwap.StateAtomicSwap.Open || atomicSwap.AddressReceive != null && !atomicSwap.IsReleased && !atomicSwap.IsRefunded), AtomicSwapsOpen);
 
-    ShowAcceptance();
+    ShowHintsReservation();
     ReserveCommand.NotifyCanExecuteChanged();
   }
 
