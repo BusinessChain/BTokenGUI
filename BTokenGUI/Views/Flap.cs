@@ -409,7 +409,7 @@ public partial class Flap : Decorator
       (string caption, string unit, IBrush brush) = atomicSwap.State switch
       {
         AtomicSwap.StateAtomicSwap.Open => ("refund in", "Bitcoin", BrushDisplayWaiting),
-        AtomicSwap.StateAtomicSwap.Reserved => ("payment within", "Bitcoin", BrushDisplayWaiting),
+        AtomicSwap.StateAtomicSwap.Reserved => ("to pay at least", "Bitcoin", BrushDisplayWaiting),
         AtomicSwap.StateAtomicSwap.Paid => ("paid", "Bitcoin", BrushDisplayPaid),
         AtomicSwap.StateAtomicSwap.Released => ("released", null, BrushDisplayPaid),
         AtomicSwap.StateAtomicSwap.Refunded => ("refunded", null, BrushDisplay),
