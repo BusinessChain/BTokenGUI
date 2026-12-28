@@ -216,7 +216,6 @@ public partial class AtomicSwap : ObservableObject
     {
       StateAtomicSwap.Open => HeightRefundShown - heightBitcoin,
       StateAtomicSwap.Reserved => HeightBitcoinDeadline - heightBitcoin,
-      StateAtomicSwap.Paid => HeightBitcoinDeadline - heightBitcoinPayment,
       StateAtomicSwap.AwaitingRefund => HeightCredit - heightBToken,
       _ => null
     };

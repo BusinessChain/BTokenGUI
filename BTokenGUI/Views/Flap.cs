@@ -410,7 +410,7 @@ public partial class Flap : Decorator
       {
         AtomicSwap.StateAtomicSwap.Open => ("refund in", "Bitcoin", BrushDisplayWaiting),
         AtomicSwap.StateAtomicSwap.Reserved => ("to pay at least", "Bitcoin", BrushDisplayWaiting),
-        AtomicSwap.StateAtomicSwap.Paid => ("paid", "Bitcoin", BrushDisplayPaid),
+        AtomicSwap.StateAtomicSwap.Paid => ("paid", null, BrushDisplayPaid),
         AtomicSwap.StateAtomicSwap.Released => ("released", null, BrushDisplayPaid),
         AtomicSwap.StateAtomicSwap.Refunded => ("refunded", null, BrushDisplay),
         AtomicSwap.StateAtomicSwap.Deleted => ("deleted", null, BrushDisplay),
@@ -430,7 +430,7 @@ public partial class Flap : Decorator
         double right = WriteDisplay(countdown.ToString(), LEFT_DISPLAY, 95.6, 13.5, FontWeight.Bold, brush);
 
         WriteDisplay(unit, right + 2, 89.8, 5.8, FontWeight.Normal, brush);
-        WriteDisplay((countdown == 1 ? "block" : "blocks") + (atomicSwap.State == AtomicSwap.StateAtomicSwap.Paid ? " left" : ""), right + 2, 95.6, 5.8, FontWeight.Normal, brush);
+        WriteDisplay(countdown == 1 ? "block" : "blocks", right + 2, 95.6, 5.8, FontWeight.Normal, brush);
       }
     }
 
