@@ -82,8 +82,7 @@ public abstract partial class FormCustomTokens : ObservableObject
     if (receiver.ValueKind == JsonValueKind.Null)
       throw new InvalidOperationException("The accounts synchronize. Send the custom tokens once they are synchronized.");
 
-    bool isAccepted = receiver.GetProperty("iDCustomToken").GetString() == iDCustomToken
-      || receiver.GetProperty("customTokens").EnumerateArray().Any(customToken => customToken.GetProperty("iDCustomToken").GetString() == iDCustomToken && customToken.GetProperty("isConfirmed").GetBoolean());
+    bool isAccepted = receiver.GetProperty("customTokens").EnumerateArray().Any(customToken => customToken.GetProperty("iDCustomToken").GetString() == iDCustomToken && customToken.GetProperty("isConfirmed").GetBoolean());
 
     string state = await SendTX(isAccepted ? "createTXCustomTokenUnsigned" : "createTXCustomTokenOfferUnsigned", addressSource, fee, new Dictionary<string, object>
     {

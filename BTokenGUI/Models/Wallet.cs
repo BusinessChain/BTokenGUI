@@ -213,7 +213,7 @@ public partial class Wallet : ObservableObject
       if (balance.ValueKind == JsonValueKind.Null)
         throw new InvalidOperationException("The accounts synchronize. Create the custom token once they are synchronized.");
 
-      if (balance.GetProperty("name").GetString() != null || !balance.GetProperty("canReceive").GetBoolean())
+      if (balance.GetProperty("issuances").GetArrayLength() > 0 || !balance.GetProperty("canReceive").GetBoolean())
         continue;
 
       return balance.GetProperty("balance").GetInt64() > 0

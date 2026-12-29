@@ -47,12 +47,15 @@ public partial class Wallet
 
     internal void Update(JsonElement balance, Logos logos)
     {
+      JsonElement issuances = balance.GetProperty("issuances");
+      JsonElement? issuance = issuances.GetArrayLength() > 0 ? issuances[0] : null;
+
       Balance = balance.GetProperty("balance").GetInt64();
-      IDCustomToken = balance.GetProperty("iDCustomToken").GetString();
-      Logo = logos.Get(balance.GetProperty("hashContract").GetString());
-      Name = balance.GetProperty("name").GetString();
-      Circulation = Name == null ? 0 : balance.GetProperty("circulation").GetDecimal();
-      IsCustomTokenConfirmed = Name != null && balance.GetProperty("isCustomTokenConfirmed").GetBoolean();
+      IDCustomToken = issuance?.GetProperty("iDCustomToken").GetString();
+      Logo = logos.Get(issuance?.GetProperty("hashContract").GetString());
+      Name = issuance?.GetProperty("name").GetString();
+      Circulation = issuance?.GetProperty("circulation").GetDecimal() ?? 0;
+      IsCustomTokenConfirmed = issuance?.GetProperty("isConfirmed").GetBoolean() ?? false;
       RentSweepNext = balance.GetProperty("rentSweepNext").GetInt64();
       Offers = FormCustomTokens.ReadOffers(balance.GetProperty("offers"), logos);
       ReserveRent = Name != null || balance.GetProperty("customTokens").GetArrayLength() > 0 || Offers.Count > 0 ? COUNT_SWEEPS_RESERVED * RentSweepNext : 0;
