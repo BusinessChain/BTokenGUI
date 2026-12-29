@@ -98,12 +98,13 @@ public partial class AtomicSwap : ObservableObject
   public partial string WarningFeeMax { get; private set; }
 
   const int COUNT_BLOCKS_BURIAL_SAFE = 6;
+  const int COUNT_BLOCKS_BITCOIN_SAFE = 2;
   const int COUNT_BLOCKS_DEADLINE_NEAR = 3;
 
   JsonElement Listed;
   Blockchain.Block BlockCreated;
   int? HeightCredit;
-  int? DepthReservation;
+  int? DepthSecured;
   bool WasUnfinished;
 
 
@@ -196,7 +197,7 @@ public partial class AtomicSwap : ObservableObject
       if (heightBitcoinReservation != null || heightBitcoinPayment == null && HeightBitcoinDeadline > heightBitcoin)
       {
         if (!blocksBToken[^1].IsFlying || heightBitcoinReservation != HeightBitcoinReservation)
-          DepthReservation = GetHeightListed("depthReservation");
+          DepthSecured = GetHeightListed("depthSecured");
 
         HeightBitcoinReservation = heightBitcoinReservation;
         HeightBitcoinDeadline = GetHeightListed("heightBitcoinDeadline");
@@ -240,7 +241,7 @@ public partial class AtomicSwap : ObservableObject
       StateAtomicSwap.AwaitingRefund => "No longer open",
       _ when !IsPurchase => "Reserved by another buyer",
       StateAtomicSwap.Reserved when !IsPayable => DescribePayment(),
-      StateAtomicSwap.Reserved => DescribeAdvice(),
+      StateAtomicSwap.Reserved => DescribeAdvice(heightBitcoin),
       StateAtomicSwap.Paid => "Paid",
       _ => "Released"
     };
@@ -304,16 +305,23 @@ public partial class AtomicSwap : ObservableObject
     return $"Your payment has been sent, its fee in satoshis:\nNow: {feePayment}\nHighest: {Listed.GetProperty("feePaymentMax")}\n{eventNext}";
   }
 
-  string DescribeAdvice()
+  string DescribeAdvice(int heightBitcoin)
   {
     if (IsTooLateToPay)
       return "Reserved. Do not pay any more, the time is too short. You lose only the reservation fee.";
 
-    int? countBlocksMissing = COUNT_BLOCKS_BURIAL_SAFE - DepthReservation;
+    if (COUNT_BLOCKS_BURIAL_SAFE - DepthSecured is int countBlocksBToken and > 0)
+      return DescribeWait(countBlocksBToken, "BToken");
 
-    return countBlocksMissing > 0
-      ? $"Reserved. Don't pay yet, wait for {countBlocksMissing} more BToken {(countBlocksMissing == 1 ? "block" : "blocks")}. Before that, a reorg can cost you the bitcoin."
-      : $"Reserved. Pay now. At least {Countdown} Bitcoin blocks are left to pay.";
+    if (HeightBitcoinReservation + COUNT_BLOCKS_BITCOIN_SAFE - heightBitcoin is int countBlocksBitcoin and > 0)
+      return DescribeWait(countBlocksBitcoin, "Bitcoin");
+
+    return $"Reserved. Pay now. At least {Countdown} Bitcoin blocks are left to pay.";
+  }
+
+  static string DescribeWait(int countBlocks, string nameChain)
+  {
+    return $"Reserved. Don't pay yet, wait for {countBlocks} more {nameChain} {(countBlocks == 1 ? "block" : "blocks")}. Before that, a reorg can cost you the bitcoin.";
   }
 
   int? GetHeightListed(string name)
