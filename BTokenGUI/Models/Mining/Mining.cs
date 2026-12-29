@@ -32,8 +32,6 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     ["fundsLocked"] = "Waiting for an anchor to confirm, which frees the funds"
   };
 
-  const string REASON_STOP_WITHDRAWAL = "withdrawal";
-
   const int COUNT_PERIODS_BUDGET_DAY = 144;
 
   Dictionary<string, string> ErrorsProperty = [];
@@ -150,18 +148,16 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     ReasonIdle = snapshotMiner.GetProperty("reasonIdle").GetString();
     ReasonStop = snapshotMiner.GetProperty("reasonStop").GetString();
 
-    if (ReasonStop == REASON_STOP_WITHDRAWAL)
-      Reason = "Mining stopped for a withdrawal";
-    else if (ReasonStop != null)
+    if (ReasonStop != null)
       Reason = ReasonStop[(ReasonStop.IndexOf(':') + 1)..].Trim();
     else if (ReasonIdle != null)
       Reason = TextsReasonIdle.GetValueOrDefault(ReasonIdle, ReasonIdle);
     else
       Reason = null;
 
-    if (ReasonStop is not (null or REASON_STOP_WITHDRAWAL) || ReasonIdle == "coinbaseAccountMissing")
+    if (ReasonStop != null || ReasonIdle == "coinbaseAccountMissing")
       LevelSOS = "red";
-    else if (ReasonIdle != null || ReasonStop != null)
+    else if (ReasonIdle != null)
       LevelSOS = "orange";
     else
       LevelSOS = null;
