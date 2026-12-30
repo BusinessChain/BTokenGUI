@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\BTokenOneT.ico" />
+    <AvaloniaResource Include="Assets\WordsBIP39.txt" />
   </ItemGroup>
 
   <ItemGroup>

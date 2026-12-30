@@ -15,11 +15,6 @@
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel Spacing="6">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <ComboBox x:Name="ListWallets" Grid.Column="0" ItemsSource="{Binding NamesWallet}" SelectedItem="{Binding NameSelected}" IsEnabled="{Binding !IsSwitching}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" />
-              <SelectableTextBlock Grid.Column="1" Text="Active wallet" VerticalAlignment="Center" />
-            </Grid>
-            <SelectableTextBlock Text="{Binding StateSwitchLast}" TextWrapping="Wrap" />
             <Panel MinHeight="80" Margin="0,24" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNull}}">
               <views:RingLoading Width="80" Height="80" IsVisible="{Binding ReasonForNotLoading, Converter={x:Static ObjectConverters.IsNull}}" />
               <SelectableTextBlock Text="{Binding ReasonForNotLoading}" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -56,12 +51,6 @@
               <SelectableTextBlock Text="{Binding StateReceiveLast}" TextWrapping="Wrap" />
               <views:CustomTokensView DataContext="{Binding CustomTokens}" />
             </StackPanel>
-            <SelectableTextBlock Text="Keys" FontWeight="Bold" Margin="0,10,0,4" />
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <Button Content="Backup" Click="BackupKeys" />
-              <Button Content="Import" Click="ImportKeys" IsEnabled="{Binding !IsSwitching}" />
-            </StackPanel>
-            <SelectableTextBlock Text="{Binding StateBackupLast}" TextWrapping="Wrap" />
           </StackPanel>
         </ScrollViewer>
       </Grid>

@@ -22,5 +22,6 @@
     <views:CanisterBlocksAwaitingInsertionView DataContext="{Binding BlockchainBToken}" />
     <views:RailView DataContext="{Binding BlockchainBitcoin}" />
     <views:RailView DataContext="{Binding BlockchainBToken}" />
+    <views:WalletOpeningView />
   </Grid>
 </UserControl>
