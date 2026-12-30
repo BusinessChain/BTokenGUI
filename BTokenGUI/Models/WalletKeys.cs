@@ -1,15 +1,29 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using Avalonia.Threading;
 using BTokenSigner;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using LiteDB;
 
 namespace BTokenGUI.Models;
 
-public class WalletKeys
+public partial class WalletKeys : ObservableObject
 {
-  public string Name { get; }
+  [ObservableProperty]
+  public partial string Label { get; set; }
+
+  [ObservableProperty]
+  public partial string Name { get; private set; }
+
+  [ObservableProperty]
+  public partial List<AddressUsed> AddressesUsed { get; private set; } = [];
+
+  [ObservableProperty]
+  public partial AddressUsed AddressSelected { get; set; }
 
   internal List<string> Addresses { get; }
 
@@ -29,6 +43,8 @@ public class WalletKeys
   const string NAME_FIELD_TAG = "tag";
   const string NAME_FIELD_INDEX_DERIVATION_NEXT = "indexDerivationNext";
   const string NAME_FIELD_ADDRESSES = "addresses";
+  const string NAME_FIELD_LABEL = "label";
+  const string NAME_FIELD_LABELS = "labels";
   const string NAME_FIELD_IS_SEARCH_PENDING = "isSearchPending";
   const int COUNT_ADDRESSES = 2048;
   const int LENGTH_NONCE = 12;
@@ -39,8 +55,12 @@ public class WalletKeys
   {
     WalletsStored = walletsStored;
     Stored = stored;
-    Name = stored[NAME_FIELD_NAME].AsString;
+    Label = stored[NAME_FIELD_LABEL].AsString;
+    Name = ChooseName(Label, stored[NAME_FIELD_NAME].AsString);
     IndexDerivationNext = stored[NAME_FIELD_INDEX_DERIVATION_NEXT].AsInt32;
+
+    if (!stored.ContainsKey(NAME_FIELD_LABELS))
+      stored[NAME_FIELD_LABELS] = new BsonDocument();
 
     byte[] words = new byte[stored[NAME_FIELD_WORDS_ENCRYPTED].AsBinary.Length];
 
@@ -94,6 +114,58 @@ public class WalletKeys
   internal int GetID()
   {
     return Stored["_id"].AsInt32;
+  }
+
+  static string ChooseName(string label, string nameDefault)
+  {
+    return string.IsNullOrWhiteSpace(label) ? nameDefault : label.Trim();
+  }
+
+  bool TryStoreLabel(BsonDocument document, string nameField, string label)
+  {
+    BsonValue labelStored = ChooseName(label, null);
+
+    if (document[nameField] == labelStored)
+      return false;
+
+    document[nameField] = labelStored;
+    WalletsStored.Update(Stored);
+
+    return true;
+  }
+
+  partial void OnLabelChanged(string value)
+  {
+    Name = ChooseName(value, Stored[NAME_FIELD_NAME].AsString);
+    TryStoreLabel(Stored, NAME_FIELD_LABEL, value);
+  }
+
+  partial void OnAddressSelectedChanged(AddressUsed oldValue, AddressUsed newValue)
+  {
+    if (newValue == null)
+      Dispatcher.UIThread.Post(() => AddressSelected ??= oldValue);
+  }
+
+  internal void ShowAddresses()
+  {
+    List<AddressUsed> addressesUsed = [.. Enumerable.Range(0, IndexDerivationNext)
+      .Select(index => AddressesUsed.FirstOrDefault(address => address.Index == index) ?? new AddressUsed(this, index))
+      .OrderBy(address => address.Index == 0 ? 0 : address.IsLabelled() ? 1 : 2)
+      .ThenBy(address => address.IsLabelled() ? address.Name : null, StringComparer.CurrentCultureIgnoreCase)
+      .ThenBy(address => address.Index)];
+
+    if (!addressesUsed.SequenceEqual(AddressesUsed))
+      AddressesUsed = addressesUsed;
+
+    AddressSelected ??= AddressesUsed[0];
+  }
+
+  [RelayCommand]
+  void AddAddress()
+  {
+    UseAddress(Addresses[IndexDerivationNext]);
+    ShowAddresses();
+    AddressSelected = AddressesUsed.First(address => address.Index == IndexDerivationNext - 1);
   }
 
   internal bool OwnsAddress(string address)

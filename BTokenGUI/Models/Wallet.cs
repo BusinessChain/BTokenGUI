@@ -59,16 +59,7 @@ public partial class Wallet : ObservableObject
   public partial string StatePaymentLast { get; set; }
 
   [ObservableProperty]
-  public partial string AddressReceive { get; set; }
-
-  [ObservableProperty]
   public partial long ValueRequested { get; set; }
-
-  [ObservableProperty]
-  public partial string PaymentRequest { get; set; }
-
-  [ObservableProperty]
-  public partial string StateReceiveLast { get; set; }
 
   [ObservableProperty]
   public partial bool IsFormWalletOpen { get; set; }
@@ -142,8 +133,7 @@ public partial class Wallet : ObservableObject
     Mining.AnchorerBitcoin.Address = value.Addresses[0];
     StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = value.GetID() });
 
-    AddressReceive = null;
-    PaymentRequest = null;
+    value.ShowAddresses();
     Accounts.Clear();
     Mint.Update();
     CustomTokens.Clear();
@@ -201,20 +191,16 @@ public partial class Wallet : ObservableObject
   [RelayCommand]
   void Receive()
   {
-    if (AddressReceive == null)
+    WalletKeys.AddressUsed address = Active.AddressSelected;
+
+    if (address.IsFull)
     {
-      StateReceiveLast = "The address to receive is unknown while the accounts synchronize.";
+      address.StateReceiveLast = "This address cannot receive btokens at the moment. Choose another one.";
       return;
     }
 
-    StateReceiveLast = null;
-    PaymentRequest = ValueRequested > 0 ? $"{PREFIX_REQUEST_PAYMENT}{AddressReceive}{PARAMETER_AMOUNT}{ValueRequested}" : $"{PREFIX_REQUEST_PAYMENT}{AddressReceive}";
-  }
-
-  partial void OnAddressReceiveChanged(string value)
-  {
-    if (value != null && PaymentRequest != null)
-      Receive();
+    address.StateReceiveLast = null;
+    address.PaymentRequest = ValueRequested > 0 ? $"{PREFIX_REQUEST_PAYMENT}{address.Address}{PARAMETER_AMOUNT}{ValueRequested}" : $"{PREFIX_REQUEST_PAYMENT}{address.Address}";
   }
 
   void ShowBalanceUnknown()
@@ -222,6 +208,7 @@ public partial class Wallet : ObservableObject
     Tank.Funds = null;
     Tank.Level = null;
     ReasonForNotLoading = Balance = ValueIncomingPending = RentCharged = RentSweepNext = null;
+    Active.AddressesUsed.ForEach(address => address.ForgetBalance());
   }
 
   internal void ShowReasonForNotLoading(Exception exception)
@@ -434,7 +421,7 @@ public partial class Wallet : ObservableObject
   {
     WalletKeys wallet = Active;
     List<(string Address, JsonElement Balance)> balancesAccount = [];
-    string addressReceive = null;
+    bool isReceiving = false;
 
     for (int i = 0; i < wallet.IndexDerivationNext; i++)
     {
@@ -444,7 +431,6 @@ public partial class Wallet : ObservableObject
       if (balance.ValueKind == JsonValueKind.Null)
       {
         balancesAccount = null;
-        addressReceive = null;
         break;
       }
 
@@ -453,10 +439,9 @@ public partial class Wallet : ObservableObject
       if (i == 0)
         await CustomTokens.StoreIssuances(balance.GetProperty("customTokens")).ConfigureAwait(false);
 
-      if (addressReceive == null && balance.GetProperty("canReceive").GetBoolean())
-        addressReceive = address;
+      isReceiving |= balance.GetProperty("canReceive").GetBoolean();
 
-      if (addressReceive == null && i == wallet.IndexDerivationNext - 1 && wallet.IndexDerivationNext < wallet.Addresses.Count)
+      if (!isReceiving && i == wallet.IndexDerivationNext - 1 && wallet.IndexDerivationNext < wallet.Addresses.Count)
         wallet.UseAddress(wallet.Addresses[wallet.IndexDerivationNext]);
     }
 
@@ -465,7 +450,7 @@ public partial class Wallet : ObservableObject
       if (Active != wallet)
         return;
 
-      AddressReceive = addressReceive;
+      wallet.ShowAddresses();
 
       if (balancesAccount == null || Wallets.Any(walletKnown => walletKnown.IsSearchPending()))
       {
@@ -478,9 +463,12 @@ public partial class Wallet : ObservableObject
 
       foreach ((string address, JsonElement balance) in balancesAccount)
       {
+        WalletKeys.AddressUsed addressUsed = wallet.AddressesUsed.First(addressUsed => addressUsed.Address == address);
+        addressUsed.Update(balance);
+
         if (Accounts.FirstOrDefault(account => account.Address == address) is not Account account)
         {
-          account = new Account(address);
+          account = new Account(addressUsed);
           Accounts.Add(account);
         }
 

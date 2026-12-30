@@ -10,6 +10,8 @@ public partial class Wallet
   {
     public string Address { get; }
 
+    public WalletKeys.AddressUsed AddressUsed { get; }
+
     [ObservableProperty]
     public partial long Balance { get; set; }
 
@@ -40,9 +42,10 @@ public partial class Wallet
     const int COUNT_SWEEPS_RESERVED = 6;
 
 
-    public Account(string address)
+    public Account(WalletKeys.AddressUsed addressUsed)
     {
-      Address = address;
+      AddressUsed = addressUsed;
+      Address = addressUsed.Address;
     }
 
     internal void Update(JsonElement balance, Logos logos)

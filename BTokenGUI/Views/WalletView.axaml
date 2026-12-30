@@ -15,10 +15,38 @@
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel Spacing="6">
-            <ListBox ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" IsVisible="{Binding Wallets.Count}">
+            <ListBox Classes="Unfolding" ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" IsVisible="{Binding Wallets.Count}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:WalletKeys">
-                  <TextBlock Text="{Binding Name}" />
+                  <StackPanel>
+                    <Border Classes="Row">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Path Grid.Column="1" Classes="Unfold" />
+                      </Grid>
+                    </Border>
+                    <StackPanel Classes="Unfolded">
+                      <ListBox ItemsSource="{Binding AddressesUsed}" SelectedItem="{Binding AddressSelected}">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate x:DataType="models:WalletKeys+AddressUsed">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                              <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="1" Text="{Binding Balance, Converter={x:Static views:LockerView.ConverterCoins}, StringFormat='{}{0} BTK'}" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                      <Button Content="Add Address" Command="{Binding AddAddressCommand}" />
+                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+                        <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding AddressSelected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding AddressSelected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+                        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Label of address" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+                        <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
+                      </Grid>
+                    </StackPanel>
+                  </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
@@ -61,11 +89,11 @@
                 <SelectableTextBlock Grid.Column="1" Text="Value" VerticalAlignment="Center" />
                 <Button Grid.Column="2" Content="Receive" Command="{Binding ReceiveCommand}" />
               </Grid>
-              <StackPanel Spacing="6" IsVisible="{Binding PaymentRequest, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <views:QRCode Text="{Binding PaymentRequest}" Width="200" Height="200" HorizontalAlignment="Left" />
-                <SelectableTextBlock Text="{Binding PaymentRequest}" TextWrapping="Wrap" />
+              <StackPanel Spacing="6" IsVisible="{Binding Selected.AddressSelected.PaymentRequest, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+                <views:QRCode Text="{Binding Selected.AddressSelected.PaymentRequest}" Width="200" Height="200" HorizontalAlignment="Left" />
+                <SelectableTextBlock Text="{Binding Selected.AddressSelected.PaymentRequest}" TextWrapping="Wrap" />
               </StackPanel>
-              <SelectableTextBlock Text="{Binding StateReceiveLast}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding Selected.AddressSelected.StateReceiveLast}" TextWrapping="Wrap" />
               <views:CustomTokensView DataContext="{Binding CustomTokens}" />
             </StackPanel>
           </StackPanel>

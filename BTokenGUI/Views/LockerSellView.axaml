@@ -21,7 +21,14 @@
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="models:Wallet+Account">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock Grid.Column="0" Text="{Binding Address}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="0" TextTrimming="CharacterEllipsis">
+                <TextBlock.Text>
+                  <MultiBinding StringFormat="{}{0} {1}">
+                    <Binding Path="AddressUsed.Name" />
+                    <Binding Path="Address" />
+                  </MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
               <TextBlock Grid.Column="1" Text="{Binding Balance, Converter={x:Static views:LockerView.ConverterCoins}, StringFormat='{}{0} BTK'}" />
             </Grid>
           </DataTemplate>
