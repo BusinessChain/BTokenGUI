@@ -5,6 +5,8 @@ using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using BTokenGUI.Models;
+using BTokenGUI.ViewModels;
 
 namespace BTokenGUI.Views;
 
@@ -18,11 +20,33 @@ public partial class MainWindow : Window
   public static readonly FuncValueConverter<Size, double> ConverterWidthPanel = new(size => Math.Min(size.Width, size.Height * WIDTH_PHONE / HEIGHT_PHONE));
   public static readonly FuncValueConverter<Size, double> ConverterHeightPanel = new(size => Math.Min(size.Height, size.Width * HEIGHT_PHONE / WIDTH_PHONE));
 
+  bool IsClosingConfirmed;
+
+
   public MainWindow()
   {
     InitializeComponent();
 
     AddHandler(PointerWheelChangedEvent, Zoom, RoutingStrategies.Tunnel);
+  }
+
+  protected override void OnClosing(WindowClosingEventArgs e)
+  {
+    base.OnClosing(e);
+
+    Wallet wallet = ((MainViewModel)DataContext).Wallet;
+
+    if (!wallet.IsPaymentWaiting || IsClosingConfirmed)
+      return;
+
+    e.Cancel = true;
+    wallet.OpenFormClosing();
+  }
+
+  void CloseAnyway(object sender, RoutedEventArgs e)
+  {
+    IsClosingConfirmed = true;
+    Close();
   }
 
   void Zoom(object sender, PointerWheelEventArgs e)

@@ -91,6 +91,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   public partial string ErrorWithdrawal { get; set; }
 
   [ObservableProperty]
+  public partial string WarningLink { get; set; }
+
+  [ObservableProperty]
   public partial Tank TankWithdrawal { get; set; }
 
 
@@ -243,6 +246,11 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     }
   }
 
+  partial void OnAddressWithdrawalChanged(string value)
+  {
+    WarningLink = null;
+  }
+
   internal void OpenFormWithdrawal(Tank tank)
   {
     ClearErrors();
@@ -263,6 +271,11 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
       ErrorWithdrawal = Wallet.REASON_WALLET_MISSING;
       return;
     }
+
+    WarningLink = Wallet.CreateWarningLink(AddressWithdrawal, WarningLink, "Send");
+
+    if (WarningLink != null)
+      return;
 
     bool isAccepted = await SendRequestWithdrawal("withdrawBitcoin", new Dictionary<string, object>
     {

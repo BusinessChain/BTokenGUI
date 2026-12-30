@@ -91,6 +91,7 @@ public partial class CustomTokens : FormCustomTokens
     OffersReceived.Clear();
     Deletions = [];
     WarningRent = null;
+    WarningLink = null;
   }
 
   internal void Update(JsonElement balance, Wallet.Account accountMain)
@@ -165,6 +166,12 @@ public partial class CustomTokens : FormCustomTokens
   {
     BalanceRevocationWarned = 0;
     StateContractLast = null;
+    WarningLink = null;
+  }
+
+  partial void OnAddressReceiverChanged(string value)
+  {
+    WarningLink = null;
   }
 
   protected override void TakeContract(string nameFile, string hashContract, Logos.Logo logo)
@@ -210,6 +217,11 @@ public partial class CustomTokens : FormCustomTokens
   [RelayCommand]
   async Task Send()
   {
+    WarningLink = Wallet.CreateWarningLink(AddressReceiver, WarningLink, "Send");
+
+    if (WarningLink != null)
+      return;
+
     StateLast = await DescribeResult(() => SendCustomTokens(Selected.ID, AddressReceiver, Amount));
   }
 

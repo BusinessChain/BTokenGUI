@@ -103,6 +103,7 @@
               <NumericUpDown Grid.Row="1" Grid.Column="0" Value="{Binding FeeWithdrawal}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="0" />
             </Grid>
             <SelectableTextBlock Text="{Binding ErrorWithdrawal}" IsVisible="{Binding ErrorWithdrawal, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
+            <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
             <Button Content="Send" Command="{Binding WithdrawCommand}" HorizontalAlignment="Right" />
           </StackPanel>
         </Border>

@@ -67,6 +67,15 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial bool IsFormWalletOpen { get; set; }
 
+  [ObservableProperty]
+  public partial bool IsPaymentWaiting { get; set; }
+
+  [ObservableProperty]
+  public partial string WarningClosing { get; set; }
+
+  [ObservableProperty]
+  public partial string WarningLink { get; set; }
+
   ILiteCollection<BsonDocument> WalletsStored;
   ILiteCollection<BsonDocument> TXsStored;
   ILiteCollection<BsonDocument> StateStored;
@@ -83,6 +92,8 @@ public partial class Wallet : ObservableObject
   const string PARAMETER_AMOUNT = "?amount=";
   public static Func<Task<string>> ScanCode { get; set; }
   public static Action RestartNode { get; set; }
+  public static Action<bool> ReportPaymentWaiting { get; set; }
+  public static Func<bool> IsNodeEndingWithGUI { get; set; }
   public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "BToken Wallets");
 
 
@@ -127,6 +138,25 @@ public partial class Wallet : ObservableObject
     IsFormWalletOpen = false;
   }
 
+  internal void OpenFormClosing()
+  {
+    WarningClosing = IsNodeEndingWithGUI?.Invoke() == true
+      ? "A bitcoin payment still waits for a Bitcoin block. If you close BTokenGUI now, you can lose the bitcoin."
+      : "A bitcoin payment still waits for a Bitcoin block. The node goes on working after you close BTokenGUI, but keep the device on until then. Otherwise you can lose the bitcoin.";
+  }
+
+  [RelayCommand]
+  void CloseFormClosing()
+  {
+    WarningClosing = null;
+  }
+
+  partial void OnIsPaymentWaitingChanged(bool value)
+  {
+    WarningClosing = null;
+    ReportPaymentWaiting?.Invoke(value);
+  }
+
   partial void OnSelectedChanged(WalletKeys value)
   {
     if (value == null)
@@ -146,12 +176,23 @@ public partial class Wallet : ObservableObject
     Accounts.Clear();
     Mint.Update();
     CustomTokens.Clear();
+    WarningLink = Mint.WarningLink = Mining.WarningLink = null;
     ShowBalanceUnknown();
   }
 
   internal bool OwnsAddress(string address)
   {
     return Wallets.Any(wallet => wallet.OwnsAddress(address));
+  }
+
+  internal string CreateWarningLink(string address, string warningShown, string button)
+  {
+    if (Wallets.FirstOrDefault(wallet => wallet != Active && wallet.OwnsAddress(address ?? "")) is not WalletKeys walletReceiving)
+      return null;
+
+    string warning = $"This address belongs to your wallet {walletReceiving.Name}. Everybody can see this transfer, which suggests that both wallets belong to the same person. Press {button} again to confirm.";
+
+    return warning == warningShown ? null : warning;
   }
 
   internal bool IsPurchase(JsonElement atomicSwapJSON)
@@ -236,6 +277,8 @@ public partial class Wallet : ObservableObject
 
   partial void OnAddressPayeeChanged(string value)
   {
+    WarningLink = null;
+
     if (value == null || !value.StartsWith(PREFIX_REQUEST_PAYMENT))
       return;
 
@@ -295,6 +338,11 @@ public partial class Wallet : ObservableObject
       StatePaymentLast = () => $"The balances of all accounts{(reserveRent > 0 ? $" without the reserve of {UnitBToken.Chosen.Format(reserveRent)} for the rent of names and custom tokens" : "")}, {UnitBToken.Chosen.Format(valueCovered)}, do not cover the payment of {UnitBToken.Chosen.Format(valuePayment)} plus the fee of {UnitBToken.Chosen.Format(feePayment)}.";
       return;
     }
+
+    WarningLink = CreateWarningLink(AddressPayee, WarningLink, "Send");
+
+    if (WarningLink != null)
+      return;
 
     long valueOpen = valuePayment;
     List<string> hashesSent = [];

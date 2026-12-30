@@ -63,6 +63,7 @@
                       </Grid>
                       <StackPanel Spacing="6" IsVisible="{Binding #TabMint.IsSelected}">
                         <Button Content="Go" Command="{Binding MintCustomTokensCommand}" />
+                        <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
                         <StackPanel Spacing="6" IsVisible="{Binding Offers.Count}">
                           <SelectableTextBlock Text="Offered to others" FontWeight="SemiBold" />
                           <ItemsControl ItemsSource="{Binding Offers}" ItemTemplate="{StaticResource TemplateOffer}" />

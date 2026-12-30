@@ -80,6 +80,9 @@ sealed class Program
   {
     StartConsoleHost();
     Wallet.RestartNode = RestartConsoleHost;
+#if DEBUG
+    Wallet.IsNodeEndingWithGUI = () => ProcessNode != null;
+#endif
 
     BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, desktop => desktop.Startup += (_, _) =>
     {

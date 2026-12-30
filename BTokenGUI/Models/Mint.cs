@@ -127,6 +127,7 @@ public partial class Mint : FormCustomTokens
   partial void OnSelectedChanged(Wallet.Account value)
   {
     BalanceDeletionWarned = 0;
+    WarningLink = null;
     ShowOffers();
     ShowAtomicSwaps();
   }
@@ -139,6 +140,7 @@ public partial class Mint : FormCustomTokens
   partial void OnAddressChanged(string value)
   {
     BalanceDeletionWarned = 0;
+    WarningLink = null;
   }
 
   bool CanCreate()
@@ -195,6 +197,11 @@ public partial class Mint : FormCustomTokens
   [RelayCommand]
   async Task MintCustomTokens()
   {
+    WarningLink = Wallet.CreateWarningLink(Address, WarningLink, "Go");
+
+    if (WarningLink != null)
+      return;
+
     StateLast = await DescribeResult(async () =>
     {
       Logos.Logo logo = Selected.Logo;

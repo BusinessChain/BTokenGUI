@@ -132,6 +132,7 @@ public partial class Locker
     }))
     {
       atomicSwap.IsPaymentSent = true;
+      Wallet.IsPaymentWaiting = true;
       Show();
     }
   }

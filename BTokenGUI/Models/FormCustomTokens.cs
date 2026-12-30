@@ -25,6 +25,9 @@ public abstract partial class FormCustomTokens : ObservableObject
   [ObservableProperty]
   public partial string StateLast { get; set; }
 
+  [ObservableProperty]
+  public partial string WarningLink { get; set; }
+
   protected Wallet Wallet;
 
 

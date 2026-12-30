@@ -13,11 +13,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BTokenGUI.Android", "BToken
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleHost", "..\BTokenCore\Hosts\ConsoleHost\ConsoleHost.csproj", "{372DEBD5-B6F0-4312-9EF9-EFB05EB3CAA1}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{1A4FC40F-EBDC-47E2-AB60-3A93BF2890F5}"
-	ProjectSection(SolutionItems) = preProject
-		SolutionBTokenGUI.xlsx = SolutionBTokenGUI.xlsx
-	EndProjectSection
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BTokenSigner", "..\BTokenCore\BTokenSigner\BTokenSigner.csproj", "{C0741846-9B5E-4B18-B331-3B7867B2FD70}"
 EndProject
 Global
@@ -107,5 +102,8 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {233B7EBF-2EA1-4043-80C4-F5C05BE1F200}
 	EndGlobalSection
 EndGlobal

@@ -69,6 +69,7 @@ public partial class Locker : ObservableObject
     AtomicSwaps = [.. atomicSwaps.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
     AtomicSwapsForeign = [.. atomicSwapsForeign.OrderBy(atomicSwap => atomicSwap.HeightCreated)];
 
+    Wallet.IsPaymentWaiting = AtomicSwaps.Concat(AtomicSwapsForeign).Concat(PurchasesUnlisted).Any(atomicSwap => atomicSwap.IsPaymentSent);
     Wallet.Mint.UpdateAtomicSwaps([.. AtomicSwaps, .. AtomicSwapsForeign]);
   }
 

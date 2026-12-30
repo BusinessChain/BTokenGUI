@@ -16,6 +16,7 @@ public class NodeService : Service
   const string ID_CHANNEL = "node";
 
   static Task TaskNode;
+  static bool IsPaymentWaiting;
 
 
   public override IBinder OnBind(Intent intent)
@@ -25,20 +26,28 @@ public class NodeService : Service
 
   public override StartCommandResult OnStartCommand(Intent intent, StartCommandFlags flags, int startId)
   {
-    NotificationManager notificationManager = (NotificationManager)GetSystemService(NotificationService);
-    notificationManager.CreateNotificationChannel(new NotificationChannel(ID_CHANNEL, "BToken node", NotificationImportance.Low));
+    NotificationManager.FromContext(this).CreateNotificationChannel(new NotificationChannel(ID_CHANNEL, "BToken node", NotificationImportance.Low));
 
-    Notification notification = new Notification.Builder(this, ID_CHANNEL)
-      .SetContentTitle("BToken node running")
-      .SetSmallIcon(global::Android.Resource.Drawable.StatNotifySync)
-      .SetOngoing(true)
-      .Build();
-
-    StartForeground(ID_NOTIFICATION, notification);
+    StartForeground(ID_NOTIFICATION, CreateNotification(this));
 
     TaskNode ??= Task.Run(RunNode);
 
     return StartCommandResult.NotSticky;
+  }
+
+  static Notification CreateNotification(Context context)
+  {
+    return new Notification.Builder(context, ID_CHANNEL)
+      .SetContentTitle(IsPaymentWaiting ? "Bitcoin payment on its way, do not close" : "BToken node running")
+      .SetSmallIcon(global::Android.Resource.Drawable.StatNotifySync)
+      .SetOngoing(true)
+      .Build();
+  }
+
+  internal static void ShowPaymentWaiting(Context context, bool isPaymentWaiting)
+  {
+    IsPaymentWaiting = isPaymentWaiting;
+    NotificationManager.FromContext(context).Notify(ID_NOTIFICATION, CreateNotification(context));
   }
 
   public override void OnTaskRemoved(Intent rootIntent)

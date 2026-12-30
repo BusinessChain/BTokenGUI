@@ -329,12 +329,12 @@ public partial class Flap : Decorator
       PseudoClasses.Set(":sos", LevelAlarm != null);
       PseudoClasses.Set(":red", LevelAlarm == "red");
     }
-    else if (change.Property == LockerProperty)
+    else if (change.Property == LockerProperty && Locker != null)
     {
       Locker.ShiftAtomicSwapCommand.CanExecuteChanged += (_, _) => UpdateDisplay();
       UpdateDisplay();
     }
-    else if (change.Property == MintProperty)
+    else if (change.Property == MintProperty && Mint != null)
     {
       CoinShown = Mint.CoinStruck;
       Mint.PropertyChanged += (_, e) =>

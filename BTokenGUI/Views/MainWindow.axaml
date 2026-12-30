@@ -31,6 +31,18 @@
         <views:RailView DataContext="{Binding BlockchainBitcoin}" />
         <views:RailView DataContext="{Binding BlockchainBToken}" />
         <views:WalletOpeningView />
+        <Grid IsVisible="{Binding Wallet.WarningClosing, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Border Background="#99000000" />
+          <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+            <StackPanel Spacing="12" Margin="16">
+              <SelectableTextBlock Text="{Binding Wallet.WarningClosing}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Content="Keep open" Command="{Binding Wallet.CloseFormClosingCommand}" IsDefault="True" />
+                <Button Content="Close anyway" Click="CloseAnyway" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </Grid>
       </Grid>
     </LayoutTransformControl>
   </ScrollViewer>

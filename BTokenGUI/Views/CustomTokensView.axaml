@@ -63,6 +63,7 @@
                 <Button Content="Send" Command="{Binding SendCommand}" />
                 <Button Content="Revoke" Command="{Binding RevokeCommand}" />
               </StackPanel>
+              <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
               <SelectableTextBlock Text="{Binding BalanceRevocationWarned, StringFormat='Revoking destroys the balance of {0}. Press Revoke again to confirm.'}" IsVisible="{Binding BalanceRevocationWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
             </StackPanel>
           </StackPanel>
