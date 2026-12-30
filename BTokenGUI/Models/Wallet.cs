@@ -35,31 +35,34 @@ public partial class Wallet : ObservableObject
   public partial string ReasonForNotLoading { get; set; }
 
   [ObservableProperty]
-  public partial string Balance { get; set; }
+  public partial long? Balance { get; set; }
 
   [ObservableProperty]
-  public partial string ValueIncomingPending { get; set; }
+  public partial long? ValueIncomingPending { get; set; }
 
   [ObservableProperty]
-  public partial string RentCharged { get; set; }
+  public partial long? RentCharged { get; set; }
 
   [ObservableProperty]
-  public partial string RentSweepNext { get; set; }
+  public partial Func<string> RentSweepNext { get; set; }
 
   [ObservableProperty]
   public partial string AddressPayee { get; set; }
 
   [ObservableProperty]
-  public partial long ValuePayment { get; set; }
+  [NotifyCanExecuteChangedFor(nameof(SendPaymentCommand))]
+  public partial long? ValuePayment { get; set; } = 0;
 
   [ObservableProperty]
-  public partial long FeePayment { get; set; }
+  [NotifyCanExecuteChangedFor(nameof(SendPaymentCommand))]
+  public partial long? FeePayment { get; set; } = 0;
 
   [ObservableProperty]
-  public partial string StatePaymentLast { get; set; }
+  public partial Func<string> StatePaymentLast { get; set; }
 
   [ObservableProperty]
-  public partial long ValueRequested { get; set; }
+  [NotifyCanExecuteChangedFor(nameof(ReceiveCommand))]
+  public partial long? ValueRequested { get; set; } = 0;
 
   [ObservableProperty]
   public partial bool IsFormWalletOpen { get; set; }
@@ -74,6 +77,7 @@ public partial class Wallet : ObservableObject
   internal const string REASON_WALLET_MISSING = "Create a wallet first.";
   const string REASON_NODE_SILENT = "The node does not answer.";
   const string ID_WALLET_ACTIVE = "walletActive";
+  const string ID_UNIT = "unit";
   const string NAME_FIELD_VALUE = "value";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
   const string PARAMETER_AMOUNT = "?amount=";
@@ -101,6 +105,11 @@ public partial class Wallet : ObservableObject
 
     IsLocked = WalletsStored.Count() > 0;
     IsPasswordAsked = IsLocked;
+
+    if (StateStored.FindById(ID_UNIT) is BsonDocument unit)
+      UnitBToken.Chosen.Name = unit[NAME_FIELD_VALUE].AsString;
+
+    UnitBToken.Chosen.PropertyChanged += (_, _) => StateStored.Upsert(new BsonDocument { ["_id"] = ID_UNIT, [NAME_FIELD_VALUE] = UnitBToken.Chosen.Name });
 
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
       Tank.HashesPayment.Add(payment["_id"].AsString);
@@ -188,7 +197,12 @@ public partial class Wallet : ObservableObject
     }
   }
 
-  [RelayCommand]
+  bool CanReceive()
+  {
+    return ValueRequested != null;
+  }
+
+  [RelayCommand(CanExecute = nameof(CanReceive))]
   void Receive()
   {
     WalletKeys.AddressUsed address = Active.AddressSelected;
@@ -207,7 +221,9 @@ public partial class Wallet : ObservableObject
   {
     Tank.Funds = null;
     Tank.Level = null;
-    ReasonForNotLoading = Balance = ValueIncomingPending = RentCharged = RentSweepNext = null;
+    ReasonForNotLoading = null;
+    Balance = ValueIncomingPending = RentCharged = null;
+    RentSweepNext = null;
     Active.AddressesUsed.ForEach(address => address.ForgetBalance());
   }
 
@@ -251,37 +267,43 @@ public partial class Wallet : ObservableObject
       AddressPayee = text;
   }
 
-  [RelayCommand]
+  bool CanSendPayment()
+  {
+    return ValuePayment != null && FeePayment != null;
+  }
+
+  [RelayCommand(CanExecute = nameof(CanSendPayment))]
   async Task SendPayment()
   {
+    long valuePayment = ValuePayment.Value;
+    long feePayment = FeePayment.Value;
     List<Account> accountsPaying = [];
     long valueCovered = 0;
 
     foreach (Account account in Accounts.Where(account => account.GetBalanceSpendable() > 0).OrderByDescending(account => account.GetBalanceSpendable()))
     {
-      if (valueCovered >= ValuePayment + FeePayment)
+      if (valueCovered >= valuePayment + feePayment)
         break;
 
       accountsPaying.Add(account);
       valueCovered += account.GetBalanceSpendable();
     }
 
-    if (valueCovered < ValuePayment + FeePayment)
+    if (valueCovered < valuePayment + feePayment)
     {
       long reserveRent = Accounts.Sum(account => account.ReserveRent);
-      string reserve = reserveRent > 0 ? $" without the reserve of {reserveRent} for the rent of names and custom tokens" : "";
-      StatePaymentLast = $"The balances of all accounts{reserve}, {valueCovered}, do not cover the payment of {ValuePayment} plus the fee of {FeePayment}.";
+      StatePaymentLast = () => $"The balances of all accounts{(reserveRent > 0 ? $" without the reserve of {UnitBToken.Chosen.Format(reserveRent)} for the rent of names and custom tokens" : "")}, {UnitBToken.Chosen.Format(valueCovered)}, do not cover the payment of {UnitBToken.Chosen.Format(valuePayment)} plus the fee of {UnitBToken.Chosen.Format(feePayment)}.";
       return;
     }
 
-    long valueOpen = ValuePayment;
+    long valueOpen = valuePayment;
     List<string> hashesSent = [];
 
     try
     {
       for (int i = 0; i < accountsPaying.Count && valueOpen > 0; i++)
       {
-        long fee = FeePayment / accountsPaying.Count + (i == 0 ? FeePayment % accountsPaying.Count : 0);
+        long fee = feePayment / accountsPaying.Count + (i == 0 ? feePayment % accountsPaying.Count : 0);
         long value = Math.Min(valueOpen, accountsPaying[i].GetBalanceSpendable() - fee);
 
         hashesSent.Add(await SendTX("createTXBTokenUnsigned", accountsPaying[i].Address, fee, new Dictionary<string, object>
@@ -291,11 +313,11 @@ public partial class Wallet : ObservableObject
         valueOpen -= value;
       }
 
-      StatePaymentLast = $"Sent payment {string.Join(", ", hashesSent)}.";
+      StatePaymentLast = () => $"Sent payment {string.Join(", ", hashesSent)}.";
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
     {
-      StatePaymentLast = hashesSent.Count == 0
+      StatePaymentLast = () => hashesSent.Count == 0
         ? exception.Message
         : $"Sent {string.Join(", ", hashesSent)}, then failed: {exception.Message}";
     }
@@ -487,22 +509,16 @@ public partial class Wallet : ObservableObject
       Tank.Funds = funds;
       Tank.Level = (double)funds / (funds + 10 * Tank.BlockReward);
 
-      Balance = funds.ToString();
-      ValueIncomingPending = (balancesAccount.Sum(b => b.Balance.GetProperty("valueIncomingPending").GetInt64()) + SumPurchasesPaid(atomicSwapsJSON)).ToString();
-      RentCharged = balancesAccount.Sum(b => b.Balance.GetProperty("rentCharged").GetInt64()).ToString();
-
-      if (balancesAccount.Count == 0)
-      {
-        RentSweepNext = "0";
-        return;
-      }
+      Balance = funds;
+      ValueIncomingPending = balancesAccount.Sum(b => b.Balance.GetProperty("valueIncomingPending").GetInt64()) + SumPurchasesPaid(atomicSwapsJSON);
+      RentCharged = balancesAccount.Sum(b => b.Balance.GetProperty("rentCharged").GetInt64());
 
       int heightSweepNext = balancesAccount.Min(b => b.Balance.GetProperty("heightSweepNext").GetInt32());
       long rentSweepNext = balancesAccount
         .Where(b => b.Balance.GetProperty("heightSweepNext").GetInt32() == heightSweepNext)
         .Sum(b => b.Balance.GetProperty("rentSweepNext").GetInt64());
 
-      RentSweepNext = $"{rentSweepNext} at height {heightSweepNext}";
+      RentSweepNext = () => $"{UnitBToken.Chosen.Format(rentSweepNext)} at height {heightSweepNext}";
     });
   }
 

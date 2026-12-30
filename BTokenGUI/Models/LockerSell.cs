@@ -27,7 +27,11 @@ public partial class Locker
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(SellCommand))]
-  public partial decimal? ValueSale { get; set; }
+  public partial long? ValueSale { get; set; }
+
+  [ObservableProperty]
+  [NotifyCanExecuteChangedFor(nameof(SellCommand))]
+  public partial decimal? AmountSale { get; set; }
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(SellCommand))]
@@ -35,10 +39,10 @@ public partial class Locker
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(SellCommand))]
-  public partial decimal? FeeSale { get; set; }
+  public partial long? FeeSale { get; set; }
 
   [ObservableProperty]
-  public partial string StateSaleLast { get; set; }
+  public partial Func<string> StateSaleLast { get; set; }
 
   [ObservableProperty]
   public partial List<Blockchain.Chip> SalesInLocker { get; set; } = [];
@@ -48,8 +52,8 @@ public partial class Locker
   {
     return Wallet.Active == null
       || GoodSaleSelected != null
-      && (GoodSaleSelected == GoodSaleBToken ? AccountSale != null : ValueSale % 1 == 0)
-      && ValueSale > 0 && PriceSale > 0 && FeeSale != null;
+      && (GoodSaleSelected == GoodSaleBToken ? AccountSale != null && ValueSale > 0 : AmountSale > 0)
+      && PriceSale > 0 && FeeSale != null;
   }
 
   [RelayCommand(CanExecute = nameof(CanSell))]
@@ -57,7 +61,7 @@ public partial class Locker
   {
     if (Wallet.Active == null)
     {
-      StateSaleLast = Wallet.REASON_WALLET_MISSING;
+      StateSaleLast = () => Wallet.REASON_WALLET_MISSING;
       return;
     }
 
@@ -65,34 +69,35 @@ public partial class Locker
     {
       bool isBToken = GoodSaleSelected == GoodSaleBToken;
       Wallet.Account account = isBToken ? AccountSale : GoodSaleSelected.AccountCustomToken;
-      long value = isBToken ? ConvertToUnits(ValueSale.Value) : (long)ValueSale.Value;
-      long fee = ConvertToUnits(FeeSale.Value);
+      long value = isBToken ? ValueSale.Value : (long)AmountSale.Value;
+      long fee = FeeSale.Value;
+      long reserveRent = account.ReserveRent;
+      long balanceSpendable = account.GetBalanceSpendable();
 
-      if (isBToken && value > account.GetBalanceSpendable() - fee)
+      if (isBToken && value > balanceSpendable - fee)
       {
-        string reserve = account.ReserveRent > 0 ? $" without the reserve of {FormatCoins(account.ReserveRent)} BTK for the rent" : "";
-        StateSaleLast = $"The balance of the account{reserve}, {FormatCoins(account.GetBalanceSpendable())} BTK, does not cover the value of {FormatCoins(value)} BTK plus the fee of {FormatCoins(fee)} BTK.";
+        StateSaleLast = () => $"The balance of the account{(reserveRent > 0 ? $" without the reserve of {UnitBToken.Chosen.Format(reserveRent)} for the rent" : "")}, {UnitBToken.Chosen.Format(balanceSpendable)}, does not cover the value of {UnitBToken.Chosen.Format(value)} plus the fee of {UnitBToken.Chosen.Format(fee)}.";
         return;
       }
 
       string hash = await Wallet.SellAtomicSwap(account.Address, GoodSaleSelected.IDCustomToken, value, ConvertToUnits(PriceSale.Value), fee);
 
-      StateSaleLast = $"Sent atomic swap {hash}.";
+      StateSaleLast = () => $"Sent atomic swap {hash}.";
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or OverflowException)
     {
-      StateSaleLast = exception.Message;
+      StateSaleLast = () => exception.Message;
     }
   }
 
   static long ConvertToUnits(decimal coins)
   {
-    return (long)Math.Round(coins * TankBToken.UNITS_PER_COIN, MidpointRounding.AwayFromZero);
+    return (long)Math.Round(coins * SATOSHIS_PER_BITCOIN, MidpointRounding.AwayFromZero);
   }
 
   internal static string FormatCoins(long units)
   {
-    return $"{units / TankBToken.UNITS_PER_COIN:0.########}";
+    return $"{units / SATOSHIS_PER_BITCOIN:0.########}";
   }
 
   void ShowSales()

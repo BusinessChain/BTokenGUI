@@ -20,7 +20,7 @@ public abstract partial class FormCustomTokens : ObservableObject
   public ObservableCollection<Offer> Offers { get; } = [];
 
   [ObservableProperty]
-  public partial long Fee { get; set; }
+  public partial long? Fee { get; set; } = 0;
 
   [ObservableProperty]
   public partial string StateLast { get; set; }
@@ -75,7 +75,7 @@ public abstract partial class FormCustomTokens : ObservableObject
       throw new InvalidOperationException("The amount has to be above zero.");
 
     string addressSource = GetAddressSource();
-    long fee = Fee;
+    long? fee = Fee;
 
     JsonElement receiver = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = address });
 
@@ -110,9 +110,12 @@ public abstract partial class FormCustomTokens : ObservableObject
     }));
   }
 
-  protected async Task<string> SendTX(string method, string addressSource, long fee, Dictionary<string, object> parameters)
+  protected async Task<string> SendTX(string method, string addressSource, long? fee, Dictionary<string, object> parameters)
   {
-    return $"Sent TX {await Wallet.SendTX(method, addressSource, fee, parameters, [])}.";
+    if (fee == null)
+      throw new InvalidOperationException("Enter the fee first.");
+
+    return $"Sent TX {await Wallet.SendTX(method, addressSource, fee.Value, parameters, [])}.";
   }
 
   protected static async Task<string> DescribeResult(Func<Task<string>> request)

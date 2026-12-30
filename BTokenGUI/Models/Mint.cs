@@ -33,7 +33,8 @@ public partial class Mint : FormCustomTokens
   public partial Logos.Logo LogoContract { get; set; }
 
   [ObservableProperty]
-  public partial long FeeCreation { get; set; }
+  [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+  public partial long? FeeCreation { get; set; } = 0;
 
   [ObservableProperty]
   public partial string Address { get; set; }
@@ -142,7 +143,7 @@ public partial class Mint : FormCustomTokens
 
   bool CanCreate()
   {
-    return !string.IsNullOrEmpty(NameNew);
+    return !string.IsNullOrEmpty(NameNew) && FeeCreation != null;
   }
 
   [RelayCommand(CanExecute = nameof(CanCreate))]

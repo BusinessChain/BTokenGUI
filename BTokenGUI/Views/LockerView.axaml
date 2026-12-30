@@ -9,9 +9,10 @@
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
       <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="16">
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
           <SelectableTextBlock Grid.Column="0" Text="Atomic swaps" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormLockerCommand}" />
+          <ComboBox Grid.Column="1" ItemsSource="{x:Static models:UnitBToken.Names}" SelectedItem="{Binding Name, Source={x:Static models:UnitBToken.Chosen}}" />
+          <Button Grid.Column="2" Classes="Close" Command="{Binding CloseFormLockerCommand}" VerticalAlignment="Center" />
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel Spacing="6">

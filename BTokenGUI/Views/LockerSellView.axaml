@@ -29,23 +29,24 @@
                   </MultiBinding>
                 </TextBlock.Text>
               </TextBlock>
-              <TextBlock Grid.Column="1" Text="{Binding Balance, Converter={x:Static views:LockerView.ConverterCoins}, StringFormat='{}{0} BTK'}" />
+              <TextBlock Grid.Column="1" Text="{views:TextBToken Content={Binding Balance}}" />
             </Grid>
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
-      <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Value in BTK" VerticalAlignment="Center" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}" />
+      <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Value in {0}'}" VerticalAlignment="Center" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}" />
       <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Amount" VerticalAlignment="Center" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <NumericUpDown Grid.Row="2" Grid.Column="0" Value="{Binding ValueSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
+      <views:FieldBToken Grid.Row="2" Grid.Column="0" Amount="{Binding ValueSale}" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNull}}" />
+      <NumericUpDown Grid.Row="2" Grid.Column="0" Value="{Binding AmountSale}" ShowButtonSpinner="False" FormatString="0" ParsingNumberStyle="Integer" Minimum="0" IsVisible="{Binding GoodSaleSelected.IDCustomToken, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Price in BTC" VerticalAlignment="Center" />
       <NumericUpDown Grid.Row="3" Grid.Column="0" Value="{Binding PriceSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
-      <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Fee in BTK" VerticalAlignment="Center" />
-      <NumericUpDown Grid.Row="4" Grid.Column="0" Value="{Binding FeeSale}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" />
+      <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
+      <views:FieldBToken Grid.Row="4" Grid.Column="0" Amount="{Binding FeeSale}" />
     </Grid>
     <StackPanel Orientation="Horizontal" Spacing="6">
       <Button Content="Sell" Command="{Binding SellCommand}" />
     </StackPanel>
-    <SelectableTextBlock Text="{Binding StateSaleLast}" TextWrapping="Wrap" />
+    <SelectableTextBlock Text="{views:TextBToken Content={Binding StateSaleLast}}" TextWrapping="Wrap" />
     <ItemsControl ItemsSource="{Binding SalesInLocker}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
@@ -56,7 +57,7 @@
         <DataTemplate x:DataType="models:Blockchain+Chip">
           <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,12,0">
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TemplateChip}" />
-            <TextBlock Text="{Binding AtomicSwap.TextValue}" VerticalAlignment="Center" />
+            <TextBlock Text="{views:TextBToken Content={Binding AtomicSwap.TextValue}}" VerticalAlignment="Center" />
           </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

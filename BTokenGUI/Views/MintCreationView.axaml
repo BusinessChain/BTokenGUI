@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.MintCreationView"
              x:DataType="models:Mint">
   <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
@@ -22,8 +23,8 @@
             <Button Content="Choose" Click="ChooseContract" />
             <Button Content="Remove" Command="{Binding RemoveContractCommand}" IsVisible="{Binding NameFileContract, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
-          <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding FeeCreation}" />
-          <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+          <views:FieldBToken Grid.Row="2" Grid.Column="0" Amount="{Binding FeeCreation}" />
+          <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
           <Button Grid.Row="2" Grid.Column="2" Content="Create" Command="{Binding CreateCommand}" />
         </Grid>
         <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />

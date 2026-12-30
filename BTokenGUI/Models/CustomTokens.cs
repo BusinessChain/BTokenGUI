@@ -191,7 +191,7 @@ public partial class CustomTokens : FormCustomTokens
     StateLast = await SendAcceptance(NameOrID, Fee);
   }
 
-  internal async Task<string> SendAcceptance(string nameOrID, long fee)
+  internal async Task<string> SendAcceptance(string nameOrID, long? fee)
   {
     return await SendTXMain("createTXCustomTokenAcceptanceUnsigned", nameOrID, fee, new Dictionary<string, object> { ["isRevocation"] = false });
   }
@@ -227,7 +227,7 @@ public partial class CustomTokens : FormCustomTokens
     StateLast = await SendTXMain("createTXCustomTokenAcceptanceUnsigned", Selected.ID, Fee, new Dictionary<string, object> { ["isRevocation"] = true });
   }
 
-  async Task<string> SendTXMain(string method, string nameOrID, long fee, Dictionary<string, object> parameters)
+  async Task<string> SendTXMain(string method, string nameOrID, long? fee, Dictionary<string, object> parameters)
   {
     return await DescribeResult(async () =>
     {

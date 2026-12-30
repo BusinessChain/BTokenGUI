@@ -11,7 +11,7 @@
         <TextBlock TextWrapping="Wrap">
           <TextBlock.Text>
             <MultiBinding StringFormat="{}{0} for {1} BTC">
-              <Binding Path="TextValue" />
+              <views:TextBToken Content="{Binding TextValue}" />
               <Binding Path="AmountBitcoin" Converter="{x:Static views:LockerView.ConverterCoins}" />
             </MultiBinding>
           </TextBlock.Text>
@@ -33,8 +33,8 @@
     <StackPanel Spacing="6" IsVisible="{Binding IsAcceptanceMissing}">
       <SelectableTextBlock Text="Your main address does not accept this custom token yet, so a purchase would be lost. Accept it first, then you can reserve." Foreground="#AC7045" TextWrapping="Wrap" />
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-        <NumericUpDown Grid.Column="0" Value="{Binding FeeAcceptance}" ShowButtonSpinner="False" FormatString="0.########" ParsingNumberStyle="AllowDecimalPoint" Minimum="0" Maximum="21000000" />
-        <SelectableTextBlock Grid.Column="1" Text="Fee in BTK" VerticalAlignment="Center" />
+        <views:FieldBToken Grid.Column="0" Amount="{Binding FeeAcceptance}" />
+        <SelectableTextBlock Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
         <Button Grid.Column="2" Content="Accept" Command="{Binding AcceptCommand}" />
       </Grid>
       <SelectableTextBlock Text="{Binding StateAcceptanceLast}" TextWrapping="Wrap" />

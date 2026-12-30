@@ -9,9 +9,10 @@
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding !IsFormCreationOpen}">
       <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="16">
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
           <SelectableTextBlock Grid.Column="0" Text="Mint" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormMintCommand}" />
+          <ComboBox Grid.Column="1" ItemsSource="{x:Static models:UnitBToken.Names}" SelectedItem="{Binding Name, Source={x:Static models:UnitBToken.Chosen}}" />
+          <Button Grid.Column="2" Classes="Close" Command="{Binding CloseFormMintCommand}" VerticalAlignment="Center" />
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel Spacing="6">
@@ -41,8 +42,8 @@
                         <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
                         <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Address}" />
                         <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding Fee}" />
-                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+                        <views:FieldBToken Grid.Row="4" Grid.Column="0" Amount="{Binding Fee}" />
+                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
                         <TabStrip Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2">
                           <TabStrip.Styles>
                             <Style Selector="TabStripItem">
@@ -80,7 +81,7 @@
                                     <TextBlock Grid.Column="0" TextWrapping="Wrap">
                                       <TextBlock.Text>
                                         <MultiBinding StringFormat="{}{0} for {1} BTC">
-                                          <Binding Path="TextValue" />
+                                          <views:TextBToken Content="{Binding TextValue}" />
                                           <Binding Path="AmountBitcoin" Converter="{x:Static views:LockerView.ConverterCoins}" />
                                         </MultiBinding>
                                       </TextBlock.Text>

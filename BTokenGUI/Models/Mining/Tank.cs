@@ -221,8 +221,6 @@ public partial class AnchorerBitcoin : Tank
 
 public partial class TankBToken : Tank
 {
-  internal const decimal UNITS_PER_COIN = 100_000_000;
-
   static readonly int[] CountsCoinbaseLabeled = [1, 5, 10, 20, 50, 200];
 
   public HashSet<string> HashesPayment { get; } = [];
@@ -244,6 +242,6 @@ public partial class TankBToken : Tank
 
   partial void OnBlockRewardChanged(long value)
   {
-    LabelsScale = CountsCoinbaseLabeled.Select(count => (count * value / UNITS_PER_COIN).ToString("0.########")).ToList();
+    LabelsScale = CountsCoinbaseLabeled.Select(count => UnitBToken.FormatNumberBTK(count * value)).ToList();
   }
 }

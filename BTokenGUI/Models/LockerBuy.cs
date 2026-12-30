@@ -37,7 +37,7 @@ public partial class Locker
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
-  public partial decimal? FeeAcceptance { get; set; }
+  public partial long? FeeAcceptance { get; set; }
 
   [ObservableProperty]
   public partial string StateAcceptanceLast { get; set; }
@@ -75,7 +75,7 @@ public partial class Locker
   [RelayCommand(CanExecute = nameof(CanAccept))]
   async Task Accept()
   {
-    StateAcceptanceLast = await Wallet.CustomTokens.SendAcceptance(AtomicSwapSelected.IDCustomToken, ConvertToUnits(FeeAcceptance.Value));
+    StateAcceptanceLast = await Wallet.CustomTokens.SendAcceptance(AtomicSwapSelected.IDCustomToken, FeeAcceptance);
   }
 
   bool CanReserve()

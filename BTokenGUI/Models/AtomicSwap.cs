@@ -50,7 +50,7 @@ public partial class AtomicSwap : ObservableObject
   public Blockchain.Block BlockFinishing { get; private set; }
 
   [ObservableProperty]
-  public partial string TextValue { get; private set; }
+  public partial Func<string> TextValue { get; private set; }
 
   [ObservableProperty]
   public partial Logos.Logo Logo { get; private set; }
@@ -134,9 +134,12 @@ public partial class AtomicSwap : ObservableObject
     IsDeleted = listed.GetProperty("isDeleted").GetBoolean();
 
     if (IDCustomToken == null)
-      TextValue = $"{Locker.FormatCoins(Value)} BTK";
+      TextValue = () => UnitBToken.Chosen.Format(Value);
     else
-      TextValue = $"{Value} {(listed.TryGetProperty("name", out JsonElement name) ? name.GetString() : IDCustomToken)}";
+    {
+      string name = listed.TryGetProperty("name", out JsonElement nameListed) ? nameListed.GetString() : IDCustomToken;
+      TextValue = () => $"{Value} {name}";
+    }
 
     if (listed.TryGetProperty("hashContract", out JsonElement hashContract))
       Logo ??= logos.Get(hashContract.GetString());

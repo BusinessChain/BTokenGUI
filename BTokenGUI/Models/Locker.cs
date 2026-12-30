@@ -23,6 +23,8 @@ public partial class Locker : ObservableObject
   List<AtomicSwap> AtomicSwapsForeign = [];
   AtomicSwap AtomicSwapChosen;
 
+  const decimal SATOSHIS_PER_BITCOIN = 100_000_000;
+
 
   public Locker(Blockchain blockchainBitcoin, Blockchain blockchainBToken, Wallet wallet)
   {

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.CustomTokensView"
              x:DataType="models:CustomTokens">
   <StackPanel Spacing="6">
@@ -109,8 +110,8 @@
       <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding NameOrID}" />
       <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Name or ID" VerticalAlignment="Center" />
       <Button Grid.Row="0" Grid.Column="2" Content="Accept" Command="{Binding AcceptCommand}" />
-      <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Fee}" />
-      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Fee" VerticalAlignment="Center" />
+      <views:FieldBToken Grid.Row="1" Grid.Column="0" Amount="{Binding Fee}" />
+      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
     </Grid>
     <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />
   </StackPanel>

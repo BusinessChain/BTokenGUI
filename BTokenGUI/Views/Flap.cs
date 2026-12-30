@@ -418,7 +418,7 @@ public partial class Flap : Decorator
       };
 
       string iD = atomicSwap.IDCustomToken;
-      string textValue = iD == null ? atomicSwap.TextValue : atomicSwap.TextValue.Replace(iD, $"{iD[..4]}...{iD[^4..]}");
+      string textValue = iD == null ? $"{UnitBToken.FormatNumberBTK(atomicSwap.Value)} BTK" : atomicSwap.TextValue().Replace(iD, $"{iD[..4]}...{iD[^4..]}");
 
       WriteDisplay(textValue, LEFT_DISPLAY, 60, 8, FontWeight.Bold, BrushDisplay);
       WriteDisplay($"{Locker.FormatCoins(atomicSwap.AmountBitcoin)} BTC", LEFT_DISPLAY, 68.2, 8, FontWeight.Bold, BrushDisplay);
