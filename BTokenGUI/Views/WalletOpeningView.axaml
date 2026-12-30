@@ -5,11 +5,20 @@
              xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.WalletOpeningView"
              x:DataType="vm:MainViewModel">
-  <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet" IsVisible="{Binding !IsOpen}">
+  <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet">
+    <Grid.IsVisible>
+      <MultiBinding Converter="{x:Static BoolConverters.Or}">
+        <Binding Path="IsPasswordAsked" />
+        <Binding Path="WordsNew" Converter="{x:Static ObjectConverters.IsNotNull}" />
+      </MultiBinding>
+    </Grid.IsVisible>
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
       <StackPanel Spacing="12" Margin="16">
-        <SelectableTextBlock Text="Wallet" FontWeight="Bold" />
+        <Grid ColumnDefinitions="*,Auto">
+          <SelectableTextBlock Grid.Column="0" Text="Wallet" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOpeningCommand}" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNotNull}}" IsEnabled="{Binding !OpenCommand.IsRunning}" />
+        </Grid>
         <StackPanel Spacing="12" IsVisible="{Binding !IsPasswordAsked}">
           <SelectableTextBlock Text="Write these twelve words down on paper, in this order. Whoever has them can spend everything you have, and only they bring your wallet back." TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding WordsNew}" HorizontalAlignment="Center">

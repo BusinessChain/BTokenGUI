@@ -16,6 +16,10 @@ namespace BTokenGUI.Models;
 
 public partial class Wallet : ObservableObject
 {
+  public ObservableCollection<WalletKeys> Wallets { get; } = [];
+
+  internal WalletKeys Active { get; private set; }
+
   public ObservableCollection<Account> Accounts { get; } = [];
 
   public CustomTokens CustomTokens { get; }
@@ -23,6 +27,9 @@ public partial class Wallet : ObservableObject
   internal Logos Logos { get; }
 
   public Mint Mint { get; set; }
+
+  [ObservableProperty]
+  public partial WalletKeys Selected { get; set; }
 
   [ObservableProperty]
   public partial string ReasonForNotLoading { get; set; }
@@ -66,18 +73,15 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial bool IsFormWalletOpen { get; set; }
 
-  string KeyPrivate;
-  byte[] ChainCode;
-  readonly List<string> AddressesChild = [];
-  readonly Dictionary<string, string> KeysPrivateChild = [];
-  uint IndexDerivationNext;
   uint CountSegments;
+  ILiteCollection<BsonDocument> WalletsStored;
   ILiteCollection<BsonDocument> TXsStored;
   ILiteCollection<BsonDocument> StateStored;
   string HashTipLast;
   TankBToken Tank;
 
-  const string ID_INDEX_DERIVATION_NEXT = "indexDerivationNext";
+  internal const string REASON_WALLET_MISSING = "Create a wallet first.";
+  const string ID_WALLET_ACTIVE = "walletActive";
   const string NAME_FIELD_VALUE = "value";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
   const string PARAMETER_AMOUNT = "?amount=";
@@ -94,15 +98,13 @@ public partial class Wallet : ObservableObject
     LiteDatabase liteDatabase = new(Path.Combine(DirectoryWallet, "wallets.db"));
     AppDomain.CurrentDomain.ProcessExit += (s, e) => { liteDatabase.Dispose(); };
 
+    WalletsStored = liteDatabase.GetCollection<BsonDocument>("wallets", BsonAutoId.Int32);
     TXsStored = liteDatabase.GetCollection<BsonDocument>("transactions");
     StateStored = liteDatabase.GetCollection<BsonDocument>("state");
     CustomTokens = new(this, liteDatabase);
     Logos = new(liteDatabase);
 
-    IsPasswordAsked = StateStored.FindById(ID_WORDS) != null;
-
-    if (!IsPasswordAsked)
-      WordsNew = [.. TwelveWords.Choose().Split(' ').Select((text, index) => new Word(index + 1, text))];
+    IsPasswordAsked = WalletsStored.Count() > 0;
 
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
       Tank.HashesPayment.Add(payment["_id"].AsString);
@@ -120,9 +122,32 @@ public partial class Wallet : ObservableObject
     IsFormWalletOpen = false;
   }
 
+  partial void OnSelectedChanged(WalletKeys value)
+  {
+    if (value == null)
+    {
+      Dispatcher.UIThread.Post(() => Selected = Active);
+      return;
+    }
+
+    if (value == Active)
+      return;
+
+    Active = value;
+    Tank.KeyPublicExtended = value.KeyPublicExtended;
+    StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = value.ID });
+
+    AddressReceive = null;
+    PaymentRequest = null;
+    Accounts.Clear();
+    Mint.Update();
+    CustomTokens.Clear();
+    ShowBalanceUnknown();
+  }
+
   internal bool OwnsAddress(string address)
   {
-    return IsOpen && KeysPrivateChild.ContainsKey(address);
+    return Wallets.Any(wallet => wallet.KeysPrivateChild.ContainsKey(address));
   }
 
   internal bool IsPurchase(JsonElement atomicSwapJSON)
@@ -133,40 +158,28 @@ public partial class Wallet : ObservableObject
   long SumPurchasesPaid(JsonElement atomicSwapsJSON)
   {
     return atomicSwapsJSON.ValueKind != JsonValueKind.Array ? 0 : atomicSwapsJSON.EnumerateArray()
-      .Where(atomicSwapJSON => atomicSwapJSON.GetProperty("isPaid").GetBoolean() && !atomicSwapJSON.GetProperty("isReleased").GetBoolean() && !atomicSwapJSON.TryGetProperty("iDCustomToken", out _) && IsPurchase(atomicSwapJSON))
+      .Where(atomicSwapJSON => atomicSwapJSON.GetProperty("isPaid").GetBoolean() && !atomicSwapJSON.GetProperty("isReleased").GetBoolean() && !atomicSwapJSON.TryGetProperty("iDCustomToken", out _) && atomicSwapJSON.TryGetProperty("addressReceive", out JsonElement addressReceive) && Active.KeysPrivateChild.ContainsKey(addressReceive.GetString()))
       .Sum(atomicSwapJSON => atomicSwapJSON.GetProperty("value").GetInt64());
-  }
-
-  void DeriveAddressesChild(uint count)
-  {
-    for (; IndexDerivationNext < count; IndexDerivationNext++)
-      if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, IndexDerivationNext) is string keyPrivateChild)
-      {
-        string address = Crypto.ComputeHash160(Crypto.GetKeyPublic(keyPrivateChild)).BinaryToBase58Check();
-
-        KeysPrivateChild[address] = keyPrivateChild;
-        AddressesChild.Add(address);
-      }
-
-    StateStored.Upsert(new BsonDocument { ["_id"] = ID_INDEX_DERIVATION_NEXT, [NAME_FIELD_VALUE] = (int)IndexDerivationNext });
   }
 
   internal string GetAddressMain()
   {
-    return AddressesChild[0];
+    return Active.AddressesChild[0];
   }
 
   internal async Task<string> FindAddressIssuing()
   {
+    WalletKeys wallet = Active ?? throw new InvalidOperationException(REASON_WALLET_MISSING);
+
     for (int i = 0; ; i++)
     {
-      while (i == AddressesChild.Count)
-        if (IndexDerivationNext < CountSegments)
-          DeriveAddressesChild(IndexDerivationNext + 1);
+      while (i == wallet.AddressesChild.Count)
+        if (wallet.IndexDerivationNext < CountSegments)
+          wallet.DeriveAddressesChild(wallet.IndexDerivationNext + 1);
         else
           throw new InvalidOperationException("The wallet has no child address left that can create a custom token.");
 
-      JsonElement balance = await GetBalanceAccount(AddressesChild[i]);
+      JsonElement balance = await GetBalanceAccount(wallet.AddressesChild[i]);
 
       if (balance.ValueKind == JsonValueKind.Null)
         throw new InvalidOperationException("The accounts synchronize. Create the custom token once they are synchronized.");
@@ -175,8 +188,8 @@ public partial class Wallet : ObservableObject
         continue;
 
       return balance.GetProperty("balance").GetInt64() > 0
-        ? AddressesChild[i]
-        : throw new InvalidOperationException($"A custom token can only be created from an account that holds BToken. Transfer BToken to the address {AddressesChild[i]} first, then press Create again.");
+        ? wallet.AddressesChild[i]
+        : throw new InvalidOperationException($"A custom token can only be created from an account that holds BToken. Transfer BToken to the address {wallet.AddressesChild[i]} first, then press Create again.");
     }
   }
 
@@ -314,7 +327,7 @@ public partial class Wallet : ObservableObject
 
   string GetKeyPrivateChild(string address)
   {
-    return KeysPrivateChild.TryGetValue(address, out string keyPrivate)
+    return Active.KeysPrivateChild.TryGetValue(address, out string keyPrivate)
       ? keyPrivate
       : throw new InvalidOperationException($"The wallet does not hold the key of the address {address}.");
   }
@@ -356,15 +369,17 @@ public partial class Wallet : ObservableObject
 
     CountSegments = miner.GetProperty("countSegments").GetUInt32();
 
-    if (accountsRevenue.ValueKind != JsonValueKind.Array || miner.GetProperty("keyPublicExtended").GetString() != Tank.KeyPublicExtended)
+    WalletKeys wallet = Active;
+
+    if (accountsRevenue.ValueKind != JsonValueKind.Array || miner.GetProperty("keyPublicExtended").GetString() != wallet.KeyPublicExtended)
       return;
 
     foreach (JsonElement account in accountsRevenue.EnumerateArray())
     {
       string address = account.GetProperty("address").GetString();
 
-      while (!KeysPrivateChild.ContainsKey(address) && IndexDerivationNext < CountSegments)
-        DeriveAddressesChild(IndexDerivationNext + 1);
+      while (!wallet.KeysPrivateChild.ContainsKey(address) && wallet.IndexDerivationNext < CountSegments)
+        wallet.DeriveAddressesChild(wallet.IndexDerivationNext + 1);
     }
   }
 
@@ -380,12 +395,13 @@ public partial class Wallet : ObservableObject
 
   internal async Task UpdateBalance(JsonElement atomicSwapsJSON, int heightTip)
   {
+    WalletKeys wallet = Active;
     List<(string Address, JsonElement Balance)> balancesAccount = [];
     string addressReceive = null;
 
-    for (int i = 0; i < AddressesChild.Count; i++)
+    for (int i = 0; i < wallet.AddressesChild.Count; i++)
     {
-      string address = AddressesChild[i];
+      string address = wallet.AddressesChild[i];
       JsonElement balance = await GetBalanceAccount(address).ConfigureAwait(false);
 
       if (balance.ValueKind == JsonValueKind.Null)
@@ -403,12 +419,15 @@ public partial class Wallet : ObservableObject
       if (addressReceive == null && balance.GetProperty("canReceive").GetBoolean())
         addressReceive = address;
 
-      if (addressReceive == null && i == AddressesChild.Count - 1 && IndexDerivationNext < CountSegments)
-        DeriveAddressesChild(IndexDerivationNext + 1);
+      if (addressReceive == null && i == wallet.AddressesChild.Count - 1 && wallet.IndexDerivationNext < CountSegments)
+        wallet.DeriveAddressesChild(wallet.IndexDerivationNext + 1);
     }
 
     Dispatcher.UIThread.Post(() =>
     {
+      if (Active != wallet)
+        return;
+
       AddressReceive = addressReceive;
 
       if (balancesAccount == null)

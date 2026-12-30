@@ -59,7 +59,7 @@ public partial class Locker
 
   void ShowHintsReservation()
   {
-    bool isNeeded = AtomicSwapSelected is { State: AtomicSwap.StateAtomicSwap.Open, IDCustomToken: not null };
+    bool isNeeded = Wallet.Active != null && AtomicSwapSelected is { State: AtomicSwap.StateAtomicSwap.Open, IDCustomToken: not null };
     CustomTokens.CustomToken customToken = Wallet.CustomTokens.Accepted.FirstOrDefault(customToken => customToken.ID == AtomicSwapSelected?.IDCustomToken);
 
     IsAcceptanceMissing = isNeeded && customToken == null;
@@ -87,6 +87,12 @@ public partial class Locker
   async Task Reserve()
   {
     AtomicSwap atomicSwap = AtomicSwapSelected;
+
+    if (Wallet.Active == null)
+    {
+      atomicSwap.ErrorPurchase = Wallet.REASON_WALLET_MISSING;
+      return;
+    }
 
     atomicSwap.AddressReceive = Wallet.GetAddressMain();
 

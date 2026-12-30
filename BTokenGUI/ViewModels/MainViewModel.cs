@@ -154,7 +154,7 @@ public partial class MainViewModel : ObservableObject
           IsMachineVisible = true;
         }).ConfigureAwait(false);
 
-        if (!Wallet.IsOpen)
+        if (Wallet.Active == null)
           continue;
 
         Wallet.DeriveKeysPrivateChild(blockchainsJSON.GetProperty("BToken").GetProperty("miner"));

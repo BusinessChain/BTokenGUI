@@ -46,7 +46,8 @@ public partial class Locker
 
   bool CanSell()
   {
-    return GoodSaleSelected != null
+    return Wallet.Active == null
+      || GoodSaleSelected != null
       && (GoodSaleSelected == GoodSaleBToken ? AccountSale != null : ValueSale % 1 == 0)
       && ValueSale > 0 && PriceSale > 0 && FeeSale != null;
   }
@@ -54,6 +55,12 @@ public partial class Locker
   [RelayCommand(CanExecute = nameof(CanSell))]
   async Task Sell()
   {
+    if (Wallet.Active == null)
+    {
+      StateSaleLast = Wallet.REASON_WALLET_MISSING;
+      return;
+    }
+
     try
     {
       bool isBToken = GoodSaleSelected == GoodSaleBToken;
@@ -98,6 +105,7 @@ public partial class Locker
       .. Wallet.CustomTokens.Accepted.Where(customToken => customToken.Balance > 0).Select(customToken => new GoodSale($"{customToken.Name ?? customToken.ID}, held", customToken.ID, accountMain)),
       .. Wallet.Mint.AccountsIssuing.Select(account => new GoodSale($"{account.Name}, issued", account.IDCustomToken, account))
     ], GoodsSale);
+    SellCommand.NotifyCanExecuteChanged();
 
     List<AtomicSwap> sales = [.. AtomicSwapsLanded.Where(atomicSwap => atomicSwap.IsSale && atomicSwap.State is not (AtomicSwap.StateAtomicSwap.Released or AtomicSwap.StateAtomicSwap.Refunded or AtomicSwap.StateAtomicSwap.Deleted))];
 
