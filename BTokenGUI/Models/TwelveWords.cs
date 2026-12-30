@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -34,6 +35,32 @@ internal static class TwelveWords
     BigInteger bits = new BigInteger([.. entropy, SHA256.HashData(entropy)[0]], isUnsigned: true, isBigEndian: true) >> 8 - COUNT_BITS_CHECKSUM;
 
     return string.Join(' ', Enumerable.Range(1, COUNT_WORDS).Select(number => WordsBIP39[(int)((bits >> COUNT_BITS_WORD * (COUNT_WORDS - number)) % WordsBIP39.Length)]));
+  }
+
+  internal static (string Words, string Fault) Check(string text)
+  {
+    string[] words = (text ?? "").ToLowerInvariant().Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+    string wordUnfinished = text?.Length > 0 && !char.IsWhiteSpace(text[^1]) && WordsBIP39.Any(word => word.StartsWith(words[^1], StringComparison.Ordinal)) ? words[^1] : null;
+    string wordUnknown = words.FirstOrDefault(word => word != wordUnfinished && !WordsBIP39.Contains(word));
+
+    if (wordUnknown != null)
+      return (null, $"The word \"{wordUnknown}\" is not in the list of words.");
+
+    if (words.Length > COUNT_WORDS)
+      return (null, $"These are more than {COUNT_WORDS} words.");
+
+    if (words.Length < COUNT_WORDS || !WordsBIP39.Contains(words[^1]))
+      return (null, null);
+
+    BigInteger bits = words.Aggregate(BigInteger.Zero, (bits, word) => bits << COUNT_BITS_WORD | Array.IndexOf(WordsBIP39, word));
+    byte[] entropy = new byte[LENGTH_ENTROPY];
+    BinaryPrimitives.WriteUInt128BigEndian(entropy, (UInt128)(bits >> COUNT_BITS_CHECKSUM));
+
+    string wordsChecked = string.Join(' ', words);
+
+    return ConvertToWords(entropy) == wordsChecked
+      ? (wordsChecked, null)
+      : (null, "These words do not belong together. One of them is wrong or stands in the wrong place.");
   }
 
   internal static (string KeyPrivate, byte[] ChainCode) DeriveKeys(string words)

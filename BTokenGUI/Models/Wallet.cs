@@ -81,11 +81,13 @@ public partial class Wallet : ObservableObject
   TankBToken Tank;
 
   internal const string REASON_WALLET_MISSING = "Create a wallet first.";
+  const string REASON_NODE_SILENT = "The node does not answer.";
   const string ID_WALLET_ACTIVE = "walletActive";
   const string NAME_FIELD_VALUE = "value";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
   const string PARAMETER_AMOUNT = "?amount=";
   public static Func<Task<string>> ScanCode { get; set; }
+  public static Action RestartNode { get; set; }
   public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "BToken Wallets");
 
 
@@ -106,7 +108,8 @@ public partial class Wallet : ObservableObject
     CustomTokens = new(this, liteDatabase);
     Logos = new(liteDatabase);
 
-    IsPasswordAsked = WalletsStored.Count() > 0;
+    IsLocked = WalletsStored.Count() > 0;
+    IsPasswordAsked = IsLocked;
 
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
       Tank.HashesPayment.Add(payment["_id"].AsString);
@@ -137,7 +140,7 @@ public partial class Wallet : ObservableObject
 
     Active = value;
     Mining.AnchorerBitcoin.Address = value.Addresses[0];
-    StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = value.ID });
+    StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = value.GetID() });
 
     AddressReceive = null;
     PaymentRequest = null;
@@ -224,7 +227,7 @@ public partial class Wallet : ObservableObject
   internal void ShowReasonForNotLoading(Exception exception)
   {
     Dispatcher.UIThread.Post(() => ReasonForNotLoading = exception is HttpRequestException or TaskCanceledException
-      ? "The node does not answer."
+      ? REASON_NODE_SILENT
       : $"The wallet cannot be loaded: {exception.Message}");
   }
 
@@ -396,6 +399,27 @@ public partial class Wallet : ObservableObject
       Active.UseAddress(account.GetProperty("address").GetString());
   }
 
+  internal async Task FindAddressesUsed()
+  {
+    foreach (WalletKeys wallet in await Dispatcher.UIThread.InvokeAsync(() => Wallets.Where(wallet => wallet.IsSearchPending()).ToList()))
+    {
+      string addressUsedLast = null;
+
+      foreach (string address in wallet.Addresses)
+      {
+        JsonElement balance = await GetBalanceAccount(address).ConfigureAwait(false);
+
+        if (balance.ValueKind == JsonValueKind.Null)
+          return;
+
+        if (balance.GetProperty("balance").GetInt64() > 0)
+          addressUsedLast = address;
+      }
+
+      wallet.EndSearch(addressUsedLast);
+    }
+  }
+
   async Task<JsonElement> GetBalanceAccount(string address)
   {
     JsonElement balance = await Node.SendRequest("getBalanceAccount", new Dictionary<string, object> { ["address"] = address }).ConfigureAwait(false);
@@ -443,7 +467,7 @@ public partial class Wallet : ObservableObject
 
       AddressReceive = addressReceive;
 
-      if (balancesAccount == null)
+      if (balancesAccount == null || Wallets.Any(walletKnown => walletKnown.IsSearchPending()))
       {
         ShowBalanceUnknown();
         return;

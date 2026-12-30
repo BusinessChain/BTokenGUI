@@ -38,6 +38,12 @@ public class MainActivity : AvaloniaMainActivity
       }
     };
 
+    Wallet.RestartNode = () =>
+    {
+      StartActivity(Intent.MakeRestartActivityTask(ComponentName));
+      Process.KillProcess(Process.MyPid());
+    };
+
     base.OnCreate(savedInstanceState);
 
     if (OperatingSystem.IsAndroidVersionAtLeast(33) && CheckSelfPermission(Manifest.Permission.PostNotifications) != Permission.Granted)

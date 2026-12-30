@@ -158,6 +158,12 @@ public partial class MainViewModel : ObservableObject
             BlockchainBitcoin.IsPlaced = false;
           }
 
+          if (snapshotBitcoin.GetProperty("tip").GetProperty("height").GetInt32() < BlockchainBitcoin.Blocks.LastOrDefault()?.Height)
+          {
+            BlockchainBitcoin.IsPlaced = false;
+            BlockchainBToken.IsPlaced = false;
+          }
+
           Mining.Update(snapshotBitcoin.GetProperty("anchorer"), snapshotBToken.GetProperty("miner"));
           BlockchainBitcoin.Update(snapshotBitcoin);
           BlockchainBToken.Update(snapshotBToken);
@@ -179,6 +185,11 @@ public partial class MainViewModel : ObservableObject
 
         Wallet.UseAddressesRevenue(blockchainsJSON.GetProperty("BToken").GetProperty("miner").GetProperty("accountsRevenue"));
 
+        if (blockchainsJSON.GetProperty("Bitcoin").GetProperty("headers")[0].GetProperty("unixTimeSeconds").GetInt64() > DateTimeOffset.UtcNow.ToUnixTimeSeconds() - SECONDS_AGE_MAX_BLOCKS
+          && IsAtTip(blockchainsJSON.GetProperty("Bitcoin"))
+          && IsAtTip(blockchainsJSON.GetProperty("BToken")))
+          await Wallet.FindAddressesUsed().ConfigureAwait(false);
+
         JsonElement tipBToken = blockchainsJSON.GetProperty("BToken").GetProperty("tip");
 
         await Wallet.UpdateBalance(atomicSwapsJSON, tipBToken.GetProperty("height").GetInt32()).ConfigureAwait(false);
@@ -193,6 +204,13 @@ public partial class MainViewModel : ObservableObject
           Trace.WriteLine($"PollNode failed with {exception.GetType().Name}: {exception.Message}");
       }
     }
+  }
+
+  static bool IsAtTip(JsonElement blockchain)
+  {
+    string hashTip = blockchain.GetProperty("tip").GetProperty("hash").GetString();
+
+    return !blockchain.GetProperty("headersTree").EnumerateArray().Any(header => header.GetProperty("hashPrevious").GetString() == hashTip);
   }
 
   async Task ReplayTransitions(JsonElement transitions, JsonElement snapshotBitcoin, JsonElement snapshotBToken)

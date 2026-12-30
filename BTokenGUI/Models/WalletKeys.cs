@@ -11,8 +11,6 @@ public class WalletKeys
 {
   public string Name { get; }
 
-  internal int ID { get; }
-
   internal List<string> Addresses { get; }
 
   internal int IndexDerivationNext { get; private set; }
@@ -31,6 +29,7 @@ public class WalletKeys
   const string NAME_FIELD_TAG = "tag";
   const string NAME_FIELD_INDEX_DERIVATION_NEXT = "indexDerivationNext";
   const string NAME_FIELD_ADDRESSES = "addresses";
+  const string NAME_FIELD_IS_SEARCH_PENDING = "isSearchPending";
   const int COUNT_ADDRESSES = 2048;
   const int LENGTH_NONCE = 12;
   const int LENGTH_TAG = 16;
@@ -40,7 +39,6 @@ public class WalletKeys
   {
     WalletsStored = walletsStored;
     Stored = stored;
-    ID = stored["_id"].AsInt32;
     Name = stored[NAME_FIELD_NAME].AsString;
     IndexDerivationNext = stored[NAME_FIELD_INDEX_DERIVATION_NEXT].AsInt32;
 
@@ -55,14 +53,16 @@ public class WalletKeys
     {
       stored[NAME_FIELD_ADDRESSES] = new BsonArray(Enumerable.Range(0, COUNT_ADDRESSES).AsParallel().AsOrdered()
         .Select(index => new BsonValue(Crypto.ComputeHash160(Crypto.GetKeyPublic(Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, (uint)index))).BinaryToBase58Check())));
-      walletsStored.Update(stored);
+
+      if (stored.ContainsKey("_id"))
+        walletsStored.Update(stored);
     }
 
     Addresses = [.. stored[NAME_FIELD_ADDRESSES].AsArray.Select(address => address.AsString)];
     IndexesAddress = Addresses.Index().ToDictionary(address => address.Item, address => address.Index);
   }
 
-  internal static WalletKeys Create(ILiteCollection<BsonDocument> walletsStored, string name, string words, byte[] keyPassword)
+  internal static WalletKeys Create(ILiteCollection<BsonDocument> walletsStored, string name, string words, byte[] keyPassword, bool isRestored)
   {
     byte[] nonce = RandomNumberGenerator.GetBytes(LENGTH_NONCE);
     byte[] wordsEncrypted = new byte[words.Length];
@@ -80,9 +80,20 @@ public class WalletKeys
       [NAME_FIELD_INDEX_DERIVATION_NEXT] = 1
     };
 
-    walletsStored.Insert(stored);
+    if (isRestored)
+      stored[NAME_FIELD_IS_SEARCH_PENDING] = true;
 
     return new(walletsStored, stored, keyPassword);
+  }
+
+  internal void Store()
+  {
+    WalletsStored.Insert(Stored);
+  }
+
+  internal int GetID()
+  {
+    return Stored["_id"].AsInt32;
   }
 
   internal bool OwnsAddress(string address)
@@ -107,6 +118,20 @@ public class WalletKeys
 
     IndexDerivationNext = index + 1;
     Stored[NAME_FIELD_INDEX_DERIVATION_NEXT] = IndexDerivationNext;
+    WalletsStored.Update(Stored);
+  }
+
+  internal bool IsSearchPending()
+  {
+    return Stored.ContainsKey(NAME_FIELD_IS_SEARCH_PENDING);
+  }
+
+  internal void EndSearch(string addressUsedLast)
+  {
+    if (addressUsedLast != null)
+      UseAddress(addressUsedLast);
+
+    Stored.Remove(NAME_FIELD_IS_SEARCH_PENDING);
     WalletsStored.Update(Stored);
   }
 }

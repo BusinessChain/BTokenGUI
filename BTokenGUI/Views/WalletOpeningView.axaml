@@ -9,7 +9,7 @@
     <Grid.IsVisible>
       <MultiBinding Converter="{x:Static BoolConverters.Or}">
         <Binding Path="IsPasswordAsked" />
-        <Binding Path="WordsNew" Converter="{x:Static ObjectConverters.IsNotNull}" />
+        <Binding Path="IsAdding" />
       </MultiBinding>
     </Grid.IsVisible>
     <Border Background="#99000000" />
@@ -17,7 +17,7 @@
       <StackPanel Spacing="12" Margin="16">
         <Grid ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="Wallet" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOpeningCommand}" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOpeningCommand}" IsVisible="{Binding IsAdding}">
             <Button.IsEnabled>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="!ConfirmWordsCommand.IsRunning" />
@@ -26,7 +26,13 @@
             </Button.IsEnabled>
           </Button>
         </Grid>
-        <StackPanel Spacing="12" IsVisible="{Binding !IsPasswordAsked}">
+        <StackPanel Spacing="12">
+          <StackPanel.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="!IsPasswordAsked" />
+              <Binding Path="!IsRestoring" />
+            </MultiBinding>
+          </StackPanel.IsVisible>
           <SelectableTextBlock Text="Write these twelve words down on paper, in this order. Whoever has them can spend everything you have, and only they bring your wallet back." TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding WordsNew}" HorizontalAlignment="Center">
             <ItemsControl.ItemsPanel>
@@ -48,20 +54,41 @@
             <views:RingLoading Width="24" Height="24" IsVisible="{Binding ConfirmWordsCommand.IsRunning}" />
           </StackPanel>
         </StackPanel>
+        <StackPanel Spacing="12" IsEnabled="{Binding !ConfirmWordsCommand.IsRunning}">
+          <StackPanel.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="!IsPasswordAsked" />
+              <Binding Path="IsRestoring" />
+            </MultiBinding>
+          </StackPanel.IsVisible>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBox Grid.Column="0" Text="{Binding WordsEntered}" TextWrapping="Wrap" Height="96" TextInputOptions.IsSensitive="True" />
+            <SelectableTextBlock Grid.Column="1" Text="Twelve words" VerticalAlignment="Center" />
+          </Grid>
+          <SelectableTextBlock Text="BTokenGUI then reads all blocks again, which can take long, and the miner stops." IsVisible="{Binding !IsLocked}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="If this device never had the wallet, BTokenGUI then reads all blocks again, which can take long, and the miner stops." IsVisible="{Binding IsLocked}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="The other wallets on this device are removed. You can restore them from their own twelve words." IsVisible="{Binding IsLocked}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Content="Restore" Command="{Binding ConfirmWordsCommand}" />
+            <views:RingLoading Width="24" Height="24" IsVisible="{Binding ConfirmWordsCommand.IsRunning}" />
+          </StackPanel>
+        </StackPanel>
         <StackPanel Spacing="6" IsVisible="{Binding IsPasswordAsked}" IsEnabled="{Binding !OpenCommand.IsRunning}">
           <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
             <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding Password}" PasswordChar="&#x2022;" />
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Password" VerticalAlignment="Center" />
-            <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding PasswordRepeated}" PasswordChar="&#x2022;" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Repeat password" VerticalAlignment="Center" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding PasswordRepeated}" PasswordChar="&#x2022;" IsVisible="{Binding IsAdding}" />
+            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Repeat password" VerticalAlignment="Center" IsVisible="{Binding IsAdding}" />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="12">
             <Button Content="Create wallet" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <Button Content="Open" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNull}}" />
+            <Button Content="Restore wallet" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding IsRestoring}" />
+            <Button Content="Open" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding !IsAdding}" />
+            <Button Content="Forgot password" Command="{Binding OpenFormRestorationCommand}" IsVisible="{Binding !IsAdding}" />
             <views:RingLoading Width="24" Height="24" IsVisible="{Binding OpenCommand.IsRunning}" />
           </StackPanel>
-          <SelectableTextBlock Text="{Binding ErrorPassword}" IsVisible="{Binding ErrorPassword, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
         </StackPanel>
+        <SelectableTextBlock Text="{Binding ErrorOpening}" IsVisible="{Binding ErrorOpening, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
       </StackPanel>
     </Border>
   </Grid>

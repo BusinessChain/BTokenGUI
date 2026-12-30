@@ -8,6 +8,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using BTokenGUI.Models;
 
 namespace BTokenGUI.Desktop;
 
@@ -19,6 +20,7 @@ sealed class Program
 
   static readonly string PathWindow = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken", "GUI", "window");
   static IDisposable TimerSaveWindow;
+  static Process ProcessNode;
 
 #if DEBUG
   const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
@@ -76,12 +78,8 @@ sealed class Program
   [STAThread]
   public static void Main(string[] args)
   {
-    Process consoleHost = StartConsoleHost();
-
-#if DEBUG
-    if (consoleHost != null && OperatingSystem.IsWindows())
-      BindToLifetimeOfGUI(consoleHost);
-#endif
+    StartConsoleHost();
+    Wallet.RestartNode = RestartConsoleHost;
 
     BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, desktop => desktop.Startup += (_, _) =>
     {
@@ -91,7 +89,7 @@ sealed class Program
     });
 
 #if DEBUG
-    consoleHost?.Kill(true);
+    ProcessNode?.Kill(true);
 #endif
   }
 
@@ -136,21 +134,37 @@ sealed class Program
     }));
   }
 
-  static Process StartConsoleHost()
+  static void RestartConsoleHost()
+  {
+    foreach (Process process in Process.GetProcessesByName(NAME_CONSOLE_HOST))
+    {
+      process.Kill(true);
+      process.WaitForExit();
+    }
+
+    StartConsoleHost();
+  }
+
+  static void StartConsoleHost()
   {
     if (Process.GetProcessesByName(NAME_CONSOLE_HOST).Length > 0)
-      return null;
+      return;
 
     string directoryNode = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BToken");
     Directory.CreateDirectory(directoryNode);
 
-    return Process.Start(new ProcessStartInfo
+    ProcessNode = Process.Start(new ProcessStartInfo
     {
       FileName = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? NAME_CONSOLE_HOST + ".exe" : NAME_CONSOLE_HOST),
       WorkingDirectory = directoryNode,
       UseShellExecute = false,
       CreateNoWindow = true
     });
+
+#if DEBUG
+    if (OperatingSystem.IsWindows())
+      BindToLifetimeOfGUI(ProcessNode);
+#endif
   }
 
 #if DEBUG

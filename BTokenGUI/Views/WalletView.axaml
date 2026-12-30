@@ -7,7 +7,7 @@
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet" IsVisible="{Binding IsFormWalletOpen}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNull}}">
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding !IsAdding}">
       <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="16">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="Wallet" FontWeight="Bold" VerticalAlignment="Center" />
@@ -22,7 +22,10 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <Button Content="Create Wallet" Command="{Binding OpenFormCreationCommand}" Margin="0,0,0,10" />
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,10">
+              <Button Content="Create Wallet" Command="{Binding OpenFormCreationCommand}" />
+              <Button Content="Restore Wallet" Command="{Binding OpenFormRestorationCommand}" />
+            </StackPanel>
             <Panel MinHeight="80" Margin="0,24">
               <Panel.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
