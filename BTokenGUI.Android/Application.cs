@@ -1,7 +1,9 @@
+using System.Net.Http;
 using Android.App;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
+using BTokenGUI.Models;
 
 namespace BTokenGUI.Android;
 
@@ -14,6 +16,8 @@ public class Application : AvaloniaAndroidApplication<App>
 
   protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
   {
+    Node.Respond = _ => throw new HttpRequestException(Wallet.REASON_NODE_SILENT);
+
     return base.CustomizeAppBuilder(builder).WithInterFont();
   }
 }

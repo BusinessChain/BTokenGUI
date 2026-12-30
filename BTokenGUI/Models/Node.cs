@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -6,12 +7,21 @@ using System.Threading.Tasks;
 
 namespace BTokenGUI.Models;
 
-internal static class Node
+public static class Node
 {
   const string URL_RPC = "http://127.0.0.1:8778/";
 
   static HttpClient HttpClient = new();
 
+  public static Func<byte[], Task<byte[]>> Respond { get; set; } = RespondByHTTP;
+
+
+  static async Task<byte[]> RespondByHTTP(byte[] request)
+  {
+    using HttpResponseMessage response = await HttpClient.PostAsync(URL_RPC, new ByteArrayContent(request)).ConfigureAwait(false);
+
+    return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+  }
 
   internal static async Task<JsonElement> SendRequest(string method, object parameters)
   {
@@ -23,9 +33,7 @@ internal static class Node
       ["params"] = parameters
     });
 
-    using HttpResponseMessage response = await HttpClient.PostAsync(URL_RPC, new ByteArrayContent(request)).ConfigureAwait(false);
-
-    using JsonDocument document = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false));
+    using JsonDocument document = JsonDocument.Parse(await Respond(request).ConfigureAwait(false));
 
     JsonElement root = document.RootElement;
 

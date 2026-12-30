@@ -11,7 +11,6 @@ namespace BTokenGUI.Android;
 [Register("com.btoken.gui.NodeService")]
 public class NodeService : Service
 {
-  const int PORT_RPC = 8778;
   const int ID_NOTIFICATION = 1;
   const string ID_CHANNEL = "node";
 
@@ -63,6 +62,8 @@ public class NodeService : Service
 
     Node node = new(new CommunicationTCP());
 
-    await node.Start(PORT_RPC);
+    await node.Start();
+
+    Models.Node.Respond = node.Respond;
   }
 }

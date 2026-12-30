@@ -84,7 +84,7 @@ public partial class Wallet : ObservableObject
   TankBToken Tank;
 
   internal const string REASON_WALLET_MISSING = "Create a wallet first.";
-  const string REASON_NODE_SILENT = "The node does not answer.";
+  public const string REASON_NODE_SILENT = "The node does not answer.";
   const string ID_WALLET_ACTIVE = "walletActive";
   const string ID_UNIT = "unit";
   const string NAME_FIELD_VALUE = "value";
