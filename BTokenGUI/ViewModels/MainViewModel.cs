@@ -45,6 +45,7 @@ public partial class MainViewModel : ObservableObject
   const int COUNT_MAX_ROLLBACKS_REPLAYED = 6;
 
   string HashTipReorgShown;
+  WalletKeys WalletShown;
 
 
   public MainViewModel()
@@ -52,7 +53,7 @@ public partial class MainViewModel : ObservableObject
     Mining = new();
     BlockchainBitcoin = new("Bitcoin", blockchainParent: null, tank: Mining.AnchorerBitcoin, flights: Mining.Flights);
     BlockchainBToken = new("BToken", blockchainParent: BlockchainBitcoin, tank: Mining.TankBToken, flights: Mining.Flights);
-    Wallet = new(Mining.TankBToken);
+    Wallet = new(Mining);
     Locker = new(BlockchainBitcoin, BlockchainBToken, Wallet);
     Mint = new(Wallet);
 
@@ -67,7 +68,15 @@ public partial class MainViewModel : ObservableObject
 
       try
       {
-        JsonElement snapshotState = await Node.SendRequest("getSnapshotState", new Dictionary<string, object> { ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS, ["countTXsPool"] = COUNT_TXS_POOL }).ConfigureAwait(false);
+        await Wallet.TrackAddresses().ConfigureAwait(false);
+
+        WalletKeys wallet = Wallet.Active;
+        Dictionary<string, object> parametersSnapshot = new() { ["secondsAgeMax"] = SECONDS_AGE_MAX_BLOCKS, ["countTXsPool"] = COUNT_TXS_POOL };
+
+        if (wallet != null)
+          parametersSnapshot["addresses"] = wallet.Addresses;
+
+        JsonElement snapshotState = await Node.SendRequest("getSnapshotState", parametersSnapshot).ConfigureAwait(false);
         JsonElement networksJSON = snapshotState.GetProperty("networks");
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
         JsonElement settingsInboundBTokenJSON = snapshotState.GetProperty("settingsInboundBToken");
@@ -140,6 +149,15 @@ public partial class MainViewModel : ObservableObject
             }
           }
 
+          if (Wallet.Active != wallet)
+            return;
+
+          if (WalletShown != wallet)
+          {
+            WalletShown = wallet;
+            BlockchainBitcoin.IsPlaced = false;
+          }
+
           Mining.Update(snapshotBitcoin.GetProperty("anchorer"), snapshotBToken.GetProperty("miner"));
           BlockchainBitcoin.Update(snapshotBitcoin);
           BlockchainBToken.Update(snapshotBToken);
@@ -157,7 +175,9 @@ public partial class MainViewModel : ObservableObject
         if (Wallet.Active == null)
           continue;
 
-        Wallet.DeriveKeysPrivateChild(blockchainsJSON.GetProperty("BToken").GetProperty("miner"));
+        await Wallet.ResumePayments(blockchainsJSON.GetProperty("Bitcoin").GetProperty("paymentsWithoutKey")).ConfigureAwait(false);
+
+        Wallet.UseAddressesRevenue(blockchainsJSON.GetProperty("BToken").GetProperty("miner").GetProperty("accountsRevenue"));
 
         JsonElement tipBToken = blockchainsJSON.GetProperty("BToken").GetProperty("tip");
 

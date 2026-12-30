@@ -26,7 +26,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     ["bitcoinBehind"] = "Waiting for the Bitcoin chain to reach its tip",
     ["bitcoinNoPeer"] = "Waiting for a Bitcoin peer to connect",
     ["accountsBehind"] = "Waiting for the accounts to reach the tip",
-    ["coinbaseAccountMissing"] = "No coinbase account found for the extended public key",
+    ["coinbaseAccountMissing"] = "No address of the wallet can receive the block reward at the moment",
     ["blockCreationFailed"] = "Creating the next block failed",
     ["fundsInsufficient"] = "The funds tank cannot pay an anchor",
     ["fundsLocked"] = "Waiting for an anchor to confirm, which frees the funds"
@@ -50,6 +50,8 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   public TankBToken TankBToken { get; }
 
+  public Wallet Wallet { get; set; }
+
   public ObservableCollection<Blockchain.Good> Flights { get; } = [];
 
   [ObservableProperty]
@@ -69,6 +71,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   [ObservableProperty]
   public partial bool IsMining { get; set; }
+
+  [ObservableProperty]
+  public partial string ErrorMining { get; set; }
 
   [ObservableProperty]
   public partial string LevelSOS { get; set; }
@@ -125,6 +130,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
 
   void ClearErrors()
   {
+    ErrorMining = null;
     ErrorWithdrawal = null;
 
     List<string> properties = [.. ErrorsProperty.Keys];
@@ -136,7 +142,8 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   public void Update(JsonElement snapshotAnchorer, JsonElement snapshotMiner)
   {
     AnchorerBitcoin.Funds = snapshotAnchorer.GetProperty("chipsOutputSpendable").EnumerateArray().Sum(outputJSON => outputJSON.GetProperty("value").GetInt64());
-    AnchorerBitcoin.Address = snapshotAnchorer.GetProperty("addressFunding").GetString();
+    AnchorerBitcoin.AddressesSpendable = ReadAddresses(snapshotAnchorer.GetProperty("chipsOutputSpendable"));
+    AnchorerBitcoin.AddressesAnchored = ReadAddresses(snapshotAnchorer.GetProperty("outputsAnchored"));
 
     IsMining = snapshotMiner.GetProperty("isMining").GetBoolean();
 
@@ -165,6 +172,11 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     UpdateYieldBudget();
   }
 
+  static List<string> ReadAddresses(JsonElement outputs)
+  {
+    return outputs.EnumerateArray().Select(output => output.GetProperty("address").GetString()).ToList();
+  }
+
   partial void OnBudgetChanged(decimal? value)
   {
     UpdateYieldBudget();
@@ -188,11 +200,14 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   {
     if (IsMining)
       await SendRequestMiner("stopMining", null);
+    else if (Wallet.Active is not WalletKeys wallet)
+      ErrorMining = Wallet.REASON_WALLET_MISSING;
     else
       await SendRequestMiner("startMining", new Dictionary<string, object>
       {
         ["budget"] = Budget is decimal budget ? Math.Round(budget / COUNT_PERIODS_BUDGET_DAY) : null,
-        ["keyPublicExtended"] = TankBToken.KeyPublicExtended
+        ["addresses"] = wallet.Addresses,
+        ["keysPrivate"] = wallet.DeriveKeysPrivate([wallet.Addresses[0], .. AnchorerBitcoin.AddressesSpendable, .. AnchorerBitcoin.AddressesAnchored])
       });
   }
 
@@ -223,7 +238,8 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     }
     catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
     {
-      MarkErrors(exception);
+      if (!MarkErrors(exception))
+        ErrorMining = exception.Message;
     }
   }
 
@@ -242,10 +258,17 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   [RelayCommand]
   async Task Withdraw()
   {
+    if (Wallet.Active == null)
+    {
+      ErrorWithdrawal = Wallet.REASON_WALLET_MISSING;
+      return;
+    }
+
     bool isAccepted = await SendRequestWithdrawal("withdrawBitcoin", new Dictionary<string, object>
     {
       ["address"] = AddressWithdrawal,
-      ["fee"] = FeeWithdrawal
+      ["fee"] = FeeWithdrawal,
+      ["keysPrivate"] = Wallet.DeriveKeysSpending()
     });
 
     if (isAccepted)

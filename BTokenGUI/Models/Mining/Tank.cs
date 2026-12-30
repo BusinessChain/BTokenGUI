@@ -55,6 +55,10 @@ public partial class AnchorerBitcoin : Tank
   [ObservableProperty]
   public partial long FeesAnchors { get; set; }
 
+  internal List<string> AddressesSpendable { get; set; } = [];
+
+  internal List<string> AddressesAnchored { get; set; } = [];
+
 
   public AnchorerBitcoin(Mining mining, string titleWithdrawal)
     : base(mining, titleWithdrawal)
@@ -176,6 +180,11 @@ public partial class AnchorerBitcoin : Tank
 
     foreach (JsonElement anchorJSON in anchorer.GetProperty("anchors").EnumerateArray().Where(anchorJSON => anchorJSON.GetProperty("heightConfirmed").GetInt32() == 0))
     {
+      List<(string HashTX, int Index)> outputsSpent = [.. anchorJSON.GetProperty("inputs").EnumerateArray().Select(inputJSON => (inputJSON.GetProperty("tXIDOutput").GetString(), inputJSON.GetProperty("indexOutput").GetInt32()))];
+
+      if (!outputsSpent.Any(valuesAnchored.ContainsKey))
+        continue;
+
       string hash = anchorJSON.GetProperty("hash").GetString();
       Anchor anchor = AnchorTXsUnconfirmed.Concat(Chain.Blocks.SelectMany(block => block.Anchors)).First(anchorPlaced => anchorPlaced.Hash == hash);
       string prefixCategory = anchorJSON.GetProperty("isMissed").GetBoolean() ? "missed " : "";
@@ -183,16 +192,12 @@ public partial class AnchorerBitcoin : Tank
 
       feesAnchors += anchorJSON.GetProperty("fee").GetInt64();
 
-      foreach (JsonElement inputJSON in anchorJSON.GetProperty("inputs").EnumerateArray())
-      {
-        (string HashTX, int Index) output = (inputJSON.GetProperty("tXIDOutput").GetString(), inputJSON.GetProperty("indexOutput").GetInt32());
-
+      foreach ((string HashTX, int Index) output in outputsSpent)
         if (valuesAnchored.TryGetValue(output, out long valueInput))
         {
           outputsAnchored.Add(new Chip(anchor, output.HashTX, output.Index, valueInput, prefixCategory + "anchor, not counted"));
           valueAnchored += valueInput;
         }
-      }
 
       for (int i = 0; i < outputsJSON.Count; i++)
         if (outputsJSON[i].TryGetProperty("value", out JsonElement valueChange))
@@ -221,8 +226,6 @@ public partial class TankBToken : Tank
   static readonly int[] CountsCoinbaseLabeled = [1, 5, 10, 20, 50, 200];
 
   public HashSet<string> HashesPayment { get; } = [];
-
-  public string KeyPublicExtended { get; set; }
 
   [ObservableProperty]
   public partial double? Level { get; set; }

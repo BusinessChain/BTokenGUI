@@ -53,17 +53,20 @@ public partial class Wallet
   }
 
   [RelayCommand]
-  void ConfirmWords()
+  async Task ConfirmWords()
   {
     if (KeyPassword == null)
       IsPasswordAsked = true;
     else
-      CreateWallet();
+      await CreateWallet();
   }
 
-  void CreateWallet()
+  async Task CreateWallet()
   {
-    Wallets.Add(WalletKeys.Create(WalletsStored, $"Wallet {Wallets.Count + 1}", string.Join(' ', WordsNew.Select(word => word.Text)), KeyPassword));
+    string name = $"Wallet {Wallets.Count + 1}";
+    string words = string.Join(' ', WordsNew.Select(word => word.Text));
+
+    Wallets.Add(await Task.Run(() => WalletKeys.Create(WalletsStored, name, words, KeyPassword)));
     Selected = Wallets[^1];
 
     CloseFormOpening();
@@ -93,7 +96,7 @@ public partial class Wallet
     {
       StateStored.Upsert(new BsonDocument { ["_id"] = ID_SALT, [NAME_FIELD_VALUE] = salt });
       KeyPassword = keyPassword;
-      CreateWallet();
+      await CreateWallet();
       return;
     }
 

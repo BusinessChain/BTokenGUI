@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using BTokenSigner;
@@ -12,16 +13,15 @@ public class WalletKeys
 
   internal int ID { get; }
 
-  internal string KeyPublicExtended { get; }
+  internal List<string> Addresses { get; }
 
-  internal List<string> AddressesChild { get; } = [];
+  internal int IndexDerivationNext { get; private set; }
 
-  internal Dictionary<string, string> KeysPrivateChild { get; } = [];
-
-  internal uint IndexDerivationNext { get; private set; }
+  internal bool IsTracked { get; set; }
 
   string KeyPrivate;
   byte[] ChainCode;
+  Dictionary<string, int> IndexesAddress;
   ILiteCollection<BsonDocument> WalletsStored;
   BsonDocument Stored;
 
@@ -30,6 +30,8 @@ public class WalletKeys
   const string NAME_FIELD_WORDS_ENCRYPTED = "wordsEncrypted";
   const string NAME_FIELD_TAG = "tag";
   const string NAME_FIELD_INDEX_DERIVATION_NEXT = "indexDerivationNext";
+  const string NAME_FIELD_ADDRESSES = "addresses";
+  const int COUNT_ADDRESSES = 2048;
   const int LENGTH_NONCE = 12;
   const int LENGTH_TAG = 16;
 
@@ -40,6 +42,7 @@ public class WalletKeys
     Stored = stored;
     ID = stored["_id"].AsInt32;
     Name = stored[NAME_FIELD_NAME].AsString;
+    IndexDerivationNext = stored[NAME_FIELD_INDEX_DERIVATION_NEXT].AsInt32;
 
     byte[] words = new byte[stored[NAME_FIELD_WORDS_ENCRYPTED].AsBinary.Length];
 
@@ -47,9 +50,16 @@ public class WalletKeys
     cipher.Decrypt(stored[NAME_FIELD_NONCE].AsBinary, stored[NAME_FIELD_WORDS_ENCRYPTED].AsBinary, stored[NAME_FIELD_TAG].AsBinary, words);
 
     (KeyPrivate, ChainCode) = TwelveWords.DeriveKeys(Encoding.ASCII.GetString(words));
-    KeyPublicExtended = Crypto.EncodeKeyPublicExtended(ChainCode, Crypto.GetKeyPublic(KeyPrivate));
 
-    DeriveAddressesChild((uint)stored[NAME_FIELD_INDEX_DERIVATION_NEXT].AsInt32);
+    if (!stored.ContainsKey(NAME_FIELD_ADDRESSES))
+    {
+      stored[NAME_FIELD_ADDRESSES] = new BsonArray(Enumerable.Range(0, COUNT_ADDRESSES).AsParallel().AsOrdered()
+        .Select(index => new BsonValue(Crypto.ComputeHash160(Crypto.GetKeyPublic(Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, (uint)index))).BinaryToBase58Check())));
+      walletsStored.Update(stored);
+    }
+
+    Addresses = [.. stored[NAME_FIELD_ADDRESSES].AsArray.Select(address => address.AsString)];
+    IndexesAddress = Addresses.Index().ToDictionary(address => address.Item, address => address.Index);
   }
 
   internal static WalletKeys Create(ILiteCollection<BsonDocument> walletsStored, string name, string words, byte[] keyPassword)
@@ -75,18 +85,28 @@ public class WalletKeys
     return new(walletsStored, stored, keyPassword);
   }
 
-  internal void DeriveAddressesChild(uint count)
+  internal bool OwnsAddress(string address)
   {
-    for (; IndexDerivationNext < count; IndexDerivationNext++)
-      if (Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, IndexDerivationNext) is string keyPrivateChild)
-      {
-        string address = Crypto.ComputeHash160(Crypto.GetKeyPublic(keyPrivateChild)).BinaryToBase58Check();
+    return IndexesAddress.ContainsKey(address);
+  }
 
-        KeysPrivateChild[address] = keyPrivateChild;
-        AddressesChild.Add(address);
-      }
+  internal string DeriveKeyPrivate(string address)
+  {
+    return Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, (uint)IndexesAddress[address]);
+  }
 
-    Stored[NAME_FIELD_INDEX_DERIVATION_NEXT] = (int)IndexDerivationNext;
+  internal List<string> DeriveKeysPrivate(IEnumerable<string> addresses)
+  {
+    return [.. addresses.Where(OwnsAddress).Distinct().Select(DeriveKeyPrivate)];
+  }
+
+  internal void UseAddress(string address)
+  {
+    if (!IndexesAddress.TryGetValue(address, out int index) || index < IndexDerivationNext)
+      return;
+
+    IndexDerivationNext = index + 1;
+    Stored[NAME_FIELD_INDEX_DERIVATION_NEXT] = IndexDerivationNext;
     WalletsStored.Update(Stored);
   }
 }

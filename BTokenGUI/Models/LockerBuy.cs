@@ -100,7 +100,8 @@ public partial class Locker
     {
       ["iDAtomicSwap"] = atomicSwap.ID,
       ["addressReceive"] = atomicSwap.AddressReceive,
-      ["fee"] = FeeReservation
+      ["fee"] = FeeReservation,
+      ["keysPrivate"] = Wallet.Active.DeriveKeysPrivate([atomicSwap.AddressReceive])
     }))
     {
       IDsReservationSent.Add(atomicSwap.ID);
@@ -112,13 +113,22 @@ public partial class Locker
   [RelayCommand]
   async Task Pay(AtomicSwap atomicSwap)
   {
+    WalletKeys walletReceiving = Wallet.Wallets.First(wallet => wallet.OwnsAddress(atomicSwap.AddressReceive));
+
+    if (walletReceiving != Wallet.Active)
+    {
+      atomicSwap.ErrorPurchase = $"Choose {walletReceiving.Name} first, because it receives this purchase. A payment from another wallet would show everybody that both wallets belong to the same person.";
+      return;
+    }
+
     if (await SendRequestPurchase(atomicSwap, "payAtomicSwap", new Dictionary<string, object>
     {
       ["iDAtomicSwap"] = atomicSwap.ID,
       ["addressReceive"] = atomicSwap.AddressReceive,
       ["address"] = atomicSwap.Address,
       ["amountBitcoin"] = atomicSwap.AmountBitcoin,
-      ["feeMax"] = atomicSwap.FeeMax
+      ["feeMax"] = atomicSwap.FeeMax,
+      ["keysPrivate"] = Wallet.DeriveKeysSpending()
     }))
     {
       atomicSwap.IsPaymentSent = true;

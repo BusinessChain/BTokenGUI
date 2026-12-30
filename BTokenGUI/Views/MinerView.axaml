@@ -23,6 +23,7 @@
           <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="sats anchor fee" VerticalAlignment="Center" />
           <SelectableTextBlock Grid.Row="3" Grid.Column="0" Text="{Binding FeeAnchor}" VerticalAlignment="Center" />
         </Grid>
+        <SelectableTextBlock Text="{Binding ErrorMining}" IsVisible="{Binding ErrorMining, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
         <Button Command="{Binding ToggleMiningCommand}" HorizontalAlignment="Right">
           <Panel>
             <TextBlock Text="Start" IsVisible="{Binding !IsMining}" />
