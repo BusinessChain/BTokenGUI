@@ -5,19 +5,27 @@
              xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.WalletOpeningView"
              x:DataType="vm:MainViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="TemplateNumbered" x:DataType="models:Wallet+Numbered">
+      <Grid ColumnDefinitions="24,*" ColumnSpacing="8" Margin="0,4" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0" Text="{Binding Number}" Opacity="0.6" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="1" Text="{Binding Text}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
   <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet">
     <Grid.IsVisible>
       <MultiBinding Converter="{x:Static BoolConverters.Or}">
         <Binding Path="IsPasswordAsked" />
-        <Binding Path="IsAdding" />
+        <Binding Path="IsFormOpeningOpen" />
       </MultiBinding>
     </Grid.IsVisible>
     <Border Background="#99000000" />
     <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-      <StackPanel Spacing="12" Margin="16">
-        <Grid ColumnDefinitions="*,Auto">
-          <SelectableTextBlock Grid.Column="0" Text="Wallet" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOpeningCommand}" IsVisible="{Binding IsAdding}">
+      <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+          <SelectableTextBlock Grid.Column="0" Text="{Binding WalletShown.Name, FallbackValue=Wallet}" FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOpeningCommand}" IsVisible="{Binding IsFormOpeningOpen}">
             <Button.IsEnabled>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="!ConfirmWordsCommand.IsRunning" />
@@ -26,35 +34,36 @@
             </Button.IsEnabled>
           </Button>
         </Grid>
-        <StackPanel Spacing="12">
-          <StackPanel.IsVisible>
+        <ScrollViewer Grid.Row="1">
+          <ScrollViewer.IsVisible>
             <MultiBinding Converter="{x:Static BoolConverters.And}">
               <Binding Path="!IsPasswordAsked" />
               <Binding Path="!IsRestoring" />
             </MultiBinding>
-          </StackPanel.IsVisible>
-          <SelectableTextBlock Text="Write these twelve words down on paper, in this order. Whoever has them can spend everything you have, and only they bring your wallet back." TextWrapping="Wrap" />
-          <ItemsControl ItemsSource="{Binding WordsNew}" HorizontalAlignment="Center">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel Orientation="Vertical" ItemWidth="120" ItemHeight="28" Height="168" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="models:Wallet+Word">
-                <Grid ColumnDefinitions="24,*" ColumnSpacing="8">
-                  <TextBlock Grid.Column="0" Text="{Binding Number}" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding Text}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <Button Content="I have written them down" Command="{Binding ConfirmWordsCommand}" />
-            <views:RingLoading Width="24" Height="24" IsVisible="{Binding ConfirmWordsCommand.IsRunning}" />
+          </ScrollViewer.IsVisible>
+          <StackPanel Spacing="12">
+            <SelectableTextBlock Text="Write these twelve words down on paper, in this order. Whoever has them can spend everything you have, and only they bring your wallet back." IsVisible="{Binding IsAdding}" TextWrapping="Wrap" />
+            <SelectableTextBlock Text="Whoever has these words can spend everything in this wallet." IsVisible="{Binding !IsAdding}" TextWrapping="Wrap" />
+            <WrapPanel ItemSpacing="12" LineSpacing="12" HorizontalAlignment="Center">
+              <ItemsControl ItemsSource="{Binding WordsShown}" ItemTemplate="{StaticResource TemplateNumbered}" VerticalAlignment="Top">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Vertical" ItemWidth="120" ItemHeight="28" Height="168" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+              <StackPanel Spacing="12" Width="192" IsVisible="{Binding LabelsShown.Count, FallbackValue=False}">
+                <SelectableTextBlock Text="Write the labels on the same paper. The words do not bring them back." TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding LabelsShown}" ItemTemplate="{StaticResource TemplateNumbered}" />
+              </StackPanel>
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsAdding}">
+              <Button Content="I have written them down" Command="{Binding ConfirmWordsCommand}" />
+              <views:RingLoading Width="24" Height="24" IsVisible="{Binding ConfirmWordsCommand.IsRunning}" />
+            </StackPanel>
           </StackPanel>
-        </StackPanel>
-        <StackPanel Spacing="12" IsEnabled="{Binding !ConfirmWordsCommand.IsRunning}">
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Spacing="12" IsEnabled="{Binding !ConfirmWordsCommand.IsRunning}">
           <StackPanel.IsVisible>
             <MultiBinding Converter="{x:Static BoolConverters.And}">
               <Binding Path="!IsPasswordAsked" />
@@ -73,7 +82,7 @@
             <views:RingLoading Width="24" Height="24" IsVisible="{Binding ConfirmWordsCommand.IsRunning}" />
           </StackPanel>
         </StackPanel>
-        <StackPanel Spacing="6" IsVisible="{Binding IsPasswordAsked}" IsEnabled="{Binding !OpenCommand.IsRunning}">
+        <StackPanel Grid.Row="1" Spacing="6" IsVisible="{Binding IsPasswordAsked}" IsEnabled="{Binding !OpenCommand.IsRunning}">
           <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
             <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding Password}" PasswordChar="&#x2022;" />
             <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Password" VerticalAlignment="Center" />
@@ -81,15 +90,16 @@
             <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Repeat password" VerticalAlignment="Center" IsVisible="{Binding IsAdding}" />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <Button Content="Create wallet" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding WordsNew, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button Content="Create wallet" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding WordsShown, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Button Content="Restore wallet" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding IsRestoring}" />
-            <Button Content="Open" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding !IsAdding}" />
-            <Button Content="Forgot password" Command="{Binding OpenFormRestorationCommand}" IsVisible="{Binding !IsAdding}" />
+            <Button Content="Show words" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding WalletShown, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button Content="Open" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding !IsFormOpeningOpen}" />
+            <Button Content="Forgot password" Command="{Binding OpenFormRestorationCommand}" IsVisible="{Binding !IsFormOpeningOpen}" />
             <views:RingLoading Width="24" Height="24" IsVisible="{Binding OpenCommand.IsRunning}" />
           </StackPanel>
         </StackPanel>
-        <SelectableTextBlock Text="{Binding ErrorOpening}" IsVisible="{Binding ErrorOpening, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
-      </StackPanel>
+        <SelectableTextBlock Grid.Row="2" Margin="0,12,0,0" Text="{Binding ErrorOpening}" IsVisible="{Binding ErrorOpening, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
+      </Grid>
     </Border>
   </Grid>
 </UserControl>

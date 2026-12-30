@@ -62,12 +62,7 @@ public partial class WalletKeys : ObservableObject
     if (!stored.ContainsKey(NAME_FIELD_LABELS))
       stored[NAME_FIELD_LABELS] = new BsonDocument();
 
-    byte[] words = new byte[stored[NAME_FIELD_WORDS_ENCRYPTED].AsBinary.Length];
-
-    using AesGcm cipher = new(keyPassword, LENGTH_TAG);
-    cipher.Decrypt(stored[NAME_FIELD_NONCE].AsBinary, stored[NAME_FIELD_WORDS_ENCRYPTED].AsBinary, stored[NAME_FIELD_TAG].AsBinary, words);
-
-    (KeyPrivate, ChainCode) = TwelveWords.DeriveKeys(Encoding.ASCII.GetString(words));
+    (KeyPrivate, ChainCode) = TwelveWords.DeriveKeys(DecryptWords(keyPassword));
 
     if (!stored.ContainsKey(NAME_FIELD_ADDRESSES))
     {
@@ -104,6 +99,16 @@ public partial class WalletKeys : ObservableObject
       stored[NAME_FIELD_IS_SEARCH_PENDING] = true;
 
     return new(walletsStored, stored, keyPassword);
+  }
+
+  internal string DecryptWords(byte[] keyPassword)
+  {
+    byte[] words = new byte[Stored[NAME_FIELD_WORDS_ENCRYPTED].AsBinary.Length];
+
+    using AesGcm cipher = new(keyPassword, LENGTH_TAG);
+    cipher.Decrypt(Stored[NAME_FIELD_NONCE].AsBinary, Stored[NAME_FIELD_WORDS_ENCRYPTED].AsBinary, Stored[NAME_FIELD_TAG].AsBinary, words);
+
+    return Encoding.ASCII.GetString(words);
   }
 
   internal void Store()

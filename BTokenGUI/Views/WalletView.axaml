@@ -7,7 +7,7 @@
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet" IsVisible="{Binding IsFormWalletOpen}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding !IsAdding}">
+    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding !IsFormOpeningOpen}">
       <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="16">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
           <SelectableTextBlock Grid.Column="0" Text="Wallet" FontWeight="Bold" VerticalAlignment="Center" />
@@ -45,6 +45,7 @@
                         <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
                         <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
                       </Grid>
+                      <Button Content="Show Words" Command="{Binding $parent[ListBox].((models:Wallet)DataContext).OpenFormWordsCommand}" />
                     </StackPanel>
                   </StackPanel>
                 </DataTemplate>

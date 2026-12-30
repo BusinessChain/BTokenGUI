@@ -13,10 +13,13 @@ namespace BTokenGUI.Models;
 
 public partial class Wallet
 {
-  public record Word(int Number, string Text);
+  public record Numbered(int Number, string Text);
 
   [ObservableProperty]
   public partial bool IsLocked { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsFormOpeningOpen { get; set; }
 
   [ObservableProperty]
   public partial bool IsAdding { get; set; }
@@ -25,7 +28,13 @@ public partial class Wallet
   public partial bool IsRestoring { get; set; }
 
   [ObservableProperty]
-  public partial List<Word> WordsNew { get; set; }
+  public partial WalletKeys WalletShown { get; set; }
+
+  [ObservableProperty]
+  public partial List<Numbered> WordsShown { get; set; }
+
+  [ObservableProperty]
+  public partial List<Numbered> LabelsShown { get; set; }
 
   [ObservableProperty]
   public partial string WordsEntered { get; set; }
@@ -49,6 +58,7 @@ public partial class Wallet
 
   byte[] KeyPassword;
 
+  const string REASON_PASSWORD_WRONG = "The password is wrong.";
   const string ID_SALT = "salt";
   const int COUNT_ITERATIONS_PASSWORD = 600_000;
   const int LENGTH_KEY_PASSWORD = 32;
@@ -59,8 +69,14 @@ public partial class Wallet
   void OpenFormCreation()
   {
     Words = TwelveWords.Choose();
-    WordsNew = [.. Words.Split(' ').Select((text, index) => new Word(index + 1, text))];
+    ShowWords(Words);
+    IsFormOpeningOpen = true;
     IsAdding = true;
+  }
+
+  void ShowWords(string words)
+  {
+    WordsShown = [.. words.Split(' ').Select((text, index) => new Numbered(index + 1, text))];
   }
 
   [RelayCommand]
@@ -68,18 +84,30 @@ public partial class Wallet
   {
     CloseFormOpening();
 
+    IsFormOpeningOpen = true;
     IsAdding = true;
     IsRestoring = true;
     IsPasswordAsked = false;
   }
 
   [RelayCommand]
+  void OpenFormWords()
+  {
+    WalletShown = Selected;
+    IsFormOpeningOpen = true;
+    IsPasswordAsked = true;
+  }
+
+  [RelayCommand]
   void CloseFormOpening()
   {
+    IsFormOpeningOpen = false;
     IsAdding = false;
     IsRestoring = false;
     IsPasswordAsked = IsLocked;
-    WordsNew = null;
+    WalletShown = null;
+    WordsShown = null;
+    LabelsShown = null;
     WordsEntered = null;
     Words = null;
     Password = null;
@@ -132,6 +160,20 @@ public partial class Wallet
       return;
     }
 
+    if (WalletShown != null)
+    {
+      if (!keyPassword.SequenceEqual(KeyPassword))
+      {
+        ErrorOpening = REASON_PASSWORD_WRONG;
+        return;
+      }
+
+      ShowWords(WalletShown.DecryptWords(keyPassword));
+      LabelsShown = [.. WalletShown.AddressesUsed.Where(address => address.IsLabelled()).OrderBy(address => address.Index).Select(address => new Numbered(address.Index + 1, address.Name))];
+      IsPasswordAsked = false;
+      return;
+    }
+
     try
     {
       foreach (WalletKeys wallet in await Task.Run(() => WalletsStored.FindAll().ToList().Select(stored => new WalletKeys(WalletsStored, stored, keyPassword)).ToList()))
@@ -139,7 +181,7 @@ public partial class Wallet
     }
     catch (AuthenticationTagMismatchException)
     {
-      ErrorOpening = "The password is wrong.";
+      ErrorOpening = REASON_PASSWORD_WRONG;
       return;
     }
 
