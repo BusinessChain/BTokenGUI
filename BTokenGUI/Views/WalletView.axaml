@@ -39,6 +39,12 @@
           </ThemeVariantScope>
           <ScrollViewer Grid.Row="1" Margin="16">
             <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBox Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+                <SelectableTextBlock Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
+              </Grid>
+              <Button Content="Backup Wallet" Command="{Binding OpenFormBackupCommand}" Margin="0,0,0,10" />
+              <Button Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
               <ListBox ItemsSource="{Binding Selected.AddressesUsed}" SelectedItem="{Binding Selected.AddressSelected}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="models:WalletKeys+AddressUsed">
@@ -49,16 +55,12 @@
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
-              <Button Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
-              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
                 <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.AddressSelected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
                 <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Selected.AddressSelected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
                 <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Label of address" VerticalAlignment="Center" />
-                <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
-                <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
               </Grid>
-              <Button Content="Show Words" Command="{Binding OpenFormWordsCommand}" />
               <Panel MinHeight="80" Margin="0,24" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNull}}">
                 <views:RingLoading Width="80" Height="80" IsVisible="{Binding ReasonForNotLoading, Converter={x:Static ObjectConverters.IsNull}}" />
                 <SelectableTextBlock Text="{Binding ReasonForNotLoading}" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />

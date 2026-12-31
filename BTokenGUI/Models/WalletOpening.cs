@@ -150,7 +150,7 @@ public partial class Wallet
   }
 
   [RelayCommand]
-  void OpenFormWords()
+  void OpenFormBackup()
   {
     OpenFormPassword();
     WalletShown = Selected;
