@@ -47,6 +47,9 @@ public partial class Wallet
   public partial bool IsPasswordForgotten { get; set; }
 
   [ObservableProperty]
+  public partial bool IsPasswordChosen { get; set; }
+
+  [ObservableProperty]
   public partial bool IsPaymentResuming { get; set; }
 
   [ObservableProperty]
@@ -110,11 +113,8 @@ public partial class Wallet
   }
 
   [RelayCommand]
-  async Task OpenFormCreation()
+  void OpenFormCreation()
   {
-    if (!await AskPassword())
-      return;
-
     Words = TwelveWords.Choose();
     ShowWords(Words);
     IsFormOpeningOpen = true;
@@ -127,20 +127,14 @@ public partial class Wallet
   }
 
   [RelayCommand]
-  async Task OpenFormRestoration()
-  {
-    if (await AskPassword())
-      ShowFormRestoration();
-  }
-
-  [RelayCommand]
   void ForgetPassword()
   {
-    ShowFormRestoration();
+    OpenFormRestoration();
     IsPasswordForgotten = true;
   }
 
-  void ShowFormRestoration()
+  [RelayCommand]
+  void OpenFormRestoration()
   {
     CloseFormOpening();
 
@@ -164,6 +158,7 @@ public partial class Wallet
     IsRestoring = false;
     IsPasswordAsked = false;
     IsPasswordForgotten = false;
+    IsPasswordChosen = false;
     IsPaymentResuming = false;
     WalletShown = null;
     WordsShown = null;
@@ -188,7 +183,9 @@ public partial class Wallet
   [RelayCommand(CanExecute = nameof(CanConfirmWords))]
   async Task ConfirmWords()
   {
-    if (IsPasswordForgotten || Wallets.Count == 0)
+    IsPasswordChosen = IsPasswordForgotten || Wallets.Count == 0;
+
+    if (IsPasswordChosen || IsLocked())
       IsPasswordAsked = true;
     else
       await AddWallet(KeyPassword, null);
@@ -205,10 +202,10 @@ public partial class Wallet
     ErrorOpening = null;
 
     string password = Password;
-    byte[] salt = IsAdding ? RandomNumberGenerator.GetBytes(LENGTH_SALT) : StateStored.FindById(ID_SALT)[NAME_FIELD_VALUE].AsBinary;
+    byte[] salt = IsPasswordChosen ? RandomNumberGenerator.GetBytes(LENGTH_SALT) : StateStored.FindById(ID_SALT)[NAME_FIELD_VALUE].AsBinary;
     byte[] keyPassword = await Task.Run(() => Rfc2898DeriveBytes.Pbkdf2(password, salt, COUNT_ITERATIONS_PASSWORD, HashAlgorithmName.SHA256, LENGTH_KEY_PASSWORD));
 
-    if (IsAdding)
+    if (IsPasswordChosen)
     {
       await AddWallet(keyPassword, salt);
       return;
@@ -227,6 +224,12 @@ public partial class Wallet
     }
 
     KeyPassword = keyPassword;
+
+    if (IsAdding)
+    {
+      await AddWallet(keyPassword, null);
+      return;
+    }
 
     if (WalletShown != null)
     {
@@ -250,6 +253,7 @@ public partial class Wallet
     if (!IsPasswordForgotten && Wallets.FirstOrDefault(walletKnown => walletKnown.OwnsAddress(wallet.Addresses[0])) is WalletKeys walletKnown)
     {
       ErrorOpening = $"These are the words of {walletKnown.Name}, which is already there.";
+      IsPasswordAsked = false;
       return;
     }
 

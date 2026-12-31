@@ -92,7 +92,7 @@
         <StackPanel Grid.Row="1" Spacing="6" IsVisible="{Binding IsPasswordAsked}" IsEnabled="{Binding !OpenCommand.IsRunning}">
           <SelectableTextBlock Text="A bitcoin payment still waits for a Bitcoin block. Enter the password, so that the node can raise its fee or cancel it." IsVisible="{Binding IsPaymentResuming}" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <TextBox Grid.Column="0" Text="{Binding Password}" Classes.hidden="{Binding !IsAdding}" TextInputOptions.IsSensitive="True" />
+            <TextBox Grid.Column="0" Text="{Binding Password}" Classes.hidden="{Binding !IsPasswordChosen}" TextInputOptions.IsSensitive="True" />
             <SelectableTextBlock Grid.Column="1" Text="Password" VerticalAlignment="Center" />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="12">
@@ -107,7 +107,7 @@
                 </MultiBinding>
               </Button.IsVisible>
             </Button>
-            <Button Content="Forgot password" Command="{Binding ForgetPasswordCommand}" IsVisible="{Binding !IsAdding}" />
+            <Button Content="Forgot password" Command="{Binding ForgetPasswordCommand}" IsVisible="{Binding !IsPasswordChosen}" />
             <views:RingLoading Width="24" Height="24" IsVisible="{Binding OpenCommand.IsRunning}" />
           </StackPanel>
         </StackPanel>
