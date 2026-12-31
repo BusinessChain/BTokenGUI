@@ -23,7 +23,7 @@
                       <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Circulation, StringFormat='{}{0} in circulation'}" IsVisible="{Binding IsCustomTokenConfirmed}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="unconfirmed" IsVisible="{Binding !IsCustomTokenConfirmed}" Foreground="#AC7045" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="unconfirmed" IsVisible="{Binding !IsCustomTokenConfirmed}" Foreground="{StaticResource BrushWarning}" VerticalAlignment="Center" />
                       <Path Grid.Column="3" Classes="Unfold" />
                     </Grid>
                   </Border>
@@ -33,7 +33,7 @@
                       <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="ID" VerticalAlignment="Center" />
                       <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Selected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
                       <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Issuing account" VerticalAlignment="Center" />
-                      <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+                      <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
                       <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Address}" />
                       <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
                       <views:FieldBToken Grid.Row="4" Grid.Column="0" Amount="{Binding Fee}" />
@@ -57,7 +57,7 @@
                     </Grid>
                     <StackPanel Spacing="6" IsVisible="{Binding #TabMint.IsSelected}">
                       <Button Content="Go" Command="{Binding MintCustomTokensCommand}" />
-                      <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+                      <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
                       <StackPanel Spacing="6" IsVisible="{Binding Offers.Count}">
                         <SelectableTextBlock Text="Offered to others" FontWeight="SemiBold" />
                         <ItemsControl ItemsSource="{Binding Offers}" ItemTemplate="{StaticResource TemplateOffer}" />
@@ -65,7 +65,7 @@
                     </StackPanel>
                     <StackPanel Spacing="6" IsVisible="{Binding #TabDelete.IsSelected}">
                       <Button Content="Go" Command="{Binding DeleteCommand}" />
-                      <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address, including what it offers to others. Press Go again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+                      <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address, including what it offers to others. Press Go again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
                       <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
                         <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
                         <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">
@@ -91,7 +91,7 @@
                         </ListBox>
                         <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
                           <Button Content="Delete from atomic swap" Command="{Binding DeleteAtomicSwapCommand}" />
-                          <SelectableTextBlock Text="Deleting destroys the custom tokens locked in this atomic swap, even if the buyer has paid. Press Delete from atomic swap again to confirm." IsVisible="{Binding IsDeletionAtomicSwapWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+                          <SelectableTextBlock Text="Deleting destroys the custom tokens locked in this atomic swap, even if the buyer has paid. Press Delete from atomic swap again to confirm." IsVisible="{Binding IsDeletionAtomicSwapWarned}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
                         </StackPanel>
                       </StackPanel>
                     </StackPanel>

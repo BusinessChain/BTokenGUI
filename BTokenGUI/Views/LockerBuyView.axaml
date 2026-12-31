@@ -29,9 +29,9 @@
       <SelectableTextBlock Grid.Column="1" Text="Fee in satoshis" VerticalAlignment="Center" />
       <Button Grid.Column="2" Content="Reserve" Command="{Binding ReserveCommand}" />
     </Grid>
-    <SelectableTextBlock Text="{Binding WarningFeeReservation}" IsVisible="{Binding WarningFeeReservation, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+    <SelectableTextBlock Text="{Binding WarningFeeReservation}" IsVisible="{Binding WarningFeeReservation, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
     <StackPanel Spacing="6" IsVisible="{Binding IsAcceptanceMissing}">
-      <SelectableTextBlock Text="Your main address does not accept this custom token yet, so a purchase would be lost. Accept it first, then you can reserve." Foreground="#AC7045" TextWrapping="Wrap" />
+      <SelectableTextBlock Text="Your main address does not accept this custom token yet, so a purchase would be lost. Accept it first, then you can reserve." Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
         <views:FieldBToken Grid.Column="0" Amount="{Binding FeeAcceptance}" />
         <SelectableTextBlock Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
@@ -39,7 +39,7 @@
       </Grid>
       <SelectableTextBlock Text="{Binding StateAcceptanceLast}" TextWrapping="Wrap" />
     </StackPanel>
-    <SelectableTextBlock Text="The acceptance of this custom token is waiting for a BToken block. Then you can reserve." IsVisible="{Binding IsAcceptanceWaiting}" Foreground="#AC7045" TextWrapping="Wrap" />
+    <SelectableTextBlock Text="The acceptance of this custom token is waiting for a BToken block. Then you can reserve." IsVisible="{Binding IsAcceptanceWaiting}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
     <SelectableTextBlock Text="{Binding AtomicSwapSelected.ErrorPurchase}" TextWrapping="Wrap" />
     <ItemsControl ItemsSource="{Binding Purchases}">
       <ItemsControl.ItemTemplate>
@@ -59,7 +59,7 @@
                   </Button.IsEnabled>
                 </Button>
               </Grid>
-              <SelectableTextBlock Text="{Binding WarningFeeMax}" IsVisible="{Binding WarningFeeMax, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding WarningFeeMax}" IsVisible="{Binding WarningFeeMax, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
               <SelectableTextBlock Text="{Binding ErrorPurchase}" IsVisible="{Binding ErrorPurchase, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
             </StackPanel>
           </Border>

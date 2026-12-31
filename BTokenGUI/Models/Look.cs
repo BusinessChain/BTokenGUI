@@ -17,7 +17,7 @@ public class Look
   public ThemeVariant VariantHeader { get; }
 
   const double GAMMA = 2.2;
-  const double LUMINANCE_FORM = 0.004;
+  const double OPACITY_FORM = 0.3;
   const double LUMINANCE_HEADER_LIGHT = 0.25;
 
   internal static readonly Look[] Palette = [.. new[]
@@ -38,10 +38,9 @@ public class Look
   Look(Color color)
   {
     double luminance = 0.2126 * Math.Pow(color.R / 255.0, GAMMA) + 0.7152 * Math.Pow(color.G / 255.0, GAMMA) + 0.0722 * Math.Pow(color.B / 255.0, GAMMA);
-    double factor = Math.Pow(LUMINANCE_FORM / luminance, 1 / GAMMA);
 
     BrushHeader = new ImmutableSolidColorBrush(color);
-    BrushForm = new ImmutableSolidColorBrush(Color.FromRgb((byte)(factor * color.R), (byte)(factor * color.G), (byte)(factor * color.B)));
+    BrushForm = new ImmutableSolidColorBrush(color, OPACITY_FORM);
     VariantHeader = luminance > LUMINANCE_HEADER_LIGHT ? ThemeVariant.Light : ThemeVariant.Dark;
   }
 

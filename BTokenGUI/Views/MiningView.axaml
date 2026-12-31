@@ -1928,7 +1928,7 @@
         </Panel>
       </Viewbox>
       <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" Margin="8,8,52,0" VerticalAlignment="Top" IsVisible="{Binding Wallet.IsPaymentWaiting}" IsHitTestVisible="False">
-        <TextBlock Text="{OnPlatform 'A bitcoin payment is on its way. Keep BTokenGUI open and the device on until a Bitcoin block contains it.', Android='A bitcoin payment is on its way. Do not stop the node and keep the device on until a Bitcoin block contains it.'}" Foreground="#AC7045" TextWrapping="Wrap" Margin="8" />
+        <TextBlock Text="{OnPlatform 'A bitcoin payment is on its way. Keep BTokenGUI open and the device on until a Bitcoin block contains it.', Android='A bitcoin payment is on its way. Do not stop the node and keep the device on until a Bitcoin block contains it.'}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" Margin="8" />
       </Border>
       <Panel Width="48" Height="48" Margin="0,2,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" RenderTransform="rotate(38deg)" DataContext="{Binding BlockchainBitcoin}" x:DataType="models:Blockchain" Classes.glowing="{Binding IsBellOn}">
         <Path Classes="glow" Data="{StaticResource GeometryBell}" Fill="{DynamicResource SystemControlHighlightAccentBrush}" Stroke="{DynamicResource SystemControlHighlightAccentBrush}" StrokeThickness="4" StrokeJoin="Round" Opacity="0" IsHitTestVisible="False">
