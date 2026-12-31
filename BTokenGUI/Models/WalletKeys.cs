@@ -25,6 +25,9 @@ public partial class WalletKeys : ObservableObject
   [ObservableProperty]
   public partial AddressUsed AddressSelected { get; set; }
 
+  [ObservableProperty]
+  public partial bool IsUnfolded { get; set; }
+
   internal List<string> Addresses { get; }
 
   internal int IndexDerivationNext { get; private set; }

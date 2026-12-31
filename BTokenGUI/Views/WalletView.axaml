@@ -20,13 +20,13 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:WalletKeys">
                   <StackPanel>
-                    <Border Classes="Row">
+                    <Border Classes="Row" PointerPressed="RememberSelected" PointerReleased="ToggleUnfolded">
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <Path Grid.Column="1" Classes="Unfold" />
+                        <Path Grid.Column="1" Classes="Unfold" Classes.folded="{Binding !IsUnfolded}" />
                       </Grid>
                     </Border>
-                    <StackPanel Classes="Unfolded">
+                    <StackPanel Classes="Unfolded" IsVisible="{Binding IsUnfolded}">
                       <ListBox ItemsSource="{Binding AddressesUsed}" SelectedItem="{Binding AddressSelected}">
                         <ListBox.ItemTemplate>
                           <DataTemplate x:DataType="models:WalletKeys+AddressUsed">
