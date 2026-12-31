@@ -75,7 +75,7 @@ public partial class Wallet
     foreach (BsonDocument stored in WalletsStored.FindAll())
       Wallets.Add(new WalletKeys(WalletsStored, stored));
 
-    Selected = Wallets.FirstOrDefault(wallet => wallet.GetID() == StateStored.FindById(ID_WALLET_ACTIVE)?[NAME_FIELD_VALUE].AsInt32) ?? Wallets.LastOrDefault();
+    Selected = FindWallet(ID_WALLET_ACTIVE) ?? Wallets.LastOrDefault();
   }
 
   bool IsLocked()
@@ -113,9 +113,15 @@ public partial class Wallet
   }
 
   [RelayCommand]
-  void OpenFormCreation()
+  async Task OpenFormCreation()
   {
-    Words = TwelveWords.Choose();
+    List<Look> looksTaken = [.. Wallets.Select(wallet => wallet.Look)];
+    string words = await Task.Run(() => WalletKeys.ChooseWords(looksTaken));
+
+    if (IsFormOpeningOpen)
+      return;
+
+    Words = words;
     ShowWords(Words);
     IsFormOpeningOpen = true;
     IsAdding = true;
@@ -280,6 +286,7 @@ public partial class Wallet
     {
       WalletsStored.DeleteAll();
       Wallets.Clear();
+      StateStored.Delete(ID_WALLET_MINING);
       StateStored.Upsert(new BsonDocument { ["_id"] = ID_SALT, [NAME_FIELD_VALUE] = salt });
       KeyPassword = keyPassword;
     }

@@ -7,110 +7,103 @@
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding Mint}" x:DataType="models:Mint" IsVisible="{Binding IsFormMintOpen}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center" IsVisible="{Binding !IsFormCreationOpen}">
-      <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="16">
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-          <SelectableTextBlock Grid.Column="0" Text="Mint" FontWeight="Bold" VerticalAlignment="Center" />
-          <ComboBox Grid.Column="1" ItemsSource="{x:Static models:UnitBToken.Names}" SelectedItem="{Binding Name, Source={x:Static models:UnitBToken.Chosen}}" />
-          <Button Grid.Column="2" Classes="Close" Command="{Binding CloseFormMintCommand}" VerticalAlignment="Center" />
-        </Grid>
-        <ScrollViewer Grid.Row="1">
-          <StackPanel Spacing="6">
-            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-              <SelectableTextBlock Grid.Column="0" Text="Created tokens" FontWeight="Bold" VerticalAlignment="Center" />
-              <Button Grid.Column="1" Content="Create New" Command="{Binding OpenFormCreationCommand}" />
-            </Grid>
-            <ListBox Classes="Unfolding" SelectionMode="Single,Toggle" ItemsSource="{Binding AccountsIssuing}" SelectedItem="{Binding Selected}">
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="models:Wallet+Account">
-                  <StackPanel>
-                    <Border Classes="Row">
-                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                        <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Circulation, StringFormat='{}{0} in circulation'}" IsVisible="{Binding IsCustomTokenConfirmed}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="unconfirmed" IsVisible="{Binding !IsCustomTokenConfirmed}" Foreground="#AC7045" VerticalAlignment="Center" />
-                        <Path Grid.Column="3" Classes="Unfold" />
-                      </Grid>
-                    </Border>
-                    <StackPanel Classes="Unfolded" PointerPressed="KeepUnfolded" PointerReleased="KeepUnfolded" DataContext="{Binding $parent[ListBox].DataContext}" x:DataType="models:Mint">
-                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
-                        <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.IDCustomToken}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="ID" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Selected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Issuing account" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
-                        <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Address}" />
-                        <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
-                        <views:FieldBToken Grid.Row="4" Grid.Column="0" Amount="{Binding Fee}" />
-                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
-                        <TabStrip Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2">
-                          <TabStrip.Styles>
-                            <Style Selector="TabStripItem">
-                              <Setter Property="FontSize" Value="14" />
-                              <Setter Property="MinHeight" Value="32" />
-                              <Setter Property="Padding" Value="0" />
-                              <Setter Property="Margin" Value="0,0,16,0" />
-                            </Style>
-                          </TabStrip.Styles>
-                          <TabStripItem x:Name="TabMint" Content="Mint" />
-                          <TabStripItem x:Name="TabDelete" Content="Delete" />
-                        </TabStrip>
-                        <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding Amount}" IsVisible="{Binding #TabMint.IsSelected}" />
-                        <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Amount" IsVisible="{Binding #TabMint.IsSelected}" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding ReasonDeletion}" MaxLength="80" IsVisible="{Binding #TabDelete.IsSelected}" />
-                        <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Reason" IsVisible="{Binding #TabDelete.IsSelected}" VerticalAlignment="Center" />
-                      </Grid>
-                      <StackPanel Spacing="6" IsVisible="{Binding #TabMint.IsSelected}">
-                        <Button Content="Go" Command="{Binding MintCustomTokensCommand}" />
-                        <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
-                        <StackPanel Spacing="6" IsVisible="{Binding Offers.Count}">
-                          <SelectableTextBlock Text="Offered to others" FontWeight="SemiBold" />
-                          <ItemsControl ItemsSource="{Binding Offers}" ItemTemplate="{StaticResource TemplateOffer}" />
-                        </StackPanel>
+    <views:Form Title="Mint" Wallet="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Wallet.Selected}" IsUnitShown="True" CommandClose="{Binding CloseFormMintCommand}" IsVisible="{Binding !IsFormCreationOpen}">
+      <ScrollViewer>
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+            <SelectableTextBlock Grid.Column="0" Text="Created tokens" FontWeight="Bold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Create New" Command="{Binding OpenFormCreationCommand}" />
+          </Grid>
+          <ListBox Classes="Unfolding" SelectionMode="Single,Toggle" ItemsSource="{Binding AccountsIssuing}" SelectedItem="{Binding Selected}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:Wallet+Account">
+                <StackPanel>
+                  <Border Classes="Row">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <Image Grid.Column="0" Classes="Logo" Source="{Binding Logo.Picture}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="{Binding Circulation, StringFormat='{}{0} in circulation'}" IsVisible="{Binding IsCustomTokenConfirmed}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Margin="12,0,0,0" Text="unconfirmed" IsVisible="{Binding !IsCustomTokenConfirmed}" Foreground="#AC7045" VerticalAlignment="Center" />
+                      <Path Grid.Column="3" Classes="Unfold" />
+                    </Grid>
+                  </Border>
+                  <StackPanel Classes="Unfolded" PointerPressed="KeepUnfolded" PointerReleased="KeepUnfolded" DataContext="{Binding $parent[ListBox].DataContext}" x:DataType="models:Mint">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+                      <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.IDCustomToken}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="ID" VerticalAlignment="Center" />
+                      <SelectableTextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Selected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                      <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Issuing account" VerticalAlignment="Center" />
+                      <SelectableTextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Selected.WarningName}" IsVisible="{Binding Selected.WarningName, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+                      <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Address}" />
+                      <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+                      <views:FieldBToken Grid.Row="4" Grid.Column="0" Amount="{Binding Fee}" />
+                      <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
+                      <TabStrip Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2">
+                        <TabStrip.Styles>
+                          <Style Selector="TabStripItem">
+                            <Setter Property="FontSize" Value="14" />
+                            <Setter Property="MinHeight" Value="32" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,0,16,0" />
+                          </Style>
+                        </TabStrip.Styles>
+                        <TabStripItem x:Name="TabMint" Content="Mint" />
+                        <TabStripItem x:Name="TabDelete" Content="Delete" />
+                      </TabStrip>
+                      <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding Amount}" IsVisible="{Binding #TabMint.IsSelected}" />
+                      <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Amount" IsVisible="{Binding #TabMint.IsSelected}" VerticalAlignment="Center" />
+                      <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding ReasonDeletion}" MaxLength="80" IsVisible="{Binding #TabDelete.IsSelected}" />
+                      <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="Reason" IsVisible="{Binding #TabDelete.IsSelected}" VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel Spacing="6" IsVisible="{Binding #TabMint.IsSelected}">
+                      <Button Content="Go" Command="{Binding MintCustomTokensCommand}" />
+                      <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="#AC7045" TextWrapping="Wrap" />
+                      <StackPanel Spacing="6" IsVisible="{Binding Offers.Count}">
+                        <SelectableTextBlock Text="Offered to others" FontWeight="SemiBold" />
+                        <ItemsControl ItemsSource="{Binding Offers}" ItemTemplate="{StaticResource TemplateOffer}" />
                       </StackPanel>
-                      <StackPanel Spacing="6" IsVisible="{Binding #TabDelete.IsSelected}">
-                        <Button Content="Go" Command="{Binding DeleteCommand}" />
-                        <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address, including what it offers to others. Press Go again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
-                        <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
-                          <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
-                          <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">
-                            <ListBox.ItemTemplate>
-                              <DataTemplate x:DataType="models:AtomicSwap">
-                                <StackPanel Spacing="2">
-                                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                    <TextBlock Grid.Column="0" TextWrapping="Wrap">
-                                      <TextBlock.Text>
-                                        <MultiBinding StringFormat="{}{0} for {1} BTC">
-                                          <views:TextBToken Content="{Binding TextValue}" />
-                                          <Binding Path="AmountBitcoin" Converter="{x:Static views:LockerView.ConverterCoins}" />
-                                        </MultiBinding>
-                                      </TextBlock.Text>
-                                    </TextBlock>
-                                    <TextBlock Grid.Column="1" Text="paid" IsVisible="{Binding IsPaid}" />
-                                    <TextBlock Grid.Column="1" Text="not paid" IsVisible="{Binding !IsPaid}" />
-                                  </Grid>
-                                  <TextBlock Text="{Binding Address, StringFormat='Seller: {0}'}" TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-                              </DataTemplate>
-                            </ListBox.ItemTemplate>
-                          </ListBox>
-                          <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Button Content="Delete from atomic swap" Command="{Binding DeleteAtomicSwapCommand}" />
-                            <SelectableTextBlock Text="Deleting destroys the custom tokens locked in this atomic swap, even if the buyer has paid. Press Delete from atomic swap again to confirm." IsVisible="{Binding IsDeletionAtomicSwapWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
-                          </StackPanel>
+                    </StackPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding #TabDelete.IsSelected}">
+                      <Button Content="Go" Command="{Binding DeleteCommand}" />
+                      <SelectableTextBlock Text="{Binding BalanceDeletionWarned, StringFormat='Deleting destroys the whole balance of {0} on this address, including what it offers to others. Press Go again to confirm.'}" IsVisible="{Binding BalanceDeletionWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
+                      <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapsLocking.Count}">
+                        <SelectableTextBlock Text="Locked in atomic swaps" FontWeight="SemiBold" />
+                        <ListBox ItemsSource="{Binding AtomicSwapsLocking}" SelectedItem="{Binding AtomicSwapSelected}">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:AtomicSwap">
+                              <StackPanel Spacing="2">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                  <TextBlock Grid.Column="0" TextWrapping="Wrap">
+                                    <TextBlock.Text>
+                                      <MultiBinding StringFormat="{}{0} for {1} BTC">
+                                        <views:TextBToken Content="{Binding TextValue}" />
+                                        <Binding Path="AmountBitcoin" Converter="{x:Static views:LockerView.ConverterCoins}" />
+                                      </MultiBinding>
+                                    </TextBlock.Text>
+                                  </TextBlock>
+                                  <TextBlock Grid.Column="1" Text="paid" IsVisible="{Binding IsPaid}" />
+                                  <TextBlock Grid.Column="1" Text="not paid" IsVisible="{Binding !IsPaid}" />
+                                </Grid>
+                                <TextBlock Text="{Binding Address, StringFormat='Seller: {0}'}" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Spacing="6" IsVisible="{Binding AtomicSwapSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                          <Button Content="Delete from atomic swap" Command="{Binding DeleteAtomicSwapCommand}" />
+                          <SelectableTextBlock Text="Deleting destroys the custom tokens locked in this atomic swap, even if the buyer has paid. Press Delete from atomic swap again to confirm." IsVisible="{Binding IsDeletionAtomicSwapWarned}" Foreground="#AC7045" TextWrapping="Wrap" />
                         </StackPanel>
                       </StackPanel>
                     </StackPanel>
                   </StackPanel>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-            <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />
-          </StackPanel>
-        </ScrollViewer>
-      </Grid>
-    </Border>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <SelectableTextBlock Text="{Binding StateLast}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+    </views:Form>
     <views:MintCreationView IsVisible="{Binding IsFormCreationOpen}" />
   </Grid>
 </UserControl>

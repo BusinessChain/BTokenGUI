@@ -25,6 +25,8 @@ public partial class WalletKeys : ObservableObject
   [ObservableProperty]
   public partial AddressUsed AddressSelected { get; set; }
 
+  public Look Look { get; }
+
   internal List<string> Addresses { get; }
 
   internal int IndexDerivationNext { get; private set; }
@@ -63,6 +65,7 @@ public partial class WalletKeys : ObservableObject
       stored[NAME_FIELD_LABELS] = new BsonDocument();
 
     Addresses = [.. stored[NAME_FIELD_ADDRESSES].AsArray.Select(address => address.AsString)];
+    Look = Look.Choose(Addresses[0]);
     IndexesAddress = Addresses.Index().ToDictionary(address => address.Item, address => address.Index);
   }
 
@@ -85,13 +88,36 @@ public partial class WalletKeys : ObservableObject
       [NAME_FIELD_TAG] = tag,
       [NAME_FIELD_INDEX_DERIVATION_NEXT] = 1,
       [NAME_FIELD_ADDRESSES] = new BsonArray(Enumerable.Range(0, COUNT_ADDRESSES).AsParallel().AsOrdered()
-        .Select(index => new BsonValue(Crypto.ComputeHash160(Crypto.GetKeyPublic(Crypto.DeriveKeyPrivateChild(chainCode, keyPrivate, (uint)index))).BinaryToBase58Check())))
+        .Select(index => new BsonValue(DeriveAddress(chainCode, keyPrivate, index))))
     };
 
     if (isRestored)
       stored[NAME_FIELD_IS_SEARCH_PENDING] = true;
 
     return new(walletsStored, stored) { KeyPrivate = keyPrivate, ChainCode = chainCode };
+  }
+
+  static string DeriveAddress(byte[] chainCode, string keyPrivate, int index)
+  {
+    return Crypto.ComputeHash160(Crypto.GetKeyPublic(Crypto.DeriveKeyPrivateChild(chainCode, keyPrivate, (uint)index))).BinaryToBase58Check();
+  }
+
+  internal static string ChooseWords(List<Look> looksTaken)
+  {
+    string words = TwelveWords.Choose();
+
+    if (Look.Palette.Except(looksTaken).Any())
+      while (looksTaken.Contains(ChooseLook(words)))
+        words = TwelveWords.Choose();
+
+    return words;
+  }
+
+  static Look ChooseLook(string words)
+  {
+    (string keyPrivate, byte[] chainCode) = TwelveWords.DeriveKeys(words);
+
+    return Look.Choose(DeriveAddress(chainCode, keyPrivate, 0));
   }
 
   internal void Unlock(byte[] keyPassword)

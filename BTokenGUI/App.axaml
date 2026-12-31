@@ -1,6 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.App"
              RequestedThemeVariant="Dark">
 
@@ -146,6 +147,39 @@
         </Grid>
       </Button>
     </DataTemplate>
+    <ControlTheme x:Key="{x:Type views:Form}" TargetType="views:Form">
+      <Setter Property="MaxWidth" Value="480" />
+      <Setter Property="Margin" Value="16" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Classes.colored="{Binding Wallet, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
+            <Border Background="{Binding Wallet.Look.BrushForm, RelativeSource={RelativeSource TemplatedParent}}" CornerRadius="3">
+              <Grid RowDefinitions="Auto,*">
+                <ThemeVariantScope Grid.Row="0" RequestedThemeVariant="{Binding Wallet.Look.VariantHeader, RelativeSource={RelativeSource TemplatedParent}}">
+                  <Border x:Name="Header" Background="{Binding Wallet.Look.BrushHeader, RelativeSource={RelativeSource TemplatedParent}}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" CornerRadius="3,3,0,0" Padding="16,16,16,0">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <SelectableTextBlock Grid.Column="0" Text="{TemplateBinding Title}" FontWeight="Bold" VerticalAlignment="Center" />
+                      <SelectableTextBlock Grid.Column="1" Margin="12,0" Text="{Binding Wallet.Name, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <ComboBox Grid.Column="2" Margin="0,0,12,0" ItemsSource="{x:Static models:UnitBToken.Names}" SelectedItem="{Binding Name, Source={x:Static models:UnitBToken.Chosen}}" IsVisible="{TemplateBinding IsUnitShown}" />
+                      <Button Grid.Column="3" Classes="Close" Command="{TemplateBinding CommandClose}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                </ThemeVariantScope>
+                <ContentPresenter x:Name="PART_ContentPresenter" Grid.Row="1" Content="{TemplateBinding Content}" Margin="16,12,16,16" />
+              </Grid>
+            </Border>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^ /template/ Border.colored Border#Header">
+        <Setter Property="Padding" Value="16,10" />
+      </Style>
+      <Style Selector="^ /template/ Border.colored ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Margin" Value="16" />
+      </Style>
+    </ControlTheme>
   </Application.Resources>
 
   <Application.Styles>

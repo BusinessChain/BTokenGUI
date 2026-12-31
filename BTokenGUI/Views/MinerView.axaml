@@ -2,16 +2,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BTokenGUI.ViewModels"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.MinerView"
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding Mining}" x:DataType="models:Mining" IsVisible="{Binding IsFormMinerOpen}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-      <StackPanel Spacing="12" Margin="16">
-        <Grid ColumnDefinitions="*,Auto">
-          <SelectableTextBlock Grid.Column="0" Text="Miner budget" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormMinerCommand}" />
-        </Grid>
+    <views:Form Title="Miner budget" Wallet="{Binding WalletShown}" CommandClose="{Binding CloseFormMinerCommand}">
+      <StackPanel Spacing="12">
         <SelectableTextBlock Text="{Binding Reason}" IsVisible="{Binding Reason, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
           <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="sats / day" VerticalAlignment="Center" />
@@ -31,6 +28,6 @@
           </Panel>
         </Button>
       </StackPanel>
-    </Border>
+    </views:Form>
   </Grid>
 </UserControl>

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:BTokenGUI.ViewModels"
              xmlns:models="using:BTokenGUI.Models"
+             xmlns:views="using:BTokenGUI.Views"
              x:Class="BTokenGUI.Views.WithdrawalView"
              x:DataType="vm:MainViewModel">
   <UserControl.Resources>
@@ -16,12 +17,8 @@
   </UserControl.Resources>
   <Grid DataContext="{Binding Mining}" x:DataType="models:Mining" IsVisible="{Binding TankWithdrawal, Converter={x:Static ObjectConverters.IsNotNull}}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-      <StackPanel Spacing="12" Margin="16">
-        <Grid ColumnDefinitions="*,Auto">
-          <SelectableTextBlock Grid.Column="0" Text="{Binding TankWithdrawal.TitleWithdrawal}" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CancelWithdrawalCommand}" />
-        </Grid>
+    <views:Form Title="{Binding TankWithdrawal.TitleWithdrawal}" Wallet="{Binding Wallet.Selected}" CommandClose="{Binding CancelWithdrawalCommand}">
+      <StackPanel Spacing="12">
         <SelectableTextBlock Text="{Binding ((models:AnchorerBitcoin)TankWithdrawal).Address, StringFormat='Funding address: {0}'}" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal).Address, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" TextWrapping="Wrap" />
         <SelectableTextBlock Text="{Binding TankWithdrawal.Funds, StringFormat='Funds: {0}', TargetNullValue='Funds: unknown while the accounts synchronize'}" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal).FundsUnconfirmed, Converter={x:Static ObjectConverters.IsNull}, FallbackValue=True}" TextWrapping="Wrap" />
         <SelectableTextBlock Text="{Binding TankWithdrawal.Funds, StringFormat='Confirmed funds: {0}'}" IsVisible="{Binding ((models:AnchorerBitcoin)TankWithdrawal).FundsUnconfirmed, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" TextWrapping="Wrap" />
@@ -108,6 +105,6 @@
           </StackPanel>
         </Border>
       </StackPanel>
-    </Border>
+    </views:Form>
   </Grid>
 </UserControl>

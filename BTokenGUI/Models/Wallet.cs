@@ -84,6 +84,7 @@ public partial class Wallet : ObservableObject
   internal const string REASON_WALLET_MISSING = "Create a wallet first.";
   public const string REASON_NODE_SILENT = "The node does not answer.";
   const string ID_WALLET_ACTIVE = "walletActive";
+  internal const string ID_WALLET_MINING = "walletMining";
   const string ID_UNIT = "unit";
   const string NAME_FIELD_VALUE = "value";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
@@ -167,7 +168,8 @@ public partial class Wallet : ObservableObject
 
     Active = value;
     Mining.AnchorerBitcoin.Address = value.Addresses[0];
-    StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = value.GetID() });
+    StoreWallet(ID_WALLET_ACTIVE, value);
+    Mining.ShowWallet();
 
     value.ShowAddresses();
     Accounts.Clear();
@@ -175,6 +177,16 @@ public partial class Wallet : ObservableObject
     CustomTokens.Clear();
     WarningLink = Mint.WarningLink = Mining.WarningLink = null;
     ShowBalanceUnknown();
+  }
+
+  internal WalletKeys FindWallet(string iDState)
+  {
+    return Wallets.FirstOrDefault(wallet => wallet.GetID() == StateStored.FindById(iDState)?[NAME_FIELD_VALUE].AsInt32);
+  }
+
+  internal void StoreWallet(string iDState, WalletKeys wallet)
+  {
+    StateStored.Upsert(new BsonDocument { ["_id"] = iDState, [NAME_FIELD_VALUE] = wallet.GetID() });
   }
 
   internal bool OwnsAddress(string address)

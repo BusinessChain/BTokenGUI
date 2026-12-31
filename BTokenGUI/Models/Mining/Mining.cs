@@ -73,6 +73,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
   public partial bool IsMining { get; set; }
 
   [ObservableProperty]
+  public partial WalletKeys WalletShown { get; set; }
+
+  [ObservableProperty]
   public partial string ErrorMining { get; set; }
 
   [ObservableProperty]
@@ -198,6 +201,16 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     DaysFunds = AnchorerBitcoin.Funds / budget;
   }
 
+  partial void OnIsMiningChanged(bool value)
+  {
+    ShowWallet();
+  }
+
+  internal void ShowWallet()
+  {
+    WalletShown = IsMining ? Wallet.FindWallet(Wallet.ID_WALLET_MINING) : Wallet.Active;
+  }
+
   [RelayCommand]
   async Task ToggleMining()
   {
@@ -206,12 +219,15 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     else if (Wallet.Active is not WalletKeys wallet)
       ErrorMining = Wallet.REASON_WALLET_MISSING;
     else if (await Wallet.AskPassword())
+    {
+      Wallet.StoreWallet(Wallet.ID_WALLET_MINING, wallet);
       await SendRequestMiner("startMining", new Dictionary<string, object>
       {
         ["budget"] = Budget is decimal budget ? Math.Round(budget / COUNT_PERIODS_BUDGET_DAY) : null,
         ["addresses"] = wallet.Addresses,
         ["keysPrivate"] = wallet.DeriveKeysPrivate([wallet.Addresses[0], .. AnchorerBitcoin.AddressesSpendable, .. AnchorerBitcoin.AddressesAnchored])
       });
+    }
   }
 
   [RelayCommand]
