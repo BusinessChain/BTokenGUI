@@ -20,7 +20,7 @@ public class Look
   const double OPACITY_FORM = 0.3;
   const double LUMINANCE_HEADER_LIGHT = 0.25;
 
-  internal static readonly Look[] Palette = [.. new[]
+  public static readonly Look[] Palette = [.. new[]
   {
     "#F2D93B",
     "#9BD43A",

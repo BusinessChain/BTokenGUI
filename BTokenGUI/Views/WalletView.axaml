@@ -9,6 +9,26 @@
     <Style Selector="views|Form.opened">
       <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
+    <Style Selector="FlyoutPresenter.Settings">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBox.Colors">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.Colors > ListBoxItem">
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox.Colors > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.Colors > ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+    </Style>
   </UserControl.Styles>
   <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet" IsVisible="{Binding IsFormWalletOpen}">
     <Border Background="#99000000" />
@@ -23,27 +43,58 @@
         <Grid RowDefinitions="Auto,*">
           <ThemeVariantScope Grid.Row="0" RequestedThemeVariant="{Binding Selected.Look.VariantHeader}">
             <Border Background="{Binding Selected.Look.BrushHeader}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" Padding="16,10">
-              <ComboBox HorizontalAlignment="Center" ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" Background="{DynamicResource ButtonBackground}" BorderThickness="0" Padding="12,5,0,7" DropDownClosed="LeaveChooser">
-                <ComboBox.SelectionBoxItemTemplate>
-                  <DataTemplate x:DataType="models:WalletKeys">
-                    <TextBlock Text="{Binding NameShort, StringFormat='Wallet: {0}'}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                  </DataTemplate>
-                </ComboBox.SelectionBoxItemTemplate>
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="models:WalletKeys">
-                    <TextBlock Text="{Binding NameShort}" TextTrimming="CharacterEllipsis" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
+              <Panel>
+                <ComboBox HorizontalAlignment="Center" Margin="44,0" ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" Background="{DynamicResource ButtonBackground}" BorderThickness="0" Padding="12,5,0,7" DropDownClosed="LeaveChooser">
+                  <ComboBox.SelectionBoxItemTemplate>
+                    <DataTemplate x:DataType="models:WalletKeys">
+                      <TextBlock Text="{Binding NameShort, StringFormat='Wallet: {0}'}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.SelectionBoxItemTemplate>
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:WalletKeys">
+                      <TextBlock Text="{Binding NameShort}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button x:Name="ButtonSettings" HorizontalAlignment="Right" VerticalAlignment="Center">
+                  <Panel>
+                    <TextBlock Text="&#x2715;" Opacity="0" />
+                    <Path Data="M0,0 L0,0 M0,5 L0,5 M0,10 L0,10" Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}" StrokeThickness="3" StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Panel>
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Transient" FlyoutPresenterClasses="Settings">
+                      <ThemeVariantScope RequestedThemeVariant="Dark">
+                        <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" Margin="0" Padding="12">
+                          <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="170,Auto" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="12">
+                              <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+                              <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
+                              <ListBox Grid.Row="1" Grid.Column="0" Classes="Colors" SelectionMode="AlwaysSelected" ItemsSource="{x:Static models:Look.Palette}" SelectedItem="{Binding Selected.Look}">
+                                <ListBox.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <UniformGrid Columns="5" />
+                                  </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                  <DataTemplate x:DataType="models:Look">
+                                    <Border Height="24" CornerRadius="2" Background="{Binding BrushHeader}" />
+                                  </DataTemplate>
+                                </ListBox.ItemTemplate>
+                              </ListBox>
+                              <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Color of wallet" VerticalAlignment="Center" />
+                            </Grid>
+                            <Button Content="Backup Wallet" Click="OpenBackup" />
+                          </StackPanel>
+                        </Border>
+                      </ThemeVariantScope>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Panel>
             </Border>
           </ThemeVariantScope>
           <ScrollViewer Grid.Row="1" Margin="16">
             <StackPanel Spacing="6">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <TextBox Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
-                <SelectableTextBlock Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
-              </Grid>
-              <Button Content="Backup Wallet" Command="{Binding OpenFormBackupCommand}" Margin="0,0,0,10" />
               <Button Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
               <ListBox ItemsSource="{Binding Selected.AddressesUsed}" SelectedItem="{Binding Selected.AddressSelected}">
                 <ListBox.ItemTemplate>

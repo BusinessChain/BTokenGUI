@@ -50,7 +50,7 @@ public partial class WalletKeys
     {
       ShowName();
 
-      if (Wallet.TryStoreLabel(Wallet.Stored[NAME_FIELD_LABELS].AsDocument, Index.ToString(), value))
+      if (Wallet.TryStore(Wallet.Stored[NAME_FIELD_LABELS].AsDocument, Index.ToString(), ChooseName(value, null)))
         Dispatcher.UIThread.Post(Wallet.ShowAddresses);
     }
 

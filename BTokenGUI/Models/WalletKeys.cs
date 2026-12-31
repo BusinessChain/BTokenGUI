@@ -28,7 +28,8 @@ public partial class WalletKeys : ObservableObject
   [ObservableProperty]
   public partial AddressUsed AddressSelected { get; set; }
 
-  public Look Look { get; }
+  [ObservableProperty]
+  public partial Look Look { get; set; }
 
   internal List<string> Addresses { get; }
 
@@ -51,6 +52,7 @@ public partial class WalletKeys : ObservableObject
   const string NAME_FIELD_ADDRESSES = "addresses";
   const string NAME_FIELD_LABEL = "label";
   const string NAME_FIELD_LABELS = "labels";
+  const string NAME_FIELD_LOOK = "look";
   const string NAME_FIELD_IS_SEARCH_PENDING = "isSearchPending";
   const int COUNT_ADDRESSES = 2048;
   const int LENGTH_NONCE = 12;
@@ -69,7 +71,7 @@ public partial class WalletKeys : ObservableObject
       stored[NAME_FIELD_LABELS] = new BsonDocument();
 
     Addresses = [.. stored[NAME_FIELD_ADDRESSES].AsArray.Select(address => address.AsString)];
-    Look = Look.Choose(Addresses[0]);
+    Look = stored[NAME_FIELD_LOOK].IsNull ? Look.Choose(Addresses[0]) : Look.Palette[stored[NAME_FIELD_LOOK].AsInt32];
     IndexesAddress = Addresses.Index().ToDictionary(address => address.Item, address => address.Index);
   }
 
@@ -162,14 +164,12 @@ public partial class WalletKeys : ObservableObject
     return string.IsNullOrWhiteSpace(label) ? nameDefault : label.Trim();
   }
 
-  bool TryStoreLabel(BsonDocument document, string nameField, string label)
+  bool TryStore(BsonDocument document, string nameField, BsonValue value)
   {
-    BsonValue labelStored = ChooseName(label, null);
-
-    if (document[nameField] == labelStored)
+    if (document[nameField] == value)
       return false;
 
-    document[nameField] = labelStored;
+    document[nameField] = value;
     WalletsStored.Update(Stored);
 
     return true;
@@ -178,7 +178,12 @@ public partial class WalletKeys : ObservableObject
   partial void OnLabelChanged(string value)
   {
     ShowName();
-    TryStoreLabel(Stored, NAME_FIELD_LABEL, value);
+    TryStore(Stored, NAME_FIELD_LABEL, ChooseName(value, null));
+  }
+
+  partial void OnLookChanged(Look value)
+  {
+    TryStore(Stored, NAME_FIELD_LOOK, value == Look.Choose(Addresses[0]) ? BsonValue.Null : Array.IndexOf(Look.Palette, value));
   }
 
   partial void OnAddressSelectedChanged(AddressUsed oldValue, AddressUsed newValue)
