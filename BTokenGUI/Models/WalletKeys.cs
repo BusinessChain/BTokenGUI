@@ -51,7 +51,7 @@ public partial class WalletKeys : ObservableObject
   const int LENGTH_TAG = 16;
 
 
-  internal WalletKeys(ILiteCollection<BsonDocument> walletsStored, BsonDocument stored, byte[] keyPassword)
+  internal WalletKeys(ILiteCollection<BsonDocument> walletsStored, BsonDocument stored)
   {
     WalletsStored = walletsStored;
     Stored = stored;
@@ -61,17 +61,6 @@ public partial class WalletKeys : ObservableObject
 
     if (!stored.ContainsKey(NAME_FIELD_LABELS))
       stored[NAME_FIELD_LABELS] = new BsonDocument();
-
-    (KeyPrivate, ChainCode) = TwelveWords.DeriveKeys(DecryptWords(keyPassword));
-
-    if (!stored.ContainsKey(NAME_FIELD_ADDRESSES))
-    {
-      stored[NAME_FIELD_ADDRESSES] = new BsonArray(Enumerable.Range(0, COUNT_ADDRESSES).AsParallel().AsOrdered()
-        .Select(index => new BsonValue(Crypto.ComputeHash160(Crypto.GetKeyPublic(Crypto.DeriveKeyPrivateChild(ChainCode, KeyPrivate, (uint)index))).BinaryToBase58Check())));
-
-      if (stored.ContainsKey("_id"))
-        walletsStored.Update(stored);
-    }
 
     Addresses = [.. stored[NAME_FIELD_ADDRESSES].AsArray.Select(address => address.AsString)];
     IndexesAddress = Addresses.Index().ToDictionary(address => address.Item, address => address.Index);
@@ -86,19 +75,28 @@ public partial class WalletKeys : ObservableObject
     using AesGcm cipher = new(keyPassword, LENGTH_TAG);
     cipher.Encrypt(nonce, Encoding.ASCII.GetBytes(words), wordsEncrypted, tag);
 
+    (string keyPrivate, byte[] chainCode) = TwelveWords.DeriveKeys(words);
+
     BsonDocument stored = new()
     {
       [NAME_FIELD_NAME] = name,
       [NAME_FIELD_NONCE] = nonce,
       [NAME_FIELD_WORDS_ENCRYPTED] = wordsEncrypted,
       [NAME_FIELD_TAG] = tag,
-      [NAME_FIELD_INDEX_DERIVATION_NEXT] = 1
+      [NAME_FIELD_INDEX_DERIVATION_NEXT] = 1,
+      [NAME_FIELD_ADDRESSES] = new BsonArray(Enumerable.Range(0, COUNT_ADDRESSES).AsParallel().AsOrdered()
+        .Select(index => new BsonValue(Crypto.ComputeHash160(Crypto.GetKeyPublic(Crypto.DeriveKeyPrivateChild(chainCode, keyPrivate, (uint)index))).BinaryToBase58Check())))
     };
 
     if (isRestored)
       stored[NAME_FIELD_IS_SEARCH_PENDING] = true;
 
-    return new(walletsStored, stored, keyPassword);
+    return new(walletsStored, stored) { KeyPrivate = keyPrivate, ChainCode = chainCode };
+  }
+
+  internal void Unlock(byte[] keyPassword)
+  {
+    (KeyPrivate, ChainCode) = TwelveWords.DeriveKeys(DecryptWords(keyPassword));
   }
 
   internal string DecryptWords(byte[] keyPassword)

@@ -94,6 +94,9 @@ public partial class Locker
       return;
     }
 
+    if (!await Wallet.AskPassword())
+      return;
+
     atomicSwap.AddressReceive = Wallet.GetAddressMain();
 
     if (await SendRequestPurchase(atomicSwap, "reserveAtomicSwap", new Dictionary<string, object>
@@ -120,6 +123,9 @@ public partial class Locker
       atomicSwap.ErrorPurchase = $"Choose {walletReceiving.Name} first, because it receives this purchase. A payment from another wallet would show everybody that both wallets belong to the same person.";
       return;
     }
+
+    if (!await Wallet.AskPassword())
+      return;
 
     if (await SendRequestPurchase(atomicSwap, "payAtomicSwap", new Dictionary<string, object>
     {

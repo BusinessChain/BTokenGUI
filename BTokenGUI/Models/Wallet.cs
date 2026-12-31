@@ -120,9 +120,6 @@ public partial class Wallet : ObservableObject
     CustomTokens = new(this, LiteDatabase);
     Logos = new(LiteDatabase);
 
-    IsLocked = WalletsStored.Count() > 0;
-    IsPasswordAsked = IsLocked;
-
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
       Tank.HashesPayment.Add(payment["_id"].AsString);
   }
@@ -384,6 +381,9 @@ public partial class Wallet : ObservableObject
     if (!Active.OwnsAddress(addressSource))
       throw new InvalidOperationException($"The wallet does not hold the key of the address {addressSource}.");
 
+    if (!await AskPassword())
+      throw new InvalidOperationException("Nothing was sent, because the password is missing.");
+
     string keyPrivate = Active.DeriveKeyPrivate(addressSource);
 
     parameters["keyPublic"] = Convert.ToHexString(Crypto.GetKeyPublic(keyPrivate));
@@ -425,12 +425,24 @@ public partial class Wallet : ObservableObject
 
   internal async Task ResumePayments(JsonElement paymentsWithoutKey)
   {
-    List<string> keysPrivate = await Dispatcher.UIThread.InvokeAsync(() => paymentsWithoutKey.EnumerateArray()
-      .Select(payment => payment.GetProperty("addresses").EnumerateArray().Select(address => address.GetString()).ToList())
-      .Where(addresses => addresses.All(OwnsAddress))
-      .SelectMany(addresses => addresses)
-      .Select(address => Wallets.First(wallet => wallet.OwnsAddress(address)).DeriveKeyPrivate(address))
-      .ToList());
+    List<string> keysPrivate = await Dispatcher.UIThread.InvokeAsync(() =>
+    {
+      List<string> addressesPaying = paymentsWithoutKey.EnumerateArray()
+        .Select(payment => payment.GetProperty("addresses").EnumerateArray().Select(address => address.GetString()).ToList())
+        .Where(addresses => addresses.All(OwnsAddress))
+        .SelectMany(addresses => addresses)
+        .ToList();
+
+      if (IsLocked())
+      {
+        if (addressesPaying.Count > 0)
+          AskPasswordForPayment();
+
+        return [];
+      }
+
+      return addressesPaying.Select(address => Wallets.First(wallet => wallet.OwnsAddress(address)).DeriveKeyPrivate(address)).ToList();
+    });
 
     if (keysPrivate.Count > 0)
       await Node.SendRequest("resumePayments", new Dictionary<string, object> { ["keysPrivate"] = keysPrivate }).ConfigureAwait(false);

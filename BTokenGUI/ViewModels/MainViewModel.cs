@@ -58,6 +58,7 @@ public partial class MainViewModel : ObservableObject
     Wallet = new(Mining);
     Locker = new(BlockchainBitcoin, BlockchainBToken, Wallet);
     Mint = new(Wallet);
+    Wallet.LoadWallets();
 
     _ = PollNode();
   }

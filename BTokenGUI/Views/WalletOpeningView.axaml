@@ -21,19 +21,13 @@
       <Setter Property="PasswordChar" Value="&#x2022;" />
     </Style>
   </UserControl.Styles>
-  <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet">
-    <Grid.IsVisible>
-      <MultiBinding Converter="{x:Static BoolConverters.Or}">
-        <Binding Path="IsPasswordAsked" />
-        <Binding Path="IsFormOpeningOpen" />
-      </MultiBinding>
-    </Grid.IsVisible>
+  <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet" IsVisible="{Binding IsFormOpeningOpen}">
     <Border Background="#99000000" />
     <Border Classes="Panel" Classes.fitted="{Binding #ScrollWords.IsVisible}" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" VerticalAlignment="Center">
       <Grid RowDefinitions="Auto,*,Auto" Margin="16">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
           <SelectableTextBlock Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding WalletShown.Name, FallbackValue=Wallet}" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center" Margin="40,0" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOpeningCommand}" IsVisible="{Binding IsFormOpeningOpen}">
+          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOpeningCommand}">
             <Button.IsEnabled>
               <MultiBinding Converter="{x:Static BoolConverters.And}">
                 <Binding Path="!ConfirmWordsCommand.IsRunning" />
@@ -87,15 +81,16 @@
             <TextBox Grid.Column="0" Text="{Binding WordsEntered}" TextWrapping="Wrap" Height="96" TextInputOptions.IsSensitive="True" />
             <SelectableTextBlock Grid.Column="1" Text="Twelve words" VerticalAlignment="Center" />
           </Grid>
-          <SelectableTextBlock Text="BTokenGUI then reads all blocks again, which can take long, and the miner stops." IsVisible="{Binding !IsLocked}" TextWrapping="Wrap" />
-          <SelectableTextBlock Text="If this device never had the wallet, BTokenGUI then reads all blocks again, which can take long, and the miner stops." IsVisible="{Binding IsLocked}" TextWrapping="Wrap" />
-          <SelectableTextBlock Text="The other wallets on this device are removed. You can restore them from their own twelve words." IsVisible="{Binding IsLocked}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="BTokenGUI then reads all blocks again, which can take long, and the miner stops." IsVisible="{Binding !IsPasswordForgotten}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="If this device never had the wallet, BTokenGUI then reads all blocks again, which can take long, and the miner stops." IsVisible="{Binding IsPasswordForgotten}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="The other wallets on this device are removed. You can restore them from their own twelve words." IsVisible="{Binding IsPasswordForgotten}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="12">
             <Button Content="Restore" Command="{Binding ConfirmWordsCommand}" />
             <views:RingLoading Width="24" Height="24" IsVisible="{Binding ConfirmWordsCommand.IsRunning}" />
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Row="1" Spacing="6" IsVisible="{Binding IsPasswordAsked}" IsEnabled="{Binding !OpenCommand.IsRunning}">
+          <SelectableTextBlock Text="A bitcoin payment still waits for a Bitcoin block. Enter the password, so that the node can raise its fee or cancel it." IsVisible="{Binding IsPaymentResuming}" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <TextBox Grid.Column="0" Text="{Binding Password}" Classes.hidden="{Binding !IsAdding}" TextInputOptions.IsSensitive="True" />
             <SelectableTextBlock Grid.Column="1" Text="Password" VerticalAlignment="Center" />
@@ -104,8 +99,15 @@
             <Button Content="Create wallet" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding WordsShown, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Button Content="Restore wallet" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding IsRestoring}" />
             <Button Content="Show words" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding WalletShown, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <Button Content="Open" Command="{Binding OpenCommand}" IsDefault="True" IsVisible="{Binding !IsFormOpeningOpen}" />
-            <Button Content="Forgot password" Command="{Binding OpenFormRestorationCommand}" IsVisible="{Binding !IsFormOpeningOpen}" />
+            <Button Content="Continue" Command="{Binding OpenCommand}" IsDefault="True">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="!IsAdding" />
+                  <Binding Path="WalletShown" Converter="{x:Static ObjectConverters.IsNull}" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <Button Content="Forgot password" Command="{Binding ForgetPasswordCommand}" IsVisible="{Binding !IsAdding}" />
             <views:RingLoading Width="24" Height="24" IsVisible="{Binding OpenCommand.IsRunning}" />
           </StackPanel>
         </StackPanel>

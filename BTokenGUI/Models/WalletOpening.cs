@@ -16,9 +16,6 @@ public partial class Wallet
   public record Numbered(int Number, string Text);
 
   [ObservableProperty]
-  public partial bool IsLocked { get; set; }
-
-  [ObservableProperty]
   public partial bool IsFormOpeningOpen { get; set; }
 
   [ObservableProperty]
@@ -47,6 +44,12 @@ public partial class Wallet
   public partial bool IsPasswordAsked { get; set; }
 
   [ObservableProperty]
+  public partial bool IsPasswordForgotten { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsPaymentResuming { get; set; }
+
+  [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
   public partial string Password { get; set; }
 
@@ -54,6 +57,8 @@ public partial class Wallet
   public partial string ErrorOpening { get; set; }
 
   byte[] KeyPassword;
+  TaskCompletionSource<bool> PasswordEntered;
+  bool IsPasswordAskedForPayment;
 
   const string REASON_PASSWORD_WRONG = "The password is wrong.";
   const string ID_SALT = "salt";
@@ -62,9 +67,54 @@ public partial class Wallet
   const int LENGTH_SALT = 16;
 
 
-  [RelayCommand]
-  void OpenFormCreation()
+  internal void LoadWallets()
   {
+    foreach (BsonDocument stored in WalletsStored.FindAll())
+      Wallets.Add(new WalletKeys(WalletsStored, stored));
+
+    Selected = Wallets.FirstOrDefault(wallet => wallet.GetID() == StateStored.FindById(ID_WALLET_ACTIVE)?[NAME_FIELD_VALUE].AsInt32) ?? Wallets.LastOrDefault();
+  }
+
+  bool IsLocked()
+  {
+    return Wallets.Count > 0 && KeyPassword == null;
+  }
+
+  internal async Task<bool> AskPassword()
+  {
+    if (!IsLocked())
+      return true;
+
+    OpenFormPassword();
+    PasswordEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    return await PasswordEntered.Task;
+  }
+
+  void AskPasswordForPayment()
+  {
+    if (IsPasswordAskedForPayment || IsFormOpeningOpen)
+      return;
+
+    OpenFormPassword();
+    IsPaymentResuming = true;
+    IsPasswordAskedForPayment = true;
+  }
+
+  void OpenFormPassword()
+  {
+    CloseFormOpening();
+
+    IsFormOpeningOpen = true;
+    IsPasswordAsked = true;
+  }
+
+  [RelayCommand]
+  async Task OpenFormCreation()
+  {
+    if (!await AskPassword())
+      return;
+
     Words = TwelveWords.Choose();
     ShowWords(Words);
     IsFormOpeningOpen = true;
@@ -77,22 +127,33 @@ public partial class Wallet
   }
 
   [RelayCommand]
-  void OpenFormRestoration()
+  async Task OpenFormRestoration()
+  {
+    if (await AskPassword())
+      ShowFormRestoration();
+  }
+
+  [RelayCommand]
+  void ForgetPassword()
+  {
+    ShowFormRestoration();
+    IsPasswordForgotten = true;
+  }
+
+  void ShowFormRestoration()
   {
     CloseFormOpening();
 
     IsFormOpeningOpen = true;
     IsAdding = true;
     IsRestoring = true;
-    IsPasswordAsked = false;
   }
 
   [RelayCommand]
   void OpenFormWords()
   {
+    OpenFormPassword();
     WalletShown = Selected;
-    IsFormOpeningOpen = true;
-    IsPasswordAsked = true;
   }
 
   [RelayCommand]
@@ -101,7 +162,9 @@ public partial class Wallet
     IsFormOpeningOpen = false;
     IsAdding = false;
     IsRestoring = false;
-    IsPasswordAsked = IsLocked;
+    IsPasswordAsked = false;
+    IsPasswordForgotten = false;
+    IsPaymentResuming = false;
     WalletShown = null;
     WordsShown = null;
     LabelsShown = null;
@@ -109,6 +172,7 @@ public partial class Wallet
     Words = null;
     Password = null;
     ErrorOpening = null;
+    PasswordEntered?.TrySetResult(false);
   }
 
   partial void OnWordsEnteredChanged(string value)
@@ -124,7 +188,7 @@ public partial class Wallet
   [RelayCommand(CanExecute = nameof(CanConfirmWords))]
   async Task ConfirmWords()
   {
-    if (KeyPassword == null)
+    if (IsPasswordForgotten || Wallets.Count == 0)
       IsPasswordAsked = true;
     else
       await AddWallet(KeyPassword, null);
@@ -150,24 +214,11 @@ public partial class Wallet
       return;
     }
 
-    if (WalletShown != null)
-    {
-      if (!keyPassword.SequenceEqual(KeyPassword))
-      {
-        ErrorOpening = REASON_PASSWORD_WRONG;
-        return;
-      }
-
-      ShowWords(WalletShown.DecryptWords(keyPassword));
-      LabelsShown = [.. WalletShown.AddressesUsed.Where(address => address.IsLabelled()).OrderBy(address => address.Index).Select(address => new Numbered(address.Index + 1, address.Name))];
-      IsPasswordAsked = false;
-      return;
-    }
+    List<WalletKeys> wallets = [.. Wallets];
 
     try
     {
-      foreach (WalletKeys wallet in await Task.Run(() => WalletsStored.FindAll().ToList().Select(stored => new WalletKeys(WalletsStored, stored, keyPassword)).ToList()))
-        Wallets.Add(wallet);
+      await Task.Run(() => wallets.ForEach(wallet => wallet.Unlock(keyPassword)));
     }
     catch (AuthenticationTagMismatchException)
     {
@@ -176,9 +227,16 @@ public partial class Wallet
     }
 
     KeyPassword = keyPassword;
-    IsLocked = false;
-    Selected = Wallets.FirstOrDefault(wallet => wallet.GetID() == StateStored.FindById(ID_WALLET_ACTIVE)?[NAME_FIELD_VALUE].AsInt32) ?? Wallets[^1];
 
+    if (WalletShown != null)
+    {
+      ShowWords(WalletShown.DecryptWords(keyPassword));
+      LabelsShown = [.. WalletShown.AddressesUsed.Where(address => address.IsLabelled()).OrderBy(address => address.Index).Select(address => new Numbered(address.Index + 1, address.Name))];
+      IsPasswordAsked = false;
+      return;
+    }
+
+    PasswordEntered?.TrySetResult(true);
     CloseFormOpening();
   }
 
@@ -186,10 +244,10 @@ public partial class Wallet
   {
     ErrorOpening = null;
 
-    string name = $"Wallet {Wallets.Count + 1}";
+    string name = $"Wallet {(IsPasswordForgotten ? 1 : Wallets.Count + 1)}";
     WalletKeys wallet = await Task.Run(() => WalletKeys.Create(WalletsStored, name, Words, keyPassword, IsRestoring));
 
-    if (Wallets.FirstOrDefault(walletKnown => walletKnown.OwnsAddress(wallet.Addresses[0])) is WalletKeys walletKnown)
+    if (!IsPasswordForgotten && Wallets.FirstOrDefault(walletKnown => walletKnown.OwnsAddress(wallet.Addresses[0])) is WalletKeys walletKnown)
     {
       ErrorOpening = $"These are the words of {walletKnown.Name}, which is already there.";
       return;
@@ -214,12 +272,12 @@ public partial class Wallet
         return;
       }
 
-    if (KeyPassword == null)
+    if (salt != null)
     {
       WalletsStored.DeleteAll();
+      Wallets.Clear();
       StateStored.Upsert(new BsonDocument { ["_id"] = ID_SALT, [NAME_FIELD_VALUE] = salt });
       KeyPassword = keyPassword;
-      IsLocked = false;
     }
 
     wallet.Store();

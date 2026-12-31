@@ -205,7 +205,7 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
       await SendRequestMiner("stopMining", null);
     else if (Wallet.Active is not WalletKeys wallet)
       ErrorMining = Wallet.REASON_WALLET_MISSING;
-    else
+    else if (await Wallet.AskPassword())
       await SendRequestMiner("startMining", new Dictionary<string, object>
       {
         ["budget"] = Budget is decimal budget ? Math.Round(budget / COUNT_PERIODS_BUDGET_DAY) : null,
@@ -275,6 +275,9 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     WarningLink = Wallet.CreateWarningLink(AddressWithdrawal, WarningLink, "Send");
 
     if (WarningLink != null)
+      return;
+
+    if (!await Wallet.AskPassword())
       return;
 
     bool isAccepted = await SendRequestWithdrawal("withdrawBitcoin", new Dictionary<string, object>
