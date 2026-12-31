@@ -51,9 +51,6 @@ public partial class Wallet
   public partial string Password { get; set; }
 
   [ObservableProperty]
-  public partial string PasswordRepeated { get; set; }
-
-  [ObservableProperty]
   public partial string ErrorOpening { get; set; }
 
   byte[] KeyPassword;
@@ -111,7 +108,6 @@ public partial class Wallet
     WordsEntered = null;
     Words = null;
     Password = null;
-    PasswordRepeated = null;
     ErrorOpening = null;
   }
 
@@ -142,12 +138,6 @@ public partial class Wallet
   [RelayCommand(CanExecute = nameof(CanOpen))]
   async Task Open()
   {
-    if (IsAdding && Password != PasswordRepeated)
-    {
-      ErrorOpening = "The two passwords are not the same.";
-      return;
-    }
-
     ErrorOpening = null;
 
     string password = Password;

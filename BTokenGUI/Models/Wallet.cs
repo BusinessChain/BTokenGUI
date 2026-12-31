@@ -44,9 +44,6 @@ public partial class Wallet : ObservableObject
   public partial long? RentCharged { get; set; }
 
   [ObservableProperty]
-  public partial Func<string> RentSweepNext { get; set; }
-
-  [ObservableProperty]
   public partial string AddressPayee { get; set; }
 
   [ObservableProperty]
@@ -267,7 +264,6 @@ public partial class Wallet : ObservableObject
     Tank.Level = null;
     ReasonForNotLoading = null;
     Balance = ValueIncomingPending = RentCharged = null;
-    RentSweepNext = null;
     Active.AddressesUsed.ForEach(address => address.ForgetBalance());
   }
 
@@ -301,12 +297,7 @@ public partial class Wallet : ObservableObject
     AddressPayee = request[..indexAmount];
   }
 
-  bool CanScan()
-  {
-    return ScanCode != null;
-  }
-
-  [RelayCommand(CanExecute = nameof(CanScan))]
+  [RelayCommand]
   async Task Scan()
   {
     if (await ScanCode() is string text)
@@ -563,13 +554,6 @@ public partial class Wallet : ObservableObject
       Balance = funds;
       ValueIncomingPending = balancesAccount.Sum(b => b.Balance.GetProperty("valueIncomingPending").GetInt64()) + SumPurchasesPaid(atomicSwapsJSON);
       RentCharged = balancesAccount.Sum(b => b.Balance.GetProperty("rentCharged").GetInt64());
-
-      int heightSweepNext = balancesAccount.Min(b => b.Balance.GetProperty("heightSweepNext").GetInt32());
-      long rentSweepNext = balancesAccount
-        .Where(b => b.Balance.GetProperty("heightSweepNext").GetInt32() == heightSweepNext)
-        .Sum(b => b.Balance.GetProperty("rentSweepNext").GetInt64());
-
-      RentSweepNext = () => $"{UnitBToken.Chosen.Format(rentSweepNext)} at height {heightSweepNext}";
     });
   }
 
