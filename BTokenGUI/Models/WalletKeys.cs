@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using Avalonia.Media;
 using Avalonia.Threading;
 using BTokenSigner;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -29,7 +30,10 @@ public partial class WalletKeys : ObservableObject
   public partial AddressUsed AddressSelected { get; set; }
 
   [ObservableProperty]
-  public partial Look Look { get; set; }
+  public partial Color Color { get; set; }
+
+  [ObservableProperty]
+  public partial Look Look { get; private set; }
 
   internal List<string> Addresses { get; }
 
@@ -52,7 +56,8 @@ public partial class WalletKeys : ObservableObject
   const string NAME_FIELD_ADDRESSES = "addresses";
   const string NAME_FIELD_LABEL = "label";
   const string NAME_FIELD_LABELS = "labels";
-  const string NAME_FIELD_LOOK = "look";
+  const string NAME_FIELD_COLOR = "color";
+  const string NAME_FIELD_IS_BSAT = "isBsat";
   const string NAME_FIELD_IS_SEARCH_PENDING = "isSearchPending";
   const int COUNT_ADDRESSES = 2048;
   const int LENGTH_NONCE = 12;
@@ -71,7 +76,7 @@ public partial class WalletKeys : ObservableObject
       stored[NAME_FIELD_LABELS] = new BsonDocument();
 
     Addresses = [.. stored[NAME_FIELD_ADDRESSES].AsArray.Select(address => address.AsString)];
-    Look = stored[NAME_FIELD_LOOK].IsNull ? Look.Choose(Addresses[0]) : Look.Palette[stored[NAME_FIELD_LOOK].AsInt32];
+    Color = stored[NAME_FIELD_COLOR].IsNull ? Look.ChooseColor(Addresses[0]) : Color.Parse(stored[NAME_FIELD_COLOR].AsString);
     IndexesAddress = Addresses.Index().ToDictionary(address => address.Item, address => address.Index);
   }
 
@@ -108,22 +113,22 @@ public partial class WalletKeys : ObservableObject
     return Crypto.ComputeHash160(Crypto.GetKeyPublic(Crypto.DeriveKeyPrivateChild(chainCode, keyPrivate, (uint)index))).BinaryToBase58Check();
   }
 
-  internal static string ChooseWords(List<Look> looksTaken)
+  internal static string ChooseWords(List<Color> colorsTaken)
   {
     string words = TwelveWords.Choose();
 
-    if (Look.Palette.Except(looksTaken).Any())
-      while (looksTaken.Contains(ChooseLook(words)))
+    if (Look.Palette.Except(colorsTaken).Any())
+      while (colorsTaken.Contains(ChooseColor(words)))
         words = TwelveWords.Choose();
 
     return words;
   }
 
-  static Look ChooseLook(string words)
+  static Color ChooseColor(string words)
   {
     (string keyPrivate, byte[] chainCode) = TwelveWords.DeriveKeys(words);
 
-    return Look.Choose(DeriveAddress(chainCode, keyPrivate, 0));
+    return Look.ChooseColor(DeriveAddress(chainCode, keyPrivate, 0));
   }
 
   internal void Unlock(byte[] keyPassword)
@@ -181,9 +186,24 @@ public partial class WalletKeys : ObservableObject
     TryStore(Stored, NAME_FIELD_LABEL, ChooseName(value, null));
   }
 
-  partial void OnLookChanged(Look value)
+  partial void OnColorChanged(Color value)
   {
-    TryStore(Stored, NAME_FIELD_LOOK, value == Look.Choose(Addresses[0]) ? BsonValue.Null : Array.IndexOf(Look.Palette, value));
+    Look = new(value);
+  }
+
+  internal bool IsBsat()
+  {
+    return Stored[NAME_FIELD_IS_BSAT] == true;
+  }
+
+  internal void StoreUnit(bool isBsat)
+  {
+    TryStore(Stored, NAME_FIELD_IS_BSAT, isBsat);
+  }
+
+  internal void StoreColor()
+  {
+    TryStore(Stored, NAME_FIELD_COLOR, Color == Look.ChooseColor(Addresses[0]) ? BsonValue.Null : Color.ToString());
   }
 
   partial void OnAddressSelectedChanged(AddressUsed oldValue, AddressUsed newValue)

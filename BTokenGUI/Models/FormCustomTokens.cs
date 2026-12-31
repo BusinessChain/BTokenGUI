@@ -36,6 +36,12 @@ public abstract partial class FormCustomTokens : ObservableObject
     Wallet = wallet;
   }
 
+  internal virtual void ClearFields()
+  {
+    Fee = 0;
+    StateLast = null;
+  }
+
   internal async Task PickContract(IStorageProvider storageProvider)
   {
     IReadOnlyList<IStorageFile> files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

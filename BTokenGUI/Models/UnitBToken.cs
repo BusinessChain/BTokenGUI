@@ -15,10 +15,17 @@ public partial class UnitBToken : ObservableObject
 
   public static UnitBToken Chosen { get; } = new();
 
-  public static string[] Names { get; } = [BTK, BSAT];
-
   [ObservableProperty]
-  public partial string Name { get; set; } = BTK;
+  [NotifyPropertyChangedFor(nameof(Name))]
+  public partial bool IsBsat { get; set; }
+
+  public string Name
+  {
+    get
+    {
+      return IsBsat ? BSAT : BTK;
+    }
+  }
 
 
   internal static string FormatNumberBTK(long amount)
@@ -28,17 +35,17 @@ public partial class UnitBToken : ObservableObject
 
   internal string FormatNumber(long amount)
   {
-    return Name == BTK ? FormatNumberBTK(amount) : amount.ToString("N0", FormatBsats);
+    return IsBsat ? amount.ToString() : FormatNumberBTK(amount);
   }
 
   internal string Format(long amount)
   {
-    return $"{FormatNumber(amount)} {Name}";
+    return $"{(IsBsat ? amount.ToString("N0", FormatBsats) : FormatNumberBTK(amount))} {Name}";
   }
 
   internal long? Read(string text)
   {
-    (NumberStyles style, decimal factor) = Name == BTK ? (NumberStyles.AllowDecimalPoint, BSATS_PER_BTK) : (NumberStyles.None, 1);
+    (NumberStyles style, decimal factor) = IsBsat ? (NumberStyles.None, 1) : (NumberStyles.AllowDecimalPoint, BSATS_PER_BTK);
 
     return decimal.TryParse(text?.Replace(SEPARATOR_THOUSANDS, ""), style, CultureInfo.CurrentCulture, out decimal number) && number.Scale <= COUNT_DECIMALS_BTK && number <= long.MaxValue / factor
       ? (long)(number * factor)
@@ -47,6 +54,6 @@ public partial class UnitBToken : ObservableObject
 
   internal string DescribeNumber()
   {
-    return Name == BTK ? $"Enter a number with at most {COUNT_DECIMALS_BTK} decimal places." : "Enter a whole number.";
+    return IsBsat ? "Enter a whole number." : $"Enter a number with at most {COUNT_DECIMALS_BTK} decimal places.";
   }
 }

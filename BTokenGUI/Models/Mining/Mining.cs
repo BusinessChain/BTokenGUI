@@ -267,6 +267,12 @@ public partial class Mining : ObservableObject, INotifyDataErrorInfo
     WarningLink = null;
   }
 
+  internal void ClearFieldsWithdrawal()
+  {
+    AddressWithdrawal = null;
+    FeeWithdrawal = null;
+  }
+
   internal void OpenFormWithdrawal(Tank tank)
   {
     ClearErrors();

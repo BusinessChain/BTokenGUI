@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LiteDB;
@@ -115,8 +116,8 @@ public partial class Wallet
   [RelayCommand]
   async Task OpenFormCreation()
   {
-    List<Look> looksTaken = [.. Wallets.Select(wallet => wallet.Look)];
-    string words = await Task.Run(() => WalletKeys.ChooseWords(looksTaken));
+    List<Color> colorsTaken = [.. Wallets.Select(wallet => wallet.Color)];
+    string words = await Task.Run(() => WalletKeys.ChooseWords(colorsTaken));
 
     if (IsFormOpeningOpen)
       return;

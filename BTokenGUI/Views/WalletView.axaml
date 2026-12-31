@@ -14,25 +14,10 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
-    <Style Selector="ListBox.Colors">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBox.Colors > ListBoxItem">
-      <Setter Property="Padding" Value="3" />
-      <Setter Property="BorderThickness" Value="2" />
-      <Setter Property="CornerRadius" Value="4" />
-      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-    </Style>
-    <Style Selector="ListBox.Colors > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="ListBox.Colors > ListBoxItem:selected">
-      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
-    </Style>
   </UserControl.Styles>
   <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet" IsVisible="{Binding IsFormWalletOpen}">
     <Border Background="#99000000" />
-    <views:Form Classes.opened="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" Padding="0,16,0,0" IsUnitShown="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" CommandClose="{Binding CloseFormWalletCommand}" IsVisible="{Binding !IsFormOpeningOpen}">
+    <views:Form Classes.opened="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" Padding="0,16,0,0" CommandClose="{Binding CloseFormWalletCommand}" IsVisible="{Binding !IsFormOpeningOpen}">
       <views:Form.Bar>
         <WrapPanel ItemSpacing="6" LineSpacing="6">
           <Button Content="Create Wallet" Command="{Binding OpenFormCreationCommand}" />
@@ -62,25 +47,17 @@
                     <Path Data="M0,0 L0,0 M0,5 L0,5 M0,10 L0,10" Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}" StrokeThickness="3" StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
                   </Panel>
                   <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Transient" FlyoutPresenterClasses="Settings">
+                    <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Transient" FlyoutPresenterClasses="Settings" Closed="StoreColor">
                       <ThemeVariantScope RequestedThemeVariant="Dark">
                         <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" Margin="0" Padding="12">
                           <StackPanel Spacing="12">
                             <Grid ColumnDefinitions="170,Auto" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="12">
                               <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
                               <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
-                              <ListBox Grid.Row="1" Grid.Column="0" Classes="Colors" SelectionMode="AlwaysSelected" ItemsSource="{x:Static models:Look.Palette}" SelectedItem="{Binding Selected.Look}">
-                                <ListBox.ItemsPanel>
-                                  <ItemsPanelTemplate>
-                                    <UniformGrid Columns="5" />
-                                  </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                                <ListBox.ItemTemplate>
-                                  <DataTemplate x:DataType="models:Look">
-                                    <Border Height="24" CornerRadius="2" Background="{Binding BrushHeader}" />
-                                  </DataTemplate>
-                                </ListBox.ItemTemplate>
-                              </ListBox>
+                              <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
+                                <ColorSpectrum x:Name="Spectrum" Height="170" Components="HueSaturation" Color="{Binding Selected.Color, Mode=TwoWay}" />
+                                <ColorSlider ColorModel="Hsva" ColorComponent="Component3" HsvColor="{Binding #Spectrum.HsvColor, Mode=TwoWay}" />
+                              </StackPanel>
                               <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Color of wallet" VerticalAlignment="Center" />
                             </Grid>
                             <Button Content="Backup Wallet" Click="OpenBackup" />
@@ -95,7 +72,11 @@
           </ThemeVariantScope>
           <ScrollViewer Grid.Row="1" Margin="16">
             <StackPanel Spacing="6">
-              <Button Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <Button Grid.Column="0" Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
+                <TextBlock Grid.Column="1" Text="BTK" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="2" MinWidth="0" OnContent="bsat" OffContent="bsat" IsChecked="{Binding IsBsat, Source={x:Static models:UnitBToken.Chosen}}" IsCheckedChanged="StoreUnit" />
+              </Grid>
               <ListBox ItemsSource="{Binding Selected.AddressesUsed}" SelectedItem="{Binding Selected.AddressSelected}">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="models:WalletKeys+AddressUsed">

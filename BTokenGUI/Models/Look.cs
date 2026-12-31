@@ -20,7 +20,7 @@ public class Look
   const double OPACITY_FORM = 0.3;
   const double LUMINANCE_HEADER_LIGHT = 0.25;
 
-  public static readonly Look[] Palette = [.. new[]
+  internal static readonly Color[] Palette = [.. new[]
   {
     "#F2D93B",
     "#9BD43A",
@@ -32,10 +32,10 @@ public class Look
     "#C0189C",
     "#F79AC8",
     "#C9CED6"
-  }.Select(color => new Look(Color.Parse(color)))];
+  }.Select(Color.Parse)];
 
 
-  Look(Color color)
+  internal Look(Color color)
   {
     double luminance = 0.2126 * Math.Pow(color.R / 255.0, GAMMA) + 0.7152 * Math.Pow(color.G / 255.0, GAMMA) + 0.0722 * Math.Pow(color.B / 255.0, GAMMA);
 
@@ -44,7 +44,7 @@ public class Look
     VariantHeader = luminance > LUMINANCE_HEADER_LIGHT ? ThemeVariant.Light : ThemeVariant.Dark;
   }
 
-  internal static Look Choose(string address)
+  internal static Color ChooseColor(string address)
   {
     return Palette[SHA256.HashData(Encoding.ASCII.GetBytes(address))[0] % Palette.Length];
   }

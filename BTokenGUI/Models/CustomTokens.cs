@@ -94,6 +94,15 @@ public partial class CustomTokens : FormCustomTokens
     WarningLink = null;
   }
 
+  internal override void ClearFields()
+  {
+    base.ClearFields();
+
+    NameOrID = null;
+    AddressReceiver = null;
+    Amount = 0;
+  }
+
   internal void Update(JsonElement balance, Wallet.Account accountMain)
   {
     List<JsonElement> customTokensJSON = balance.GetProperty("customTokens").EnumerateArray().ToList();

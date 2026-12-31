@@ -102,6 +102,23 @@ public partial class Mint : FormCustomTokens
     IsFormCreationOpen = false;
   }
 
+  internal override void ClearFields()
+  {
+    base.ClearFields();
+
+    ClearFieldsCreation();
+    Address = null;
+    Amount = 0;
+    ReasonDeletion = null;
+  }
+
+  void ClearFieldsCreation()
+  {
+    NameNew = null;
+    FeeCreation = 0;
+    RemoveContract();
+  }
+
   internal void Update()
   {
     Locker.PlaceItems(Wallet.Accounts.Where(account => account.Name != null), AccountsIssuing);
@@ -160,9 +177,7 @@ public partial class Mint : FormCustomTokens
 
       Wallet.Logos.Store(hashContract, logo);
 
-      NameNew = null;
-      FeeCreation = 0;
-      RemoveContract();
+      ClearFieldsCreation();
       IsFormCreationOpen = false;
 
       return state;

@@ -28,6 +28,8 @@ public partial class Wallet : ObservableObject
 
   public Mint Mint { get; set; }
 
+  internal Locker Locker { get; set; }
+
   [ObservableProperty]
   public partial WalletKeys Selected { get; set; }
 
@@ -85,7 +87,6 @@ public partial class Wallet : ObservableObject
   public const string REASON_NODE_SILENT = "The node does not answer.";
   const string ID_WALLET_ACTIVE = "walletActive";
   internal const string ID_WALLET_MINING = "walletMining";
-  const string ID_UNIT = "unit";
   const string NAME_FIELD_VALUE = "value";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
   const string PARAMETER_AMOUNT = "?amount=";
@@ -109,11 +110,6 @@ public partial class Wallet : ObservableObject
       AppDomain.CurrentDomain.ProcessExit += (s, e) => { LiteDatabase.Dispose(); };
 
       StateStored = LiteDatabase.GetCollection<BsonDocument>("state");
-
-      if (StateStored.FindById(ID_UNIT) is BsonDocument unit)
-        UnitBToken.Chosen.Name = unit[NAME_FIELD_VALUE].AsString;
-
-      UnitBToken.Chosen.PropertyChanged += (_, _) => StateStored.Upsert(new BsonDocument { ["_id"] = ID_UNIT, [NAME_FIELD_VALUE] = UnitBToken.Chosen.Name });
     }
 
     WalletsStored = LiteDatabase.GetCollection<BsonDocument>("wallets", BsonAutoId.Int32);
@@ -177,6 +173,19 @@ public partial class Wallet : ObservableObject
     CustomTokens.Clear();
     WarningLink = Mint.WarningLink = Mining.WarningLink = null;
     ShowBalanceUnknown();
+    ClearFields();
+    UnitBToken.Chosen.IsBsat = value.IsBsat();
+  }
+
+  void ClearFields()
+  {
+    AddressPayee = null;
+    ValuePayment = FeePayment = ValueRequested = 0;
+    StatePaymentLast = null;
+    CustomTokens.ClearFields();
+    Mint.ClearFields();
+    Locker.ClearFields();
+    Mining.ClearFieldsWithdrawal();
   }
 
   internal WalletKeys FindWallet(string iDState)

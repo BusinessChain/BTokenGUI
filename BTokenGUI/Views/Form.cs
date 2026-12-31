@@ -10,7 +10,6 @@ public class Form : ContentControl
   public static readonly StyledProperty<string> TitleProperty = AvaloniaProperty.Register<Form, string>(nameof(Title));
   public static readonly StyledProperty<WalletKeys> WalletProperty = AvaloniaProperty.Register<Form, WalletKeys>(nameof(Wallet));
   public static readonly StyledProperty<Control> BarProperty = AvaloniaProperty.Register<Form, Control>(nameof(Bar));
-  public static readonly StyledProperty<bool> IsUnitShownProperty = AvaloniaProperty.Register<Form, bool>(nameof(IsUnitShown));
   public static readonly StyledProperty<ICommand> CommandCloseProperty = AvaloniaProperty.Register<Form, ICommand>(nameof(CommandClose));
 
   public string Title
@@ -29,12 +28,6 @@ public class Form : ContentControl
   {
     get { return GetValue(BarProperty); }
     set { SetValue(BarProperty, value); }
-  }
-
-  public bool IsUnitShown
-  {
-    get { return GetValue(IsUnitShownProperty); }
-    set { SetValue(IsUnitShownProperty, value); }
   }
 
   public ICommand CommandClose

@@ -25,6 +25,16 @@ public partial class WalletView : UserControl
       TopLevel.GetTopLevel((Visual)sender).FocusManager.Focus(null);
   }
 
+  void StoreColor(object sender, EventArgs e)
+  {
+    ((MainViewModel)DataContext).Wallet.Selected.StoreColor();
+  }
+
+  void StoreUnit(object sender, RoutedEventArgs e)
+  {
+    (DataContext as MainViewModel)?.Wallet.Selected?.StoreUnit(((ToggleSwitch)sender).IsChecked == true);
+  }
+
   void OpenBackup(object sender, RoutedEventArgs e)
   {
     ButtonSettings.Flyout.Hide();

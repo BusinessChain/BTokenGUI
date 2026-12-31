@@ -7,7 +7,7 @@
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding Locker}" x:DataType="models:Locker" IsVisible="{Binding IsFormLockerOpen}">
     <Border Background="#99000000" />
-    <views:Form Title="Atomic swaps" Wallet="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Wallet.Selected}" IsUnitShown="True" CommandClose="{Binding CloseFormLockerCommand}">
+    <views:Form Title="Atomic swaps" Wallet="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).Wallet.Selected}" CommandClose="{Binding CloseFormLockerCommand}">
       <ScrollViewer>
         <StackPanel Spacing="6">
           <views:LockerSellView />

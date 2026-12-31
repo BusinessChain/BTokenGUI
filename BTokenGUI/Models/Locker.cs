@@ -33,6 +33,17 @@ public partial class Locker : ObservableObject
     Wallet = wallet;
     BlockchainBitcoin.Locker = this;
     BlockchainBToken.Locker = this;
+    Wallet.Locker = this;
+  }
+
+  internal void ClearFields()
+  {
+    GoodSaleSelected = GoodSaleBToken;
+    AccountSale = null;
+    ValueSale = FeeSale = FeeAcceptance = null;
+    AmountSale = PriceSale = FeeReservation = null;
+    StateSaleLast = null;
+    StateAcceptanceLast = null;
   }
 
   internal void Update(JsonElement atomicSwapsJSON)
