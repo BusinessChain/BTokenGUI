@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 
@@ -8,6 +9,11 @@ public partial class WalletView : UserControl
   public WalletView()
   {
     InitializeComponent();
+  }
+
+  void LeaveChooser(object sender, EventArgs e)
+  {
+    TopLevel.GetTopLevel(this).FocusManager.Focus(null);
   }
 
   void StoreLabel(object sender, KeyEventArgs e)

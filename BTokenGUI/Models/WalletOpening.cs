@@ -253,7 +253,7 @@ public partial class Wallet
   {
     ErrorOpening = null;
 
-    string name = $"Wallet {(IsPasswordForgotten ? 1 : Wallets.Count + 1)}";
+    string name = $"{WalletKeys.PREFIX_NAME}{(IsPasswordForgotten ? 1 : Wallets.Count + 1)}";
     WalletKeys wallet = await Task.Run(() => WalletKeys.Create(WalletsStored, name, Words, keyPassword, IsRestoring));
 
     if (!IsPasswordForgotten && Wallets.FirstOrDefault(walletKnown => walletKnown.OwnsAddress(wallet.Addresses[0])) is WalletKeys walletKnown)

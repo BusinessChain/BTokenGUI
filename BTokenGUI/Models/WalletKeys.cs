@@ -20,6 +20,9 @@ public partial class WalletKeys : ObservableObject
   public partial string Name { get; private set; }
 
   [ObservableProperty]
+  public partial string NameShort { get; private set; }
+
+  [ObservableProperty]
   public partial List<AddressUsed> AddressesUsed { get; private set; } = [];
 
   [ObservableProperty]
@@ -39,6 +42,7 @@ public partial class WalletKeys : ObservableObject
   ILiteCollection<BsonDocument> WalletsStored;
   BsonDocument Stored;
 
+  internal const string PREFIX_NAME = "Wallet ";
   const string NAME_FIELD_NAME = "name";
   const string NAME_FIELD_NONCE = "nonce";
   const string NAME_FIELD_WORDS_ENCRYPTED = "wordsEncrypted";
@@ -58,7 +62,7 @@ public partial class WalletKeys : ObservableObject
     WalletsStored = walletsStored;
     Stored = stored;
     Label = stored[NAME_FIELD_LABEL].AsString;
-    Name = ChooseName(Label, stored[NAME_FIELD_NAME].AsString);
+    ShowName();
     IndexDerivationNext = stored[NAME_FIELD_INDEX_DERIVATION_NEXT].AsInt32;
 
     if (!stored.ContainsKey(NAME_FIELD_LABELS))
@@ -145,6 +149,14 @@ public partial class WalletKeys : ObservableObject
     return Stored["_id"].AsInt32;
   }
 
+  void ShowName()
+  {
+    string nameDefault = Stored[NAME_FIELD_NAME].AsString;
+
+    Name = ChooseName(Label, nameDefault);
+    NameShort = ChooseName(Label, nameDefault[PREFIX_NAME.Length..]);
+  }
+
   static string ChooseName(string label, string nameDefault)
   {
     return string.IsNullOrWhiteSpace(label) ? nameDefault : label.Trim();
@@ -165,7 +177,7 @@ public partial class WalletKeys : ObservableObject
 
   partial void OnLabelChanged(string value)
   {
-    Name = ChooseName(value, Stored[NAME_FIELD_NAME].AsString);
+    ShowName();
     TryStoreLabel(Stored, NAME_FIELD_LABEL, value);
   }
 

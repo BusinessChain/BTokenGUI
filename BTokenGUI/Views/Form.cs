@@ -9,6 +9,7 @@ public class Form : ContentControl
 {
   public static readonly StyledProperty<string> TitleProperty = AvaloniaProperty.Register<Form, string>(nameof(Title));
   public static readonly StyledProperty<WalletKeys> WalletProperty = AvaloniaProperty.Register<Form, WalletKeys>(nameof(Wallet));
+  public static readonly StyledProperty<Control> ChooserProperty = AvaloniaProperty.Register<Form, Control>(nameof(Chooser));
   public static readonly StyledProperty<bool> IsUnitShownProperty = AvaloniaProperty.Register<Form, bool>(nameof(IsUnitShown));
   public static readonly StyledProperty<ICommand> CommandCloseProperty = AvaloniaProperty.Register<Form, ICommand>(nameof(CommandClose));
 
@@ -22,6 +23,12 @@ public class Form : ContentControl
   {
     get { return GetValue(WalletProperty); }
     set { SetValue(WalletProperty, value); }
+  }
+
+  public Control Chooser
+  {
+    get { return GetValue(ChooserProperty); }
+    set { SetValue(ChooserProperty, value); }
   }
 
   public bool IsUnitShown

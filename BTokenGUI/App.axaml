@@ -154,7 +154,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Border Classes.colored="{Binding Wallet, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
+          <Border Classes.colored="{Binding Wallet, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" Classes.choosing="{Binding Chooser, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
             <Border Background="{Binding Wallet.Look.BrushForm, RelativeSource={RelativeSource TemplatedParent}}" CornerRadius="3">
               <Grid RowDefinitions="Auto,*">
                 <ThemeVariantScope Grid.Row="0" RequestedThemeVariant="{Binding Wallet.Look.VariantHeader, RelativeSource={RelativeSource TemplatedParent}}">
@@ -162,6 +162,7 @@
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                       <SelectableTextBlock Grid.Column="0" Text="{TemplateBinding Title}" FontWeight="Bold" VerticalAlignment="Center" />
                       <SelectableTextBlock Grid.Column="1" Margin="12,0" Text="{Binding Wallet.Name, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <ContentPresenter Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,12,0" Content="{TemplateBinding Chooser}" IsVisible="False" />
                       <ComboBox Grid.Column="2" Margin="0,0,12,0" ItemsSource="{x:Static models:UnitBToken.Names}" SelectedItem="{Binding Name, Source={x:Static models:UnitBToken.Chosen}}" IsVisible="{TemplateBinding IsUnitShown}" />
                       <Button Grid.Column="3" Classes="Close" Command="{TemplateBinding CommandClose}" VerticalAlignment="Center" />
                     </Grid>
@@ -178,6 +179,12 @@
       </Style>
       <Style Selector="^ /template/ Border.colored ContentPresenter#PART_ContentPresenter">
         <Setter Property="Margin" Value="16" />
+      </Style>
+      <Style Selector="^ /template/ Border.colored.choosing Border#Header SelectableTextBlock">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="^ /template/ Border.colored.choosing Border#Header ContentPresenter">
+        <Setter Property="IsVisible" Value="True" />
       </Style>
     </ControlTheme>
   </Application.Resources>

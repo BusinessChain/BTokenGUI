@@ -7,20 +7,30 @@
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding Wallet}" x:DataType="models:Wallet" IsVisible="{Binding IsFormWalletOpen}">
     <Border Background="#99000000" />
-    <views:Form Title="Wallet" Wallet="{Binding Selected}" IsUnitShown="True" CommandClose="{Binding CloseFormWalletCommand}" IsVisible="{Binding !IsFormOpeningOpen}">
+    <views:Form Title="Wallet" Wallet="{Binding Selected}" CommandClose="{Binding CloseFormWalletCommand}" IsVisible="{Binding !IsFormOpeningOpen}">
+      <views:Form.Chooser>
+        <ComboBox ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Padding="0,5,0,7" DropDownClosed="LeaveChooser">
+          <ComboBox.SelectionBoxItemTemplate>
+            <DataTemplate x:DataType="models:WalletKeys">
+              <TextBlock Text="{Binding NameShort, StringFormat='Wallet: {0}'}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.SelectionBoxItemTemplate>
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="models:WalletKeys">
+              <TextBlock Text="{Binding NameShort}" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </views:Form.Chooser>
       <ScrollViewer>
         <StackPanel Spacing="6">
-          <ListBox ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" IsVisible="{Binding Wallets.Count}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="models:WalletKeys">
-                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,10">
-            <Button Content="Create Wallet" Command="{Binding OpenFormCreationCommand}" />
-            <Button Content="Restore Wallet" Command="{Binding OpenFormRestorationCommand}" />
-          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,10">
+            <WrapPanel Grid.Column="0" ItemSpacing="6" LineSpacing="6">
+              <Button Content="Create Wallet" Command="{Binding OpenFormCreationCommand}" />
+              <Button Content="Restore Wallet" Command="{Binding OpenFormRestorationCommand}" />
+            </WrapPanel>
+            <ComboBox Grid.Column="1" ItemsSource="{x:Static models:UnitBToken.Names}" SelectedItem="{Binding Name, Source={x:Static models:UnitBToken.Chosen}}" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Top" />
+          </Grid>
           <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
             <ListBox ItemsSource="{Binding Selected.AddressesUsed}" SelectedItem="{Binding Selected.AddressSelected}">
               <ListBox.ItemTemplate>
