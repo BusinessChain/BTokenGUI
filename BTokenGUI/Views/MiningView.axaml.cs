@@ -288,7 +288,7 @@ public partial class MiningView : UserControl
 
     ring.Opacity = 0;
 
-    await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+    await WaitInWindow(this, Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded).GetTask());
 
     List<Point> routeStart = isArriving ? TraceRouteTrack(TrackReceptor) : TraceRouteRing(connection);
 
@@ -316,7 +316,9 @@ public partial class MiningView : UserControl
 
   async void ArrangeInbound(Control ring)
   {
-    Network.Peer connection = (Network.Peer)ring.DataContext;
+    if (ring.DataContext is not Network.Peer connection)
+      return;
+
     Task move = Task.CompletedTask;
 
     if (!connection.IsLeaving && TraceRouteRing(connection) is [.., Point pointPlace] routePlace && ring.Tag is List<Point> routeLast && pointPlace != routeLast[^1])
@@ -365,9 +367,12 @@ public partial class MiningView : UserControl
 
   static void GlowBase(Control ring)
   {
+    if (((ContentPresenter)ring).Child is not Control pictureRing)
+      return;
+
     Network.Peer connection = (Network.Peer)ring.DataContext;
 
-    ((ContentPresenter)ring).Child.Classes.Set("glowing", (connection.IndexSlotSegments >= 0 || connection.IndexSlotBlocks >= 0) && Point.Distance(FindPointRing(ring), ((List<Point>)ring.Tag)[^1]) < SPACING_TRACK);
+    pictureRing.Classes.Set("glowing", (connection.IndexSlotSegments >= 0 || connection.IndexSlotBlocks >= 0) && Point.Distance(FindPointRing(ring), ((List<Point>)ring.Tag)[^1]) < SPACING_TRACK);
   }
 
   void ShowQueueInbound()
@@ -664,7 +669,7 @@ public partial class MiningView : UserControl
           .Select(j => Jag(pointOrigin + (pointTarget - pointOrigin) * j / COUNT_KINKS_DISCHARGE, seed + 10 * i + j, j % COUNT_KINKS_DISCHARGE == 0 ? 0 : AMPLITUDE_DISCHARGE)), false));
     });
 
-    await Task.Delay(TimeSpan.FromSeconds(SecondsArc / 2));
+    await WaitInWindow(this, Task.Delay(TimeSpan.FromSeconds(SecondsArc / 2)));
 
     foreach (ContentPresenter target in targets)
       target.Child.Classes.Add("exploding");
@@ -813,9 +818,19 @@ public partial class MiningView : UserControl
   {
     TaskCompletionSource tick = new();
 
-    TopLevel.GetTopLevel(visual).RequestAnimationFrame(_ => tick.SetResult());
+    TopLevel.GetTopLevel(visual)?.RequestAnimationFrame(_ => tick.SetResult());
 
-    return tick.Task;
+    return WaitInWindow(visual, tick.Task);
+  }
+
+  static async Task WaitInWindow(Visual visual, Task task)
+  {
+    MiningView view = visual.FindAncestorOfType<MiningView>(includeSelf: true);
+
+    await task;
+
+    if (view != null && TopLevel.GetTopLevel(view) == null)
+      await new TaskCompletionSource().Task;
   }
 
   internal static double Noise(double seed)
@@ -927,13 +942,13 @@ public partial class MiningView : UserControl
 
     container.Opacity = 0;
 
-    await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded);
+    await WaitInWindow(this, Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Loaded).GetTask());
 
     if (good is Blockchain.Chip chip && blockchain.Tank is TankBToken)
     {
       int countChipsEarlier = ((MainViewModel)DataContext).Mining.Flights.TakeWhile(flight => flight != good).OfType<Blockchain.Chip>().Count(chipEarlier => chipEarlier.HashBlock == chip.HashBlock);
 
-      await Task.Delay(TimeSpan.FromSeconds(countChipsEarlier * SECONDS_STAGGER_RETURN));
+      await WaitInWindow(this, Task.Delay(TimeSpan.FromSeconds(countChipsEarlier * SECONDS_STAGGER_RETURN)));
     }
 
     if (good.Origin is Locker || good.Destination is Locker)
@@ -1022,7 +1037,7 @@ public partial class MiningView : UserControl
         Canvas.SetTop(container, pointChip.Y - OFFSET_CENTER_GEM);
         container.Opacity = 1;
 
-        await anchorSpending.Arrival.Task;
+        await WaitInWindow(this, anchorSpending.Arrival.Task);
 
         if (FindCenter(FindControl(anchorSpending), ItemsFlights) is Point pointAnchor)
           await AnimateRoute(container, [pointChip, pointAnchor], OFFSET_CENTER_GEM, SECONDS_HOP, new CubicEaseInOut());
@@ -1116,7 +1131,7 @@ public partial class MiningView : UserControl
 
       if (isOutflow)
       {
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_INFLOW));
+        await WaitInWindow(this, Task.Delay(TimeSpan.FromSeconds(SECONDS_INFLOW)));
 
         if (isForgingCovered)
           await AnimateCondensation(container, isDissolving: false, SECONDS_SWIRL);
@@ -1136,7 +1151,7 @@ public partial class MiningView : UserControl
 
       if (iPsParts != null)
       {
-        await Task.Delay(TimeSpan.FromSeconds(SECONDS_LAG_PULSE));
+        await WaitInWindow(this, Task.Delay(TimeSpan.FromSeconds(SECONDS_LAG_PULSE)));
         await PulsePeers(blockchain.Network, iPsParts, isOutward: false, brush: null);
       }
 
@@ -1156,7 +1171,7 @@ public partial class MiningView : UserControl
       {
         good.Arrival.TrySetResult();
 
-        await blockPrinted.Departure;
+        await WaitInWindow(this, blockPrinted.Departure);
       }
 
       if (FindCenter(controlPlace, ItemsFlights) is Point pointEnd)
@@ -1273,7 +1288,7 @@ public partial class MiningView : UserControl
     if (((AnchorerBitcoin)anchor.Chain.Tank).AnchorTXsUnconfirmed.Contains(anchor))
       anchor.Chain.SendCopy(anchor);
 
-    await Task.Delay(TimeSpan.FromSeconds(SecondsArc));
+    await WaitInWindow(this, Task.Delay(TimeSpan.FromSeconds(SecondsArc)));
 
     if (swirl?.TranslatePoint(swirl.CenterStart, ItemsFlights) is Point center)
       await Swirl(container, center, swirl, isBlendingIn: true, isBlendingOut: false, () => true);
@@ -1473,7 +1488,7 @@ public partial class MiningView : UserControl
       .Select(i => aimTop + new Vector(0, heights[0] + (heights[1] - heights[0]) * i / COUNT_STEPS_SWIVEL))
       .ToArray();
 
-    return Task.WhenAll(new Animatable[] { FindDescendant<Panel>(block, "cut"), FindDescendant<Panel>(block, "layer") }
+    return Task.WhenAll(new Visual[] { FindDescendant<Panel>(block, "cut"), FindDescendant<Panel>(block, "layer") }
       .Select(target => Animate(target, 0, seconds, new LinearEasing(), (TranslateTransform.YProperty, heights)))
       .Append(Animate(FindDescendant<Panel>(block, "uncut"), 0, seconds, new LinearEasing(), (TranslateTransform.YProperty, heights.Select(height => -height).ToArray())))
       .Append(AimLaser(printer, seconds, aims)));
@@ -1550,7 +1565,7 @@ public partial class MiningView : UserControl
     return visual.GetVisualDescendants().OfType<T>().First(element => element.Classes.Contains(nameClass));
   }
 
-  static Task AnimateRoute(Animatable target, List<Point> route, double offsetCenter, double seconds, Easing easing)
+  static Task AnimateRoute(Visual target, List<Point> route, double offsetCenter, double seconds, Easing easing)
   {
     return Animate(
       target,
@@ -1613,7 +1628,7 @@ public partial class MiningView : UserControl
     return points;
   }
 
-  internal static Task Animate(Animatable target, double secondsDelay, double seconds, Easing easing, params (AvaloniaProperty Property, double[] Values)[] tracks)
+  internal static Task Animate(Visual target, double secondsDelay, double seconds, Easing easing, params (AvaloniaProperty Property, double[] Values)[] tracks)
   {
     Animation animation = new()
     {
@@ -1635,7 +1650,7 @@ public partial class MiningView : UserControl
       animation.Children.Add(keyFrame);
     }
 
-    return animation.RunAsync(target);
+    return WaitInWindow(target, animation.RunAsync(target));
   }
 
   Control FindControl(object shown)

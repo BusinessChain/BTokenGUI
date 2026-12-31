@@ -53,4 +53,11 @@ public class MainActivity : AvaloniaMainActivity
 
     StartForegroundService(new Intent(this, typeof(NodeService)));
   }
+
+  protected override void OnDestroy()
+  {
+    base.OnDestroy();
+
+    Content = null;
+  }
 }

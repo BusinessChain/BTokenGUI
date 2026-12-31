@@ -49,13 +49,6 @@ public class NodeService : Service
     NotificationManager.FromContext(context).Notify(ID_NOTIFICATION, CreateNotification(context));
   }
 
-  public override void OnTaskRemoved(Intent rootIntent)
-  {
-    StopForeground(StopForegroundFlags.Remove);
-    StopSelf();
-    global::Android.OS.Process.KillProcess(global::Android.OS.Process.MyPid());
-  }
-
   async Task RunNode()
   {
     Directory.SetCurrentDirectory(FilesDir.AbsolutePath);

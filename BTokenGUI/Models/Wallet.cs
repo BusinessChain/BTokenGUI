@@ -76,9 +76,10 @@ public partial class Wallet : ObservableObject
   [ObservableProperty]
   public partial string WarningLink { get; set; }
 
+  static LiteDatabase LiteDatabase;
+  static ILiteCollection<BsonDocument> StateStored;
   ILiteCollection<BsonDocument> WalletsStored;
   ILiteCollection<BsonDocument> TXsStored;
-  ILiteCollection<BsonDocument> StateStored;
   string HashTipLast;
   Mining Mining;
   TankBToken Tank;
@@ -103,24 +104,28 @@ public partial class Wallet : ObservableObject
     Mining.Wallet = this;
     Tank = mining.TankBToken;
 
-    Directory.CreateDirectory(DirectoryWallet);
+    if (LiteDatabase == null)
+    {
+      Directory.CreateDirectory(DirectoryWallet);
 
-    LiteDatabase liteDatabase = new(Path.Combine(DirectoryWallet, "wallets.db"));
-    AppDomain.CurrentDomain.ProcessExit += (s, e) => { liteDatabase.Dispose(); };
+      LiteDatabase = new(Path.Combine(DirectoryWallet, "wallets.db"));
+      AppDomain.CurrentDomain.ProcessExit += (s, e) => { LiteDatabase.Dispose(); };
 
-    WalletsStored = liteDatabase.GetCollection<BsonDocument>("wallets", BsonAutoId.Int32);
-    TXsStored = liteDatabase.GetCollection<BsonDocument>("transactions");
-    StateStored = liteDatabase.GetCollection<BsonDocument>("state");
-    CustomTokens = new(this, liteDatabase);
-    Logos = new(liteDatabase);
+      StateStored = LiteDatabase.GetCollection<BsonDocument>("state");
+
+      if (StateStored.FindById(ID_UNIT) is BsonDocument unit)
+        UnitBToken.Chosen.Name = unit[NAME_FIELD_VALUE].AsString;
+
+      UnitBToken.Chosen.PropertyChanged += (_, _) => StateStored.Upsert(new BsonDocument { ["_id"] = ID_UNIT, [NAME_FIELD_VALUE] = UnitBToken.Chosen.Name });
+    }
+
+    WalletsStored = LiteDatabase.GetCollection<BsonDocument>("wallets", BsonAutoId.Int32);
+    TXsStored = LiteDatabase.GetCollection<BsonDocument>("transactions");
+    CustomTokens = new(this, LiteDatabase);
+    Logos = new(LiteDatabase);
 
     IsLocked = WalletsStored.Count() > 0;
     IsPasswordAsked = IsLocked;
-
-    if (StateStored.FindById(ID_UNIT) is BsonDocument unit)
-      UnitBToken.Chosen.Name = unit[NAME_FIELD_VALUE].AsString;
-
-    UnitBToken.Chosen.PropertyChanged += (_, _) => StateStored.Upsert(new BsonDocument { ["_id"] = ID_UNIT, [NAME_FIELD_VALUE] = UnitBToken.Chosen.Name });
 
     foreach (BsonDocument payment in TXsStored.Find(Query.GTE("nonce", 0)))
       Tank.HashesPayment.Add(payment["_id"].AsString);
@@ -583,7 +588,7 @@ public partial class Wallet : ObservableObject
         foreach (BsonDocument payment in TXsStored.Find(Query.And(
           Query.EQ("addressSource", addressSource),
           Query.EQ("heightAccountCreated", account.GetProperty("heightAccountCreated").GetInt32()),
-          Query.GTE("nonce", account.GetProperty("nonce").GetInt32()))))
+          Query.GTE("nonce", account.GetProperty("nonce").GetInt32()))).ToList())
           try
           {
             await SubmitPayment(payment["tXUnsigned"].AsString, payment["signature"].AsString).ConfigureAwait(false);

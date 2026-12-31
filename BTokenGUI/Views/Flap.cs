@@ -339,7 +339,7 @@ public partial class Flap : Decorator
       CoinShown = Mint.CoinStruck;
       Mint.PropertyChanged += (_, e) =>
       {
-        if (e.PropertyName == nameof(Mint.CoinStruck))
+        if (e.PropertyName == nameof(Mint.CoinStruck) && Mint != null)
           StrikeLast = StrikeCoin(Mint.CoinStruck, StrikeLast);
       };
     }
@@ -404,7 +404,7 @@ public partial class Flap : Decorator
   {
     DisplayLocker.Children.Clear();
 
-    if (Locker.AtomicSwapShown is AtomicSwap atomicSwap)
+    if (Locker?.AtomicSwapShown is AtomicSwap atomicSwap)
     {
       (string caption, string unit, IBrush brush) = atomicSwap.State switch
       {

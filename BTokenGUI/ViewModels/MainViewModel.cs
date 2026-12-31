@@ -27,6 +27,8 @@ public partial class MainViewModel : ObservableObject
 
   public bool IsMachineLaidOut { get; set; }
 
+  public bool IsEnded { get; set; }
+
   public Blockchain BlockchainBitcoin { get; }
 
   public Blockchain BlockchainBToken { get; }
@@ -62,7 +64,7 @@ public partial class MainViewModel : ObservableObject
 
   async Task PollNode()
   {
-    while (true)
+    while (!IsEnded)
     {
       await Task.Delay(MILLISECONDS_INTERVAL_POLL_NODE).ConfigureAwait(false);
 

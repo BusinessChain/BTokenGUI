@@ -21,15 +21,13 @@ public partial class App : Application
 
   public override void OnFrameworkInitializationCompleted()
   {
-    MainViewModel mainViewModel = new();
-
     if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
     {
-      desktop.MainWindow = new MainWindow { DataContext = mainViewModel };
+      desktop.MainWindow = new MainWindow { DataContext = new MainViewModel() };
     }
     else if (ApplicationLifetime is IActivityApplicationLifetime activity)
     {
-      activity.MainViewFactory = () => new MainViewMobile { DataContext = mainViewModel };
+      activity.MainViewFactory = () => new MainViewMobile { DataContext = new MainViewModel() };
     }
 
     base.OnFrameworkInitializationCompleted();
