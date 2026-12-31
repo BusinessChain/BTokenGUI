@@ -23,7 +23,7 @@ public static class Node
     return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
   }
 
-  internal static async Task<JsonElement> SendRequest(string method, object parameters)
+  public static async Task<JsonElement> SendRequest(string method, object parameters)
   {
     byte[] request = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
     {

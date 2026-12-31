@@ -44,8 +44,6 @@ public class MainActivity : AvaloniaMainActivity
       Process.KillProcess(Process.MyPid());
     };
 
-    Wallet.ReportPaymentWaiting = isPaymentWaiting => NodeService.ShowPaymentWaiting(this, isPaymentWaiting);
-
     base.OnCreate(savedInstanceState);
 
     if (OperatingSystem.IsAndroidVersionAtLeast(33) && CheckSelfPermission(Manifest.Permission.PostNotifications) != Permission.Granted)

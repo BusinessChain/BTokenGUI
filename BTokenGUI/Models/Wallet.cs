@@ -93,7 +93,6 @@ public partial class Wallet : ObservableObject
   const string PARAMETER_AMOUNT = "?amount=";
   public static Func<Task<string>> ScanCode { get; set; }
   public static Action RestartNode { get; set; }
-  public static Action<bool> ReportPaymentWaiting { get; set; }
   public static Func<bool> IsNodeEndingWithGUI { get; set; }
   public static readonly string DirectoryWallet = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "BToken Wallets");
 
@@ -159,7 +158,6 @@ public partial class Wallet : ObservableObject
   partial void OnIsPaymentWaitingChanged(bool value)
   {
     WarningClosing = null;
-    ReportPaymentWaiting?.Invoke(value);
   }
 
   partial void OnSelectedChanged(WalletKeys value)
