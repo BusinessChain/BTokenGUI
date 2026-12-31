@@ -19,8 +19,10 @@ public class NodeService : Service
   const string ID_CHANNEL = "node";
   const int SECONDS_INTERVAL_POLL_PAYMENT = 10;
   const string ACTION_STOP = "stop";
+  const string TAG_WAKE_LOCK = "BToken:node";
 
   static Task TaskNode;
+  static PowerManager.WakeLock WakeLock;
   static bool IsPaymentWaiting;
 
 
@@ -65,6 +67,9 @@ public class NodeService : Service
 
   async Task RunNode()
   {
+    WakeLock = PowerManager.FromContext(this).NewWakeLock(WakeLockFlags.Partial, TAG_WAKE_LOCK);
+    WakeLock.Acquire();
+
     Directory.SetCurrentDirectory(FilesDir.AbsolutePath);
 
     Node node = new(new CommunicationTCP());
