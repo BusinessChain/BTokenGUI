@@ -25,9 +25,6 @@ public partial class WalletKeys : ObservableObject
   [ObservableProperty]
   public partial AddressUsed AddressSelected { get; set; }
 
-  [ObservableProperty]
-  public partial bool IsUnfolded { get; set; }
-
   internal List<string> Addresses { get; }
 
   internal int IndexDerivationNext { get; private set; }
@@ -160,10 +157,11 @@ public partial class WalletKeys : ObservableObject
       .ThenBy(address => address.IsLabelled() ? address.Name : null, StringComparer.CurrentCultureIgnoreCase)
       .ThenBy(address => address.Index)];
 
+    if (AddressesUsed.Count == 0)
+      AddressSelected = addressesUsed[0];
+
     if (!addressesUsed.SequenceEqual(AddressesUsed))
       AddressesUsed = addressesUsed;
-
-    AddressSelected ??= AddressesUsed[0];
   }
 
   [RelayCommand]

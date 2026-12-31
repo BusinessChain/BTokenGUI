@@ -16,45 +16,38 @@
         </Grid>
         <ScrollViewer Grid.Row="1">
           <StackPanel Spacing="6">
-            <ListBox Classes="Unfolding" ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" IsVisible="{Binding Wallets.Count}">
+            <ListBox ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" IsVisible="{Binding Wallets.Count}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="models:WalletKeys">
-                  <StackPanel>
-                    <Border Classes="Row" PointerPressed="RememberSelected" PointerReleased="ToggleUnfolded">
-                      <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <Path Grid.Column="1" Classes="Unfold" Classes.folded="{Binding !IsUnfolded}" />
-                      </Grid>
-                    </Border>
-                    <StackPanel Classes="Unfolded" IsVisible="{Binding IsUnfolded}">
-                      <ListBox ItemsSource="{Binding AddressesUsed}" SelectedItem="{Binding AddressSelected}">
-                        <ListBox.ItemTemplate>
-                          <DataTemplate x:DataType="models:WalletKeys+AddressUsed">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                              <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                              <TextBlock Grid.Column="1" Text="{views:TextBToken Content={Binding Balance}}" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            </Grid>
-                          </DataTemplate>
-                        </ListBox.ItemTemplate>
-                      </ListBox>
-                      <Button Content="Add Address" Command="{Binding AddAddressCommand}" />
-                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
-                        <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding AddressSelected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding AddressSelected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
-                        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Label of address" VerticalAlignment="Center" />
-                        <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
-                        <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
-                      </Grid>
-                      <Button Content="Show Words" Command="{Binding $parent[ListBox].((models:Wallet)DataContext).OpenFormWordsCommand}" />
-                    </StackPanel>
-                  </StackPanel>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,10">
               <Button Content="Create Wallet" Command="{Binding OpenFormCreationCommand}" />
               <Button Content="Restore Wallet" Command="{Binding OpenFormRestorationCommand}" />
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <ListBox ItemsSource="{Binding Selected.AddressesUsed}" SelectedItem="{Binding Selected.AddressSelected}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:WalletKeys+AddressUsed">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{views:TextBToken Content={Binding Balance}}" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Button Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+                <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.AddressSelected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+                <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Selected.AddressSelected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+                <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Label of address" VerticalAlignment="Center" />
+                <TextBox Grid.Row="2" Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+                <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
+              </Grid>
+              <Button Content="Show Words" Command="{Binding OpenFormWordsCommand}" />
             </StackPanel>
             <Panel MinHeight="80" Margin="0,24">
               <Panel.IsVisible>

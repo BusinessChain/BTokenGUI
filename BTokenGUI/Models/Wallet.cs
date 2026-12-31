@@ -165,11 +165,7 @@ public partial class Wallet : ObservableObject
     if (value == Active)
       return;
 
-    if (Active != null)
-      Active.IsUnfolded = false;
-
     Active = value;
-    Active.IsUnfolded = true;
     Mining.AnchorerBitcoin.Address = value.Addresses[0];
     StateStored.Upsert(new BsonDocument { ["_id"] = ID_WALLET_ACTIVE, [NAME_FIELD_VALUE] = value.GetID() });
 

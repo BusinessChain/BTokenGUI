@@ -200,9 +200,6 @@
     <Style Selector="ListBox.Unfolding > ListBoxItem:selected Path.Unfold">
       <Setter Property="RenderTransform" Value="rotate(180deg)" />
     </Style>
-    <Style Selector="ListBox.Unfolding > ListBoxItem:selected Path.Unfold.folded">
-      <Setter Property="RenderTransform" Value="none" />
-    </Style>
     <Style Selector="ListBox.Unfolding > ListBoxItem StackPanel.Unfolded">
       <Setter Property="Spacing" Value="6" />
       <Setter Property="Margin" Value="12,6,12,12" />
