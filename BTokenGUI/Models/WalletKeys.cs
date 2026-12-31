@@ -1,9 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using BTokenSigner;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -35,6 +39,12 @@ public partial class WalletKeys : ObservableObject
   [ObservableProperty]
   public partial Look Look { get; private set; }
 
+  [ObservableProperty]
+  public partial Bitmap Image { get; private set; }
+
+  [ObservableProperty]
+  public partial string ErrorImage { get; set; }
+
   internal List<string> Addresses { get; }
 
   internal int IndexDerivationNext { get; private set; }
@@ -45,6 +55,7 @@ public partial class WalletKeys : ObservableObject
   byte[] ChainCode;
   Dictionary<string, int> IndexesAddress;
   ILiteCollection<BsonDocument> WalletsStored;
+  ILiteCollection<BsonDocument> ImagesStored;
   BsonDocument Stored;
 
   internal const string PREFIX_NAME = "Wallet ";
@@ -59,14 +70,16 @@ public partial class WalletKeys : ObservableObject
   const string NAME_FIELD_COLOR = "color";
   const string NAME_FIELD_IS_BSAT = "isBsat";
   const string NAME_FIELD_IS_SEARCH_PENDING = "isSearchPending";
+  const string NAME_FIELD_FILE = "file";
   const int COUNT_ADDRESSES = 2048;
   const int LENGTH_NONCE = 12;
   const int LENGTH_TAG = 16;
 
 
-  internal WalletKeys(ILiteCollection<BsonDocument> walletsStored, BsonDocument stored)
+  internal WalletKeys(ILiteCollection<BsonDocument> walletsStored, ILiteCollection<BsonDocument> imagesStored, BsonDocument stored)
   {
     WalletsStored = walletsStored;
+    ImagesStored = imagesStored;
     Stored = stored;
     Label = stored[NAME_FIELD_LABEL].AsString;
     ShowName();
@@ -80,7 +93,7 @@ public partial class WalletKeys : ObservableObject
     IndexesAddress = Addresses.Index().ToDictionary(address => address.Item, address => address.Index);
   }
 
-  internal static WalletKeys Create(ILiteCollection<BsonDocument> walletsStored, string name, string words, byte[] keyPassword, bool isRestored)
+  internal static WalletKeys Create(ILiteCollection<BsonDocument> walletsStored, ILiteCollection<BsonDocument> imagesStored, string name, string words, byte[] keyPassword, bool isRestored)
   {
     byte[] nonce = RandomNumberGenerator.GetBytes(LENGTH_NONCE);
     byte[] wordsEncrypted = new byte[words.Length];
@@ -105,7 +118,7 @@ public partial class WalletKeys : ObservableObject
     if (isRestored)
       stored[NAME_FIELD_IS_SEARCH_PENDING] = true;
 
-    return new(walletsStored, stored) { KeyPrivate = keyPrivate, ChainCode = chainCode };
+    return new(walletsStored, imagesStored, stored) { KeyPrivate = keyPrivate, ChainCode = chainCode };
   }
 
   static string DeriveAddress(byte[] chainCode, string keyPrivate, int index)
@@ -204,6 +217,48 @@ public partial class WalletKeys : ObservableObject
   internal void StoreColor()
   {
     TryStore(Stored, NAME_FIELD_COLOR, Color == Look.ChooseColor(Addresses[0]) ? BsonValue.Null : Color.ToString());
+  }
+
+  internal async Task LoadImage()
+  {
+    Image = await Task.Run(() => ImagesStored.FindById(GetID()) is BsonDocument image ? new Bitmap(new MemoryStream(image[NAME_FIELD_FILE].AsBinary)) : null);
+  }
+
+  [RelayCommand]
+  async Task ChooseImage(IStorageProvider storageProvider)
+  {
+    ErrorImage = null;
+
+    try
+    {
+      IReadOnlyList<IStorageFile> files = await storageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+      {
+        Title = "Choose the background image",
+        AllowMultiple = false,
+        FileTypeFilter = [new("PNG or JPEG image") { Patterns = ["*.png", "*.jpg", "*.jpeg"], MimeTypes = ["image/png", "image/jpeg"] }]
+      });
+
+      if (files.Count == 0)
+        return;
+
+      await using Stream stream = await files[0].OpenReadAsync();
+      byte[] file = await Task.Run(() => Images.Reduce(stream));
+
+      ImagesStored.Upsert(new BsonDocument { ["_id"] = GetID(), [NAME_FIELD_FILE] = file });
+      await LoadImage();
+    }
+    catch (Exception exception)
+    {
+      ErrorImage = exception is InvalidOperationException ? exception.Message : Images.REASON_UNREADABLE;
+    }
+  }
+
+  [RelayCommand]
+  void RemoveImage()
+  {
+    ImagesStored.Delete(GetID());
+    Image = null;
+    ErrorImage = null;
   }
 
   partial void OnAddressSelectedChanged(AddressUsed oldValue, AddressUsed newValue)

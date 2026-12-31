@@ -74,7 +74,10 @@ public partial class Wallet
   internal void LoadWallets()
   {
     foreach (BsonDocument stored in WalletsStored.FindAll())
-      Wallets.Add(new WalletKeys(WalletsStored, stored));
+      Wallets.Add(new WalletKeys(WalletsStored, ImagesStored, stored));
+
+    foreach (WalletKeys wallet in Wallets)
+      _ = wallet.LoadImage();
 
     Selected = FindWallet(ID_WALLET_ACTIVE) ?? Wallets.LastOrDefault();
   }
@@ -255,7 +258,7 @@ public partial class Wallet
     ErrorOpening = null;
 
     string name = $"{WalletKeys.PREFIX_NAME}{(IsPasswordForgotten ? 1 : Wallets.Count + 1)}";
-    WalletKeys wallet = await Task.Run(() => WalletKeys.Create(WalletsStored, name, Words, keyPassword, IsRestoring));
+    WalletKeys wallet = await Task.Run(() => WalletKeys.Create(WalletsStored, ImagesStored, name, Words, keyPassword, IsRestoring));
 
     if (!IsPasswordForgotten && Wallets.FirstOrDefault(walletKnown => walletKnown.OwnsAddress(wallet.Addresses[0])) is WalletKeys walletKnown)
     {
@@ -286,6 +289,7 @@ public partial class Wallet
     if (salt != null)
     {
       WalletsStored.DeleteAll();
+      ImagesStored.DeleteAll();
       Wallets.Clear();
       StateStored.Delete(ID_WALLET_MINING);
       StateStored.Upsert(new BsonDocument { ["_id"] = ID_SALT, [NAME_FIELD_VALUE] = salt });

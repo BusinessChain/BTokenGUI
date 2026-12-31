@@ -24,115 +24,120 @@
           <Button Content="Restore Wallet" Command="{Binding OpenFormRestorationCommand}" />
         </WrapPanel>
       </views:Form.Bar>
-      <Border Background="{Binding Selected.Look.BrushForm}" CornerRadius="0,0,3,3" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <Grid RowDefinitions="Auto,*">
-          <ThemeVariantScope Grid.Row="0" RequestedThemeVariant="{Binding Selected.Look.VariantHeader}">
-            <Border Background="{Binding Selected.Look.BrushHeader}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" Padding="16,10">
-              <Panel>
-                <ComboBox HorizontalAlignment="Center" Margin="44,0" ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" Background="{DynamicResource ButtonBackground}" BorderThickness="0" Padding="12,5,0,7" DropDownClosed="LeaveChooser">
-                  <ComboBox.SelectionBoxItemTemplate>
-                    <DataTemplate x:DataType="models:WalletKeys">
-                      <TextBlock Text="{Binding NameShort, StringFormat='Wallet: {0}'}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                    </DataTemplate>
-                  </ComboBox.SelectionBoxItemTemplate>
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate x:DataType="models:WalletKeys">
-                      <TextBlock Text="{Binding NameShort}" TextTrimming="CharacterEllipsis" />
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-                <Button x:Name="ButtonSettings" HorizontalAlignment="Right" VerticalAlignment="Center">
-                  <Panel>
-                    <TextBlock Text="&#x2715;" Opacity="0" />
-                    <Path Data="M0,0 L0,0 M0,5 L0,5 M0,10 L0,10" Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}" StrokeThickness="3" StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                  </Panel>
-                  <Button.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Transient" FlyoutPresenterClasses="Settings" Closed="StoreColor">
-                      <ThemeVariantScope RequestedThemeVariant="Dark">
-                        <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" Margin="0" Padding="12">
-                          <StackPanel Spacing="12">
-                            <Grid ColumnDefinitions="170,Auto" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="12">
-                              <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
-                              <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
-                              <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
-                                <ColorSpectrum x:Name="Spectrum" Height="170" Components="HueSaturation" Color="{Binding Selected.Color, Mode=TwoWay}" />
-                                <ColorSlider ColorModel="Hsva" ColorComponent="Component3" HsvColor="{Binding #Spectrum.HsvColor, Mode=TwoWay}" />
-                              </StackPanel>
-                              <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Color of wallet" VerticalAlignment="Center" />
-                            </Grid>
-                            <Button Content="Backup Wallet" Click="OpenBackup" />
-                          </StackPanel>
-                        </Border>
-                      </ThemeVariantScope>
-                    </Flyout>
-                  </Button.Flyout>
-                </Button>
-              </Panel>
-            </Border>
-          </ThemeVariantScope>
-          <ScrollViewer Grid.Row="1" Margin="16">
-            <StackPanel Spacing="6">
-              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-                <Button Grid.Column="0" Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
-                <TextBlock Grid.Column="1" Text="BTK" VerticalAlignment="Center" />
-                <ToggleSwitch Grid.Column="2" MinWidth="0" OnContent="bsat" OffContent="bsat" IsChecked="{Binding IsBsat, Source={x:Static models:UnitBToken.Chosen}}" IsCheckedChanged="StoreUnit" />
-              </Grid>
-              <ListBox ItemsSource="{Binding Selected.AddressesUsed}" SelectedItem="{Binding Selected.AddressSelected}">
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="models:WalletKeys+AddressUsed">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                      <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Text="{views:TextBToken Content={Binding Balance}}" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    </Grid>
+      <Grid RowDefinitions="Auto,*" IsVisible="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <ThemeVariantScope Grid.Row="0" RequestedThemeVariant="{Binding Selected.Look.VariantHeader}">
+          <Border Background="{Binding Selected.Look.BrushHeader}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" Padding="16,10">
+            <Panel>
+              <ComboBox HorizontalAlignment="Center" Margin="44,0" ItemsSource="{Binding Wallets}" SelectedItem="{Binding Selected}" Background="{DynamicResource ButtonBackground}" BorderThickness="0" Padding="12,5,0,7" DropDownClosed="LeaveChooser">
+                <ComboBox.SelectionBoxItemTemplate>
+                  <DataTemplate x:DataType="models:WalletKeys">
+                    <TextBlock Text="{Binding NameShort, StringFormat='Wallet: {0}'}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                   </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
-                <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.AddressSelected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
-                <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Selected.AddressSelected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
-                <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Label of address" VerticalAlignment="Center" />
+                </ComboBox.SelectionBoxItemTemplate>
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:WalletKeys">
+                    <TextBlock Text="{Binding NameShort}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button x:Name="ButtonSettings" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Panel>
+                  <TextBlock Text="&#x2715;" Opacity="0" />
+                  <Path Data="M0,0 L0,0 M0,5 L0,5 M0,10 L0,10" Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}" StrokeThickness="3" StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Panel>
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Transient" FlyoutPresenterClasses="Settings" Closed="LeaveSettings">
+                    <ThemeVariantScope RequestedThemeVariant="Dark">
+                      <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" TextElement.Foreground="{DynamicResource SystemControlForegroundBaseHighBrush}" Margin="0" Padding="12">
+                        <StackPanel Spacing="12">
+                          <Grid ColumnDefinitions="150,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="12" ColumnSpacing="12">
+                            <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding Selected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+                            <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Label of wallet" VerticalAlignment="Center" />
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
+                              <ColorSpectrum x:Name="Spectrum" Height="150" Components="HueSaturation" Color="{Binding Selected.Color, Mode=TwoWay}" />
+                              <ColorSlider ColorModel="Hsva" ColorComponent="Component3" HsvColor="{Binding #Spectrum.HsvColor, Mode=TwoWay}" />
+                            </StackPanel>
+                            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Color of wallet" VerticalAlignment="Center" />
+                            <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding !Selected.ChooseImageCommand.IsRunning}">
+                              <Button Content="Choose" Click="ChooseImage" />
+                              <Button Content="Remove" Command="{Binding Selected.RemoveImageCommand}" IsVisible="{Binding Selected.Image, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                            <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="Background image" VerticalAlignment="Center" />
+                          </Grid>
+                          <SelectableTextBlock Text="{Binding Selected.ErrorImage}" IsVisible="{Binding Selected.ErrorImage, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="270" HorizontalAlignment="Left" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
+                          <Button Content="Backup Wallet" Click="OpenBackup" />
+                        </StackPanel>
+                      </Border>
+                    </ThemeVariantScope>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+            </Panel>
+          </Border>
+        </ThemeVariantScope>
+        <ContentControl Grid.Row="1" Content="{Binding Selected}" ContentTemplate="{StaticResource TemplateLook}" />
+        <ScrollViewer Grid.Row="1" Margin="16" Classes.pictured="{Binding Selected.Image, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+              <Button Grid.Column="0" Content="Add Address" Command="{Binding Selected.AddAddressCommand}" />
+              <SelectableTextBlock Grid.Column="1" Text="BTK" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="2" MinWidth="0" OnContent="bsat" OffContent="bsat" IsChecked="{Binding IsBsat, Source={x:Static models:UnitBToken.Chosen}}" IsCheckedChanged="StoreUnit" />
+            </Grid>
+            <ListBox ItemsSource="{Binding Selected.AddressesUsed}" SelectedItem="{Binding Selected.AddressSelected}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:WalletKeys+AddressUsed">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{views:TextBToken Content={Binding Balance}}" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="12">
+              <SelectableTextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Selected.AddressSelected.Address}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="Address" VerticalAlignment="Center" />
+              <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Selected.AddressSelected.Label, UpdateSourceTrigger=LostFocus}" KeyDown="StoreLabel" />
+              <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="Label of address" VerticalAlignment="Center" />
+            </Grid>
+            <Panel MinHeight="80" Margin="0,24" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNull}}">
+              <views:RingLoading Width="80" Height="80" IsVisible="{Binding ReasonForNotLoading, Converter={x:Static ObjectConverters.IsNull}}" />
+              <SelectableTextBlock Text="{Binding ReasonForNotLoading}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Panel>
+            <StackPanel Spacing="6" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <SelectableTextBlock Text="{views:TextBToken Content={Binding Balance}, StringFormat='Confirmed balance: {0}'}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{views:TextBToken Content={Binding ValueIncomingPending}, StringFormat='Unconfirmed incoming: {0}'}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{views:TextBToken Content={Binding RentCharged}, StringFormat='Rent charged: {0}'}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="Pay" FontWeight="Bold" Margin="0,10,0,4" />
+              <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                <SelectableTextBlock Grid.Row="0" Grid.Column="1" Margin="12,0,0,0" Text="Address" VerticalAlignment="Center" />
+                <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding AddressPayee}" />
+                <Button Grid.Row="0" Grid.Column="2" Margin="12,0,0,0" Content="Scan" Command="{Binding ScanCommand}" IsVisible="{OnPlatform False, Android=True}" />
+                <SelectableTextBlock Grid.Row="1" Grid.Column="1" Margin="12,0,0,0" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Value in {0}'}" VerticalAlignment="Center" />
+                <views:FieldBToken Grid.Row="1" Grid.Column="0" Amount="{Binding ValuePayment}" />
+                <SelectableTextBlock Grid.Row="2" Grid.Column="1" Margin="12,0,0,0" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
+                <views:FieldBToken Grid.Row="2" Grid.Column="0" Amount="{Binding FeePayment}" />
               </Grid>
-              <Panel MinHeight="80" Margin="0,24" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNull}}">
-                <views:RingLoading Width="80" Height="80" IsVisible="{Binding ReasonForNotLoading, Converter={x:Static ObjectConverters.IsNull}}" />
-                <SelectableTextBlock Text="{Binding ReasonForNotLoading}" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
-              </Panel>
-              <StackPanel Spacing="6" IsVisible="{Binding Balance, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <SelectableTextBlock Text="{views:TextBToken Content={Binding Balance}, StringFormat='Confirmed balance: {0}'}" TextWrapping="Wrap" />
-                <SelectableTextBlock Text="{views:TextBToken Content={Binding ValueIncomingPending}, StringFormat='Unconfirmed incoming: {0}'}" TextWrapping="Wrap" />
-                <SelectableTextBlock Text="{views:TextBToken Content={Binding RentCharged}, StringFormat='Rent charged: {0}'}" TextWrapping="Wrap" />
-                <SelectableTextBlock Text="Pay" FontWeight="Bold" Margin="0,10,0,4" />
-                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
-                  <SelectableTextBlock Grid.Row="0" Grid.Column="1" Margin="12,0,0,0" Text="Address" VerticalAlignment="Center" />
-                  <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding AddressPayee}" />
-                  <Button Grid.Row="0" Grid.Column="2" Margin="12,0,0,0" Content="Scan" Command="{Binding ScanCommand}" IsVisible="{OnPlatform False, Android=True}" />
-                  <SelectableTextBlock Grid.Row="1" Grid.Column="1" Margin="12,0,0,0" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Value in {0}'}" VerticalAlignment="Center" />
-                  <views:FieldBToken Grid.Row="1" Grid.Column="0" Amount="{Binding ValuePayment}" />
-                  <SelectableTextBlock Grid.Row="2" Grid.Column="1" Margin="12,0,0,0" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Fee in {0}'}" VerticalAlignment="Center" />
-                  <views:FieldBToken Grid.Row="2" Grid.Column="0" Amount="{Binding FeePayment}" />
-                </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Button Content="Send" Command="{Binding SendPaymentCommand}" />
-                </StackPanel>
-                <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
-                <SelectableTextBlock Text="{views:TextBToken Content={Binding StatePaymentLast}}" TextWrapping="Wrap" />
-                <SelectableTextBlock Text="Receive" FontWeight="Bold" Margin="0,10,0,4" />
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-                  <views:FieldBToken Grid.Column="0" Amount="{Binding ValueRequested}" />
-                  <SelectableTextBlock Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Value in {0}'}" VerticalAlignment="Center" />
-                  <Button Grid.Column="2" Content="Receive" Command="{Binding ReceiveCommand}" />
-                </Grid>
-                <StackPanel Spacing="6" IsVisible="{Binding Selected.AddressSelected.PaymentRequest, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
-                  <views:QRCode Text="{Binding Selected.AddressSelected.PaymentRequest}" Width="200" Height="200" HorizontalAlignment="Left" />
-                  <SelectableTextBlock Text="{Binding Selected.AddressSelected.PaymentRequest}" TextWrapping="Wrap" />
-                </StackPanel>
-                <SelectableTextBlock Text="{Binding Selected.AddressSelected.StateReceiveLast}" TextWrapping="Wrap" />
-                <views:CustomTokensView DataContext="{Binding CustomTokens}" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Content="Send" Command="{Binding SendPaymentCommand}" />
               </StackPanel>
+              <SelectableTextBlock Text="{Binding WarningLink}" IsVisible="{Binding WarningLink, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{StaticResource BrushWarning}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{views:TextBToken Content={Binding StatePaymentLast}}" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="Receive" FontWeight="Bold" Margin="0,10,0,4" />
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <views:FieldBToken Grid.Column="0" Amount="{Binding ValueRequested}" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='Value in {0}'}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="Receive" Command="{Binding ReceiveCommand}" />
+              </Grid>
+              <StackPanel Spacing="6" IsVisible="{Binding Selected.AddressSelected.PaymentRequest, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}">
+                <views:QRCode Text="{Binding Selected.AddressSelected.PaymentRequest}" Width="200" Height="200" HorizontalAlignment="Left" />
+                <SelectableTextBlock Text="{Binding Selected.AddressSelected.PaymentRequest}" TextWrapping="Wrap" />
+              </StackPanel>
+              <SelectableTextBlock Text="{Binding Selected.AddressSelected.StateReceiveLast}" TextWrapping="Wrap" />
+              <views:CustomTokensView DataContext="{Binding CustomTokens}" />
             </StackPanel>
-          </ScrollViewer>
-        </Grid>
-      </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
     </views:Form>
   </Grid>
 </UserControl>

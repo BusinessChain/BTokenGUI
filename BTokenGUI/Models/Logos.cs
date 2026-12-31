@@ -48,6 +48,9 @@ public class Logos
       using Stream stream = entry.Open();
       stream.ReadExactly(file);
 
+      if (!Images.IsPNGOrJPEG(file))
+        return null;
+
       SKImageInfo bounds = SKBitmap.DecodeBounds(file);
 
       return bounds.Width > COUNT_PIXELS_SIDE_MAX || bounds.Height > COUNT_PIXELS_SIDE_MAX ? null : new(file);

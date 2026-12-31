@@ -78,6 +78,7 @@ public partial class Wallet : ObservableObject
   static LiteDatabase LiteDatabase;
   static ILiteCollection<BsonDocument> StateStored;
   ILiteCollection<BsonDocument> WalletsStored;
+  ILiteCollection<BsonDocument> ImagesStored;
   ILiteCollection<BsonDocument> TXsStored;
   string HashTipLast;
   Mining Mining;
@@ -113,6 +114,7 @@ public partial class Wallet : ObservableObject
     }
 
     WalletsStored = LiteDatabase.GetCollection<BsonDocument>("wallets", BsonAutoId.Int32);
+    ImagesStored = LiteDatabase.GetCollection<BsonDocument>("images");
     TXsStored = LiteDatabase.GetCollection<BsonDocument>("transactions");
     CustomTokens = new(this, LiteDatabase);
     Logos = new(LiteDatabase);

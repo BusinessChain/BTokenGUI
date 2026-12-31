@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using BTokenGUI.Models;
 using BTokenGUI.ViewModels;
 
 namespace BTokenGUI.Views;
@@ -25,9 +26,22 @@ public partial class WalletView : UserControl
       TopLevel.GetTopLevel((Visual)sender).FocusManager.Focus(null);
   }
 
-  void StoreColor(object sender, EventArgs e)
+  void LeaveSettings(object sender, EventArgs e)
   {
-    ((MainViewModel)DataContext).Wallet.Selected.StoreColor();
+    WalletKeys wallet = ((MainViewModel)DataContext).Wallet.Selected;
+
+    wallet.StoreColor();
+    wallet.ErrorImage = null;
+  }
+
+  async void ChooseImage(object sender, RoutedEventArgs e)
+  {
+    WalletKeys wallet = ((MainViewModel)DataContext).Wallet.Selected;
+
+    await wallet.ChooseImageCommand.ExecuteAsync(TopLevel.GetTopLevel(this).StorageProvider);
+
+    if (wallet.ErrorImage != null && wallet == ((MainViewModel)DataContext).Wallet.Selected && ButtonSettings.IsEffectivelyVisible)
+      ButtonSettings.Flyout.ShowAt(ButtonSettings);
   }
 
   void StoreUnit(object sender, RoutedEventArgs e)
