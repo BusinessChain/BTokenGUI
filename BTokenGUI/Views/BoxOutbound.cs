@@ -17,7 +17,7 @@ public class BoxOutbound : TemplatedControl
 {
   public static readonly StyledProperty<Network> NetworkProperty = AvaloniaProperty.Register<BoxOutbound, Network>(nameof(Network));
   public static readonly StyledProperty<Canvas> ShadowProperty = AvaloniaProperty.Register<BoxOutbound, Canvas>(nameof(Shadow));
-  public static readonly StyledProperty<ControlTheme> ThemeBeamProperty = AvaloniaProperty.Register<BoxOutbound, ControlTheme>(nameof(ThemeBeam));
+  public static readonly StyledProperty<ControlTheme> ThemeLogoProperty = AvaloniaProperty.Register<BoxOutbound, ControlTheme>(nameof(ThemeLogo));
 
   internal const double SECONDS_CHARGE = 0.15;
   const double SECONDS_DISCHARGE = 0.12;
@@ -42,10 +42,10 @@ public class BoxOutbound : TemplatedControl
     set { SetValue(ShadowProperty, value); }
   }
 
-  public ControlTheme ThemeBeam
+  public ControlTheme ThemeLogo
   {
-    get { return GetValue(ThemeBeamProperty); }
-    set { SetValue(ThemeBeamProperty, value); }
+    get { return GetValue(ThemeLogoProperty); }
+    set { SetValue(ThemeLogoProperty, value); }
   }
 
   protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -70,7 +70,7 @@ public class BoxOutbound : TemplatedControl
     Canvas.SetLeft(shadows, Canvas.GetLeft(this));
     Canvas.SetTop(shadows, Canvas.GetTop(this));
     Shadow.Children.Add(shadows);
-    MiningView.MountNozzles(CanvasNozzles, shadows, CanvasPipes, ThemeBeam);
+    MiningView.MountNozzles(CanvasNozzles, shadows, CanvasPipes);
 
     foreach ((Nozzle nozzle, Canvas pipe) in CanvasNozzles.Children.Cast<Nozzle>().Zip(CanvasPipes.Children.Cast<Canvas>()))
     {

@@ -26,11 +26,10 @@ public class Honeycomb : Control
     EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
     GradientStops = { new GradientStop(Color.Parse("#04060A"), 0), new GradientStop(Color.Parse("#1E232B"), 1) }
   };
-  static readonly IBrush BrushCellLit = new SolidColorBrush(Color.Parse("#8AD6FF"));
-  static readonly IPen PenCellLit = new Pen(new SolidColorBrush(Color.Parse("#2A8BE6")), 0.2);
+  static readonly IBrush BrushCellLit = new SolidColorBrush(Colors.White, 0.7);
   static readonly IBrush BrushHalo = new RadialGradientBrush
   {
-    GradientStops = { new GradientStop(Color.Parse("#993AA6FF"), 0), new GradientStop(Color.Parse("#003AA6FF"), 1) }
+    GradientStops = { new GradientStop(Color.Parse("#99FFFFFF"), 0), new GradientStop(Color.Parse("#00FFFFFF"), 1) }
   };
 
 
@@ -105,9 +104,6 @@ public class Honeycomb : Control
 
     for (int i = 0; i < Network.COUNT_CELLS; i++)
       using (context.PushTransform(Matrix.CreateTranslation(GetCenterCell(i))))
-        if (indicesLit.Contains(i))
-          context.DrawGeometry(BrushCellLit, PenCellLit, GeometryCell);
-        else
-          context.DrawGeometry(BrushCellDark, null, GeometryCell);
+        context.DrawGeometry(indicesLit.Contains(i) ? BrushCellLit : BrushCellDark, null, GeometryCell);
   }
 }

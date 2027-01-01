@@ -173,7 +173,7 @@ public partial class MiningView : UserControl
 
     ItemsFlights.ContainerPrepared += StartFlight;
     ItemsRingsInbound.ContainerPrepared += ReleaseRing;
-    MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound, (ControlTheme)Resources["ThemeBeam"]);
+    MountNozzles(CanvasNozzlesInbound, CanvasNozzlesInboundShadow, CanvasPipesInbound);
     BoxOutboundBToken.LayoutUpdated += (_, _) => AimNozzles();
     PanelMachine.LayoutUpdated += ReportMachineLaidOut;
   }
@@ -187,19 +187,18 @@ public partial class MiningView : UserControl
     PanelMachine.LayoutUpdated -= ReportMachineLaidOut;
   }
 
-  internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes, ControlTheme themeBeam)
+  internal static void MountNozzles(Canvas nozzles, Canvas shadows, Canvas pipes)
   {
     StyledProperty<double>[] propertiesAim = [Nozzle.AimXProperty, Nozzle.AimYProperty, Nozzle.AimZProperty];
 
     foreach (Nozzle nozzle in nozzles.Children)
     {
       Nozzle shadow = new() { IsShadow = true, IsBlock = nozzle.IsBlock, Turn = nozzle.Turn, Effect = new BlurEffect { Radius = 8 } };
-      TemplatedControl beam = new() { Theme = themeBeam, Classes = { "beam" } };
+      TemplatedControl beam = new() { Theme = (ControlTheme)nozzles.FindResource("ThemeBeam"), Classes = { "beam" } };
       Canvas pipe = new() { RenderTransformOrigin = RelativePoint.TopLeft, RenderTransform = new RotateTransform(), Children = { beam } };
 
       nozzle.Aim(null);
       nozzle.Transitions = (Transitions)nozzles.FindResource("TransitionsAim");
-      nozzle.Bind(Nozzle.BrushLitProperty, beam.GetObservable(TemplatedControl.BackgroundProperty));
 
       foreach (StyledProperty<double> property in propertiesAim)
         shadow.Bind(property, nozzle.GetObservable(property));
@@ -491,17 +490,19 @@ public partial class MiningView : UserControl
     BoxOutbound box = network == BoxOutboundBitcoin.Network ? BoxOutboundBitcoin : BoxOutboundBToken;
     List<Task> pulses = [];
 
+    brush ??= Brushes.White;
+
     if (isOutward)
     {
       List<(Nozzle Nozzle, Canvas Pipe, Canvas GlowBase)> nozzlesCharged = iPsPeers.Distinct().Select(box.FindNozzle).OfType<(Nozzle, Canvas, Canvas)>().ToList();
 
-      await Task.WhenAll(nozzlesCharged.Select(nozzleCharged => box.Charge(nozzleCharged.GlowBase, brush ?? nozzleCharged.Nozzle.BrushLit, secondsCharge)));
+      await Task.WhenAll(nozzlesCharged.Select(nozzleCharged => box.Charge(nozzleCharged.GlowBase, brush, secondsCharge)));
 
       pulses.AddRange(nozzlesCharged.Select(nozzleCharged => box.Discharge(nozzleCharged.Nozzle, nozzleCharged.GlowBase)));
     }
 
     for (int i = 0; i < iPsPeers.Count; i++)
-      if (box.FindNozzle(iPsPeers[i]) is (Nozzle nozzle, Canvas pipe, _))
+      if (box.FindNozzle(iPsPeers[i]) is (_, Canvas pipe, _))
       {
         if (FindBorder(box) is (Point pointTop, Point pointBottom))
           pulses.Add(PulseBeam(
@@ -509,7 +510,7 @@ public partial class MiningView : UserControl
             FindPointPeer(iPsPeers[i], pointTop, pointBottom),
             iPsPeers.Take(i).Count(iP => iP == iPsPeers[i]) * SECONDS_GAP_PULSES,
             isOutward,
-            brush ?? nozzle.BrushLit));
+            brush));
       }
       else if (isOutward && FindBeamInbound(network, iPsPeers[i]) is (Point pointCell, Point pointPeer))
         pulses.Add(FlashBeam(pointCell, pointPeer, SCALE_BEAM_CELL, SECONDS_BEAM_FLASH));
