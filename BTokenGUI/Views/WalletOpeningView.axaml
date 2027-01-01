@@ -90,7 +90,7 @@
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Row="1" Spacing="6" IsVisible="{Binding IsPasswordAsked}" IsEnabled="{Binding !OpenCommand.IsRunning}">
-          <SelectableTextBlock Text="A bitcoin payment still waits for a Bitcoin block. Enter the password, so that the node can raise its fee or cancel it." IsVisible="{Binding IsPaymentResuming}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding ReasonPasswordAsked}" IsVisible="{Binding ReasonPasswordAsked, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <TextBox Grid.Column="0" Text="{Binding Password}" Classes.hidden="{Binding !IsPasswordChosen}" TextInputOptions.IsSensitive="True" />
             <SelectableTextBlock Grid.Column="1" Text="Password" VerticalAlignment="Center" />

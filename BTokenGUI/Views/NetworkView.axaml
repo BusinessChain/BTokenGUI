@@ -6,12 +6,24 @@
              x:DataType="models:Network">
   <Grid IsVisible="{Binding IsFormOutboundOpen, FallbackValue=False}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-      <StackPanel Spacing="12" Margin="16">
-        <Grid ColumnDefinitions="*,Auto">
-          <SelectableTextBlock Grid.Column="0" Text="{Binding Name, StringFormat='{}{0} network'}" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormOutboundCommand}" />
-        </Grid>
+    <views:Form Title="{Binding Name, StringFormat='{}{0} network'}" Wallet="{Binding WalletPaying}" CommandClose="{Binding CloseFormOutboundCommand}">
+      <StackPanel Spacing="12">
+        <StackPanel Spacing="12" IsVisible="{Binding IsPayable}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <views:FieldBToken Grid.Column="0" Amount="{Binding BudgetPerDay}" IsEnabled="{Binding !IsPaying}" />
+            <SelectableTextBlock Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='{}{0} per day for connections'}" VerticalAlignment="Center" />
+          </Grid>
+          <SelectableTextBlock Text="{views:TextBToken Content={Binding TextPricesOthers}}" IsVisible="{Binding TextPricesOthers, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="Nodes that have served well are prepaid for up to a week." TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding ReasonPaymentFailed}" IsVisible="{Binding ReasonPaymentFailed, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding ErrorPaying}" IsVisible="{Binding ErrorPaying, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
+          <Button Command="{Binding TogglePayingCommand}" HorizontalAlignment="Right">
+            <Panel>
+              <TextBlock Text="Start" IsVisible="{Binding !IsPaying}" />
+              <TextBlock Text="Stop" IsVisible="{Binding IsPaying}" />
+            </Panel>
+          </Button>
+        </StackPanel>
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
           <CheckBox Grid.Column="0" Content="Enable inbound requests" IsChecked="{Binding IsInboundEnabledNextStart, Mode=OneWay}" IsEnabled="{Binding IsInboundAllowed}" Command="{Binding ToggleInboundCommand}" />
           <SelectableTextBlock Grid.Column="1" Text="Takes effect after a restart of the node" TextWrapping="Wrap" VerticalAlignment="Center">
@@ -54,6 +66,6 @@
           </ItemsControl>
         </ScrollViewer>
       </StackPanel>
-    </Border>
+    </views:Form>
   </Grid>
 </UserControl>

@@ -57,6 +57,23 @@ public partial class Network : ObservableObject
   [ObservableProperty]
   public partial string ErrorPrice { get; set; }
 
+  [ObservableProperty]
+  public partial long? BudgetPerDay { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsPaying { get; set; }
+
+  [ObservableProperty]
+  public partial WalletKeys WalletPaying { get; set; }
+
+  [ObservableProperty]
+  public partial string ReasonPaymentFailed { get; set; }
+
+  [ObservableProperty]
+  public partial string ErrorPaying { get; set; }
+
+  public bool IsPayable { get; init; }
+
   internal Wallet Wallet { get; init; }
 
   const int COUNT_BLOCKS_PER_DAY = 144;
@@ -68,6 +85,7 @@ public partial class Network : ObservableObject
 
   long PriceLast;
   long PriceNext;
+  long BudgetNode;
   Dictionary<string, List<string>> IPsPartsBlocks = [];
   Dictionary<string, List<string>> IPsPartsBlocksRejected = [];
   Dictionary<string, List<string>> IPsTXsSent = [];
@@ -83,6 +101,11 @@ public partial class Network : ObservableObject
   [RelayCommand]
   void OpenFormOutbound()
   {
+    ErrorPaying = null;
+
+    if (BudgetNode > 0)
+      BudgetPerDay = BudgetNode;
+
     IsFormOutboundOpen = true;
   }
 
@@ -147,6 +170,38 @@ public partial class Network : ObservableObject
     }
   }
 
+  [RelayCommand]
+  async Task TogglePaying()
+  {
+    ErrorPaying = null;
+
+    if (IsPaying)
+    {
+      Wallet.ForgetWallet(Wallet.ID_WALLET_CONNECTIONS);
+      await TrySendRequestPaying("stopPaying", null);
+    }
+    else if (Wallet.Active is not WalletKeys wallet)
+      ErrorPaying = Wallet.REASON_WALLET_MISSING;
+    else if (BudgetPerDay is long budgetPerDay
+      && await Wallet.AskPassword()
+      && await TrySendRequestPaying("startPaying", Wallet.CreateParametersPaying(budgetPerDay, wallet)))
+      Wallet.StoreWallet(Wallet.ID_WALLET_CONNECTIONS, wallet);
+  }
+
+  async Task<bool> TrySendRequestPaying(string method, object parameters)
+  {
+    try
+    {
+      await Node.SendRequest(method, parameters);
+      return true;
+    }
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
+    {
+      ErrorPaying = exception.Message;
+      return false;
+    }
+  }
+
   static async Task SendRequestInbound(bool isEnabled, int countBoxes)
   {
     try
@@ -170,6 +225,12 @@ public partial class Network : ObservableObject
 
   public void UpdatePrice(JsonElement settingsInbound, JsonElement prices, int heightTipBitcoin)
   {
+    List<long> pricesOthers = prices.EnumerateObject().Select(price => price.Value.GetInt64() * COUNT_BLOCKS_PER_DAY).Order().ToList();
+
+    TextPricesOthers = pricesOthers.Count == 0
+      ? null
+      : () => $"Other nodes charge {UnitBToken.Chosen.Format(pricesOthers[0])} to {UnitBToken.Chosen.Format(pricesOthers[^1])} per day and connection, half of them at most {UnitBToken.Chosen.Format(pricesOthers[(pricesOthers.Count - 1) / 2])}.";
+
     if (settingsInbound.GetProperty("price").ValueKind == JsonValueKind.Null)
       return;
 
@@ -194,12 +255,14 @@ public partial class Network : ObservableObject
     WalletService = PriceNext > 0 || IsPriceAnnounced && PriceLast > 0
       ? Wallet.Wallets.FirstOrDefault(wallet => wallet.OwnsAddress(addressService))
       : Wallet.Active;
+  }
 
-    List<long> pricesOthers = prices.EnumerateObject().Select(price => price.Value.GetInt64() * COUNT_BLOCKS_PER_DAY).Order().ToList();
-
-    TextPricesOthers = pricesOthers.Count == 0
-      ? null
-      : () => $"Others charge {UnitBToken.Chosen.Format(pricesOthers[0])} to {UnitBToken.Chosen.Format(pricesOthers[^1])}, half of them at most {UnitBToken.Chosen.Format(pricesOthers[(pricesOthers.Count - 1) / 2])}.";
+  public void UpdatePaying(JsonElement outbound)
+  {
+    IsPaying = outbound.GetProperty("isPaying").GetBoolean();
+    BudgetNode = outbound.GetProperty("budget").GetInt64();
+    ReasonPaymentFailed = IsPaying ? outbound.GetProperty("reasonPaymentFailed").GetString() : null;
+    WalletPaying = IsPaying ? Wallet.FindWallet(Wallet.ID_WALLET_CONNECTIONS) : Wallet.Active;
   }
 
   public void Update(JsonElement peers)

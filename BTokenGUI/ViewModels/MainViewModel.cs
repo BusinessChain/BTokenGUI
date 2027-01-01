@@ -84,7 +84,7 @@ public partial class MainViewModel : ObservableObject
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
         JsonElement settingsInboundBTokenJSON = snapshotState.GetProperty("settingsInboundBToken");
         JsonElement inboundBTokenJSON = snapshotState.GetProperty("inboundBToken");
-        JsonElement pricesOutboundBTokenJSON = snapshotState.GetProperty("outboundBToken").GetProperty("prices");
+        JsonElement outboundBTokenJSON = snapshotState.GetProperty("outboundBToken");
         JsonElement blocksDeliveredJSON = snapshotState.GetProperty("blocksDelivered");
         JsonElement blocksRejectedBTokenJSON = snapshotState.GetProperty("blocksRejectedNetworkBToken");
         JsonElement tXsSentBitcoinJSON = snapshotState.GetProperty("tXsSentBitcoin");
@@ -100,7 +100,7 @@ public partial class MainViewModel : ObservableObject
 
             if (network == null)
             {
-              network = new Network(networkJSON.Name) { Wallet = Wallet };
+              network = new Network(networkJSON.Name) { Wallet = Wallet, IsPayable = networkJSON.Name == BlockchainBToken.Name };
               Networks.Add(network);
 
               if (network.Name == BlockchainBitcoin.Name)
@@ -119,7 +119,8 @@ public partial class MainViewModel : ObservableObject
           }
 
           NetworkBToken?.UpdateSettingsInbound(settingsInboundBTokenJSON);
-          NetworkBToken?.UpdatePrice(settingsInboundBTokenJSON, pricesOutboundBTokenJSON, blockchainsJSON.GetProperty("Bitcoin").GetProperty("tip").GetProperty("height").GetInt32());
+          NetworkBToken?.UpdatePrice(settingsInboundBTokenJSON, outboundBTokenJSON.GetProperty("prices"), blockchainsJSON.GetProperty("Bitcoin").GetProperty("tip").GetProperty("height").GetInt32());
+          NetworkBToken?.UpdatePaying(outboundBTokenJSON);
           NetworkBToken?.UpdateInbound(inboundBTokenJSON);
           NetworkBToken?.UpdateBlocks(blocksDeliveredJSON.GetProperty(NetworkBToken.Name), blocksRejectedBTokenJSON);
           NetworkBitcoin?.UpdateBlocks(blocksDeliveredJSON.GetProperty(NetworkBitcoin.Name));
@@ -187,6 +188,8 @@ public partial class MainViewModel : ObservableObject
           continue;
 
         await Wallet.ResumePayments(blockchainsJSON.GetProperty("Bitcoin").GetProperty("paymentsWithoutKey")).ConfigureAwait(false);
+
+        await Wallet.ResumePaying(outboundBTokenJSON).ConfigureAwait(false);
 
         Wallet.UseAddressesRevenue(blockchainsJSON.GetProperty("BToken").GetProperty("miner").GetProperty("accountsRevenue"));
 

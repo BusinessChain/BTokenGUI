@@ -88,6 +88,7 @@ public partial class Wallet : ObservableObject
   public const string REASON_NODE_SILENT = "The node does not answer.";
   const string ID_WALLET_ACTIVE = "walletActive";
   internal const string ID_WALLET_MINING = "walletMining";
+  internal const string ID_WALLET_CONNECTIONS = "walletConnections";
   const string NAME_FIELD_VALUE = "value";
   const string PREFIX_REQUEST_PAYMENT = "btoken:";
   const string PARAMETER_AMOUNT = "?amount=";
@@ -198,6 +199,11 @@ public partial class Wallet : ObservableObject
   internal void StoreWallet(string iDState, WalletKeys wallet)
   {
     StateStored.Upsert(new BsonDocument { ["_id"] = iDState, [NAME_FIELD_VALUE] = wallet.GetID() });
+  }
+
+  internal void ForgetWallet(string iDState)
+  {
+    StateStored.Delete(iDState);
   }
 
   internal bool OwnsAddress(string address)
@@ -459,7 +465,7 @@ public partial class Wallet : ObservableObject
       if (IsLocked())
       {
         if (addressesPaying.Count > 0)
-          AskPasswordForPayment();
+          AskPasswordForPayment("A bitcoin payment still waits for a Bitcoin block. Enter the password, so that the node can raise its fee or cancel it.");
 
         return [];
       }
@@ -469,6 +475,41 @@ public partial class Wallet : ObservableObject
 
     if (keysPrivate.Count > 0)
       await Node.SendRequest("resumePayments", new Dictionary<string, object> { ["keysPrivate"] = keysPrivate }).ConfigureAwait(false);
+  }
+
+  internal static Dictionary<string, object> CreateParametersPaying(long budget, WalletKeys wallet)
+  {
+    return new()
+    {
+      ["budget"] = budget,
+      ["address"] = wallet.Addresses[0],
+      ["keysPrivate"] = wallet.DeriveKeysPrivate([wallet.Addresses[0]])
+    };
+  }
+
+  internal async Task ResumePaying(JsonElement outbound)
+  {
+    long budget = outbound.GetProperty("budget").GetInt64();
+
+    if (outbound.GetProperty("isPaying").GetBoolean() || budget == 0)
+      return;
+
+    Dictionary<string, object> parameters = await Dispatcher.UIThread.InvokeAsync(() =>
+    {
+      if (FindWallet(ID_WALLET_CONNECTIONS) is not WalletKeys wallet)
+        return null;
+
+      if (!IsLocked())
+        return CreateParametersPaying(budget, wallet);
+
+      if (outbound.GetProperty("prices").EnumerateObject().Any(price => price.Value.GetInt64() > 0))
+        AskPasswordForPayment("Your node pays for its connections. Enter the password, so that it can go on.");
+
+      return null;
+    });
+
+    if (parameters != null)
+      await Node.SendRequest("startPaying", parameters).ConfigureAwait(false);
   }
 
   internal List<string> DeriveKeysSpending()

@@ -51,7 +51,7 @@ public partial class Wallet
   public partial bool IsPasswordChosen { get; set; }
 
   [ObservableProperty]
-  public partial bool IsPaymentResuming { get; set; }
+  public partial string ReasonPasswordAsked { get; set; }
 
   [ObservableProperty]
   [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
@@ -98,13 +98,13 @@ public partial class Wallet
     return await PasswordEntered.Task;
   }
 
-  void AskPasswordForPayment()
+  void AskPasswordForPayment(string reason)
   {
     if (IsPasswordAskedForPayment || IsFormOpeningOpen)
       return;
 
     OpenFormPassword();
-    IsPaymentResuming = true;
+    ReasonPasswordAsked = reason;
     IsPasswordAskedForPayment = true;
   }
 
@@ -169,7 +169,7 @@ public partial class Wallet
     IsPasswordAsked = false;
     IsPasswordForgotten = false;
     IsPasswordChosen = false;
-    IsPaymentResuming = false;
+    ReasonPasswordAsked = null;
     WalletShown = null;
     WordsShown = null;
     LabelsShown = null;
@@ -292,6 +292,7 @@ public partial class Wallet
       ImagesStored.DeleteAll();
       Wallets.Clear();
       StateStored.Delete(ID_WALLET_MINING);
+      StateStored.Delete(ID_WALLET_CONNECTIONS);
       StateStored.Upsert(new BsonDocument { ["_id"] = ID_SALT, [NAME_FIELD_VALUE] = salt });
       KeyPassword = keyPassword;
     }
