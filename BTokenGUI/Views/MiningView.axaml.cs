@@ -79,10 +79,7 @@ public partial class MiningView : UserControl
   const double SECONDS_GAP_PULSES = 0.3;
   const double SECONDS_LAG_PULSE = 2;
   const double DISTANCE_MIN_PEERS = 54;
-  const int COUNT_PEERS_LED = 10;
-  const double TAU_RED_QUEUE = 25;
-  const double HUE_GREEN_QUEUE = 140;
-  const double RADIUS_GLOW_LED = 3;
+  const int SECONDS_ARRIVAL = 5;
   const double RADIUS_GLOW_SIGNAL = 3.5;
   const double PITCH_DOTS_DISPLAY = 0.7;
   const double SLANT_DISPLAY = 0.14;
@@ -283,7 +280,7 @@ public partial class MiningView : UserControl
   {
     Control ring = e.Container;
     Network.Peer connection = (Network.Peer)ring.DataContext;
-    bool isArriving = connection.IndexQueue >= 0;
+    bool isArriving = DateTime.Now - connection.TimeConnected < TimeSpan.FromSeconds(SECONDS_ARRIVAL);
 
     ring.Opacity = 0;
 
@@ -307,7 +304,7 @@ public partial class MiningView : UserControl
 
     connection.PropertyChanged += (_, args) =>
     {
-      if (args.PropertyName is nameof(Network.Peer.IndexQueue) or nameof(Network.Peer.IndexCell) or nameof(Network.Peer.IndexSlotSegments) or nameof(Network.Peer.IndexSlotBlocks) or nameof(Network.Peer.IsLeaving))
+      if (args.PropertyName is nameof(Network.Peer.IndexCell) or nameof(Network.Peer.IndexSlotSegments) or nameof(Network.Peer.IndexSlotBlocks) or nameof(Network.Peer.IsLeaving))
         ArrangeInbound(ring);
     };
     ArrangeInbound(ring);
@@ -345,11 +342,7 @@ public partial class MiningView : UserControl
           (TranslateTransform.YProperty, route.Select(point => point.Y - pointBase.Y).ToArray()));
     }
 
-    if (connection.IndexQueue >= 0)
-      await move;
-
-    ring.Opacity = connection.IndexQueue >= 0 ? 0 : 1;
-    ShowQueueInbound();
+    ring.Opacity = 1;
     HoneycombInbound.InvalidateVisual();
     AimNozzles();
     GlowBase(ring);
@@ -374,36 +367,12 @@ public partial class MiningView : UserControl
     pictureRing.Classes.Set("glowing", (connection.IndexSlotSegments >= 0 || connection.IndexSlotBlocks >= 0) && Point.Distance(FindPointRing(ring), ((List<Point>)ring.Tag)[^1]) < SPACING_TRACK);
   }
 
-  void ShowQueueInbound()
-  {
-    int countQueue = ((MainViewModel)DataContext).NetworkBToken.ConnectionsInbound.Count(c => c.IndexQueue >= 0);
-    Color color = HsvColor.ToRgb(HUE_GREEN_QUEUE * (1 - Math.Exp((countQueue - Network.COUNT_CELLS) / TAU_RED_QUEUE)), 0.8, 1);
-    IBrush brush = new SolidColorBrush(color);
-
-    CanvasQueueInbound.Effect = new DropShadowEffect { Color = color, BlurRadius = RADIUS_GLOW_LED, OffsetX = 0, OffsetY = 0 };
-
-    for (int i = 0; i < CanvasQueueInbound.Children.Count; i++)
-    {
-      Shape led = (Shape)CanvasQueueInbound.Children[i];
-
-      led.Fill = brush;
-      led.Opacity = Math.Clamp((double)countQueue / COUNT_PEERS_LED - i, 0, 1);
-    }
-  }
-
   List<Point> TraceRouteRing(Network.Peer connection)
   {
     if (connection.IndexCell >= 0 && HoneycombInbound.TranslatePoint(HoneycombInbound.GetCenterCell(connection.IndexCell), CanvasInbound) is Point pointCell)
       return connection.IndexSlotSegments >= 0 ? TraceRouteNozzle(pointCell, connection.IndexSlotSegments)
         : connection.IndexSlotBlocks >= 0 ? TraceRouteNozzle(pointCell, Network.COUNT_SLOTS + connection.IndexSlotBlocks)
         : [pointCell];
-
-    if (connection.IndexQueue >= 0 && CanvasQueueInbound.TranslatePoint(CanvasQueueInbound.Children[Math.Min(connection.IndexQueue / COUNT_PEERS_LED, CanvasQueueInbound.Children.Count - 1)].Bounds.Center, CanvasInbound) is Point pointLed)
-    {
-      List<Point> routeTrack = TraceRouteTrack(TrackReceptor);
-
-      return routeTrack[..(routeTrack.IndexOf(routeTrack.MinBy(point => Point.Distance(point, pointLed))) + 1)];
-    }
 
     return null;
   }

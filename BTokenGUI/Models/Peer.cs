@@ -28,9 +28,6 @@ public partial class Network
     public partial List<DOSMonitor> DOSMonitors { get; set; }
 
     [ObservableProperty]
-    public partial int IndexQueue { get; set; } = -1;
-
-    [ObservableProperty]
     public partial int IndexCell { get; set; } = -1;
 
     [ObservableProperty]
@@ -41,8 +38,6 @@ public partial class Network
 
     [ObservableProperty]
     public partial bool IsLeaving { get; set; }
-
-    internal DateTime TimeQueued;
 
 
     public Peer(string iP)

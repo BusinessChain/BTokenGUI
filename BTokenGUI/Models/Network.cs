@@ -81,7 +81,6 @@ public partial class Network : ObservableObject
   const string CONNECTION_OUTBOUND = "OUTBOUND";
   public const int COUNT_CELLS = 250;
   public const int COUNT_SLOTS = 8;
-  const int SECONDS_TIMEOUT_HANDSHAKE = 60;
 
   long PriceLast;
   long PriceNext;
@@ -302,34 +301,18 @@ public partial class Network : ObservableObject
     foreach (Peer connection in ConnectionsInbound.Where(c => c.IsLeaving).ToList())
       ConnectionsInbound.Remove(connection);
 
-    List<string> queue = ReadIPs(inbound, "queue");
     List<string> slotsSegments = ReadIPs(inbound, "slotsSegments");
     List<string> slotsBlocks = ReadIPs(inbound, "slotsBlocks");
-
-    foreach (string iP in queue.Where(iP => !ConnectionsInbound.Any(c => c.IP == iP && c.IndexQueue >= 0)).ToList())
-      ConnectionsInbound.Add(new Peer(iP) { IndexQueue = queue.IndexOf(iP) });
 
     foreach (Peer peer in Peers.Except(PeersOutbound).Except(ConnectionsInbound).ToList())
       ConnectionsInbound.Add(peer);
 
     foreach (Peer connection in ConnectionsInbound)
     {
-      bool isPeer = Peers.Contains(connection);
-
-      if (connection.IndexQueue >= 0)
-      {
-        connection.IndexQueue = isPeer ? -1 : queue.IndexOf(connection.IP);
-        connection.TimeQueued = DateTime.UtcNow;
-      }
-
-      if (connection.IndexQueue >= 0)
-        continue;
-
       if (connection.IndexCell < 0)
         connection.IndexCell = Enumerable.Range(0, COUNT_CELLS).Except(ConnectionsInbound.Select(c => c.IndexCell)).DefaultIfEmpty(-1).First();
 
-      connection.IsLeaving = !isPeer
-        && (connection.Connection != null || queue.Contains(connection.IP) || DateTime.UtcNow - connection.TimeQueued > TimeSpan.FromSeconds(SECONDS_TIMEOUT_HANDSHAKE));
+      connection.IsLeaving = !Peers.Contains(connection);
     }
 
     List<Peer> peersInbound = ConnectionsInbound.Where(c => !c.IsLeaving && Peers.Contains(c)).ToList();
