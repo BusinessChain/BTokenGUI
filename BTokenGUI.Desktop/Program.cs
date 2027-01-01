@@ -22,7 +22,6 @@ sealed class Program
   static IDisposable TimerSaveWindow;
   static Process ProcessNode;
 
-#if DEBUG
   const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
   const int JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS = 9;
 
@@ -72,7 +71,6 @@ sealed class Program
 
   [DllImport("kernel32.dll")]
   static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
-#endif
 
 
   [STAThread]
@@ -80,9 +78,7 @@ sealed class Program
   {
     StartConsoleHost();
     Wallet.RestartNode = RestartConsoleHost;
-#if DEBUG
     Wallet.IsNodeEndingWithGUI = () => ProcessNode != null;
-#endif
 
     BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, desktop => desktop.Startup += (_, _) =>
     {
@@ -91,9 +87,7 @@ sealed class Program
       desktop.MainWindow.Resized += (_, _) => ScheduleSaveWindow(desktop.MainWindow);
     });
 
-#if DEBUG
     ProcessNode?.Kill(true);
-#endif
   }
 
   static void LoadWindow(Window window)
@@ -164,13 +158,10 @@ sealed class Program
       CreateNoWindow = true
     });
 
-#if DEBUG
     if (OperatingSystem.IsWindows())
       BindToLifetimeOfGUI(ProcessNode);
-#endif
   }
 
-#if DEBUG
   static void BindToLifetimeOfGUI(Process consoleHost)
   {
     JobConsoleHost = CreateJobObject(IntPtr.Zero, null);
@@ -186,7 +177,6 @@ sealed class Program
 
     AssignProcessToJobObject(JobConsoleHost, consoleHost.Handle);
   }
-#endif
 
   public static AppBuilder BuildAvaloniaApp()
   {
