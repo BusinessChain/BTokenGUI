@@ -84,6 +84,7 @@ public partial class MainViewModel : ObservableObject
         JsonElement blockchainsJSON = snapshotState.GetProperty("blockchains");
         JsonElement settingsInboundBTokenJSON = snapshotState.GetProperty("settingsInboundBToken");
         JsonElement inboundBTokenJSON = snapshotState.GetProperty("inboundBToken");
+        JsonElement pricesOutboundBTokenJSON = snapshotState.GetProperty("outboundBToken").GetProperty("prices");
         JsonElement blocksDeliveredJSON = snapshotState.GetProperty("blocksDelivered");
         JsonElement blocksRejectedBTokenJSON = snapshotState.GetProperty("blocksRejectedNetworkBToken");
         JsonElement tXsSentBitcoinJSON = snapshotState.GetProperty("tXsSentBitcoin");
@@ -99,7 +100,7 @@ public partial class MainViewModel : ObservableObject
 
             if (network == null)
             {
-              network = new Network(networkJSON.Name);
+              network = new Network(networkJSON.Name) { Wallet = Wallet };
               Networks.Add(network);
 
               if (network.Name == BlockchainBitcoin.Name)
@@ -118,6 +119,7 @@ public partial class MainViewModel : ObservableObject
           }
 
           NetworkBToken?.UpdateSettingsInbound(settingsInboundBTokenJSON);
+          NetworkBToken?.UpdatePrice(settingsInboundBTokenJSON, pricesOutboundBTokenJSON, blockchainsJSON.GetProperty("Bitcoin").GetProperty("tip").GetProperty("height").GetInt32());
           NetworkBToken?.UpdateInbound(inboundBTokenJSON);
           NetworkBToken?.UpdateBlocks(blocksDeliveredJSON.GetProperty(NetworkBToken.Name), blocksRejectedBTokenJSON);
           NetworkBitcoin?.UpdateBlocks(blocksDeliveredJSON.GetProperty(NetworkBitcoin.Name));

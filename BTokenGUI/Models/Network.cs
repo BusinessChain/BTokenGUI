@@ -39,11 +39,35 @@ public partial class Network : ObservableObject
   [ObservableProperty]
   public partial bool IsFormInboundOpen { get; set; }
 
+  [ObservableProperty]
+  public partial long? PricePerDay { get; set; }
+
+  [ObservableProperty]
+  public partial bool IsPriceAnnounced { get; set; }
+
+  [ObservableProperty]
+  public partial Func<string> TextPriceAnnounced { get; set; }
+
+  [ObservableProperty]
+  public partial Func<string> TextPricesOthers { get; set; }
+
+  [ObservableProperty]
+  public partial WalletKeys WalletService { get; set; }
+
+  [ObservableProperty]
+  public partial string ErrorPrice { get; set; }
+
+  internal Wallet Wallet { get; init; }
+
+  const int COUNT_BLOCKS_PER_DAY = 144;
+  const int MINUTES_PER_BLOCK = 10;
   const string CONNECTION_OUTBOUND = "OUTBOUND";
   public const int COUNT_CELLS = 250;
   public const int COUNT_SLOTS = 8;
   const int SECONDS_TIMEOUT_HANDSHAKE = 60;
 
+  long PriceLast;
+  long PriceNext;
   Dictionary<string, List<string>> IPsPartsBlocks = [];
   Dictionary<string, List<string>> IPsPartsBlocksRejected = [];
   Dictionary<string, List<string>> IPsTXsSent = [];
@@ -71,6 +95,8 @@ public partial class Network : ObservableObject
   [RelayCommand]
   void OpenFormInbound()
   {
+    ErrorPrice = null;
+    PricePerDay = PriceNext * COUNT_BLOCKS_PER_DAY;
     IsFormInboundOpen = true;
   }
 
@@ -92,6 +118,35 @@ public partial class Network : ObservableObject
     await SendRequestInbound(IsInboundEnabledNextStart, countBoxes);
   }
 
+  [RelayCommand]
+  async Task SetPrice()
+  {
+    ErrorPrice = null;
+
+    if (PricePerDay is not long pricePerDay)
+      return;
+
+    if (pricePerDay > 0 && PriceNext == 0 && Wallet.Active == null)
+    {
+      ErrorPrice = Wallet.REASON_WALLET_MISSING;
+      return;
+    }
+
+    Dictionary<string, object> parameters = new() { ["price"] = (pricePerDay + COUNT_BLOCKS_PER_DAY - 1) / COUNT_BLOCKS_PER_DAY };
+
+    if (PriceNext == 0 && Wallet.Active != null)
+      parameters["address"] = Wallet.GetAddressMain();
+
+    try
+    {
+      await Node.SendRequest("setPriceInbound", parameters);
+    }
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
+    {
+      ErrorPrice = exception.Message;
+    }
+  }
+
   static async Task SendRequestInbound(bool isEnabled, int countBoxes)
   {
     try
@@ -111,6 +166,40 @@ public partial class Network : ObservableObject
     IsInboundEnabledNextStart = settingsInbound.GetProperty("isEnabledNextStart").GetBoolean();
     CountBoxes = settingsInbound.GetProperty("countBoxes").GetInt32();
     CountBoxesNextStart = settingsInbound.GetProperty("countBoxesNextStart").GetInt32();
+  }
+
+  public void UpdatePrice(JsonElement settingsInbound, JsonElement prices, int heightTipBitcoin)
+  {
+    if (settingsInbound.GetProperty("price").ValueKind == JsonValueKind.Null)
+      return;
+
+    PriceLast = settingsInbound.GetProperty("price").GetInt64();
+    PriceNext = settingsInbound.GetProperty("priceNext").GetInt64();
+
+    int countBlocksPriceNext = settingsInbound.GetProperty("heightPriceNext").GetInt32() - heightTipBitcoin;
+
+    if (!IsPriceAnnounced && countBlocksPriceNext > 0)
+      PricePerDay = PriceNext * COUNT_BLOCKS_PER_DAY;
+
+    IsPriceAnnounced = countBlocksPriceNext > 0;
+
+    int hoursPriceNext = (countBlocksPriceNext * MINUTES_PER_BLOCK + 59) / 60;
+
+    TextPriceAnnounced = IsPriceAnnounced
+      ? () => $"Your new price of {UnitBToken.Chosen.Format(PriceNext * COUNT_BLOCKS_PER_DAY)} per day and connection applies in about {hoursPriceNext} h. Until then, it cannot be changed."
+      : null;
+
+    string addressService = settingsInbound.GetProperty("addressService").GetString();
+
+    WalletService = PriceNext > 0 || IsPriceAnnounced && PriceLast > 0
+      ? Wallet.Wallets.FirstOrDefault(wallet => wallet.OwnsAddress(addressService))
+      : Wallet.Active;
+
+    List<long> pricesOthers = prices.EnumerateObject().Select(price => price.Value.GetInt64() * COUNT_BLOCKS_PER_DAY).Order().ToList();
+
+    TextPricesOthers = pricesOthers.Count == 0
+      ? null
+      : () => $"Others charge {UnitBToken.Chosen.Format(pricesOthers[0])} to {UnitBToken.Chosen.Format(pricesOthers[^1])}, half of them at most {UnitBToken.Chosen.Format(pricesOthers[(pricesOthers.Count - 1) / 2])}.";
   }
 
   public void Update(JsonElement peers)

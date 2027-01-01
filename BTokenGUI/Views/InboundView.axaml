@@ -7,12 +7,16 @@
              x:DataType="vm:MainViewModel">
   <Grid DataContext="{Binding NetworkBToken}" x:DataType="models:Network" IsVisible="{Binding IsFormInboundOpen, FallbackValue=False}">
     <Border Background="#99000000" />
-    <Border Classes="Panel" Background="{DynamicResource SystemControlBackgroundAltHighBrush}" MaxWidth="480" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-      <StackPanel Spacing="12" Margin="16">
-        <Grid ColumnDefinitions="*,Auto">
-          <SelectableTextBlock Grid.Column="0" Text="Inbound box" FontWeight="Bold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Classes="Close" Command="{Binding CloseFormInboundCommand}" />
+    <views:Form Title="Inbound box" Wallet="{Binding WalletService}" CommandClose="{Binding CloseFormInboundCommand}">
+      <StackPanel Spacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding !IsPriceAnnounced}">
+          <views:FieldBToken Grid.Column="0" Amount="{Binding PricePerDay}" />
+          <SelectableTextBlock Grid.Column="1" Text="{Binding Name, Source={x:Static models:UnitBToken.Chosen}, StringFormat='{}{0} per day and connection'}" VerticalAlignment="Center" />
         </Grid>
+        <SelectableTextBlock Text="{views:TextBToken Content={Binding TextPricesOthers}}" IsVisible="{Binding TextPricesOthers, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" />
+        <SelectableTextBlock Text="{views:TextBToken Content={Binding TextPriceAnnounced}}" IsVisible="{Binding IsPriceAnnounced}" TextWrapping="Wrap" />
+        <SelectableTextBlock Text="{Binding ErrorPrice}" IsVisible="{Binding ErrorPrice, Converter={x:Static ObjectConverters.IsNotNull}}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" TextWrapping="Wrap" />
+        <Button Content="Set" Command="{Binding SetPriceCommand}" IsVisible="{Binding !IsPriceAnnounced}" HorizontalAlignment="Right" />
         <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="12">
           <NumericUpDown Grid.Column="0" Value="{Binding CountBoxesNextStart, Mode=OneWay}" ValueChanged="SetCountBoxes" FormatString="0" ParsingNumberStyle="Integer" Minimum="1" />
           <SelectableTextBlock Grid.Column="1" Text="inbound boxes" VerticalAlignment="Center" />
@@ -26,6 +30,6 @@
           </SelectableTextBlock>
         </Grid>
       </StackPanel>
-    </Border>
+    </views:Form>
   </Grid>
 </UserControl>
