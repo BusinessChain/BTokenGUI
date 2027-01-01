@@ -10,6 +10,8 @@ public partial class Network
 {
   public partial class Peer : ObservableObject
   {
+    public string ID { get; }
+
     public string IP { get; }
 
     [ObservableProperty]
@@ -40,8 +42,9 @@ public partial class Network
     public partial bool IsLeaving { get; set; }
 
 
-    public Peer(string iP)
+    public Peer(string iD, string iP)
     {
+      ID = iD;
       IP = iP;
     }
 

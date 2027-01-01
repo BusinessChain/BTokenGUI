@@ -266,9 +266,9 @@ public partial class Network : ObservableObject
 
   public void Update(JsonElement peers)
   {
-    HashSet<string> iPs = peers.EnumerateArray().Select(peer => peer.GetProperty("ip").GetString()).ToHashSet();
+    HashSet<string> iDs = peers.EnumerateArray().Select(peer => peer.GetProperty("iD").GetString()).ToHashSet();
 
-    foreach (Peer peer in Peers.Where(peer => !iPs.Contains(peer.IP)).ToList())
+    foreach (Peer peer in Peers.Where(peer => !iDs.Contains(peer.ID)).ToList())
     {
       Peers.Remove(peer);
       PeersOutbound.Remove(peer);
@@ -276,16 +276,12 @@ public partial class Network : ObservableObject
 
     foreach (JsonElement peerJSON in peers.EnumerateArray())
     {
-      string iP = peerJSON.GetProperty("ip").GetString();
-      Peer peer = Peers.FirstOrDefault(p => p.IP == iP);
+      string iD = peerJSON.GetProperty("iD").GetString();
+      Peer peer = Peers.FirstOrDefault(p => p.ID == iD);
 
       if (peer == null)
       {
-        if (peerJSON.GetProperty("connection").GetString() == CONNECTION_OUTBOUND)
-          peer = new Peer(iP);
-        else
-          peer = ConnectionsInbound.FirstOrDefault(c => c.IP == iP && !c.IsLeaving) ?? new Peer(iP);
-
+        peer = new Peer(iD, peerJSON.GetProperty("ip").GetString());
         Peers.Add(peer);
       }
 
@@ -301,8 +297,8 @@ public partial class Network : ObservableObject
     foreach (Peer connection in ConnectionsInbound.Where(c => c.IsLeaving).ToList())
       ConnectionsInbound.Remove(connection);
 
-    List<string> slotsSegments = ReadIPs(inbound, "slotsSegments");
-    List<string> slotsBlocks = ReadIPs(inbound, "slotsBlocks");
+    List<string> slotsSegments = ReadIDs(inbound, "slotsSegments");
+    List<string> slotsBlocks = ReadIDs(inbound, "slotsBlocks");
 
     foreach (Peer peer in Peers.Except(PeersOutbound).Except(ConnectionsInbound).ToList())
       ConnectionsInbound.Add(peer);
@@ -393,17 +389,17 @@ public partial class Network : ObservableObject
     return IPsPartsBlocksRejected.Select(block => (block.Key, block.Value));
   }
 
-  static List<string> ReadIPs(JsonElement inbound, string nameList)
+  static List<string> ReadIDs(JsonElement inbound, string nameList)
   {
-    return inbound.ValueKind == JsonValueKind.Object ? inbound.GetProperty(nameList).EnumerateArray().Select(iP => iP.GetString()).ToList() : [];
+    return inbound.ValueKind == JsonValueKind.Object ? inbound.GetProperty(nameList).EnumerateArray().Select(iD => iD.GetString()).ToList() : [];
   }
 
-  static void AssignSlots(List<Peer> peersInbound, List<string> iPsServed, Func<Peer, int> getIndexSlot, Action<Peer, int> setIndexSlot)
+  static void AssignSlots(List<Peer> peersInbound, List<string> iDsServed, Func<Peer, int> getIndexSlot, Action<Peer, int> setIndexSlot)
   {
-    foreach (Peer peer in peersInbound.Where(peer => !iPsServed.Contains(peer.IP)))
+    foreach (Peer peer in peersInbound.Where(peer => !iDsServed.Contains(peer.ID)))
       setIndexSlot(peer, -1);
 
-    foreach (Peer peer in peersInbound.Where(peer => iPsServed.Contains(peer.IP) && getIndexSlot(peer) < 0))
+    foreach (Peer peer in peersInbound.Where(peer => iDsServed.Contains(peer.ID) && getIndexSlot(peer) < 0))
       setIndexSlot(peer, Enumerable.Range(0, COUNT_SLOTS).Except(peersInbound.Select(getIndexSlot)).DefaultIfEmpty(-1).First());
   }
 }
